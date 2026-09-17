@@ -1,0 +1,170 @@
+# Legacy Inventory
+
+[한국어 버전](legacy-inventory.ko.md)
+
+## 1. Scope
+
+This document records the inspected legacy state used as evidence for the `stockexercise` renewal project.
+
+- Legacy GitHub repository: `dj3r-lab/stockexercise-legacy`
+- Reference revision: `7574aea6b09207b9704261338c3da10071d9cc95`
+- Repository status: archived, private
+- Snapshot purpose: sanitized historical reference
+- Additional evidence: local legacy working directory inspected on 2026-09-17
+- Important limitation: the GitHub snapshot does not contain all local legacy artifacts.
+
+This inventory is evidence of what exists or existed. It is **not** a migration decision. No component is classified as keep, rewrite, redesign, or drop here.
+
+## 2. Status Vocabulary
+
+- `not inspected` — path or artifact identified, contents not yet reviewed
+- `inspected` — contents or structure reviewed sufficiently to state its current responsibility
+- `baseline captured` — reproducible legacy behavior/reference output captured
+- `deferred` — inspection intentionally postponed
+- `dropped` — reserved for later migration decisions; not used by this inventory
+
+## 3. Repository Overview
+
+The legacy project is a mixed research workspace rather than a single packaged application. It contains:
+
+- domestic-equity data acquisition and fundamental scraping experiments;
+- KOSPI/KOSDAQ research notebooks and dated market snapshots;
+- factor/value research and market-timing experiments;
+- volatility-breakout research and backtests;
+- cryptocurrency strategy notes, TradingView-related artifacts, and backtest files;
+- BTC backtest code under `KFAC/`;
+- historical figures, spreadsheets, notes, and other research artifacts;
+- notebooks and files explicitly named as unused or temporary.
+
+The GitHub snapshot contains a sanitized subset of this workspace. Local inspection shows two dominant directory groups by size:
+
+| Local legacy area | Size (MB) | Inventory interpretation |
+|---|---:|---|
+| `실험용/` | 492.54 | mixed research code, notebooks, datasets, and strategy experiments |
+| `코스피 코스닥 정보/` | 428.76 | local-only archive dominated by dated KOSPI/KOSDAQ spreadsheets and recommendation records |
+| `코인전략/` | 22.67 | crypto/TradingView strategy research artifacts |
+| `정보 정리/` | 9.19 | historical figures, spreadsheets, and research/reference material |
+| `.ipynb_checkpoints/` | 4.77 | generated Jupyter checkpoint artifacts |
+| `KFAC/` | 0.29 | BTC backtest code, input data, and outputs |
+| `안쓰는파일/` | 0.15 | legacy notebooks marked by directory name as unused; actual obsolescence not yet verified |
+
+## 4. Component Inventory
+
+| Legacy path / family | Verified responsibility | Observed dependencies / assumptions | Status |
+|---|---|---|---|
+| `KFAC/백테스트.py` | Reads BTC OHLC data from Excel, computes a 5-day SMA, generates buy/sell decisions, applies trading fee logic, tracks cash/BTC/equity, computes CAGR/MDD, plots results, and writes an Excel output. | `numpy`, `pandas`, `matplotlib`, Excel I/O (`openpyxl` through pandas), hard-coded local working directory. | `inspected` |
+| `KFAC/*.xlsx` | BTC input data and backtest output artifacts associated with `KFAC/백테스트.py`. | Exact provenance and schema not yet documented. | `inspected` at file-structure level |
+| `실험용/DownloadingKOSPIList.py` | Uses Selenium to download the KRX listed-company table, converts the downloaded table to Excel, and prepares KOSPI identifiers for later processing. | `pandas`, `selenium`, `BeautifulSoup`, `requests`, local ChromeDriver, hard-coded machine-specific filesystem paths. | `inspected` |
+| `실험용/Values.py` | Scrapes company financial-statement data, computes growth and valuation/factor-related values, and accumulates company-level fields. | `pandas`, `selenium`, `BeautifulSoup`, `requests`, HTML parser dependency, browser automation, global/intermediate state. | `inspected` |
+| `stock program_ver*.ipynb` | Family of early KOSPI/KOSDAQ research/data-processing notebooks with multiple versions. | Notebook outputs are large; exact responsibility differs by version. | `not inspected` individually |
+| `실험용/stock program_ver_naver*.ipynb` | Later notebook family related to domestic-equity data/fundamental processing. | Multiple KOSPI/KOSDAQ variants and versions. | `not inspected` individually |
+| `실험용/변동성돌파/` | Volatility-breakout research area containing ETF/BTC datasets, backtest outputs, notebooks, GUI/broker experiments, and backup material. | Mixed code, notebooks, spreadsheets, generated outputs, external-data assumptions. | `inspected` at directory level |
+| `실험용/달러+퀀트 백테스트_코드만.ipynb` and related files | USD/quant backtest experiment family. | Exact model and execution assumptions not yet traced. | `not inspected` |
+| `실험용/양방향백테스트_코드만.ipynb` | Two-direction backtest experiment. | Exact semantics not yet traced. | `not inspected` |
+| `실험용/인버스 백테스트.ipynb` | Inverse-product backtest experiment. | Exact semantics not yet traced. | `not inspected` |
+| `실험용/마켓타이머*.ipynb` | Market-timing experiments. | Exact semantics not yet traced. | `not inspected` |
+| `코인전략/` | Crypto strategy notes, TradingView-related artifacts, Pine Script text, notebooks, CSV/XLSX outputs, and `.cell` files. | Some duplicate/copy artifacts are present. `.cell` semantics are not yet verified. | `inspected` at directory level |
+| `정보 정리/` | Historical research/reference archive including figures, spreadsheets, and notes. | Contains many result images and spreadsheet artifacts. | `inspected` at directory level |
+| `안쓰는파일/` | Small group of `Untitled*.ipynb` notebooks. | Directory name suggests deprecation, but no deletion/drop decision is justified yet. | `inspected` at directory level |
+| root-level CSV/XLSX/TXT files | Historical datasets, recommendations, calculations, and research outputs. | Mixed input/output provenance. | `not inspected` individually |
+
+## 5. Local-Only and Generated Artifacts
+
+The local legacy working directory contains material that is not present in the sanitized GitHub snapshot.
+
+### 5.1 `코스피 코스닥 정보/`
+
+This local-only directory is approximately 428.76 MB and contains a large date-indexed archive, including:
+
+- many `kospi*.xlsx` snapshots;
+- many `kosdaq*.xlsx` snapshots;
+- many `YYYYMMDD추천종목.txt` / `.xlsx` records;
+- copy/duplicate-named spreadsheet variants;
+- smaller derived files such as `quantile_result.csv`.
+
+The exact generator and schema for this archive have not yet been traced. For Gate A it is classified as a **local-only historical data/output archive**, not as source code.
+
+### 5.2 Large local file
+
+One file above 50 MB was identified:
+
+- `실험용/변동성돌파/변동성돌파 백업/변동성 돌파.ipynb` — approximately 286.42 MB
+
+Its large size strongly indicates embedded notebook output or other bulky notebook state, but that cause has not yet been verified. It is therefore recorded as a **large local notebook artifact** rather than assumed to be source data or generated output.
+
+### 5.3 Generated/tooling artifacts
+
+The local legacy root also contains:
+
+- `.ipynb_checkpoints/` — generated Jupyter checkpoint content;
+- `chromedriver.exe` — local Selenium browser-driver binary;
+- `folder_tree.txt` — local inventory/helper output created during renewal preparation.
+
+These are environment/tooling artifacts, not renewal source modules.
+
+## 6. Environment and Dependency Assumptions
+
+Verified legacy environment characteristics:
+
+- reusable code contains machine-specific absolute filesystem paths;
+- some data acquisition depends on Selenium and a locally installed ChromeDriver;
+- several workflows read and write Excel files;
+- some workflows depend on external websites and browser automation;
+- the inspected GitHub snapshot does not establish a reproducible dependency manifest such as `requirements.txt` or `setup.py`;
+- exact historical Python and package versions remain unknown.
+
+Observed libraries from inspected source include:
+
+- `pandas`
+- `numpy`
+- `matplotlib`
+- `selenium`
+- `beautifulsoup4`
+- `requests`
+- an HTML parser such as `lxml`
+- Excel support such as `openpyxl`
+
+This is an observed dependency list, not yet a complete or versioned environment specification.
+
+## 7. Structural Risks and Migration-Relevant Observations
+
+The following are verified structural observations, not yet migration classifications:
+
+1. Data acquisition, parsing, factor calculation, strategy logic, portfolio accounting, metrics, plotting, and persistence are often combined in notebooks or scripts.
+2. Machine-specific paths are embedded in inspected legacy code.
+3. Input data and generated results are frequently stored in the same research directories.
+4. Notebook families contain many versioned copies rather than a single canonical implementation.
+5. Local historical data/output archives are much larger than the sanitized GitHub snapshot.
+6. Several directories contain files named as copies, backups, temporary files, or unused files; redundancy is likely but must be verified before any `DROP` decision.
+7. Ordinary legacy behavior is not currently protected by automated regression tests.
+
+## 8. Hypotheses Requiring Verification
+
+The following items are hypotheses only:
+
+- `안쓰는파일/` may contain obsolete experiments.
+- many `- 복사본` files may be redundant duplicates.
+- the 286.42 MB notebook may be large primarily because of embedded outputs.
+- `코스피 코스닥 정보/` may be mostly reproducible generated data/output rather than irreplaceable source input.
+- multiple notebook version families may represent successive implementations of the same workflow.
+
+None of these hypotheses authorizes deletion or migration classification.
+
+## 9. Gate A Open Items
+
+Gate A has sufficient evidence for a high-level inventory, but the following remain intentionally unresolved for later targeted inspection:
+
+- exact entry point(s) for the domestic-equity workflow;
+- per-version semantics of the `stock program_ver*` notebook families;
+- provenance, schema, timestamp semantics, and generation method for `코스피 코스닥 정보/`;
+- exact semantics of `.cell` files under `코인전략/`;
+- exact historical dependency versions;
+- which legacy results are suitable as reproducible Gate C baselines.
+
+These unresolved items should be investigated only when they become relevant to a Gate B migration target.
+
+## 10. Gate A Conclusion
+
+Gate A establishes that the legacy project is a heterogeneous research workspace with a sanitized GitHub reference plus substantial local-only historical data/output artifacts.
+
+The inventory is now sufficient to begin Gate B on a **selected migration target** without first exhaustively reverse-engineering every historical file. No migration, deletion, or compatibility decision is implied by this document.
