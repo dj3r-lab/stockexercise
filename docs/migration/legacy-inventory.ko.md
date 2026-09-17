@@ -1,0 +1,172 @@
+# 레거시 인벤토리
+
+[English version](legacy-inventory.md)
+
+## 1. 범위
+
+이 문서는 `stockexercise` renewal 프로젝트의 근거로 사용하기 위해 실제로 확인한 legacy 상태를 기록한다.
+
+- Legacy GitHub 저장소: `dj3r-lab/stockexercise-legacy`
+- 기준 revision: `7574aea6b09207b9704261338c3da10071d9cc95`
+- 저장소 상태: archived, private
+- Snapshot 목적: 정리된 역사적 참조본
+- 추가 근거: 2026-09-17에 확인한 로컬 legacy 작업 디렉터리
+- 중요한 한계: GitHub snapshot에는 로컬 legacy artifact 전체가 포함되어 있지 않다.
+
+이 inventory는 무엇이 존재하거나 존재했는지에 대한 근거이다. **migration 결정 문서가 아니다.** 여기서는 어떤 component도 keep, rewrite, redesign, drop으로 분류하지 않는다.
+
+## 2. 상태 용어
+
+- `not inspected` — 경로나 artifact의 존재만 확인했고 내용은 아직 검토하지 않음
+- `inspected` — 현재 역할을 기술할 수 있을 정도로 내용 또는 구조를 검토함
+- `baseline captured` — 재현 가능한 legacy 동작/reference output을 확보함
+- `deferred` — 검토를 의도적으로 뒤로 미룸
+- `dropped` — 이후 migration decision에서만 사용하며 이 inventory에서는 사용하지 않음
+
+## 3. 저장소 개요
+
+Legacy 프로젝트는 하나의 패키징된 application이라기보다 여러 연구 작업이 함께 축적된 research workspace이다. 다음 영역이 함께 존재한다.
+
+- 국내주식 데이터 수집 및 재무정보 scraping 실험;
+- KOSPI/KOSDAQ 연구 notebook과 날짜별 market snapshot;
+- factor/value 연구와 market-timing 실험;
+- 변동성 돌파 연구와 backtest;
+- 암호화폐 전략 메모, TradingView 관련 artifact, backtest 파일;
+- `KFAC/` 아래의 BTC backtest 코드;
+- 과거 figure, spreadsheet, note 및 기타 research artifact;
+- 미사용 또는 임시 파일로 명명된 notebook과 파일.
+
+GitHub snapshot은 이 작업공간의 sanitized subset이다. 로컬 조사 결과 용량 기준 주요 directory는 다음과 같다.
+
+| Local legacy 영역 | 크기 (MB) | Inventory 해석 |
+|---|---:|---|
+| `실험용/` | 492.54 | research code, notebook, dataset, strategy experiment가 혼재 |
+| `코스피 코스닥 정보/` | 428.76 | 날짜별 KOSPI/KOSDAQ spreadsheet와 추천종목 기록 중심의 local-only archive |
+| `코인전략/` | 22.67 | crypto/TradingView 전략 연구 artifact |
+| `정보 정리/` | 9.19 | 과거 figure, spreadsheet, research/reference material |
+| `.ipynb_checkpoints/` | 4.77 | Jupyter가 생성한 checkpoint artifact |
+| `KFAC/` | 0.29 | BTC backtest 코드, 입력 데이터, 결과 |
+| `안쓰는파일/` | 0.15 | directory 이름상 미사용으로 표시된 legacy notebook; 실제 obsolete 여부는 아직 미검증 |
+
+## 4. Component Inventory
+
+| Legacy 경로 / family | 확인된 역할 | 관찰된 dependency / 가정 | 상태 |
+|---|---|---|---|
+| `KFAC/백테스트.py` | Excel의 BTC OHLC 데이터를 읽고, 5일 SMA를 계산하고, 매수/매도 판단을 생성하며, 거래 수수료를 적용하고, cash/BTC/equity를 추적하고, CAGR/MDD를 계산하고, 결과를 plotting한 뒤 Excel로 저장함. | `numpy`, `pandas`, `matplotlib`, pandas를 통한 Excel I/O(`openpyxl`), hard-coded local working directory. | `inspected` |
+| `KFAC/*.xlsx` | `KFAC/백테스트.py`와 연결된 BTC 입력 데이터 및 backtest output artifact. | 정확한 provenance와 schema는 아직 미문서화. | file structure 수준 `inspected` |
+| `실험용/DownloadingKOSPIList.py` | Selenium으로 KRX 상장법인 table을 다운로드하고, 다운로드한 table을 Excel로 변환한 뒤 후속 처리용 KOSPI identifier를 준비함. | `pandas`, `selenium`, `BeautifulSoup`, `requests`, local ChromeDriver, hard-coded machine-specific filesystem path. | `inspected` |
+| `실험용/Values.py` | 기업 재무제표 데이터를 scraping하고, 성장률 및 valuation/factor 관련 값을 계산하며, 기업별 field를 누적함. | `pandas`, `selenium`, `BeautifulSoup`, `requests`, HTML parser dependency, browser automation, global/intermediate state. | `inspected` |
+| `stock program_ver*.ipynb` | 여러 버전으로 존재하는 초기 KOSPI/KOSDAQ research/data-processing notebook family. | Notebook output이 크며 버전별 정확한 역할은 서로 다를 수 있음. | 개별 파일 `not inspected` |
+| `실험용/stock program_ver_naver*.ipynb` | 국내주식 data/fundamental processing과 관련된 후속 notebook family. | 여러 KOSPI/KOSDAQ variant와 version이 존재. | 개별 파일 `not inspected` |
+| `실험용/변동성돌파/` | ETF/BTC dataset, backtest output, notebook, GUI/broker experiment, backup material을 포함한 변동성 돌파 연구 영역. | code, notebook, spreadsheet, generated output, external-data assumption이 혼재. | directory 수준 `inspected` |
+| `실험용/달러+퀀트 백테스트_코드만.ipynb` 및 관련 파일 | USD/quant backtest experiment family. | 정확한 model 및 execution assumption은 아직 추적하지 않음. | `not inspected` |
+| `실험용/양방향백테스트_코드만.ipynb` | 양방향 backtest experiment. | 정확한 semantics는 아직 추적하지 않음. | `not inspected` |
+| `실험용/인버스 백테스트.ipynb` | inverse-product backtest experiment. | 정확한 semantics는 아직 추적하지 않음. | `not inspected` |
+| `실험용/마켓타이머*.ipynb` | market-timing experiment. | 정확한 semantics는 아직 추적하지 않음. | `not inspected` |
+| `코인전략/` | 암호화폐 전략 note, TradingView 관련 artifact, Pine Script text, notebook, CSV/XLSX output, `.cell` 파일. | copy/duplicate로 보이는 artifact 일부 존재. `.cell` semantics는 아직 미검증. | directory 수준 `inspected` |
+| `정보 정리/` | figure, spreadsheet, note를 포함한 과거 research/reference archive. | 다수의 result image 및 spreadsheet artifact 포함. | directory 수준 `inspected` |
+| `안쓰는파일/` | 소수의 `Untitled*.ipynb` notebook. | directory 이름상 deprecation 가능성이 있으나 삭제/drop 판단 근거는 아직 없음. | directory 수준 `inspected` |
+| root-level CSV/XLSX/TXT 파일 | 과거 dataset, 추천종목, 계산 및 research output. | input/output provenance가 혼재. | 개별 파일 `not inspected` |
+
+## 5. Local-Only 및 Generated Artifact
+
+로컬 legacy 작업 디렉터리에는 sanitized GitHub snapshot에 존재하지 않는 자료가 있다.
+
+### 5.1 `코스피 코스닥 정보/`
+
+이 local-only directory는 약 428.76 MB이며, 날짜 기반 archive가 대량으로 존재한다. 확인된 예시는 다음과 같다.
+
+- 다수의 `kospi*.xlsx` snapshot;
+- 다수의 `kosdaq*.xlsx` snapshot;
+- 다수의 `YYYYMMDD추천종목.txt` / `.xlsx` 기록;
+- copy/duplicate 이름을 가진 spreadsheet variant;
+- `quantile_result.csv`와 같은 소규모 derived file.
+
+이 archive의 정확한 generator와 schema는 아직 추적하지 않았다. Gate A에서는 source code가 아니라 **local-only historical data/output archive**로 분류한다.
+
+### 5.2 대용량 로컬 파일
+
+50 MB 이상 파일은 현재 한 개 확인되었다.
+
+- `실험용/변동성돌파/변동성돌파 백업/변동성 돌파.ipynb` — 약 286.42 MB
+
+큰 용량은 embedded notebook output 또는 기타 notebook state 때문일 가능성이 높지만 아직 검증하지 않았다. 따라서 source data 또는 generated output이라고 단정하지 않고 **large local notebook artifact**로 기록한다.
+
+### 5.3 Generated/tooling artifact
+
+로컬 legacy root에는 다음 항목도 존재한다.
+
+- `.ipynb_checkpoints/` — Jupyter가 생성한 checkpoint content;
+- `chromedriver.exe` — 로컬 Selenium browser-driver binary;
+- `folder_tree.txt` — renewal 준비 과정에서 생성된 local inventory/helper output.
+
+이들은 renewal source module이 아니라 environment/tooling artifact이다.
+
+## 6. 환경 및 Dependency 가정
+
+확인된 legacy 환경 특성:
+
+- reusable code에 machine-specific absolute filesystem path가 포함되어 있음;
+- 일부 데이터 수집은 Selenium과 로컬 ChromeDriver에 의존함;
+- 여러 workflow가 Excel 파일을 읽고 씀;
+- 일부 workflow가 외부 website와 browser automation에 의존함;
+- 확인한 GitHub snapshot에는 `requirements.txt`, `setup.py`와 같은 reproducible dependency manifest가 확립되어 있지 않음;
+- 정확한 과거 Python 및 package version은 현재 미확인.
+
+검토한 source에서 관찰된 library:
+
+- `pandas`
+- `numpy`
+- `matplotlib`
+- `selenium`
+- `beautifulsoup4`
+- `requests`
+- `lxml`과 같은 HTML parser
+- `openpyxl`과 같은 Excel support
+
+이는 관찰된 dependency 목록이며, 아직 완전하거나 version이 고정된 environment specification은 아니다.
+
+## 7. 구조적 위험 및 Migration 관련 관찰
+
+다음은 확인된 구조적 관찰이며 migration classification은 아니다.
+
+1. 데이터 수집, parsing, factor 계산, strategy logic, portfolio accounting, metric, plotting, persistence가 notebook 또는 script 하나에 함께 존재하는 경우가 있다.
+2. 확인한 legacy code에는 machine-specific path가 포함되어 있다.
+3. input data와 generated result가 같은 research directory에 함께 저장되는 경우가 많다.
+4. Notebook family가 하나의 canonical implementation 대신 여러 version copy 형태로 존재한다.
+5. 로컬 historical data/output archive는 sanitized GitHub snapshot보다 훨씬 크다.
+6. 여러 directory에 copy, backup, temporary, unused로 이름 붙은 파일이 존재한다. redundancy 가능성은 높지만 `DROP` 판단 전에 검증해야 한다.
+7. 일반적인 legacy 동작을 보호하는 자동화된 regression test는 현재 확인되지 않았다.
+
+## 8. 검증이 필요한 가설
+
+다음 내용은 가설일 뿐이다.
+
+- `안쓰는파일/`은 obsolete experiment를 포함할 수 있다.
+- 다수의 `- 복사본` 파일은 redundant duplicate일 수 있다.
+- 286.42 MB notebook의 용량 대부분은 embedded output 때문일 수 있다.
+- `코스피 코스닥 정보/`의 대부분은 대체 불가능한 source input이 아니라 재생성 가능한 generated data/output일 수 있다.
+- 여러 notebook version family가 동일 workflow의 successive implementation일 수 있다.
+
+어느 가설도 삭제나 migration classification을 정당화하지 않는다.
+
+## 9. Gate A 미해결 항목
+
+Gate A 수준의 high-level inventory를 만들기에는 충분한 근거가 확보되었지만, 다음 사항은 이후의 targeted inspection을 위해 의도적으로 미해결 상태로 둔다.
+
+- 국내주식 workflow의 정확한 entry point;
+- `stock program_ver*` notebook family의 버전별 semantics;
+- `코스피 코스닥 정보/`의 provenance, schema, timestamp semantics, generation method;
+- `코인전략/` 아래 `.cell` 파일의 정확한 semantics;
+- 과거 dependency의 정확한 version;
+- 어떤 legacy result가 재현 가능한 Gate C baseline에 적합한지.
+
+이 항목들은 Gate B migration target과 관련될 때만 우선적으로 조사한다.
+
+## 10. Gate A 결론
+
+Gate A 조사 결과, legacy 프로젝트는 sanitized GitHub reference와 상당량의 local-only historical data/output artifact가 함께 존재하는 heterogeneous research workspace이다.
+
+모든 역사적 파일을 먼저 완전히 reverse-engineering하지 않더라도, **선택한 migration target**에 대해 Gate B를 시작할 수 있을 정도로 inventory가 확보되었다.
+
+이 문서는 migration, deletion, compatibility 결정을 의미하지 않는다.
