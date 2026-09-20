@@ -16,7 +16,7 @@ Current status:
 - **Third target:** inverse ETF cell 1 is complete through Gate G with a validated 301-row compatibility regression.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0 is complete through Gate G with a validated 4,717-row source-derived regression.
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 is complete through Gate G; complete current-main validation passed `50 passed in 1.07s` and Ruff `All checks passed!`.
-- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2`, has completed Gate B; Gate C baseline capture is next.
+- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2`, has completed Gates B/C; Gate D migration classification is next.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -1521,3 +1521,49 @@ path using notebook cell 2.**
 Gate C should freeze normalized OHLC input and row-level source state, with the
 archived 4,181-row output as an additional historical reference. No migration
 classification or shared volatility-breakout abstraction decision is made yet.
+
+
+### 22.8 Gate C frozen baseline
+
+Gate C freezes the sixth-target evidence under:
+
+```text
+tests/fixtures/etf_volatility_breakout/
+├── input.csv
+├── expected_states.csv
+└── metadata.json
+```
+
+`input.csv` contains the exact consumed normalized fields
+`Date/Open/High/Low/Close` for all 4,181 rows.
+
+`expected_states.csv` freezes, per row:
+
+- event;
+- rounded trigger goal;
+- entry price basis;
+- exit price basis;
+- trade quantity;
+- cash;
+- holdings;
+- Asset;
+- running peak;
+- worst MDD to that row.
+
+Stable fixture identities:
+
+```text
+input.csv
+Git blob: d4a6a56c19a94a22a38f7832feccb3b0c3864ef2
+SHA-256: 414f70752fa8e3d52ff440998ee12ccb0f61c7552961cfdd92fcdcbdf92da16c
+
+expected_states.csv
+Git blob: 9fd5d36b56eb4771174a990077bd5e8149bb44f6
+SHA-256: 1d6e500c7e792fafe5c44c8d7e9ef2cbd776cd00daaeb915caf7abf88ccef664
+```
+
+The committed fixtures were reread from current `main`; checksums, 4,181-row
+counts, event counts, and final state all matched the captured metadata.
+
+This baseline is evidence capture only. Gate D has not yet decided which
+semantics to preserve, redesign, share, or defer.
