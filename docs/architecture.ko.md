@@ -59,9 +59,11 @@ KFACResult
 - Regression fixture는 `tests/fixtures/kfac/`에 있으며 runtime package data가
   아니다.
 
-현재 slice만으로 shared generic strategy, execution, portfolio, metrics
-framework를 만들 근거는 아직 없다. 두 번째 concrete use case가 reusable
-boundary를 입증할 때까지 이러한 abstraction은 defer한다.
+첫 KFAC slice 시점에는 하나의 use case만으로 shared strategy, execution,
+portfolio, metric abstraction을 만들 근거가 없었다. 이후 두 번째 migrated
+strategy에서 CAGR와 drawdown metric boundary만 공통화할 evidence가 확보되어
+아래와 같이 추출했다. Shared strategy, execution, portfolio abstraction은 계속
+deferred 상태다.
 
 ## Compatibility boundary
 
