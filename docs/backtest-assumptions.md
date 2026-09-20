@@ -1,0 +1,200 @@
+# Backtest Assumptions
+
+[한국어 버전](backtest-assumptions.ko.md)
+
+## 1. Scope and status
+
+This document records financially material assumptions for the first KFAC renewal slice.
+
+Status:
+
+- migration target: `stockexercise-legacy/KFAC/백테스트.py`
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
+- Gate C reference: verified in `docs/validation.md`
+- Gate D decision: first slice is a **legacy-compatible reimplementation**
+- implementation status: not yet implemented
+
+These assumptions define compatibility for the first KFAC slice. They are not automatically the project's future canonical live-trading model.
+
+## 2. Data and calendar assumptions
+
+The verified baseline input contains one row per calendar day from `20170925` through `20230612`.
+
+For the compatibility slice:
+
+- row order is chronological and must be explicit;
+- duplicate dates are invalid input rather than silently resolved by first match;
+- the verified fixture contains no missing calendar days;
+- no timezone is encoded by the legacy worksheet;
+- no exchange trading calendar is applied;
+- no upstream adjustment or provider policy is known.
+
+The unknown provider/timezone semantics remain limitations and must not be inferred.
+
+## 3. Price and signal convention
+
+The strategy feature is:
+
+`SMA_t = mean(close_{t-4}, ..., close_t)`
+
+with a five-row window.
+
+Signal convention:
+
+- BUY when `close_t >= SMA_t` and the portfolio is flat;
+- SELL when `close_t < SMA_t` and BTC position is positive;
+- only long/flat states are allowed;
+- the entire BTC position is sold on a SELL event.
+
+Warm-up convention:
+
+- the first four rows are not signal-valid;
+- no trade is permitted before the first complete five-row SMA.
+
+The renewal implementation should represent warm-up validity explicitly rather than relying on a numeric zero sentinel, while preserving the same outcome.
+
+## 4. Execution timing and price
+
+For the legacy-compatible slice, the same row's `close` is used for:
+
+- signal evaluation;
+- BUY execution;
+- SELL execution;
+- mark-to-market valuation.
+
+This convention is preserved solely for regression compatibility.
+
+It may be optimistic or look-ahead-sensitive depending on the intended real-world order timing. The project has **not** yet approved same-close execution as the future canonical execution policy. A more realistic execution rule is deferred to a separate migration decision.
+
+## 5. Transaction costs and market frictions
+
+Compatibility fee:
+
+`F = 0.0005`
+
+Application:
+
+- BUY cash decrement: `trade_notional * (1 + F)`;
+- SELL cash increment: `BTC_units * close * (1 - F)`.
+
+The compatibility slice assumes zero additional:
+
+- bid/ask spread;
+- slippage;
+- market impact;
+- financing cost;
+- borrow cost.
+
+No shorting or leverage is permitted.
+
+These omissions are historical simplifications, not claims about live execution quality.
+
+## 6. Capital and position sizing
+
+Baseline configuration:
+
+- initial cash: `250000`;
+- fixed BUY notional: `100000`.
+
+The BUY notional does not scale with current portfolio equity.
+
+For the compatibility slice these values must be explicit configuration rather than hidden constants, but the baseline values and behavior remain unchanged.
+
+## 7. Portfolio accounting
+
+State consists of cash and BTC units.
+
+BUY:
+
+`cash <- cash - 100000 * (1 + F)`
+
+`BTC <- 100000 / close`
+
+SELL:
+
+`cash <- cash + BTC * close * (1 - F)`
+
+`BTC <- 0`
+
+Row equity:
+
+`equity = round(cash + BTC * close, 2)`
+
+Open BTC, when present, is marked to the same row's close.
+
+The legacy algorithm does not force liquidation on the final row and does not deduct a hypothetical final exit fee from an open ending position. The verified Gate C baseline happens to end flat.
+
+## 8. Numerical precision and rounding
+
+The compatibility slice preserves legacy numerical behavior needed for the verified baseline:
+
+- cash and BTC state remain floating-point values;
+- displayed/stored row equity is rounded to two decimal places;
+- the rounded equity value is the value used by the running drawdown calculation.
+
+A future project-wide precision/accounting policy may replace this rule only through an explicit migration decision and validation baseline.
+
+## 9. Drawdown convention
+
+A running peak is tracked over the rounded equity series.
+
+Per-row drawdown:
+
+`100 * (equity - running_peak) / running_peak`
+
+MDD is the most negative observed drawdown percentage, rounded to two decimals when a new worst value is recorded.
+
+Verified baseline MDD:
+
+`-14.48%`
+
+## 10. CAGR convention
+
+Elapsed time:
+
+`period_years = (last_date - first_date).days / 365`
+
+CAGR:
+
+`(final_equity / initial_cash) ** (1 / period_years) - 1`
+
+Verified baseline:
+
+`0.2258095453047788`
+
+No benchmark or risk-free rate enters the legacy CAGR calculation.
+
+## 11. Output compatibility
+
+Core compatibility is defined by financial values, not by legacy presentation side effects.
+
+The first renewal slice must reproduce:
+
+- representative SMA values;
+- BUY/SELL event dates and prices;
+- cash/BTC state at representative transitions;
+- the full 2,087-row equity path;
+- final equity `800356.55`;
+- CAGR `0.2258095453047788`;
+- MDD `-14.48%`.
+
+The reusable core is not required to reproduce:
+
+- a machine-specific working directory;
+- mandatory console formatting;
+- mandatory interactive plotting;
+- mandatory Excel persistence;
+- implicit pandas index output.
+
+## 12. Known limitations and deferred policy
+
+The following remain unresolved:
+
+- original data provider;
+- source timezone convention;
+- historical dependency versions;
+- whether same-close execution was deliberate;
+- future canonical execution timing;
+- future project-wide monetary precision/rounding policy.
+
+Those unknowns do not block legacy compatibility because the inspected semantics and reference output are reproducible. They do limit claims about realism and live-trading applicability.
