@@ -1123,3 +1123,30 @@ python -m ruff check .
 
 Gate F must remain pending until both commands pass together on the repository
 including the new 3,897-row regression.
+
+
+## 21. USD/quant 50:50 Gate F complete-repository validation
+
+User-reported local validation was executed on complete current `main` after the
+Gate E implementation and produced:
+
+```text
+..................................................                                                               [100%]
+50 passed in 1.07s
+All checks passed!
+```
+
+Interpretation:
+
+- complete pytest suite: **PASS**;
+- total tests: **50**;
+- Ruff: **PASS**;
+- the committed fifth-slice 3,897-row regression is included in the passing
+  repository suite;
+- no tolerance relaxation or production-semantic change was required.
+
+**Gate F is validated.**
+
+Because Gate E implementation, Gate C baseline, Gate D migration decisions, and
+canonical documentation are all synchronized, the fifth slice is also complete
+through **Gate G**.
