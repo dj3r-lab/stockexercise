@@ -87,13 +87,32 @@ Legacy file을 기계적으로 옮기지 않는다. 각 migrated component에 �
 7. deliberate behavior change를 문서화한다.
 
 
-## 두 번째 migration target 이후 planned shared boundary
+## 구현된 두 번째 slice — volatility breakout 및 shared metrics
 
-BTC volatility breakout은 두 번째 concrete migration target이다. Gate B/C/D evidence를 통해 KFAC 하나만으로는 정당화할 수 없었던 shared abstraction 하나가 이제 근거를 갖게 되었다.
+두 번째 concrete migration target은 evidence가 뒷받침하는 최소 shared boundary와 함께 구현되었다.
 
-- calendar-day CAGR 계산을 shared metrics function으로 추출;
-- running-peak drawdown 계산을 shared metrics function으로 추출.
+```text
+normalized OHLC CSV
+    ↓
+stockexercise.volatility_breakout_csv.load_volatility_breakout_csv
+    ↓
+list[VolatilityBreakoutBar]
+    ↓
+stockexercise.volatility_breakout.run_volatility_breakout
+    ↓
+VolatilityBreakoutResult
+```
 
-Shared metric layer는 각 strategy가 이미 생성한 equity value를 입력받아야 하며 하나의 portfolio precision policy를 모든 strategy에 강제하면 안 된다. KFAC는 drawdown tracking 전에 row equity를 소수 둘째 자리로 round하지만 volatility breakout은 자체 unrounded equity path를 유지한다. 이 strategy-specific equity production은 shared metric boundary 밖에 둔다.
+Shared metrics:
 
-Execution과 portfolio accounting은 두 번째 slice에서도 strategy-specific으로 유지한다. KFAC와 volatility breakout은 holding period, sizing, execution price, quantity precision, integer truncation, ending-position semantics가 materially 다르므로 generic execution/accounting engine은 계속 deferred 상태다.
+```text
+strategy-produced equity series
+    ├─ stockexercise.metrics.calendar_cagr
+    └─ stockexercise.metrics.running_peak_mdd
+```
+
+`stockexercise.kfac`도 이제 동일 shared metric function을 사용하지만 KFAC는 metric에 전달하기 전에 자체 2-decimal row equity를 만든다. Volatility breakout은 자체 unrounded equity path를 유지하므로 shared metric layer는 하나의 portfolio precision policy를 강제하지 않는다.
+
+Volatility-breakout execution/accounting은 `stockexercise.volatility_breakout`에 strategy-specific으로 유지한다. Gate D에서 승인한 target-price, quantity-step, next-open liquidation, same-day re-entry, fee, Decimal(float) truncation, final-open-position semantics를 보존한다.
+
+Generic execution/accounting engine은 계속 deferred 상태다. 두 번째 slice의 regression fixture는 `tests/fixtures/volatility_breakout/`에 존재한다.
