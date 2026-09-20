@@ -1,41 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 18:55 KST  
+Last updated: 2026-09-20 19:05 KST  
 Active gate: Gate F — Validation and regression  
 Active target: bidirectional leverage/inverse breakout compatibility slice  
-Overall status: in progress — first three slices complete through Gate G; fourth target Gate B/C/D/E complete
+Overall status: in progress — first three slices complete through Gate G; fourth target Gate B/C/D/E complete, Gate F remediation in progress
 
 Last completed:
-- VERIFIED: bidirectional Gate B/C/D complete.
-- IMPLEMENTED: `src/stockexercise/bidirectional_breakout.py`.
-- IMPLEMENTED: `src/stockexercise/bidirectional_breakout_csv.py`.
-- IMPLEMENTED: focused core tests, CSV adapter tests, and full 4,717-row regression test.
-- IMPLEMENTED: explicit local Decimal precision 28 / ROUND_HALF_EVEN compatibility semantics.
-- IMPLEMENTED: negative inverse range, current-day-low liquidation, same-day re-entry, LONG-first tie priority, negative cash, legacy CAGR, final open-position semantics.
-- VERIFIED: post-commit static inspection found maximum new-file line length 92 and no >100-character lines.
-- VERIFIED: no generic execution/accounting, multi-series alignment, or monetary-precision abstraction introduced.
-- NOT YET VERIFIED: complete current-main pytest suite after Gate E commit.
-- NOT YET VERIFIED: current-main Ruff result after Gate E commit.
+- VERIFIED: bidirectional Gate B/C/D complete and Gate E implemented.
+- USER-VALIDATED: first full pytest run produced `1 failed, 36 passed in 0.53s`.
+- DIAGNOSED: the only failure was a focused unit-test fixture assumption, not the production core or 4,717-row regression.
+- VERIFIED: 2018-05-30 is the first Decimal quantity divergence but residual cash there is `+21`, not negative.
+- VERIFIED: the first frozen negative-cash event is 2018-06-29 with budget `425291690683977096552347861009`, entry price `2006`, shares `212009815894305631382027847`, cash `-91`.
+- IMPLEMENTED: `test_precision_rounding_can_produce_negative_cash` corrected to use the real first negative-cash event.
+- VERIFIED: production code and Gate C fixtures were not modified.
+- NOT YET VERIFIED: rerun of complete current-main pytest after the focused-test correction.
+- NOT YET VERIFIED: current-main Ruff result.
 
 Current work:
-- PLANNED: execute full current-main pytest and Ruff quality gate.
+- PLANNED: rerun full pytest and then Ruff on the corrected current main.
 
 Blockers:
-- No code/design blocker.
-- Full Gate F requires execution in the user's pulled local repository.
+- None.
 
 Open questions:
-- Whether all expected tests pass together.
-- Whether shared `running_peak_mdd` reproduces `-38.78%` in committed full regression.
-- Whether Ruff reports any issue not detectable from static inspection.
+- Whether corrected current main passes all 37 tests.
+- Whether Ruff reports zero errors.
 
 Next action:
-- Gate F: pull current main, run `python -m pytest -q` and `python -m ruff check .`, then record/remediate results.
+- Gate F: pull latest main, run `python -m pytest -q`; if green, run `python -m ruff check .`.
 
 Relevant evidence:
-- Gate E implementation commit: `85d068d87519b49c440772bd0610f34bc6e224c3`.
-- Gate C fixtures: `tests/fixtures/bidirectional_breakout/`.
-- Gate E validation notes: `docs/validation.md` / `.ko.md`, section 18.
+- Failed run: `1 failed, 36 passed in 0.53s`.
+- Test-fix commit: `a7ad4ac6dd807371b947fd0aa2e7226c4474924b`.
+- Validation note: `docs/validation.md` / `.ko.md`, section 18.4.
 ---
 
 # Chronological Work Log
@@ -2087,3 +2084,49 @@ engine introduced.
 
 Gate F: user-local pull and full `python -m pytest -q`,
 `python -m ruff check .`.
+
+## WL-20260920-24 — Bidirectional Gate F focused-test correction
+
+**Time:** 2026-09-20 19:05 KST  
+**Status:** implemented  
+**Gate:** Gate F — Validation and regression  
+
+### Trigger
+
+User-local full pytest:
+
+```text
+1 failed, 36 passed in 0.53s
+```
+
+Failure:
+`test_precision_rounding_can_produce_negative_cash`.
+
+### Diagnosis
+
+The failing unit test used the 2018-05-30 first Decimal quantity-divergence row and assumed its residual cash must be negative.
+
+Actual:
+- quantity divergence exists;
+- residual cash on that row is `+21`;
+- therefore the test premise was wrong.
+
+The full regression had already passed its `negative_cash_events == 431` assertion, so the production state path remained consistent with the Gate C fixture.
+
+First actual negative-cash row in the frozen fixture:
+- date: 2018-06-29;
+- budget: `425291690683977096552347861009`;
+- entry price: `2006`;
+- shares: `212009815894305631382027847`;
+- cash: `-91`.
+
+### Change
+
+Updated only:
+- `tests/test_bidirectional_breakout.py`
+
+No production code or Gate C fixture changed.
+
+### Next action
+
+Pull latest main and rerun full pytest, then Ruff.
