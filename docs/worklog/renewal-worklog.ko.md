@@ -1,44 +1,39 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 22:43 KST  
-Active gate: Gate F — Validation and regression  
-Active target: `stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2` at legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: implemented — five compatibility slices complete through Gate G; sixth target Gate E committed, complete repository pytest/Ruff validation pending
+Last updated: 2026-09-20 22:50 KST  
+Active gate: none — sixth migration slice complete through Gate G  
+Active target: none selected  
+Overall status: six compatibility slices complete through Gate G; next migration target not yet selected
 
 Last completed:
-- VERIFIED: Gate E implementation commit `1ee6e1e39dd8abfdc23372556f7bdab8b47482cc` is on `main`.
-- VERIFIED: `src/stockexercise/etf_volatility_breakout.py` implements the separate Gate-D-approved ETF compatibility core.
-- VERIFIED: `src/stockexercise/etf_volatility_breakout_csv.py` implements normalized Date/Open/High/Low/Close loading with duplicate/non-monotonic date rejection and zero-Open support.
-- VERIFIED: focused core tests, CSV adapter tests, and a full 4,181-row regression test are committed.
-- VERIFIED: local focused implementation tests passed `10 passed in 0.10s`.
-- VERIFIED: new production modules and regression test pass Python syntax compilation.
-- VERIFIED: new-file line-length scan found no lines above 100 characters.
-- VERIFIED: all five committed implementation/test blob SHAs match the locally validated source.
-- VERIFIED: Gate C fixture bytes were not changed.
-- VERIFIED: no generic volatility-breakout execution/accounting engine was introduced.
+- VERIFIED: user local complete current-main pytest suite passed `61 passed in 1.07s`.
+- VERIFIED: Ruff passed with `All checks passed!`.
+- VERIFIED: committed 4,181-row ETF full regression is included in the passing suite.
+- VERIFIED: sixth `etf_volatility_breakout` slice Gate F is validated.
+- VERIFIED: sixth slice is complete through Gate G.
+- VERIFIED: no tolerance relaxation, fixture modification, or production financial-semantic change was required.
+- VERIFIED: canonical README, architecture, data-flow, validation, migration map, inventory, and work log are reconciled to six completed slices.
+- VERIFIED: corrected `open == high` execution and broader generic volatility-breakout abstractions remain deferred.
 
 Current work:
-- BLOCKED in this sandbox: run complete current-main pytest and Ruff for Gate F.
+- PLANNED: select the next migration target from the remaining Gate A inventory before starting a new Gate B trace.
 
 Blockers:
-- Current execution sandbox does not contain a complete checkout of the private repository.
-- Ruff is not installed in the available Python environment.
+- None.
 
 Open questions:
-- Whether the complete current-main suite including the new 4,181-row regression passes together with the prior 50 tests.
-- Whether Ruff reports any style/import finding not covered by syntax and line-length checks.
-- Corrected `open == high` execution remains intentionally deferred.
+- Which remaining legacy workflow should be selected next based on determinism, financial/research value, baseline availability, and architectural evidence.
+- Whether the domestic-equity/fundamental pipeline or crypto/TradingView workflow should be the next representative slice.
+- Deferred corrected execution/accounting semantics remain separate future work.
 
 Next action:
-- On a complete current-main checkout, run `python -m pytest -q` and `python -m ruff check .`; if either fails, localize the first failure before changing production semantics or the exact row-state contract.
+- Inspect remaining Gate A candidates, select the next migration target, and start Gate B as-is tracing.
 
 Relevant evidence:
-- Implementation commit: `1ee6e1e39dd8abfdc23372556f7bdab8b47482cc`.
-- Code: `src/stockexercise/etf_volatility_breakout.py`, `src/stockexercise/etf_volatility_breakout_csv.py`.
-- Tests: `tests/test_etf_volatility_breakout.py`, `tests/test_etf_volatility_breakout_csv.py`, `tests/test_etf_volatility_breakout_regression.py`.
-- Baseline: `tests/fixtures/etf_volatility_breakout/`.
-- Validation record: `docs/validation.md` / `.ko.md`, section 23.
-- Latest previously complete repository quality gate remains `50 passed in 1.07s`, Ruff `All checks passed!`; it does not include the sixth-slice tests.
+- ETF implementation: `1ee6e1e39dd8abfdc23372556f7bdab8b47482cc`.
+- Full user-local validation: `61 passed in 1.07s`; Ruff `All checks passed!`.
+- ETF baseline: `tests/fixtures/etf_volatility_breakout/`.
+- Canonical validation: `docs/validation.md` / `.ko.md`, section 24.
 
 ---
 
@@ -3696,3 +3691,69 @@ python -m ruff check .
 - Fixture: `tests/fixtures/etf_volatility_breakout/`
 - Validation: `docs/validation.*`, section 23
 - Migration decision: `docs/migration/migration-map.*`
+
+
+## WL-20260920-38 — ETF Gate F/G validation and handoff closure
+
+**Time:** 2026-09-20 22:50 KST  
+**Status:** validated  
+**Gate:** Gate F — Validation and regression / Gate G — Documentation and handoff  
+
+### Objective
+
+Gate E implementation을 complete current-main repository에서 전체 regression과
+함께 검증하고, exact validation output을 canonical records에 반영하여 여섯
+번째 migration slice를 Gate G까지 종료한다.
+
+### User-local validation evidence
+
+```text
+.............................................................                                                    [100%]
+61 passed in 1.07s
+All checks passed!
+```
+
+### Result
+
+- VERIFIED: complete pytest suite PASS.
+- VERIFIED: total tests = 61.
+- VERIFIED: Ruff PASS.
+- VERIFIED: committed 4,181-row ETF full regression is included.
+- VERIFIED: no tolerance weakening.
+- VERIFIED: no Gate C fixture modification.
+- VERIFIED: no production financial-semantic change required for validation.
+- VERIFIED: Gate F complete.
+- VERIFIED: Gate G documentation/handoff complete.
+- VERIFIED: six migration slices are now complete through Gate G.
+
+### Compatibility
+
+No compatibility change.
+
+The validated sixth slice continues to preserve:
+
+- ETF 5-KRW target grid;
+- +3-tick entry basis;
+- whole-share sizing;
+- mixed Decimal/float/int operation order;
+- next-open liquidation;
+- same-row re-entry;
+- `open == high` two-tick penalty;
+- final open-position mark.
+
+Deferred:
+
+- corrected `open == high` execution;
+- generic OHLC/signal/execution/accounting abstraction.
+
+### Next action
+
+Active migration target을 비우고 Gate A inventory에서 다음 representative
+target을 선정한 뒤 새 Gate B trace를 시작한다.
+
+### References
+
+- Implementation: `1ee6e1e39dd8abfdc23372556f7bdab8b47482cc`
+- Validation: `61 passed in 1.07s`, Ruff `All checks passed!`
+- Fixtures: `tests/fixtures/etf_volatility_breakout/`
+- Validation docs: `docs/validation.*`, section 24
