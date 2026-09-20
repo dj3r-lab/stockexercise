@@ -598,3 +598,88 @@ Notebook stored result와 정확히 일치한다.
 문서화한 input-content provenance limitation 아래에서 notebook stored 301-row state sequence와 final `POCKET=5,501,100 / OUTPUTRATE=10.022%`를 frozen legacy baseline으로 승격한다.
 
 다음 단계는 Gate D migration classification이다.
+
+## 16. 인버스 ETF Gate E implementation check
+
+Gate E implementation:
+
+- `src/stockexercise/inverse_etf.py`: inverse-ETF-specific compatibility core;
+- `src/stockexercise/inverse_etf_csv.py`: chronology validation을 포함한 normalized CSV adapter;
+- `tests/test_inverse_etf.py`: execution price, PMA100, look-ahead signal, legacy counter, input-window unit check;
+- `tests/test_inverse_etf_csv.py`: CSV schema 및 chronology check;
+- `tests/test_inverse_etf_regression.py`: frozen Gate C state fixture에 대한 full 301-row regression.
+
+### 16.1 Implementation 중 실행한 check
+
+새 core/adapter를 isolated local workspace에서 실행했다.
+
+```text
+8 passed in 0.07s
+```
+
+검증 범위:
+
+- inverse open 5,000 경계의 BUY/SELL +/- KRW 5/10 behavior;
+- exact anomalous PMA100 arithmetic;
+- BUY condition이 current-day KOSPI close에 의존한다는 점;
+- nonstandard legacy counter transition;
+- compatibility window 최소 400 row;
+- core의 strictly increasing/unique date validation;
+- CSV adapter의 reverse-chronology normalization;
+- required-column 및 non-monotonic-date rejection.
+
+Python bytecode compile도 통과했다.
+
+```text
+python -m compileall -q src tests
+PASS
+```
+
+새 파일에 대해 repository Ruff limit인 100자를 넘는 line이 없는 것도 확인했다.
+
+현재 sandbox에는 `ruff` module이 설치되어 있지 않아 Ruff 자체는 실행하지 못했다.
+
+### 16.2 Frozen-state reproduction check
+
+Repository write 전 implementation formula를 committed Gate C fixture에 대해 독립 계산했다. 다음 항목 전체에서 **301/301 mismatch 0건**이었다.
+
+- Date;
+- Action;
+- InverseOpen;
+- InverseClose;
+- Cash;
+- Stock;
+- Pocket;
+- HoldingLength / legacy counter.
+
+Action count:
+
+- BUY 88;
+- SELL 44;
+- HOLD 169.
+
+Final state:
+
+```text
+CASH       = 1,650
+STOCK      = 1,010
+POCKET     = 5,501,100
+OUTPUTRATE = 10.022%
+```
+
+이는 implementation을 지지하는 evidence이지만 committed Python full-regression test 실행을 대체하지는 않는다.
+
+### 16.3 Gate E 결론 및 Gate F boundary
+
+**인버스 ETF compatibility slice의 Gate E는 implemented 상태다.**
+
+Shared execution/accounting engine이나 generic multi-series alignment abstraction은 도입하지 않았다.
+
+현재 commit 이후 complete repository suite를 아직 실행하지 않았으므로 Gate F는 pending이다. Gate F에서는:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+를 실행해야 한다. 새 inverse full regression과 기존 KFAC/volatility-breakout regression이 함께 통과하고 Ruff error가 0건이어야 acceptance condition을 충족한다.
