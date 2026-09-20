@@ -805,3 +805,34 @@ Baseline은 다음 observed source behavior를 옳다고 승인하지 않고 그
 **양방향 leverage/inverse breakout cell 0의 Gate C는 완료되었다.**
 
 Deterministic source-derived characterization baseline을 고정했다. Stored notebook output이 없으므로 historical notebook output을 재현했다고 주장하지 않는다. 다음 단계는 Gate D migration classification이다.
+
+## 18. 양방향 breakout Gate E implementation check
+
+Implemented:
+- `src/stockexercise/bidirectional_breakout.py`;
+- `src/stockexercise/bidirectional_breakout_csv.py`;
+- `tests/test_bidirectional_breakout.py`;
+- `tests/test_bidirectional_breakout_csv.py`;
+- `tests/test_bidirectional_breakout_regression.py`.
+
+Focused test는 negative inverse-range arithmetic, simultaneous-trigger LONG
+priority, Decimal precision-28 divergence, negative cash, entry-price semantics,
+current-day-low liquidation, active-row validation, CSV schema/date handling을
+검증한다.
+
+Full regression은 committed state 4,717개 전체를
+`expected_states.csv`와 비교한다.
+
+Post-commit static inspection에서 새 파일의 maximum line length는 92였고
+repository limit 100을 넘는 line은 없었다.
+
+Gate F는 아직 pending이다. Current main에서:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+를 실행해야 한다. 기존 26개와 새 bidirectional test 11개가 함께 통과해야 하며,
+4,717 state, LONG-priority tie 48건, negative cash 431건, final state,
+MDD `-38.78%`, legacy CAGR가 exact regression boundary다.
