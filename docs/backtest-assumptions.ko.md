@@ -632,3 +632,111 @@ Full-path 관찰 결과:
 - literal replay archived Asset mismatch 0.
 
 이는 characterization fact이며 future semantics 승인 결과가 아니다.
+
+
+## 20. 여섯 번째 target 승인 compatibility assumption
+
+Gate D는 다음을 **named ETF volatility-breakout legacy-compatibility slice에만**
+승인한다.
+
+### 20.1 Input contract
+
+Normalized input:
+
+```text
+Date,Open,High,Low,Close
+```
+
+승인 behavior:
+
+- strictly increasing unique date;
+- integer OHLC;
+- source-compatible zero-open / previous-zero-open guard를 표현 가능하게 유지;
+- Volume과 unnamed Excel index는 runtime input이 아님.
+
+### 20.2 Signal 및 price-grid semantics
+
+- first two row warm-up/INIT;
+- breakout range = previous-row `High - Low`;
+- current Open + `k * previous_range`에서 trigger goal 시작;
+- default `k=0.2`;
+- observed legacy ETF mode에서 5 KRW price step;
+- goal을 legacy 5-KRW grid 아래쪽으로 정렬;
+- entry basis는 fee/truncation 전 goal + 3 ticks(+15 KRW);
+- strict `High > Goal` trigger;
+- current-open / previous-open zero guard 보존.
+
+### 20.3 Execution/accounting semantics
+
+- initial cash 250,000 KRW;
+- fee rate 0.000042087;
+- sell tax 0;
+- whole-share quantity;
+- source Decimal/float/int operation ordering을 compatibility material로 보존;
+- held long은 다음 row에서 entry evaluation 전에 liquidation;
+- normal liquidation은 current Open less fee;
+- current Open == current High이면 compatibility liquidation에서 fee 전
+  `Open - 10 KRW` 사용;
+- liquidation 후 same-row re-entry 허용;
+- entry holdings는 end-of-row current Close로 mark;
+- final open position 강제 liquidation 없음.
+
+`Open == High` penalty를 canonical future execution으로 승인하는 것이 아니다.
+이 named compatibility slice에서만 승인한다.
+
+### 20.4 Metric 및 comparison semantics
+
+- final CAGR는 shared `calendar_cagr` 재사용(elapsed days / 365);
+- final MDD는 shared `running_peak_mdd` 재사용;
+- buy-and-hold는 first/last Close + 동일 calendar CAGR convention의 summary;
+- historical per-row CAGR/MDD scalar broadcast는 보존하지 않음.
+
+### 20.5 Architecture boundary
+
+승인된 reuse:
+
+- `stockexercise.metrics.calendar_cagr`;
+- `stockexercise.metrics.running_peak_mdd`.
+
+Gate E에서 extraction/reuse하지 않음:
+
+- BTC execution/accounting state machine;
+- generic OHLC runtime model;
+- generic volatility-breakout signal framework;
+- generic benchmark engine;
+- generic execution/accounting engine.
+
+추가 concrete case에서 materially identical responsibility가 확인될 때까지
+deferred다.
+
+### 20.6 Regression contract
+
+Gate C 4,181-row state fixture를 Gate E/F compatibility source of truth로 사용한다.
+
+Exact row field:
+
+- Date;
+- Event;
+- Goal;
+- EntryPriceBasis;
+- ExitPriceBasis;
+- TradeQty;
+- Cash;
+- Holdings;
+- Asset;
+- RunningPeak;
+- WorstMDDPercent.
+
+Summary requirement:
+
+- entry 2,559;
+- actual held-position exit 2,558;
+- same-row exit/re-entry 1,579;
+- `open == high` penalty exit 493;
+- final cash 25,599 KRW;
+- final holdings 61,095;
+- final Asset 1,808,437,599 KRW;
+- MDD -19.53%;
+- CAGR 0.6907810985258158.
+
+Row-level integer state에 대한 tolerance 완화는 승인하지 않는다.
