@@ -1392,3 +1392,28 @@ Complete current-main checkout에서 필요한 Gate F command:
 python -m pytest -q
 python -m ruff check .
 ```
+
+
+## 24. ETF volatility-breakout Gate F complete-repository validation
+
+Gate E 이후 complete current `main`에서 사용자가 실행한 local validation:
+
+```text
+.............................................................                                                    [100%]
+61 passed in 1.07s
+All checks passed!
+```
+
+해석:
+
+- complete pytest suite: **PASS**;
+- total test: **61**;
+- Ruff: **PASS**;
+- committed 4,181-row ETF full regression 포함;
+- tolerance 완화 없음;
+- Gate C fixture 또는 production financial semantics 변경 없음.
+
+**Gate F를 validated로 종료한다.**
+
+Implementation, regression evidence, canonical documentation, handoff가
+동기화되었으므로 여섯 번째 slice를 **Gate G까지 완료**한다.
