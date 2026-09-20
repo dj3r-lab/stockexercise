@@ -281,7 +281,7 @@ Cell이 참조하는 초기 source dependency:
 
 Gate B에서 400-row dependency window의 date mismatch가 0개임을 확인하고 selected cell의 exact state transition을 문서화했다. Gate C에서는 `tests/fixtures/inverse_etf/`에 deterministic fixture를 고정하고 notebook stored daily state 301개를 mismatch 0건으로 재현했으며 final `POCKET=5,501,100`, `OUTPUTRATE=10.022%`도 일치했다.
 
-현재 상태: **Gate E implemented; Gate F validation pending**.
+현재 상태: **Gate F 완료; Gate G documentation/handoff pending**.
 
 Migration classification은 아래에 기록한다.
 
@@ -383,3 +383,27 @@ Implementation은 Gate D boundary를 그대로 따른다. Dead small-index MA와
 Isolated unit test는 `8 passed in 0.07s`, compileall은 PASS였다. Gate C fixture에 대한 독립 state comparison도 301/301 mismatch 0건이었다.
 
 그러나 current main 전체 pytest/Ruff는 아직 실행되지 않았으므로 **Gate F는 pending**이다.
+
+### 11.8 Gate F validation 상태
+
+**인버스 ETF compatibility slice의 Gate F는 완료되었다.**
+
+Current main에서 사용자 local 최종 check:
+
+```text
+26 passed in 0.24s
+All checks passed!
+```
+
+새 inverse ETF full regression과 기존 KFAC/volatility-breakout regression suite가 함께 통과했고 Ruff quality gate도 clean함을 확인했다.
+
+Validated compatibility boundary:
+
+- daily state 301개;
+- BUY 88 / SELL 44 / HOLD 169;
+- final cash `1,650`;
+- final stock `1,010`;
+- final POCKET `5,501,100`;
+- final OUTPUTRATE `10.022%`.
+
+다음 단계는 Gate G documentation/handoff다. Deferred corrected-strategy semantics는 이번 validation으로 변경하지 않는다.
