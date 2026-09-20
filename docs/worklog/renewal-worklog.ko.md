@@ -1,6 +1,6 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 20:25 KST  
+Last updated: 2026-09-20 20:27 KST  
 Active gate: Gate E — Small implementation slice  
 Active target: `stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 at `7574aea6b09207b9704261338c3da10071d9cc95`  
 Overall status: in progress — four compatibility slices complete through Gate G; fifth target Gates B/C/D complete, Gate E implementation pending
@@ -17,6 +17,7 @@ Last completed:
 - VERIFIED: no KEEP WITH FIX classification was made.
 - VERIFIED: Gate E acceptance contract is defined, including full 3,897-row regression and floating-field tolerance `pytest.approx(rel=0, abs=1e-8)`.
 - VERIFIED: README, architecture, backtest assumptions, migration map, legacy inventory EN/KO pairs were reconciled to Gate D complete.
+- VERIFIED: data-flow and validation EN/KO handoff wording was also reconciled so no stale Gate-C-next status remains.
 
 Current work:
 - PLANNED: implement the narrow `usd_quant_50_50` compatibility core, CSV adapters, focused tests, and 3,897-row full regression.
@@ -981,6 +982,10 @@ Updated:
 - `docs/migration/migration-map.ko.md`
 - `docs/migration/legacy-inventory.md`
 - `docs/migration/legacy-inventory.ko.md`
+- `docs/data-flow.md`
+- `docs/data-flow.ko.md`
+- `docs/validation.md`
+- `docs/validation.ko.md`
 - `docs/worklog/renewal-worklog.ko.md`
 
 ### Compatibility
@@ -2716,6 +2721,7 @@ Acceptance requires:
   evidence.
 - Proposed shared MDD reuse was checked against existing shared metric semantics.
 - EN/KO canonical pairs were updated consistently.
+- Gate D close 후 data-flow/validation의 stale Gate-C-next wording을 재검토하여 Gate E active 상태로 정리했다.
 - No new pytest/Ruff execution was required for documentation-only Gate D.
   Latest previously executed quality gate remains `37 passed in 0.43s`,
   Ruff `All checks passed!`.
