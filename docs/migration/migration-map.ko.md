@@ -711,3 +711,88 @@ Notebook cell에 stored output이 없으므로 baseline은 source-derived다.
 Migration classification을 의미하지 않는다. Gate D에서 negative residual KRW,
 source integer truncation, rebalance timing/accounting, hard-coded source CAGR,
 future portfolio abstraction scope를 결정해야 한다.
+
+
+### Gate D classification — 다섯 번째 target
+
+다섯 번째 target은 **명시적인 legacy-compatibility slice**로 migration한다.
+Verified defect와 intentional incompatibility가 별도로 승인되지 않는 한,
+financially material source behavior를 이 slice 안에서 고치지 않는다.
+
+| Legacy behavior / component | Decision | Renewal treatment | Compatibility / evidence |
+|---|---|---|---|
+| Machine-specific absolute path, notebook 내부 pandas raw-source loading, CP949/thousands handling | **REDESIGN** | Frozen normalized fixture를 읽는 narrow UTF-8 CSV adapter 사용; core는 typed row를 입력받음 | 구조만 교체. Gate C에서 값은 이미 normalize/freeze됨 |
+| Dead `TDC = TD["남은 현금"]` assignment | **DROP** | Compatibility core에 unused field를 노출/보존하지 않음 | Gate B에서 selected cell 0이 사용하지 않음을 확인 |
+| Initial KRW 50,000,000 및 nominal 50:50 sleeve split | **KEEP SEMANTICS / REIMPLEMENT** | Explicit config default | 모든 state에 material |
+| 2007-01-02 initialization 및 2007-01-03 최초 USD 매수 | **KEEP SEMANTICS / REIMPLEMENT** | Explicit compatibility date + validation | Frozen first two state가 이 boundary에 의존 |
+| Quant date가 loop를 drive, FX exact-date lookup, FX-only date 무시, interpolation/forward-fill 없음 | **KEEP SEMANTICS / REIMPLEMENT** | 모든 quant date의 FX row 존재를 검증하고 extra FX date 허용 | Gate C는 FX 4,117 row에서 quant state 3,897개를 고정 |
+| Literal `str(date)[4:-2]`, mutable `MonthList`, `month_a + month_b == 13` mechanism | **REDESIGN** | Real date를 parse하고 `(year, month)` 변화로 감지 | Brittle string arithmetic 없이 first-quant-row-of-new-month behavior 보존 |
+| 새 달 첫 available quant row에서 rebalance, December→January 포함 | **KEEP SEMANTICS / REIMPLEMENT** | Slice-local date-aware month-transition helper | Frozen path rebalance 정확히 189회 |
+| Quant sleeve가 archived `TotalAsset`만 사용, month-start/intra-month rescaling, integer truncation | **KEEP SEMANTICS / REIMPLEMENT** | Operation order와 Python `int` truncation 보존 | 전체 3,897-row state path에 material |
+| 최초 FX 매수 `(1 + F) * open`, integer USD floor, residual KRW 보존 | **KEEP SEMANTICS / REIMPLEMENT** | Python float를 사용하는 slice-specific compatibility arithmetic | Frozen `D=26,975`와 residual 생성 |
+| USD-buy rebalance formula | **KEEP SEMANTICS / REIMPLEMENT** | Source formula와 operation order 보존 | Frozen branch 123회 |
+| `ceil` 기반 USD-sell formula, residual-KRW update, fee deduction | Compatibility에서 **KEEP SEMANTICS / REIMPLEMENT** | Negative residual KRW 포함 literal 보존 | Sell 66회, negative residual row 2,188개. Source intent만으로 verified defect라고 단정할 근거 부족 |
+| Corrected/non-negative FX cash-transfer accounting | **DEFER** | 별도 future corrected path + 별도 baseline | Frozen financial result를 의도적으로 바꿈 |
+| Binary64 float + source `int` / `ceil` operation ordering | **KEEP SEMANTICS / REIMPLEMENT** | Python `float`, `int`, `math.ceil` 사용; Decimal/exact-rational accounting 도입 안 함 | Gate C에 material fractional residual-KRW state 존재 |
+| Current close FX mark 및 이후 `DMA` integer truncation | **KEEP SEMANTICS / REIMPLEMENT** | Selected-cell operation order 보존 | Monthly/intra-month state에 material |
+| Running-peak MDD semantics | **KEEP SEMANTICS / REUSE SHARED** | Full regression이 `-6.35%`를 재현할 때 final MDD에 `stockexercise.metrics.running_peak_mdd` 재사용; row-level peak/worst state는 regression localization을 위해 slice-local | Shared function이 동일 running-peak/2-decimal rule을 구현하고 이미 multi-slice evidence가 있음 |
+| Hard-coded `15.76` CAGR | Explicit legacy reporting으로만 **KEEP SEMANTICS / REIMPLEMENT** | `legacy_cagr` / `legacy_cagr_years`로 노출; canonical calendar CAGR로 표현하지 않음 | Active span과 수치상 가깝지만 작성자 intent 미문서화 |
+| 이 portfolio의 canonical calendar-span CAGR | **DEFER** | Approved calendar convention을 쓰는 future corrected/reporting path + 별도 expected result | Frozen source report를 조용히 교체하면 안 됨 |
+| Per-row print, `"다음달로 넘어감"`, notebook presentation, result contract에 필요 없는 transient list bookkeeping | **DROP** | Structured state/result 반환, print side effect 없음 | Presentation/nonessential implementation detail |
+| Generic portfolio, execution, FX-accounting, rebalancing, monetary-precision engine | **DEFER** | Fifth core를 strategy/domain-specific으로 유지 | Deep-inspected allocation/rebalancing case가 아직 하나뿐 |
+
+이번 Gate D에서는 **KEEP WITH FIX** 결정을 사용하지 않는다. 특히 negative
+residual KRW는 의심스럽지만 intended corrected semantics까지 입증된 verified
+defect라고 보기는 근거가 부족하다.
+
+### Gate E implementation direction — 다섯 번째 target
+
+가장 작은 coherent Gate E slice:
+
+1. `src/stockexercise/usd_quant_50_50.py`에 `FXRateRow`,
+   `QuantEquityRow`, compatibility config, row state, result 같은 narrow typed
+   model 추가;
+2. `src/stockexercise/usd_quant_50_50_csv.py`에 normalized FX/quant CSV
+   loader를 각각 추가;
+3. Core를 pure하게 유지하고 pandas, notebook state, absolute path,
+   file-system assumption에서 분리;
+4. Strictly increasing unique date, positive finite numeric input, exact
+   compatibility initialization date, 모든 quant date의 matching FX row를
+   검증하되 extra FX date는 허용;
+5. Initial 50:50 state, second-row USD initialization, quant-driven alignment,
+   month-transition rebalance, 모든 buy/sell formula, integer USD holding,
+   float residual KRW, integer truncation, close mark를 보존;
+6. Source string slicing 대신 parsed `date`로 month change를 구현하되 frozen
+   rebalance 189회를 모두 재현;
+7. Explicit compatibility result에서 negative residual KRW를 허용하고
+   regression diagnostic용 count를 노출;
+8. Ordinary Python `float`으로 source binary64 operation order를 보존하고
+   Decimal/generic monetary-precision layer는 도입하지 않음;
+9. Hard-coded-period result는 explicit `legacy_cagr`로만 노출;
+10. Full regression에서 exact `-6.35%`가 확인될 때 final MDD에 shared
+    `running_peak_mdd` 사용;
+11. Initialization, December→January transition, buy/sell rebalance branch,
+    negative residual KRW, intra-month quant scaling, missing FX date,
+    duplicate/non-monotonic date, invalid numeric value focused test 추가;
+12. `tests/fixtures/usd_quant_50_50/expected_states.csv` 전체 3,897-row
+    regression 추가;
+13. Date/Event/trade quantity/integer state는 exact 비교하고
+    `ResidualKRW`, floating `DMA`, floating `Asset`은
+    `pytest.approx(rel=0, abs=1e-8)` 사용. Event count, negative-row count,
+    final integer state, running peak, MDD는 exact. Legacy CAGR는 tight relative
+    tolerance로 비교;
+14. Complete repository pytest와 Ruff 재실행.
+
+Notebook 대비 intentional difference는 structure/I/O에만 제한한다. 즉 normalized
+UTF-8 fixture, typed row/result, date-aware month detection, explicit validation,
+dead `TDC` 제거, print/notebook side effect 제거다. 이 차이는 frozen 3,897-row
+financial state path를 바꾸면 안 된다.
+
+### Gate D 결론 — 다섯 번째 target
+
+**Fixed 50:50 quant/USD monthly-rebalancing cell 0의 Gate D를 완료했다.**
+
+Gate E acceptance boundary를 명시했다. Suspicious accounting은 named
+compatibility slice 안에서만 보존하며 corrected non-negative accounting과
+canonical calendar CAGR는 별도 intentional-deviation evidence가 필요한
+deferred 상태다. Generic portfolio/rebalancing engine은 승인하지 않는다.
