@@ -105,7 +105,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-다섯 compatibility core는 서로 다른 execution, sizing, accounting, alignment,
+구현된 여섯 compatibility core는 서로 다른 execution, sizing, accounting, alignment,
 precision semantics를 의도적으로 보존한다. Shared abstraction은 반복 migration
 evidence가 실제로 정당화한 behavior에만 제한한다.
 
