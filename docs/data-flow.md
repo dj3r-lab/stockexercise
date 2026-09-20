@@ -31,7 +31,7 @@ Related legacy artifacts present in the same directory:
 - `KFAC/fig단.png`
 - `KFAC/fig복.png`
 
-The source code establishes the executable flow described below. The binary workbook contents have not yet been independently inspected, so workbook provenance and any columns not referenced by the script remain unknown.
+The source code establishes the executable flow described below. Gate C independently inspected the exact input workbook and verified its schema, ordering, missingness, and date continuity; provenance outside the stored workbook remains unknown.
 
 ### 2.2 Textual flow
 
@@ -119,7 +119,7 @@ The script directly references these columns:
 | `high` | loaded into a variable but not used later in the current script |
 | `low` | loaded into a variable but not used later in the current script |
 
-Other workbook columns, if any, are not established by the inspected source.
+Gate C inspection established two additional stored columns not used by the active backtest path: `volume` and `value`. The verified workbook schema is therefore `Date, open, high, low, close, volume, value`.
 
 ### 3.3 Timestamp, frequency, ordering, and calendar semantics
 
@@ -133,13 +133,19 @@ Observed:
 - The rolling window and iteration therefore depend on the workbook's existing row order.
 - No explicit duplicate-date handling exists; per-date lookups use the first matching row through `.iloc[0]`.
 
-Unknown / not yet verified:
+Verified from the frozen input workbook:
+
+- one row exists for every calendar day from `20170925` through `20230612`;
+- dates are strictly increasing and unique;
+- duplicate dates: 0;
+- missing calendar-day gaps: 0;
+- all seven stored columns have zero missing values.
+
+Unknown:
 
 - original market-data provider and acquisition method;
-- whether the workbook is strictly daily data;
 - timezone used when the source data was created;
-- whether all expected trading/calendar rows are present;
-- exact duplicate or stale-data characteristics of the workbook.
+- upstream stale-data/provider policy beyond what can be inferred from the stored values.
 
 ### 3.4 Adjustment and point-in-time policy
 
@@ -299,14 +305,13 @@ The inspected script calls `plt.show()` but does not call `savefig`; therefore t
 The following remain unresolved and must not be invented:
 
 - provenance and acquisition process for `KRW-BTC_20230613.xlsx`;
-- exact workbook schema beyond the columns referenced by code;
-- actual row frequency, timezone, missing-row policy, and source trading-calendar convention;
+- timezone used when the source data was created;
+- source trading-calendar/provider semantics outside the verified stored calendar-day sequence;
 - historical Python/pandas/openpyxl/matplotlib versions used to generate the stored result workbook;
 - whether same-row close signal/execution was an intentional trading convention or an implementation shortcut;
-- whether final open-position liquidation and exit fees were intentionally omitted;
-- whether the stored `...Asset_20170925-20230612.xlsx` was produced by the exact inspected legacy revision and parameters.
+- whether final open-position liquidation and exit fees were intentionally omitted.
 
-These are Gate B uncertainties, not migration decisions.
+Gate C resolved the stored workbook schema, row continuity, duplicate/missing characteristics, and full-period output reproducibility. Gate D separately records which unresolved semantics are preserved for compatibility and which future policy decisions remain deferred.
 
 ## 11. Renewal current flow
 
