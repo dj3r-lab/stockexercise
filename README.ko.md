@@ -55,12 +55,10 @@ non-negative FX accounting과 canonical calendar CAGR는 의도적으로 deferre
 
 여섯 번째 migration target은
 **`stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb` code cell 2**의
-full-period **KODEX 반도체 ETF / `k=0.2`** path다. Gate B/C/D를 완료했다.
-Gate D에서 Gate E용 별도 named ETF compatibility core를 승인했으며 이미 shared인
-CAGR/MDD metric만 재사용한다. ETF tick rounding, whole-share sizing,
-mixed Decimal/float truncation, next-open liquidation, same-row re-entry,
-`open == high` two-tick penalty는 slice-specific compatibility semantics로
-유지한다.
+full-period **KODEX 반도체 ETF / `k=0.2`** path다. Gate B/C/D를 완료했고
+Gate E를 별도 named ETF compatibility core, normalized CSV adapter, test로
+구현했다. Focused implementation test는 local에서 통과했으며 complete
+repository pytest/Ruff validation은 Gate F에서 아직 pending이다.
 
 ## 목표
 
@@ -93,12 +91,14 @@ normalized strategy input
     ├─ volatility-breakout OHLC CSV ───→ stockexercise.volatility_breakout
     ├─ inverse-ETF aligned CSV ─────────→ stockexercise.inverse_etf
     ├─ bidirectional aligned OHLC CSV ──→ stockexercise.bidirectional_breakout
-    └─ USD/quant normalized CSV pair ───→ stockexercise.usd_quant_50_50
+    ├─ USD/quant normalized CSV pair ───→ stockexercise.usd_quant_50_50
+    └─ ETF volatility-breakout OHLC CSV → stockexercise.etf_volatility_breakout
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
     ├─ volatility breakout ────────────┤
-    └─ bidirectional breakout ─────────┤
+    ├─ bidirectional breakout ─────────┤
+    └─ ETF volatility breakout ─────────┤
                                       ↓
                             stockexercise.metrics
                                 ├─ calendar_cagr
