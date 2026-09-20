@@ -1,45 +1,41 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 17:48 KST  
-Active gate: Gate F — Validation and regression  
+Last updated: 2026-09-20 17:54 KST  
+Active gate: Gate G — Documentation and handoff  
 Active target: inverse ETF compatibility slice from `stockexercise-legacy/실험용/인버스 백테스트.ipynb` code cell 1 at `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: in progress — Gate B/C/D/E complete, full repository validation pending
+Overall status: in progress — Gate B/C/D/E/F complete, Gate G handoff pending
 
 Last completed:
 - VERIFIED: KFAC compatibility slice completed through Gate G.
 - VERIFIED: BTC volatility-breakout `k=0.2` compatibility slice completed through Gate G.
-- VERIFIED: inverse ETF Gate B/C/D complete.
-- IMPLEMENTED: `src/stockexercise/inverse_etf.py` compatibility core.
-- IMPLEMENTED: `src/stockexercise/inverse_etf_csv.py` normalized chronology adapter.
-- IMPLEMENTED: inverse ETF unit, CSV-adapter, and 301-row full-regression test files.
-- VERIFIED: isolated new unit suite passed `8 passed in 0.07s`.
-- VERIFIED: Python compileall passed for the new implementation/test workspace.
-- VERIFIED: independent Gate C fixture-state comparison reproduced 301/301 rows with 0 mismatches and final `CASH=1,650`, `STOCK=1,010`, `POCKET=5,501,100`, `OUTPUTRATE=10.022%`.
-- VERIFIED: implementation preserves exact compatibility semantics decided in Gate D and introduces no shared execution/accounting abstraction.
+- VERIFIED: inverse ETF Gate B/C/D/E complete.
+- VERIFIED: current-main full repository pytest passed: `26 passed in 0.24s`.
+- VERIFIED: inverse ETF 301-row full regression passes together with existing KFAC and volatility-breakout regressions.
+- VERIFIED: Ruff reports `All checks passed!`.
+- VERIFIED: inverse ETF Gate F complete.
+- VERIFIED: validated inverse compatibility boundary remains 301 states, BUY 88 / SELL 44 / HOLD 169, final cash 1,650, stock 1,010, POCKET 5,501,100, OUTPUTRATE 10.022%.
+- VERIFIED: no intentional financial deviation and no additional shared execution/accounting abstraction introduced.
 
 Current work:
-- PLANNED: run the complete current-main repository pytest suite and Ruff quality gate.
+- PLANNED: reconcile canonical current-state documentation and handoff for the completed inverse ETF slice.
 
 Blockers:
-- Current sandbox cannot execute Ruff because the `ruff` module is not installed.
-- Private-repository fixtures are available through the connector but are not directly materialized into the current local Python workspace, so the committed full regression has not been executed here.
+- None.
 
 Open questions:
-- Whether current main passes all expected repository tests together after adding the inverse slice.
-- Whether Ruff reports any style issue in the committed files.
-- No financial-semantics decision is blocking validation.
+- Exact local tested Git SHA was not provided in command output and is therefore not independently recorded.
+- Corrected PMA100, causal timing, true holding-duration semantics, and canonical spread/slippage/tick policy remain deferred.
+- Next legacy migration target has not yet been selected.
 
 Next action:
-- Gate F: on current main run `python -m pytest -q` and `python -m ruff check .`; verify the new inverse full regression and the existing KFAC/volatility-breakout regressions all pass together.
+- Gate G: review README/architecture/data-flow/validation/migration/assumption documents for stale third-slice pending wording, reconcile completed inverse ETF state, then select the next incremental legacy migration target.
 
 Relevant evidence:
-- Inverse core commit: `2a19a1fb0d7809ddebc789c3704452570ad376b7`.
-- Inverse CSV adapter commit: `53ce749c7060504d20274e2b1e751615496e4d71`.
-- Unit-test commit: `3ab438409cb19a52d1013f8c9c43d50a4694f797`.
-- CSV-test commit: `f68dfbf77d0c65047cd13c3c4ca7c851c09f63f1`.
-- Full-regression-test commit: `b08c506876824f60680187839ee8e0816d593b22`.
-- Gate C baseline: `tests/fixtures/inverse_etf/`.
-- Gate E validation: `docs/validation.md` / `.ko.md`, section 16.
+- User-local pytest: `26 passed in 0.24s`.
+- User-local Ruff: `All checks passed!`.
+- Inverse Gate C fixture: `tests/fixtures/inverse_etf/`.
+- Inverse implementation: `src/stockexercise/inverse_etf.py`, `src/stockexercise/inverse_etf_csv.py`.
+- Gate F validation: `docs/validation.md` / `.ko.md`, section 16.
 ---
 
 # Chronological Work Log
@@ -1735,3 +1731,74 @@ Then record the complete regression/lint result and close or remediate Gate F.
 - Unit tests: `3ab438409cb19a52d1013f8c9c43d50a4694f797`
 - CSV tests: `f68dfbf77d0c65047cd13c3c4ca7c851c09f63f1`
 - Regression test: `b08c506876824f60680187839ee8e0816d593b22`
+
+## WL-20260920-18 — Inverse ETF Gate F final validation
+
+**Time:** 2026-09-20 17:54 KST  
+**Status:** validated  
+**Gate:** Gate F — Validation and regression  
+
+### Objective
+
+Gate E 이후 current main 전체 regression과 Ruff quality gate를 실행하여 inverse ETF compatibility slice를 기존 KFAC/volatility-breakout migration과 함께 최종 검증한다.
+
+### Starting point
+
+- Gate E implementation 및 inverse unit/adapter/regression test가 committed 상태였다.
+- Isolated new-unit suite는 `8 passed in 0.07s`, independent fixture comparison은 301/301 exact match였다.
+- Full repository pytest/Ruff만 pending이었다.
+
+### Validation
+
+사용자가 current main에서 다음을 실행했다.
+
+```text
+python -m pytest -q
+.......................... [100%]
+26 passed in 0.24s
+```
+
+```text
+python -m ruff check .
+All checks passed!
+```
+
+### Result
+
+- VERIFIED: pytest 26개 전부 통과.
+- VERIFIED: inverse ETF 301-row full regression 통과.
+- VERIFIED: 기존 KFAC full regression 계속 통과.
+- VERIFIED: 기존 BTC volatility-breakout full regression 계속 통과.
+- VERIFIED: Ruff error 0건.
+- VERIFIED: Gate F complete.
+- VERIFIED: no intentional financial deviation.
+- VERIFIED: third slice did not introduce a generic execution/accounting or generic multi-series alignment abstraction.
+
+### Compatibility
+
+Validated inverse ETF compatibility boundary:
+- 301 daily states;
+- BUY 88 / SELL 44 / HOLD 169;
+- final cash `1,650`;
+- final stock `1,010`;
+- final POCKET `5,501,100`;
+- final OUTPUTRATE `10.022%`.
+
+### Caveat
+
+사용자가 제공한 command output에는 exact local tested Git commit SHA가 포함되어 있지 않으므로 tested SHA를 independently captured했다고 기록하지 않는다.
+
+### Documentation impact
+
+Updated:
+- `docs/data-flow.md`
+- `docs/data-flow.ko.md`
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Next action
+
+Gate G: completed inverse ETF slice의 canonical documentation/handoff를 정리하고 다음 incremental legacy target을 선정한다.
