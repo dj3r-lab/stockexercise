@@ -42,7 +42,7 @@ The current repository validation result is:
 All checks passed!
 ```
 
-Across the four completed slices, the repeatedly evidenced shared calculation
+Across the five completed slices, the repeatedly evidenced shared calculation
 boundary remains the metrics layer, especially running-peak MDD and approved
 calendar CAGR usage. Execution, portfolio accounting, multi-series alignment,
 and monetary precision remain strategy-specific.
