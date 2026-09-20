@@ -11,7 +11,7 @@
 - **Legacy / as-is:** 첫 migration target으로 `stockexercise-legacy/KFAC/백테스트.py`를 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95` 기준으로 추적함.
 - **Renewal / current:** 첫 legacy-compatible KFAC slice가 `src/stockexercise/kfac.py`와 `src/stockexercise/kfac_csv.py`에 구현되어 있다.
 - **Migration decision:** Gate D classification은 `docs/migration/migration-map.ko.md`, financially meaningful assumption은 `docs/backtest-assumptions.ko.md`에 기록되어 있다.
-- **Validation / next:** fixture-independent unit tests는 통과했다. Full 2,087-row renewal-vs-reference regression은 Gate F에서 실행해야 한다.
+- **Validation:** Gate F 완료. 전체 local pytest suite가 통과했으며 (`8 passed in 0.55s`), 2,087-row / 500-trade full regression도 포함된다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -359,10 +359,10 @@ metrics
 
 특히 compatibility slice에서는 same-row close signal/execution, fixed trade notional, legacy fee handling, row-level equity rounding, accounting, CAGR, MDD semantics를 보존한다. 이는 verified baseline을 보존하기 위한 것이며 same-close execution을 프로젝트의 future canonical execution policy로 승인한다는 의미는 아니다.
 
-## 13. 다음 validation boundary
+## 13. Validation 상태 및 다음 boundary
 
-Gate E implementation은 완료되었다.
+첫 KFAC slice의 Gate E implementation과 Gate F regression validation은 완료되었다.
 
-다음 단계는 Gate F다. `tests/test_kfac_regression.py`를 포함한 전체 pytest suite를 실행하여 deterministic fixture와 renewal output을 비교해야 한다. Full regression은 2,087-row equity path와 500개 trade event를 검증한다.
+전체 local pytest suite가 `8 passed in 0.55s`로 통과했으며, frozen fixture와 full 2,087-row equity path 및 500개 trade event를 비교하는 test가 포함되어 있다.
 
-Future canonical execution-timing convention은 계속 deferred 상태다.
+KFAC compatibility 자체에 대해 추가로 필요한 작업은 documentation/handoff 전에는 없다. Future canonical execution-timing convention은 계속 deferred 상태다.
