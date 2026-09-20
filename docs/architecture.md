@@ -87,13 +87,32 @@ Do not mechanically move legacy files. For each migrated component:
 7. document deliberate behavior changes.
 
 
-## Planned shared boundary after second migration target
+## Implemented second slice — volatility breakout and shared metrics
 
-BTC volatility breakout is the second concrete migration target. Gate B/C/D evidence now justifies one shared abstraction that was not justified after KFAC alone:
+The second concrete migration target is implemented with the smallest evidence-backed shared boundary.
 
-- extract the calendar-day CAGR calculation into a shared metrics function;
-- extract the running-peak drawdown calculation into a shared metrics function.
+```text
+normalized OHLC CSV
+    ↓
+stockexercise.volatility_breakout_csv.load_volatility_breakout_csv
+    ↓
+list[VolatilityBreakoutBar]
+    ↓
+stockexercise.volatility_breakout.run_volatility_breakout
+    ↓
+VolatilityBreakoutResult
+```
 
-The shared metric layer must consume strategy-produced equity values and must **not** impose one portfolio precision policy on all strategies. KFAC rounds row equity to two decimals before drawdown tracking; volatility breakout preserves its own unrounded equity path. That strategy-specific equity production remains outside the shared metric boundary.
+Shared metrics:
 
-Execution and portfolio accounting remain strategy-specific for the second slice. KFAC and volatility breakout differ materially in holding period, sizing, execution price, quantity precision, integer truncation, and ending-position semantics, so a generic execution/accounting engine is still deferred.
+```text
+strategy-produced equity series
+    ├─ stockexercise.metrics.calendar_cagr
+    └─ stockexercise.metrics.running_peak_mdd
+```
+
+`stockexercise.kfac` now uses the same shared metric functions, but KFAC still produces its own two-decimal row equity before passing the series to metrics. Volatility breakout keeps its own unrounded equity path, so the shared metric layer does not impose a portfolio precision policy.
+
+Volatility-breakout execution/accounting remains strategy-specific in `stockexercise.volatility_breakout`. The implementation preserves the Gate-D-approved target-price, quantity-step, next-open liquidation, same-day re-entry, fee, Decimal(float) truncation, and final-open-position semantics.
+
+A generic execution/accounting engine remains deferred. Regression fixtures for the second slice live under `tests/fixtures/volatility_breakout/`.
