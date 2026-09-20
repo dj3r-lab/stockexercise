@@ -15,7 +15,7 @@ Current status:
 - **Second target:** BTC volatility-breakout `BTC ver` compatibility path is complete through Gate G.
 - **Third target:** inverse ETF cell 1 is complete through Gate G with a validated 301-row compatibility regression.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0 is complete through Gate G with a validated 4,717-row source-derived regression.
-- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 Gates B/C/D/E are complete through implementation; Gate F complete-repository validation is pending.
+- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 is complete through Gate G; complete current-main validation passed `50 passed in 1.07s` and Ruff `All checks passed!`.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -1315,3 +1315,18 @@ Gate E local evidence:
 - independent committed-fixture replay: 3,897/3,897 state mismatch 0.
 
 Complete repository pytest/Ruff is not claimed here; Gate F remains pending.
+
+
+### 21.1 Gate F/G validation closure
+
+User local validation on complete current `main`:
+
+```text
+50 passed in 1.07s
+All checks passed!
+```
+
+This complete suite includes the fifth-slice focused, CSV-adapter, and 3,897-row
+regression tests. Gate F is validated and the fifth slice is complete through
+Gate G. No additional compatibility or architecture change was introduced by
+validation.
