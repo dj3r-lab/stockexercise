@@ -1057,3 +1057,60 @@ Selected cell 0에는 stored output이 없으므로 historical notebook output�
 재현했다고 주장하지 않는다. 이후 Gate D migration classification도 완료했으며
 승인된 decision의 canonical owner는 `docs/migration/migration-map.ko.md`다.
 현재 다음 active stage는 Gate E다.
+
+
+## 20. USD/quant 50:50 Gate E implementation check
+
+Implemented:
+
+- `src/stockexercise/usd_quant_50_50.py`;
+- `src/stockexercise/usd_quant_50_50_csv.py`;
+- `tests/test_usd_quant_50_50.py`;
+- `tests/test_usd_quant_50_50_csv.py`;
+- `tests/test_usd_quant_50_50_regression.py`.
+
+Implementation은 Gate D compatibility boundary를 따른다. Brittle string month
+parsing은 parsed calendar month change로 교체하되 financial state arithmetic,
+quant-driven alignment, FX buy/sell formula, binary64 residual KRW, negative
+residual row, integer truncation, explicit legacy CAGR는 보존한다.
+
+### 20.1 현재 sandbox에서 실행한 validation
+
+Focused implementation test:
+
+```text
+12 passed in 0.04s
+```
+
+추가 check:
+
+- 새 production/test file `py_compile` 통과;
+- repository Ruff limit 100을 넘는 새 line 없음;
+- committed implementation/test blob SHA 5개가 local validated source와 일치;
+- committed Gate C normalized input을 date-aware implementation semantics로
+  독립 replay하여 frozen expected state **3,897 / 3,897 mismatch 0건**;
+- USD-buy 123 / USD-sell 66 / negative residual 2,188 row, final asset
+  `865,489,650`, running peak `879,502,375`, MDD `-6.35%` 유지.
+
+### 20.2 Complete-suite boundary
+
+현재 sandbox에서는 complete current repository pytest suite와 Ruff를
+**실행하지 못했다**.
+
+이유:
+
+- private repository의 complete checkout이 sandbox에 없음;
+- pytest는 설치되어 있지만 Ruff는 없음;
+- network가 차단되어 있으며 `pip install ruff` 시도도 name-resolution/network
+  failure로 실패.
+
+따라서 현재 상태는 **Gate E implemented**이며 Gate F validated가 아니다.
+Complete current-main checkout에서 필요한 Gate F command:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+새 3,897-row regression을 포함하여 두 command가 함께 통과하기 전까지 Gate F는
+pending으로 유지한다.
