@@ -106,3 +106,26 @@ Current renewal implementation:
 The complete local pytest suite was reported as `8 passed in 0.55s`. The suite includes the full 2,087-row / 500-trade regression test, so the first KFAC slice is now validated against the frozen Gate C baseline.
 
 Future canonical execution timing remains deferred and is not changed by this compatibility validation.
+
+
+## 8. Next selected target — not yet a migration classification
+
+The next Gate B target is the **BTC volatility-breakout backtest path** in
+`실험용/변동성돌파/변동성 돌파.ipynb` at legacy revision
+`7574aea6b09207b9704261338c3da10071d9cc95`.
+
+Initial inspection/configuration scope:
+
+- source: the notebook code cell labeled `BTC ver`;
+- input candidate: `실험용/변동성돌파/KRW-BTC_20230613.xlsx`;
+- input Git blob: `db2c9ff361f5e972e7d8b016deed028652c2a600`;
+- representative parameter: `k = 0.2`;
+- candidate stored output:
+  `KRW-BTC_20230613_Asset_20170925-20230612_k=0.2.xlsx`;
+- candidate output Git blob:
+  `142dd587019eea8adf40818a94a70ff7d3b554bd`.
+
+Gate B is not yet complete for this target and no `KEEP`, `REDESIGN`, `DROP`,
+or other migration classification has been made. Choosing `k=0.2` only defines
+a representative inspection configuration with an existing full-period output;
+it is not a parameter endorsement or optimization result.
