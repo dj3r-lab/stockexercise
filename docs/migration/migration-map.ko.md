@@ -93,9 +93,9 @@ Exact module/file name과 test-file name은 Gate E design에서 정하며 이 mi
 
 향후 strategy result를 더 realistic하거나 live-oriented한 backtest로 제시하기 전에는 signal timestamp와 executable price/timing convention을 별도로 결정하고 문서화해야 한다. 그 이후 결정은 `docs/migration/legacy-deviations.md` / `.ko.md`, backtest assumption update, 새로운 validation baseline을 요구할 수 있다.
 
-## 7. Gate D / Gate E 상태
+## 7. Gate D / Gate E / Gate F 상태
 
-**첫 legacy-compatible KFAC migration slice의 Gate D decision과 Gate E implementation은 완료되었다.**
+**첫 legacy-compatible KFAC migration slice의 Gate D decision, Gate E implementation, Gate F validation은 모두 완료되었다.**
 
 현재 renewal implementation:
 - `src/stockexercise/kfac.py`: compatibility backtest core;
@@ -103,4 +103,6 @@ Exact module/file name과 test-file name은 Gate E design에서 정하며 이 mi
 - `tests/fixtures/kfac/`: verified legacy source/output에서 파생한 deterministic regression fixture;
 - `tests/test_kfac*.py`: unit 및 full regression test.
 
-Gate E implementation은 존재하지만 full 2,087-row regression test는 현재 실행 환경에서 아직 실행되지 않았다. 따라서 다음 단계는 Gate F — Validation and regression이다.
+사용자가 local environment에서 실행한 전체 pytest suite 결과는 `8 passed in 0.55s`였다. 이 suite에는 2,087-row / 500-trade full regression test가 포함되므로 첫 KFAC slice는 frozen Gate C baseline에 대해 validated 상태다.
+
+Future canonical execution timing은 계속 deferred 상태이며 이번 compatibility validation으로 변경되지 않는다.
