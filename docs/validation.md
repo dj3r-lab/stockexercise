@@ -601,3 +601,88 @@ Gate C does not decide whether these semantics should be kept.
 The notebook-stored 301-row state sequence and final `POCKET=5,501,100 / OUTPUTRATE=10.022%` are promoted to the frozen legacy baseline under the documented input-content provenance limitation.
 
 The next stage is Gate D migration classification.
+
+## 16. Inverse ETF Gate E implementation checks
+
+Gate E implementation now exists in:
+
+- `src/stockexercise/inverse_etf.py`: inverse-ETF-specific compatibility core;
+- `src/stockexercise/inverse_etf_csv.py`: normalized CSV adapter with chronology validation;
+- `tests/test_inverse_etf.py`: execution-price, PMA100, look-ahead-signal, legacy-counter, and input-window unit checks;
+- `tests/test_inverse_etf_csv.py`: CSV schema and chronology checks;
+- `tests/test_inverse_etf_regression.py`: full 301-row regression against the frozen Gate C state fixture.
+
+### 16.1 Checks executed during implementation
+
+The new core and adapter were executed in an isolated local workspace:
+
+```text
+8 passed in 0.07s
+```
+
+The eight executed tests cover:
+
+- BUY/SELL +/- KRW 5/10 boundary behavior around inverse open 5,000;
+- exact anomalous PMA100 arithmetic;
+- the fact that the BUY condition depends on current-day KOSPI close;
+- nonstandard legacy counter transitions;
+- the 400-row minimum compatibility window;
+- strictly increasing/unique core dates;
+- reverse-chronology normalization by the CSV adapter;
+- required-column and non-monotonic-date rejection.
+
+Python bytecode compilation also passed:
+
+```text
+python -m compileall -q src tests
+PASS
+```
+
+A line-length scan found no lines above the repository Ruff limit of 100 characters in the new files.
+
+Ruff itself was not executable in the current sandbox because the `ruff` module is not installed there.
+
+### 16.2 Frozen-state reproduction check
+
+Before repository write, the implementation formula was independently evaluated against the committed Gate C fixtures. The result matched all **301/301** expected states with zero mismatches across:
+
+- Date;
+- Action;
+- InverseOpen;
+- InverseClose;
+- Cash;
+- Stock;
+- Pocket;
+- HoldingLength / legacy counter.
+
+The reproduced action counts were:
+
+- BUY 88;
+- SELL 44;
+- HOLD 169.
+
+The reproduced final state was:
+
+```text
+CASH       = 1,650
+STOCK      = 1,010
+POCKET     = 5,501,100
+OUTPUTRATE = 10.022%
+```
+
+This is supporting implementation evidence, but it is not a substitute for running the committed Python full-regression test.
+
+### 16.3 Gate E conclusion and Gate F boundary
+
+**Gate E is implemented for the inverse ETF compatibility slice.**
+
+No shared execution/accounting engine or generic multi-series alignment abstraction was introduced.
+
+Gate F remains pending because the complete current repository suite has not yet been executed after these commits. Gate F must run:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+Acceptance requires the new inverse full regression plus the previously validated KFAC and volatility-breakout regressions to pass together, with Ruff reporting zero errors.
