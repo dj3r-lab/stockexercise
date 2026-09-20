@@ -255,7 +255,7 @@ Validated compatibility evidence:
 
 다음 Gate B target은 legacy revision
 `7574aea6b09207b9704261338c3da10071d9cc95`의
-**`stockexercise-legacy/실험용/인버스 백테스트.ipynb` code cell 1**이다.
+**`stockexercise-legacy/실험용/인버스 백테스트.ipynb` code cell 2**이다.
 
 선정 이유:
 
@@ -840,7 +840,7 @@ abstraction은 그대로 deferred다.
 
 - legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
 - notebook: `실험용/변동성돌파/변동성 돌파.ipynb`;
-- selected code cell: **cell 1**;
+- selected code cell: **cell 2**;
 - notebook blob: `d900c1016b9b62ab6590aacf6b336b20d77db36c`;
 - representative case: **KODEX 반도체 ETF**, full-period, `k=0.2`;
 - candidate input workbook:
@@ -881,3 +881,39 @@ sizing, ETF fee `0.0000420870`, open-based liquidation logic이 있다.
 - 기존 volatility-breakout abstraction을 behavior change 없이 재사용할 수 있는지.
 
 Baseline/architecture decision 전에 Gate B에서 이 항목들을 먼저 확정한다.
+
+
+### Gate B 결과 — 여섯 번째 target
+
+KODEX 반도체 ETF full-period `k=0.2` path의 Gate B를 완료했다.
+
+초기 target selection correction:
+
+- exact archived output을 생성하는 executable evidence는 **notebook cell 2
+  ("test ver")**이며 cell 1이 아니다;
+- cell 1 stored execution은 interrupted 상태;
+- cell 2는 ETF-mode branch를 포함하며 literal semantics가 archived full-period
+  output을 정확히 재현한다.
+
+검증 결과:
+
+- input rows: **4,181**;
+- output rows: **4,181**;
+- date range: 2006-06-27~2023-05-25;
+- strictly increasing date, duplicate 0;
+- Date/Open/High/Low/Close/Volume missing 0;
+- zero OHLC row 0;
+- literal cell-2 replay archived Asset mismatch **0건**;
+- entry **2,559회**;
+- held-position next-row exit **2,558회**;
+- same-row exit/re-entry **1,579회**;
+- held-position `open == high` two-tick penalty exit **493회**;
+- final holdings **61,095 shares**;
+- final cash **25,599 KRW**;
+- final Asset **1,808,437,599 KRW**;
+- source CAGR **0.6907810985258158**;
+- source MDD **-19.53%**.
+
+Gate C에서는 normalized OHLC input과 row-level source state를 동결하고 archived
+4,181-row workbook을 historical-output evidence로 함께 보존한다. Migration
+classification은 아직 하지 않는다.
