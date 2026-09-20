@@ -15,7 +15,7 @@
 - **Second target:** BTC volatility-breakout `BTC ver` compatibility path는 Gate G까지 완료되었다.
 - **Third target:** inverse ETF cell 1은 validated 301-row compatibility regression과 함께 Gate G까지 완료되었다.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0은 validated 4,717-row source-derived regression과 함께 Gate G까지 완료되었다.
-- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0을 Gate B target으로 선정했다.
+- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0의 Gate B as-is trace를 완료했으며 다음 단계는 Gate C source-derived baseline capture다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -1057,3 +1057,216 @@ Generic execution/accounting, multi-series alignment, monetary-precision
 abstraction은 도입하지 않았다.
 
 Gate E와 Gate F validation은 완료되었다. Final current-main run은 `37 passed in 0.43s`, Ruff는 `All checks passed!`였으며 네 번째 slice는 Gate G까지 완료되었다.
+
+
+## 20. Legacy as-is flow — fixed 50:50 quant/USD monthly rebalancing
+
+### 20.1 Gate B 근거 범위
+
+선정 source:
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`, code cell 0;
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- FX input: `실험용/원달러환율.csv`, blob
+  `6c036dc264b5cb1f65f0885c9fffc861a2afed73`;
+- quant-account input: `실험용/2500거래내역.csv`, blob
+  `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+
+Selected cell에는 stored output이 없다. 이 절은 Gate B를 위해 literal source
+flow와 독립적으로 replay한 state transition을 기록한다. Gate C frozen
+baseline이 아니며 suspicious behavior에 대한 migration classification도 하지
+않는다.
+
+### 20.2 Input contract 및 alignment
+
+FX CSV는 2007-01-01~2022-10-10의 4,117 row다. Date는 strictly increasing이고
+unique하다. Selected cell은 `날짜`, `오픈`, `종가`만 소비한다.
+`거래량`에는 missing value 3,329개가 있지만 이 path에서는 사용하지 않는다.
+Unnamed trailing column도 이 path에서는 사용하지 않는다.
+
+Quant-account CSV는 2007-01-02~2022-10-07의 3,897 row다. Date는 strictly
+increasing이고 unique하며 named column 8개 모두 missing value가 0개다.
+Selected cell은 state transition에 `날짜`와 `총자산`을 사용한다.
+`남은 현금`은 `TDC`에 할당하지만 이후 계산에서 사용하지 않는다.
+
+Quant date 3,897개 모두 FX input에 존재한다. Loop는 quant date를 기준으로
+진행하므로 FX에만 존재하는 220 date는 portfolio state를 만들지 않는다.
+
+### 20.3 초기화
+
+Source는 다음 상태를 설정한다.
+
+```text
+InitialAsset = 50,000,000 KRW
+F = 0.00175
+SMA = 25,000,000
+DMA = 25,000,000
+W = 25,000,000
+D = 0 USD
+```
+
+2007-01-02에는 nominal 50:50 allocation 상태를 유지하고 USD를 매수하지 않는다.
+
+2007-01-03에는 current FX open에 fee를 포함해 최초 USD를 매수한다.
+
+```text
+BUYwdo = (1 + F) * open
+D = int(DMA / BUYwdo)
+W = DMA - BUYwdo * D
+DMA = W + D * close
+```
+
+관찰된 상태는 다음과 같다.
+
+```text
+SMA = 25,000,000
+D = 26,975 USD
+W = 405.8878125... KRW
+DMA = 24,983,302.1378125... KRW
+Asset = 49,983,302.1378125... KRW
+```
+
+### 20.4 Month transition 감지
+
+각 quant date에서 source는
+
+```text
+Month = int(str(date)[4:-2])
+```
+
+를 계산하고 다음 중 하나가 true이면 새 달의 첫 row로 처리한다.
+
+```text
+previous_month < current_month
+or
+previous_month + current_month == 13
+```
+
+두 번째 조건은 December-to-January transition을 처리한다. 따라서 rebalance는
+calendar month의 1일이 아니라 새 달에 존재하는 첫 **quant-data date**에서
+발생한다.
+
+Active span 전체의 month-transition rebalance는 189회다.
+
+- USD-buy branch: 123회;
+- USD-sell branch: 66회.
+
+### 20.5 Monthly rebalance state transition
+
+Rebalance 직전 sleeve value를 `SMA`, `DMA`라고 하자. Source는 직전 두
+sleeve의 합계 절반을 target으로 사용하되, 새 quant sleeve를 기록할 때 current
+quant-account return을 즉시 반영한다.
+
+`SMA >= DMA`이면 USD를 매수한다.
+
+```text
+Twdo = (1 + F) * open
+BD = int((SMA - DMA) / (2 * Twdo))
+D = D + BD
+W = W + (SMA - DMA) / 2 - BD * Twdo
+```
+
+`SMA < DMA`이면 USD를 매도한다.
+
+```text
+q = ceil((DMA - SMA) / (2 * open))
+D = D - q
+W = W
+    + open * (q - int((DMA - SMA) / (2 * open)))
+    - F * open * q
+```
+
+이후 두 sleeve를 다음과 같이 갱신한다.
+
+```text
+SMA = int(
+    (quant_asset_today / quant_asset_previous_month_end)
+    * (SMA_pre + DMA_pre) / 2
+)
+DMA = int(W + D * close)
+OofSMA = quant_asset_today
+SMAofBeginningoftheMonth = SMA
+```
+
+따라서 quant sleeve는 underlying position이나 `남은 현금`을 재구성하지 않고
+archived `총자산` series를 이용해 rescale된다.
+
+### 20.6 Intra-month state transition
+
+Non-rebalance row에서는 다음을 계산한다.
+
+```text
+SMA = int(
+    (quant_asset_today / quant_asset_month_start)
+    * SMA_month_start
+)
+DMA = int(W + D * close)
+SMAofEndoftheMonth = quant_asset_today
+```
+
+Month 안에서는 USD quantity `D`와 residual KRW `W`가 바뀌지 않는다.
+
+Sell-side residual formula 때문에 `W`는 음수가 될 수 있다. 최초 음수 residual은
+2008-12-01이다.
+
+```text
+W = -1,842.18069999... KRW
+```
+
+Negative `W` 상태는 2,188 row이고 final residual은
+`-224,341.878429... KRW`다. Gate B에서는 이를 compatibility requirement나
+defect로 결정하지 않고 관찰 behavior로만 기록한다.
+
+### 20.7 Asset, MDD, source CAGR
+
+각 row의 total asset은 다음과 같다.
+
+```text
+Asset = SMA + DMA
+```
+
+Source는 running peak를 유지하고 current drawdown이 이전 worst drawdown보다
+작거나 같을 때만 MDD list에 새 값을 기록한다.
+
+Literal source path를 독립적으로 전체 replay한 2022-10-07 final state는:
+
+```text
+SMA = 436,851,266 KRW
+DMA = 428,638,384 KRW
+D = 302,974 USD
+W = -224,341.878429... KRW
+Asset = 865,489,650 KRW
+MDD = -6.35%
+```
+
+Running-peak `-6.35%` drawdown은 2008-10-08 peak를 기준으로
+2008-10-14에 처음 도달한다.
+
+Source CAGR는 다음 식을 사용한다.
+
+```text
+(Asset / 50,000,000) ** (1 / 15.76) - 1
+```
+
+결과는 약 `0.19831727297872437`이다. Active 2007-01-02~2022-10-07 span은
+5,757일이며 365.25 days/year 기준 약 15.76180698년이다. 따라서 hard-coded
+`15.76`은 active span과 약 0.66일 차이로 수치상 일치하지만 source는 작성자의
+의도를 설명하지 않는다.
+
+### 20.8 Gate B 결론
+
+**Fixed 50:50 quant/USD monthly-rebalancing cell 0의 Gate B는 완료되었다.**
+
+Gate C로 진행하기에 필요한 관찰 evidence를 확보했다.
+
+- exact archived source/input identity 확인;
+- consumed input contract와 date alignment 확인;
+- initialization, month detection, rebalance, intra-month scaling, FX fee,
+  integer-USD holding, residual-KRW behavior, MDD, source CAGR을 end-to-end trace;
+- stored notebook output이 없으므로 Gate C는 historical output reproduction을
+  주장하지 않고 explicit source-derived reference를 생성해야 한다.
+
+이는 처음으로 deep inspection한 allocation/rebalancing portfolio 사례다.
+이 사례 하나만으로 project-wide portfolio, execution, FX-accounting,
+rebalancing abstraction을 정당화하지 않는다.
