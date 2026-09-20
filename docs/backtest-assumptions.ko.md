@@ -592,3 +592,43 @@ Compatibility slice 밖으로 deferred:
 - frozen source semantics를 넘어서는 50:50 monthly process reinterpretation.
 
 이들은 별도 evidence가 필요하며 결과가 바뀌면 별도 baseline도 필요하다.
+
+
+## 19. 여섯 번째 target 관찰 assumption — ETF volatility breakout
+
+이 절은 KODEX 반도체 ETF full-period `k=0.2`, notebook cell 2의 **Gate B
+observed behavior만** 기록한다. Gate D compatibility decision은 아직 없다.
+
+관찰된 source assumption:
+
+- initial capital KRW 250,000;
+- `ETF='네'`, fee `F=0.0000420870`, sell tax `FS=0`;
+- representative input에 zero OHLC row 없음;
+- ETF legacy price band 전체에서 tick size 5 KRW;
+- previous-row high/low와 `k=0.2`로 breakout range 계산;
+- strict `current_high > goal` trigger;
+- purchase target은 rounded trigger goal보다 5-KRW tick 3개 위이며 이후
+  fee/truncation 적용;
+- Decimal-based division + integer truncation으로 whole-share sizing;
+- carried long은 다음 row open에서 같은 row 재진입 판단 전에 청산;
+- current open == current high이면 fee 전 liquidation basis로
+  `open - 10 KRW` 사용;
+- 새로 진입한 position은 current close로 end-of-row equity mark;
+- final position forced liquidation 없음;
+- period year는 elapsed days / 365;
+- archived output은 final CAGR/MDD scalar를 모든 output row에 broadcast.
+
+Full-path 관찰 결과:
+
+- 4,181 rows;
+- entry 2,559;
+- 실제 held-position next-row exit 2,558;
+- same-row exit/re-entry 1,579;
+- held-position `open == high` penalty exit 493;
+- final holdings 61,095 shares, cash 25,599 KRW;
+- final Asset 1,808,437,599 KRW;
+- source CAGR 0.6907810985258158;
+- source MDD -19.53%;
+- literal replay archived Asset mismatch 0.
+
+이는 characterization fact이며 future semantics 승인 결과가 아니다.
