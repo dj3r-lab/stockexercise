@@ -384,3 +384,62 @@ Sub-nanowon 수준의 `Asset` maximum difference는 original Python runtime 밖�
 Stored `k=0.2` workbook은 candidate artifact에서 inspected source semantics와 exact input에 대한 verified regression reference로 승격된다.
 
 First-two-row skip, tick/quantity rule, integer truncation, strict `high > goal`, benchmark mismatch, final open position 등을 보존할지는 Gate D에서 결정한다. 이번 validation result 자체는 migration classification을 하지 않는다.
+
+## 14. BTC 변동성 돌파 Gate E implementation 검증
+
+Gate E implementation은 다음 위치에 존재한다.
+
+- `src/stockexercise/volatility_breakout.py`;
+- `src/stockexercise/volatility_breakout_csv.py`;
+- `src/stockexercise/metrics.py`;
+- shared metric을 사용하도록 최소 refactor한 `src/stockexercise/kfac.py`.
+
+Deterministic regression fixture는 `tests/fixtures/volatility_breakout/`에 있으며 verified Gate C input/output identity와 연결되어 있다.
+
+### 14.1 실제 실행한 check
+
+Shared metrics, volatility-breakout implementation, KFAC shared-metric refactor와 fixture-independent unit/adapter test를 포함한 isolated local test workspace에서 다음 결과를 확인했다.
+
+```text
+14 passed in 0.06s
+```
+
+검증 범위:
+
+- shared calendar CAGR;
+- shared running-peak MDD;
+- shared metric 추출 후 KFAC warm-up/accounting/metric behavior;
+- volatility-breakout AP price-step boundary;
+- MinimumOrder quantity-step boundary;
+- 첫 Gate C entry target 및 `LGoal=4345171` Decimal(float) behavior;
+- 첫 entry BTC/cash/equity state;
+- next-row liquidation state;
+- two-row warm-up;
+- strict `high > target` behavior;
+- invalid/non-monotonic OHLC reject;
+- CSV schema 및 integer-OHLC validation.
+
+Python bytecode compile도 통과했다.
+
+```text
+python -m compileall -q src tests
+PASS
+```
+
+현재 sandbox에는 `ruff` executable이 설치되어 있지 않아 lint는 실행하지 못했다.
+
+### 14.2 Full regression 미실행
+
+현재 repository에는 두 full regression을 포함해 총 17개 pytest test가 존재한다.
+
+- `test_kfac_full_legacy_regression`;
+- `test_volatility_breakout_full_legacy_regression`.
+
+현재 connector boundary에서는 private repository fixture를 sandbox filesystem으로 직접 materialize할 수 없으므로 Gate E 변경 이후 repository 전체 suite는 아직 실행하지 못했다.
+
+따라서 현재 상태:
+
+- Gate E: **implemented**;
+- Gate F: **full repository regression pending**.
+
+Gate F에서는 shared metric 추출 후에도 KFAC frozen baseline이 유지되는지, 그리고 volatility breakout이 Gate C tolerance 내에서 2,087개 expected equity row와 entry/liquidation/final-state assertion을 모두 만족하는지 확인해야 한다.
