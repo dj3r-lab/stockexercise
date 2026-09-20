@@ -12,7 +12,7 @@ Status:
 - legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
 - Gate C reference: verified in `docs/validation.md`
 - Gate D decision: first slice is a **legacy-compatible reimplementation**
-- implementation status: **implemented — full regression validation pending**
+- implementation status: **implemented and Gate F validated against the frozen compatibility baseline**
 
 These assumptions define compatibility for the first KFAC slice. They are not automatically the project's future canonical live-trading model.
 
@@ -216,4 +216,4 @@ The implementation does not change the financial assumptions in this document. S
 
 The normalized input boundary explicitly rejects duplicate or non-monotonic dates. This is a Gate D REDESIGN item that does not affect the verified baseline result.
 
-Executed unit tests pass; the full 2,087-row regression remains the Gate F validation boundary.
+The complete local pytest suite passed (`8 passed in 0.55s`), including the full 2,087-row / 500-trade regression. The compatibility assumptions in this document are therefore validated for the first KFAC slice.
