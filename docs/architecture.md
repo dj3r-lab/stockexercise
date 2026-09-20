@@ -314,3 +314,16 @@ Available-sandbox validation for the implementation:
 
 Complete current-main pytest and Ruff remain Gate F work because this sandbox
 does not contain the full private repository checkout and Ruff is not installed.
+
+
+Gate F/G closure for the sixth slice:
+
+- user local complete current-main pytest: `61 passed in 1.07s`;
+- Ruff: `All checks passed!`;
+- the committed 4,181-row ETF full regression is included in the passing suite;
+- no tolerance relaxation or financial-semantic change was required;
+- the sixth slice is complete through Gate G.
+
+The validation result reinforces the Gate D boundary: the ETF compatibility
+core remains separate from the BTC execution/accounting state machine, while
+the shared metric layer remains the justified cross-slice abstraction.
