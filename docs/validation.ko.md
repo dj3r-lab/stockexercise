@@ -683,3 +683,46 @@ python -m ruff check .
 ```
 
 를 실행해야 한다. 새 inverse full regression과 기존 KFAC/volatility-breakout regression이 함께 통과하고 Ruff error가 0건이어야 acceptance condition을 충족한다.
+
+### 16.4 최종 Gate F validation
+
+Gate E 변경을 pull한 뒤 사용자가 current main 전체 check를 실행하고 다음 결과를 제공했다.
+
+```text
+.......................... [100%]
+26 passed in 0.24s
+```
+
+그리고:
+
+```text
+All checks passed!
+```
+
+따라서 Gate F acceptance condition을 충족했다.
+
+- pytest 26개 전부 함께 통과;
+- 새 inverse ETF 301-row full regression 통과;
+- 기존 KFAC full regression 계속 통과;
+- 기존 BTC volatility-breakout full regression 계속 통과;
+- 이전 migration slice에 regression 없음;
+- Ruff error 0건.
+
+사용자가 제공한 command output에는 exact local tested Git commit SHA가 포함되어 있지 않으므로 tested SHA를 independently captured했다고 주장하지 않는다.
+
+### 16.5 Gate F 결론
+
+**인버스 ETF compatibility slice의 Gate F는 완료되었다.**
+
+현재 validated compatibility evidence:
+
+- inverse frozen daily state 301/301 재현;
+- BUY 88 / SELL 44 / HOLD 169;
+- final cash `1,650`;
+- final stock `1,010`;
+- final POCKET `5,501,100`;
+- final OUTPUTRATE `10.022%`;
+- KFAC 및 BTC volatility-breakout regression green 유지;
+- Ruff quality gate 통과.
+
+Intentional financial deviation은 도입하지 않았다. Corrected PMA100, causal timing, true holding duration, canonical execution-cost policy는 계속 deferred 상태다.
