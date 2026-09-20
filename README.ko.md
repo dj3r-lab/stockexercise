@@ -40,7 +40,7 @@ reference output을 이해한 뒤에만 migration한다.
 All checks passed!
 ```
 
-네 completed slice에서 반복 evidence로 확인된 shared calculation boundary는
+다섯 completed slice에서 반복 evidence로 확인된 shared calculation boundary는
 metric layer, 특히 running-peak MDD와 승인된 calendar CAGR 사용이다. Execution,
 portfolio accounting, multi-series alignment, monetary precision은 계속
 strategy-specific이다.
