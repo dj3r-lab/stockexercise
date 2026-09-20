@@ -637,5 +637,39 @@ Preliminary source observation:
 - FX sleeve는 integer USD unit + KRW residual cash 보유;
 - source CAGR는 `15.76` year exponent를 hard-code.
 
-이는 target-selection observation이며 Gate B conclusion이 아니다. 다음 작업은
-두 input과 monthly state transition을 end-to-end로 trace하는 것이다.
+### Gate B 결과
+
+Selected cell의 Gate B를 완료했다.
+
+확인된 as-is evidence:
+
+- FX input: 2007-01-01~2022-10-10 strictly increasing unique 4,117 date;
+  selected cell은 date/open/close만 소비;
+- quant-account input: 2007-01-02~2022-10-07 strictly increasing unique
+  3,897 date; named field 모두 non-missing;
+- quant date 3,897개 모두 matching FX row 보유; FX-only 220 date는 portfolio
+  state path에 포함되지 않음;
+- archived `남은 현금`은 `TDC`로 읽지만 selected cell에서는 dead;
+- 2007-01-03에 integer USD 26,975와 residual KRW로 초기화;
+- month transition은 `str(date)[4:-2]`와 December-to-January 특례를 사용하며
+  rebalance 189회: USD-buy 123 / USD-sell 66;
+- quant sleeve는 underlying holding을 재구성하지 않고 archived `총자산`으로
+  rescale;
+- sell-side residual formula는 negative KRW cash를 허용: 2008-12-01 최초,
+  2,188 row 음수, final 약 `-224,341.878429...` KRW;
+- independently replayed 2022-10-07 final:
+  `SMA=436,851,266`, `DMA=428,638,384`, `D=302,974 USD`,
+  `Asset=865,489,650`, running-peak MDD `-6.35%`;
+- source CAGR `(Asset/50,000,000)**(1/15.76)-1`은 약
+  `0.19831727297872437`; `15.76`은 active span과 약 0.66일 차이로
+  수치상 일치.
+
+여기서는 migration classification을 하지 않는다. Negative residual cash,
+integer truncation, exact rebalance semantics, source CAGR reporting은 Gate D
+판단 대상으로 남긴다.
+
+Selected cell에는 stored output이 없다. 따라서 Gate C는 source-derived
+characterization baseline을 동결해야 하며 historical notebook output
+reproduction을 주장해서는 안 된다. 또한 이 사례는 첫 번째 deep-inspected
+portfolio-rebalancing case 하나뿐이므로 generic portfolio/execution/FX-accounting
+abstraction을 승인하지 않는다.
