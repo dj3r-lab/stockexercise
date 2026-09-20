@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from math import isfinite
-from typing import Literal, Sequence
+from typing import Literal
 
 from stockexercise.metrics import calendar_cagr, running_peak_mdd
 
@@ -163,9 +164,12 @@ def legacy_residual_cash(budget: int, btc: float, unit_cost: int) -> int:
 
 def run_volatility_breakout(
     bars: Sequence[VolatilityBreakoutBar],
-    config: VolatilityBreakoutConfig = VolatilityBreakoutConfig(),
+    config: VolatilityBreakoutConfig | None = None,
 ) -> VolatilityBreakoutResult:
     """Run the frozen legacy-compatible BTC volatility-breakout semantics."""
+
+    if config is None:
+        config = VolatilityBreakoutConfig()
 
     _validate_config(config)
     _validate_bars(bars)
