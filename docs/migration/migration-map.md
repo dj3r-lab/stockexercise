@@ -639,6 +639,40 @@ Preliminary source observations only:
 - the FX sleeve holds integer USD units plus KRW residual cash;
 - the source reports CAGR with a hard-coded `15.76`-year exponent.
 
-These are target-selection observations, not Gate B conclusions. The next task
-is to trace both inputs and the complete monthly state transition before any
-baseline or architecture decision.
+### Gate B result
+
+Gate B is complete for the selected cell.
+
+Verified as-is evidence:
+
+- FX input: 4,117 unique strictly increasing dates, 2007-01-01 through
+  2022-10-10; the selected cell consumes date/open/close only;
+- quant-account input: 3,897 unique strictly increasing dates, 2007-01-02
+  through 2022-10-07; all named fields are non-missing;
+- all 3,897 quant dates have matching FX rows; 220 FX-only dates are not part of
+  the portfolio state path;
+- archived `남은 현금` is read into `TDC` but is dead for this selected cell;
+- 2007-01-03 initializes 26,975 integer USD with residual KRW;
+- month transition uses `str(date)[4:-2]` plus an explicit December-to-January
+  condition and produces 189 rebalances: 123 USD-buy / 66 USD-sell;
+- the quant sleeve is rescaled from archived `총자산`, not reconstructed from
+  underlying holdings;
+- the sell-side residual formula permits negative KRW cash: first observed on
+  2008-12-01, negative on 2,188 rows, final approximately
+  `-224,341.878429...` KRW;
+- independently replayed final 2022-10-07 state:
+  `SMA=436,851,266`, `DMA=428,638,384`, `D=302,974 USD`,
+  `Asset=865,489,650`, running-peak MDD `-6.35%`;
+- source CAGR `(Asset/50,000,000)**(1/15.76)-1` is approximately
+  `0.19831727297872437`; `15.76` is numerically consistent with the active
+  date span to about 0.66 day.
+
+No migration classification is made here. Negative residual cash, integer
+truncation, exact rebalance semantics, and source CAGR reporting remain Gate D
+questions.
+
+The selected cell has no stored output. Gate C must therefore freeze a
+source-derived characterization baseline and must not claim historical notebook
+output reproduction. This is also only the first deeply inspected
+portfolio-rebalancing case, so no generic portfolio/execution/FX-accounting
+abstraction is approved.
