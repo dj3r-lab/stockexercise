@@ -1,42 +1,45 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 21:22 KST  
-Active gate: Gate C — Baseline capture  
+Last updated: 2026-09-20 22:11 KST  
+Active gate: Gate D — Migration decision  
 Active target: `stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2` at legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: in progress — five compatibility slices complete through Gate G; sixth target Gate B complete, Gate C pending
+Overall status: in progress — five compatibility slices complete through Gate G; sixth target Gates B/C complete, Gate D pending
 
 Last completed:
-- VERIFIED: initial sixth-target selection was corrected from cell 1 to cell 2.
-- VERIFIED: cell 1 stored execution is interrupted; cell 2 contains the ETF-mode test-version path.
-- VERIFIED: exact input workbook has 4,181 rows from 2006-06-27 through 2023-05-25, strictly increasing dates, duplicates 0, missing consumed fields 0, zero OHLC rows 0.
-- VERIFIED: exact archived output workbook has the same 4,181 dates.
-- VERIFIED: literal cell-2 full-period replay matches archived Asset 4,181 / 4,181 rows with mismatch 0.
-- VERIFIED: source full-path entries 2,559, held-position next-row exits 2,558, same-row exit/re-entry 1,579, open==high penalty exits 493.
-- VERIFIED: first entry 2006-07-04 at legacy entry price 8,445 KRW, quantity 29, equity 247,709 KRW.
-- VERIFIED: final holdings 61,095 shares, cash 25,599 KRW, Asset 1,808,437,599 KRW.
-- VERIFIED: source CAGR 0.6907810985258158; source MDD -19.53%.
-- VERIFIED: Gate B documentation and observed assumptions are recorded in canonical EN/KO pairs.
+- VERIFIED: Gate C fixture directory `tests/fixtures/etf_volatility_breakout/` created.
+- VERIFIED: `input.csv` contains 4,181 normalized Date/Open/High/Low/Close rows.
+- VERIFIED: `input.csv` blob `d4a6a56c19a94a22a38f7832feccb3b0c3864ef2`, SHA-256 `414f70752fa8e3d52ff440998ee12ccb0f61c7552961cfdd92fcdcbdf92da16c`.
+- VERIFIED: `expected_states.csv` contains 4,181 row states with event/goal/entry/exit/trade/cash/holdings/Asset/running-peak/MDD fields.
+- VERIFIED: `expected_states.csv` blob `9fd5d36b56eb4771174a990077bd5e8149bb44f6`, SHA-256 `1d6e500c7e792fafe5c44c8d7e9ef2cbd776cd00daaeb915caf7abf88ccef664`.
+- VERIFIED: `metadata.json` records exact legacy source/input/output identities, config, numerical semantics, event counts, and final state.
+- VERIFIED: committed fixtures were reread from current `main`; both SHA-256 values, row counts, event counts, and final state matched metadata.
+- VERIFIED: archived Asset relation remains 4,181/4,181 mismatch 0.
+- VERIFIED: final state remains cash 25,599 KRW, holdings 61,095, Asset/running peak 1,808,437,599 KRW, MDD -19.53%, CAGR 0.6907810985258158.
+- VERIFIED: canonical README, data-flow, validation, migration map, inventory, and work log are being reconciled to Gate C complete.
 
 Current work:
-- PLANNED: capture deterministic normalized input and full row-level source state for Gate C while preserving the archived output workbook as historical reference.
+- PLANNED: Gate D classify ETF volatility-breakout semantics and decide the smallest Gate E implementation boundary.
 
 Blockers:
 - None.
 
 Open questions:
-- Exact Gate C row-state schema: cash, holdings, liquidation branch, goal, goaln/entry price, event, equity, running peak/MDD.
-- Whether shared volatility-breakout signal/goal logic can be reused without obscuring ETF-specific tick rounding and execution semantics; decision deferred to Gate D.
-- Whether archived output provenance should be labeled historical-output-derived plus independently replayed, rather than only source-derived.
+- Which ETF-specific semantics are KEEP SEMANTICS / REIMPLEMENT versus REDESIGN/DROP/DEFER.
+- Whether the existing BTC volatility-breakout core can safely share only metric/signal helpers, or whether ETF tick rounding/whole-share/liquidation behavior justifies a separate named compatibility core.
+- Whether the open==high two-tick liquidation penalty should be preserved only for compatibility or classified as a verified defect; no intended corrected rule is proven yet.
+- Whether source Decimal/float mixed arithmetic should be preserved literally in compatibility code.
 
 Next action:
-- Gate C: create normalized KODEX semiconductor OHLC fixture and full 4,181-row expected-state characterization from cell 2, record stable checksums/provenance, and verify archived output row-for-row.
+- Gate D: classify the frozen cell-2 behavior component-by-component and define Gate E acceptance evidence before implementation.
 
 Relevant evidence:
-- Notebook: `실험용/변동성돌파/변동성 돌파.ipynb`, cell 2, blob `d900c1016b9b62ab6590aacf6b336b20d77db36c`.
-- Input: `KODEX 반도체_20230525.xlsx`, blob `2ecd0b60ab282bf0f26f03d39154af32a516ec3d`.
-- Output: `KODEX 반도체_Asset_20060627-20230525_k=0.2.xlsx`, blob `e05d0fe7c39ba17cd1e27dcc176ac51db3d9b9e7`.
-- Canonical Gate B trace: `docs/data-flow.md` / `.ko.md`, section 22.
-- Observed assumptions: `docs/backtest-assumptions.md` / `.ko.md`, section 19.
+- Gate C fixtures: `tests/fixtures/etf_volatility_breakout/`.
+- Input fixture SHA-256: `414f70752fa8e3d52ff440998ee12ccb0f61c7552961cfdd92fcdcbdf92da16c`.
+- Expected-state SHA-256: `1d6e500c7e792fafe5c44c8d7e9ef2cbd776cd00daaeb915caf7abf88ccef664`.
+- Source notebook cell 2 blob: `d900c1016b9b62ab6590aacf6b336b20d77db36c`.
+- Source input blob: `2ecd0b60ab282bf0f26f03d39154af32a516ec3d`.
+- Historical output blob: `e05d0fe7c39ba17cd1e27dcc176ac51db3d9b9e7`.
+- Canonical validation: `docs/validation.md` / `.ko.md`, section 22.
 
 ---
 
@@ -3231,3 +3234,157 @@ Gate C normalized input + full row-state baseline capture.
 - Input blob: `2ecd0b60ab282bf0f26f03d39154af32a516ec3d`
 - Output blob: `e05d0fe7c39ba17cd1e27dcc176ac51db3d9b9e7`
 - Follow-up/correction to: WL-20260920-33
+
+
+## WL-20260920-35 — ETF volatility breakout Gate C baseline capture
+
+**Time:** 2026-09-20 22:11 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+KODEX 반도체 ETF full-period `k=0.2` cell-2 path의 deterministic normalized
+input과 full row-level state를 renewal repository에 고정하고, stable
+checksum/provenance와 post-commit verification을 남긴다.
+
+### Starting point
+
+- Gate B 완료.
+- Exact source input/output workbook 관계는 4,181/4,181 Asset mismatch 0으로
+  검증되어 있었다.
+- Renewal repository에는 아직 ETF-specific Gate C fixture가 없었다.
+
+### Work performed
+
+Created:
+
+```text
+tests/fixtures/etf_volatility_breakout/input.csv
+tests/fixtures/etf_volatility_breakout/expected_states.csv
+tests/fixtures/etf_volatility_breakout/metadata.json
+```
+
+`input.csv`:
+
+- exact source workbook에서 consumed Date/Open/High/Low/Close만 normalized;
+- 4,181 rows;
+- source Volume은 unused이므로 제외.
+
+`expected_states.csv`:
+
+- Date;
+- Event;
+- Goal;
+- EntryPriceBasis;
+- ExitPriceBasis;
+- TradeQty;
+- Cash;
+- Holdings;
+- Asset;
+- RunningPeak;
+- WorstMDDPercent.
+
+`metadata.json`:
+
+- legacy revision/notebook/cell;
+- source input/output Git blob identity;
+- fixture blob/SHA-256;
+- config;
+- numerical semantics;
+- event counts;
+- final state;
+- baseline claim boundary.
+
+### Stable fixture identity
+
+```text
+input.csv
+blob    d4a6a56c19a94a22a38f7832feccb3b0c3864ef2
+sha256  414f70752fa8e3d52ff440998ee12ccb0f61c7552961cfdd92fcdcbdf92da16c
+
+expected_states.csv
+blob    9fd5d36b56eb4771174a990077bd5e8149bb44f6
+sha256  1d6e500c7e792fafe5c44c8d7e9ef2cbd776cd00daaeb915caf7abf88ccef664
+```
+
+### Result
+
+Frozen event counts:
+
+```text
+INIT           2
+HOLD_CASH    641
+ENTRY        980
+EXIT_ONLY    979
+EXIT_REENTRY 1579
+```
+
+Additional totals:
+
+- entries 2,559;
+- actual held-position exits 2,558;
+- same-row exit/re-entry 1,579;
+- open==high penalty exits 493.
+
+Frozen final state:
+
+```text
+cash          25,599 KRW
+holdings      61,095 shares
+Asset         1,808,437,599 KRW
+running peak  1,808,437,599 KRW
+MDD           -19.53%
+CAGR          0.6907810985258158
+```
+
+### Validation
+
+After committing all fixture files, current `main` was reread.
+
+VERIFIED:
+
+- input SHA-256 equals metadata;
+- expected-state SHA-256 equals metadata;
+- both fixture row counts equal 4,181;
+- event counts equal metadata;
+- final date/cash/holdings/Asset/running peak/MDD equal metadata;
+- historical archived Asset relation remains mismatch 0.
+
+No renewal strategy implementation changed in Gate C, so repository pytest/Ruff
+was not rerun solely for fixture/document capture. Latest completed implementation
+quality gate remains `50 passed in 1.07s`, Ruff `All checks passed!`.
+
+### Documentation impact
+
+Updated:
+
+- `README.md` / `README.ko.md`;
+- `docs/data-flow.md` / `.ko.md`;
+- `docs/validation.md` / `.ko.md`;
+- `docs/migration/migration-map.md` / `.ko.md`;
+- `docs/migration/legacy-inventory.md` / `.ko.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Compatibility
+
+No renewal implementation compatibility decision made.
+Gate C freezes evidence only.
+
+### Risks / unknowns
+
+- Historical Python/package versions remain unknown.
+- ETF open==high penalty semantics have not been classified as intended or defect.
+- Shared-vs-separate volatility-breakout implementation boundary remains Gate D work.
+
+### Next action
+
+Gate D component-by-component migration classification and Gate E acceptance
+contract definition.
+
+### References
+
+- Fixtures: `tests/fixtures/etf_volatility_breakout/`
+- Validation: `docs/validation.*`, section 22
+- Data flow: `docs/data-flow.*`, section 22
+- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
