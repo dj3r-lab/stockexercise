@@ -7,10 +7,11 @@ future canonical execution-timing model.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from math import isfinite
-from typing import Literal, Sequence
+from typing import Literal
 
 from stockexercise.metrics import calendar_cagr, running_peak_mdd
 
@@ -118,13 +119,16 @@ def _rolling_sma(prices: Sequence[KFACPrice], window: int) -> list[float | None]
 
 def run_kfac_backtest(
     prices: Sequence[KFACPrice],
-    config: KFACConfig = KFACConfig(),
+    config: KFACConfig | None = None,
 ) -> KFACResult:
     """Run the frozen legacy-compatible KFAC backtest semantics.
 
     Signal evaluation, execution, and mark-to-market all use the same row's
     close. That convention is preserved for regression compatibility only.
     """
+
+    if config is None:
+        config = KFACConfig()
 
     _validate_config(config)
     _validate_prices(prices)
