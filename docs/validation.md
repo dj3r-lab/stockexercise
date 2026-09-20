@@ -14,7 +14,7 @@ Current Gate C status for the first migration target:
 - **Input identity and structural integrity:** verified
 - **Legacy execution/reference output:** verified against the stored full-period workbook
 - **Renewal implementation:** Gate E implementation complete
-- **Renewal validation:** fixture-independent unit tests pass; full 2,087-row regression pending
+- **Renewal validation:** **Gate F validated — complete local pytest suite passed, including the 2,087-row / 500-trade full regression**
 
 The historical Python/package environment has not been reconstructed. The verified claim is narrower: the exact inspected input and the behavior encoded by the inspected legacy source reproduce the stored full-period reference output row-for-row.
 
@@ -193,52 +193,62 @@ The renewal implementation now exists in `src/stockexercise/kfac.py` and `src/st
 
 The full renewal-versus-reference regression has not yet been executed, so renewal compatibility is not yet promoted to validated status.
 
-## 12. Gate E implementation checks
+## 12. Renewal implementation and Gate F validation
 
-The following checks were actually executed in the current environment:
+Gate E implemented the compatibility slice in:
+
+- `src/stockexercise/kfac.py`
+- `src/stockexercise/kfac_csv.py`
+
+with deterministic fixtures and tests under `tests/fixtures/kfac/` and `tests/test_kfac*.py`.
+
+Fixture-independent checks previously executed during Gate E:
 
 ```text
 PYTHONPATH=src python -m pytest -q tests/test_kfac.py tests/test_kfac_csv.py
 6 passed in 0.04s
 ```
 
-Additional syntax/import check:
+Syntax/import check:
 
 ```text
 PYTHONPATH=src python -m compileall -q src tests/test_kfac.py tests/test_kfac_csv.py tests/test_kfac_regression.py
 PASS
 ```
 
-Verified unit behavior:
-
-- duplicate/non-monotonic dates are rejected;
-- explicit four-row warm-up;
-- BUY after the first valid SMA;
-- same-close BUY/SELL fee accounting;
-- CSV required-column validation;
-- invalid Date-row validation;
-- legacy MDD and CAGR formula behavior on a synthetic case.
-
-The full regression test is implemented in `tests/test_kfac_regression.py` and uses:
-
-- `tests/fixtures/kfac/input.csv`
-- `tests/fixtures/kfac/expected_equity.csv`
-- `tests/fixtures/kfac/expected_trades.csv`
-- `tests/fixtures/kfac/metadata.json`
-
-Fixture provenance is tied to the verified input/output identities at legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`.
-
-### Validation not yet run
+On 2026-09-20 KST, the user executed the complete local pytest suite and reported:
 
 ```text
-python -m pytest -q
+........                                                                 [100%]
+8 passed in 0.55s
 ```
 
-The current execution sandbox cannot directly materialize connector-fetched files from the connected private GitHub repository into its local filesystem, so the full regression test could not be executed here. This is a current tool-boundary issue rather than a code/data blocker.
+The current repository test inventory contains exactly eight tests:
 
-Current status:
+- 1 package smoke test;
+- 4 KFAC core/unit tests;
+- 2 CSV-adapter tests;
+- 1 full legacy-regression test.
 
-- Gate E: **implemented**
-- Gate F: **in progress — full regression not yet run**
+Therefore the reported complete-suite pass includes `test_kfac_full_legacy_regression`, which asserts:
 
-The next validation action is to run the complete pytest suite in a local clone of the repository.
+- 2,087 input/result rows;
+- exact date and equity equality for all 2,087 rows;
+- 500 trade events with exact date, side, and price;
+- 250 BUY and 250 SELL events;
+- representative first BUY and first SELL cash/BTC state;
+- final cash `800356.5522959797`;
+- final BTC `0`;
+- final equity `800356.55`;
+- CAGR `0.2258095453047788` within `1e-12`;
+- MDD `-14.48`.
+
+The exact local Git commit SHA was not separately included in the user-provided command output, so this document does not claim that it was independently captured. At the time the result was received, repository `main` contained the eight-test suite described above.
+
+### Gate F conclusion
+
+**Gate F is complete for the first legacy-compatible KFAC migration slice.**
+
+The renewal implementation is validated against the frozen Gate C compatibility baseline. No intentional financial deviation was introduced in this slice.
+
+This validation does not change the previously documented limitations: same-row close execution remains compatibility-only, and future canonical execution timing remains deferred.
