@@ -10,7 +10,8 @@
 
 - **Legacy / as-is:** 첫 migration target으로 `stockexercise-legacy/KFAC/백테스트.py`를 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95` 기준으로 추적함.
 - **Renewal / current:** `src/stockexercise/`에는 아직 KFAC-equivalent backtest flow가 구현되어 있지 않음.
-- **Target / planned:** `docs/architecture.md`에 이미 기록된 high-level dependency direction만 여기에서 언급한다. 구체적인 target contract는 아직 migration decision이 아니다.
+- **Migration decision:** 첫 legacy-compatible KFAC slice에 대한 Gate D가 완료되었다. Financially meaningful compatibility rule은 `docs/migration/migration-map.ko.md`와 `docs/backtest-assumptions.ko.md`에 기록되어 있다.
+- **Target / planned:** Gate E에서는 verified Gate C baseline을 보존하면서 data I/O, strategy logic, execution/accounting, metrics, optional reporting 책임을 분리하는 가장 작은 coherent KFAC slice를 구현한다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -30,7 +31,7 @@
 - `KFAC/fig단.png`
 - `KFAC/fig복.png`
 
-아래 flow는 source code가 확립하는 executable behavior를 기준으로 한다. Binary workbook 내용은 아직 독립적으로 검토하지 않았으므로 workbook provenance와 script가 참조하지 않는 추가 column은 미확인 상태다.
+아래 flow는 source code가 확립하는 executable behavior를 기준으로 한다. Gate C에서 exact input workbook을 독립적으로 검사하여 schema, ordering, missingness, date continuity를 검증했다. Stored workbook 밖의 provenance는 여전히 미확인이다.
 
 ### 2.2 텍스트 흐름
 
@@ -118,7 +119,7 @@ Script가 직접 참조하는 column은 다음과 같다.
 | `high` | 변수에 로드되지만 현재 script의 이후 active path에서는 사용되지 않음 |
 | `low` | 변수에 로드되지만 현재 script의 이후 active path에서는 사용되지 않음 |
 
-Workbook에 다른 column이 존재할 수 있으나 inspected source만으로는 확인되지 않는다.
+Gate C inspection에서 active backtest path가 사용하지 않는 stored column 두 개, `volume`과 `value`, 를 추가로 확인했다. 따라서 verified workbook schema는 `Date, open, high, low, close, volume, value`이다.
 
 ### 3.3 Timestamp, frequency, ordering, calendar semantics
 
@@ -132,13 +133,19 @@ Workbook에 다른 column이 존재할 수 있으나 inspected source만으로�
 - 따라서 rolling window와 iteration은 workbook의 existing row order에 의존함.
 - duplicate-date에 대한 명시적 처리가 없고, per-date lookup은 `.iloc[0]`로 첫 matching row를 사용함.
 
-미확인 / 아직 검증하지 않은 사항:
+Frozen input workbook에서 검증된 사항:
+
+- `20170925`부터 `20230612`까지 모든 calendar day에 대해 한 row가 존재;
+- date는 strictly increasing 및 unique;
+- duplicate date: 0;
+- missing calendar-day gap: 0;
+- stored seven column 모두 missing value 0.
+
+미확인 사항:
 
 - 원래 market-data provider와 acquisition method;
-- workbook이 strict daily data인지 여부;
 - source data 생성 시 timezone;
-- 기대되는 trading/calendar row가 모두 존재하는지 여부;
-- workbook의 실제 duplicate 또는 stale-data 특성.
+- stored value만으로 확정할 수 없는 upstream stale-data/provider policy.
 
 ### 3.4 Adjustment 및 point-in-time policy
 
@@ -289,7 +296,7 @@ Benchmark와 risk-free rate는 이 계산에 들어가지 않는다.
 KRW-BTC_20230613_Asset_20170925-20230612.xlsx
 ```
 
-기존 KFAC directory에 정확히 같은 filename의 artifact가 존재하므로 Gate C reference artifact 후보가 된다. 다만 workbook value와 generation environment를 아직 검증하지 않았으므로 **captured regression baseline으로 분류하지는 않는다.**
+기존 KFAC directory에 정확히 같은 filename의 artifact가 존재한다. Gate C에서 inspected legacy semantics가 stored 2,087 row 전체를 정확히 재현함을 검증했으므로, 이 workbook은 이제 `docs/validation.ko.md`에 기록된 verified reference output이다.
 
 Inspected script는 `plt.show()`를 호출하지만 `savefig`는 호출하지 않는다. 따라서 KFAC에 존재하는 PNG 파일은 아직 이 exact script execution의 산출물이라고 단정할 수 없다.
 
@@ -298,14 +305,13 @@ Inspected script는 `plt.show()`를 호출하지만 `savefig`는 호출하지 �
 다음은 해결되지 않았으며 임의로 채우면 안 된다.
 
 - `KRW-BTC_20230613.xlsx`의 provenance 및 acquisition process;
-- code가 참조하는 column 외의 정확한 workbook schema;
-- 실제 row frequency, timezone, missing-row policy, source trading-calendar convention;
+- source data 생성 시 timezone;
+- verified stored calendar-day sequence 밖의 source trading-calendar/provider semantics;
 - stored result workbook을 생성한 historical Python/pandas/openpyxl/matplotlib version;
 - same-row close signal/execution이 의도적 trading convention인지 implementation shortcut인지;
-- final open-position liquidation과 exit fee 누락이 의도적이었는지;
-- stored `...Asset_20170925-20230612.xlsx`가 정확히 inspected legacy revision과 parameter로 생성되었는지.
+- final open-position liquidation과 exit fee 누락이 의도적이었는지.
 
-이들은 Gate B uncertainty이며 migration decision이 아니다.
+Gate C에서 stored workbook schema, row continuity, duplicate/missing 특성, full-period output reproducibility는 해결했다. Gate D에서는 unresolved semantics 중 compatibility를 위해 보존할 항목과 future policy로 defer할 항목을 별도로 기록한다.
 
 ## 11. Renewal current flow
 
