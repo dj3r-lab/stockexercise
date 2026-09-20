@@ -227,3 +227,16 @@ date-aware month-transition rule and matched all 3,897 frozen states with zero
 mismatches. Complete current-main pytest/Ruff remains Gate F work; it could not
 be executed in this sandbox because a complete repository checkout is not
 available and Ruff is not installed, while network access is blocked.
+
+
+Gate F/G closure for the fifth slice:
+
+- user local current-main pytest: `50 passed in 1.07s`;
+- Ruff: `All checks passed!`;
+- full 3,897-row regression is included in that complete suite;
+- the fifth slice is therefore complete through Gate G.
+
+The fifth concrete case still does not justify a generic portfolio/rebalancing
+engine because its accounting, alignment, and precision semantics remain
+strategy-specific. The next architectural step is selection and inspection of a
+new migration target, not extraction of a broader portfolio framework.
