@@ -1150,3 +1150,174 @@ Interpretation:
 Because Gate E implementation, Gate C baseline, Gate D migration decisions, and
 canonical documentation are all synchronized, the fifth slice is also complete
 through **Gate G**.
+
+
+## 22. KODEX semiconductor ETF volatility-breakout Gate C baseline
+
+Gate C is captured for notebook cell 2, full-period KODEX semiconductor ETF
+`k=0.2`.
+
+### 22.1 Source identities
+
+Legacy reference revision:
+
+```text
+7574aea6b09207b9704261338c3da10071d9cc95
+```
+
+Source notebook:
+
+```text
+실험용/변동성돌파/변동성 돌파.ipynb
+Git blob: d900c1016b9b62ab6590aacf6b336b20d77db36c
+selected code cell: 2 ("test ver")
+```
+
+Exact source input:
+
+```text
+실험용/변동성돌파/KODEX 반도체_20230525.xlsx
+Git blob: 2ecd0b60ab282bf0f26f03d39154af32a516ec3d
+```
+
+Exact historical output:
+
+```text
+실험용/변동성돌파/KODEX 반도체_Asset_20060627-20230525_k=0.2.xlsx
+Git blob: e05d0fe7c39ba17cd1e27dcc176ac51db3d9b9e7
+```
+
+Cell 1 is not used as the baseline source because its stored execution ended in
+`KeyboardInterrupt`. Literal cell-2 ETF semantics reproduce every archived
+full-period Asset row exactly.
+
+### 22.2 Frozen renewal fixtures
+
+```text
+tests/fixtures/etf_volatility_breakout/input.csv
+tests/fixtures/etf_volatility_breakout/expected_states.csv
+tests/fixtures/etf_volatility_breakout/metadata.json
+```
+
+Stable identities:
+
+| Fixture | Rows | Git blob SHA | SHA-256 |
+|---|---:|---|---|
+| `input.csv` | 4,181 | `d4a6a56c19a94a22a38f7832feccb3b0c3864ef2` | `414f70752fa8e3d52ff440998ee12ccb0f61c7552961cfdd92fcdcbdf92da16c` |
+| `expected_states.csv` | 4,181 | `9fd5d36b56eb4771174a990077bd5e8149bb44f6` | `1d6e500c7e792fafe5c44c8d7e9ef2cbd776cd00daaeb915caf7abf88ccef664` |
+
+`metadata.json` records the source identities, config, numerical semantics,
+historical-output relation, event counts, and final state.
+
+### 22.3 Frozen input contract
+
+`input.csv` contains:
+
+```text
+Date,Open,High,Low,Close
+```
+
+Verified source integrity:
+
+- data rows: 4,181;
+- range: 2006-06-27 through 2023-05-25;
+- dates strictly increasing;
+- duplicate dates: 0;
+- missing Date/Open/High/Low/Close/Volume in the source workbook: 0;
+- zero Open/High/Low/Close rows: 0.
+
+Volume exists in the source workbook but is not consumed by this strategy path,
+so it is not copied into the normalized fixture.
+
+### 22.4 Frozen state contract
+
+`expected_states.csv` freezes each row's:
+
+```text
+Date
+Event
+Goal
+EntryPriceBasis
+ExitPriceBasis
+TradeQty
+Cash
+Holdings
+Asset
+RunningPeak
+WorstMDDPercent
+```
+
+Event counts:
+
+```text
+INIT          2
+HOLD_CASH   641
+ENTRY       980
+EXIT_ONLY   979
+EXIT_REENTRY 1579
+```
+
+Additional path totals:
+
+- all entries: 2,559;
+- actual held-position exits: 2,558;
+- same-row exit/re-entry: 1,579;
+- held-position `open == high` two-tick penalty exits: 493.
+
+### 22.5 Frozen parameters and numerical semantics
+
+```text
+initial cash                  250,000 KRW
+ETF mode                      true
+k                             0.2
+fee rate                      0.000042087
+sell tax rate                 0
+price step                    5 KRW
+entry offset                  3 ticks
+open==high exit penalty       2 ticks
+period year basis             365 days
+randomness                    none
+```
+
+The inspected source uses `Decimal` in fee-adjusted entry/sizing expressions,
+while the liquidation fee expression passes through Python binary64 float before
+integer truncation. Python `int` truncation semantics are part of the
+characterized path.
+
+Historical Python/package versions are not recorded by the legacy artifact.
+
+### 22.6 Frozen final result
+
+```text
+final cash         25,599 KRW
+final holdings     61,095 shares
+final close        29,600 KRW
+final Asset        1,808,437,599 KRW
+running peak       1,808,437,599 KRW
+legacy period      16.92054794520548 years
+legacy CAGR        0.6907810985258158
+legacy MDD         -19.53%
+```
+
+The archived output workbook's 4,181 Asset values match literal cell-2 replay
+with **0 mismatches**. Its broadcast CAGR and MDD values also match the replayed
+final metrics.
+
+### 22.7 Post-commit fixture verification
+
+The fixtures were reread from current `main` after creation.
+
+Verified:
+
+- `input.csv` SHA-256 matches metadata;
+- `expected_states.csv` SHA-256 matches metadata;
+- both files contain exactly 4,181 data rows;
+- event counts match metadata;
+- final date/cash/holdings/Asset/running-peak/MDD match metadata.
+
+### 22.8 Gate C conclusion
+
+**Gate C is captured and verified.**
+
+This is a baseline/evidence claim, not a renewal implementation compatibility
+claim. Gate D migration classification remains pending.
