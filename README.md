@@ -11,7 +11,7 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-Four legacy-compatible migration slices are now complete through Gate G:
+Five legacy-compatible migration slices are now complete through Gate G:
 
 1. **KFAC BTC backtest**
    - full 2,087-row equity regression;
@@ -29,11 +29,16 @@ Four legacy-compatible migration slices are now complete through Gate G:
    - 48 simultaneous triggers locked to LONG priority;
    - Decimal precision-28 and 431 negative-cash events preserved only for
      compatibility.
+5. **USD/quant fixed 50:50 monthly rebalance**
+   - full 3,897-row source-derived state regression;
+   - USD-buy 123 / USD-sell 66 / HOLD 3,706;
+   - 2,188 negative residual-KRW rows preserved only for compatibility;
+   - final Asset 865,489,650 KRW and MDD -6.35%.
 
 The current repository validation result is:
 
 ```text
-37 passed in 0.43s
+50 passed in 1.07s
 All checks passed!
 ```
 
@@ -42,14 +47,13 @@ boundary remains the metrics layer, especially running-peak MDD and approved
 calendar CAGR usage. Execution, portfolio accounting, multi-series alignment,
 and monetary precision remain strategy-specific.
 
-The fifth selected migration target is **code cell 0 of
-`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`**. Gates B-D
-are complete and Gate E is implemented in the narrow `usd_quant_50_50`
-compatibility core plus normalized CSV adapters and tests. The 3,897-row
-source-derived baseline remains frozen under `tests/fixtures/usd_quant_50_50/`.
-Focused implementation tests pass locally and the independently replayed frozen
-state path has 0 mismatches. Complete repository pytest/Ruff validation is still
-pending for Gate F.
+The fifth migration target, **code cell 0 of
+`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`**, is complete
+through Gate G. The narrow `usd_quant_50_50` compatibility core reproduces the
+frozen 3,897-row source-derived path, and the complete repository validation now
+passes with `50 passed in 1.07s` and Ruff `All checks passed!`. Corrected
+non-negative FX accounting and canonical calendar CAGR remain intentionally
+deferred. No generic portfolio/rebalancing engine has been introduced.
 
 ## Goals
 
@@ -95,7 +99,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-The four compatibility cores intentionally retain different execution, sizing,
+The five compatibility cores intentionally retain different execution, sizing,
 accounting, alignment, and precision semantics. Shared abstractions are limited
 to behavior that repeated migration evidence has actually justified.
 
@@ -112,7 +116,7 @@ python -m ruff check .
 Latest completed validation:
 
 ```text
-37 passed in 0.43s
+50 passed in 1.07s
 All checks passed!
 ```
 
