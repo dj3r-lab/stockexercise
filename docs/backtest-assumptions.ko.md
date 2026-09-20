@@ -453,3 +453,73 @@ All checks passed!
 48건, negative residual cash 431건, Decimal precision-28 behavior, final state,
 legacy MDD `-38.78%`, legacy CAGR reporting을 확인했다. 이는 deferred
 corrected/live-oriented alternative를 승인한다는 의미가 아니다.
+
+
+## 17. 다섯 번째 target 관찰 assumption — fixed 50:50 quant/USD path
+
+이 절은 `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0의 **Gate B
+observed legacy behavior만** 기록한다. 아직 Gate D migration decision이 아니며,
+의심스러운 accounting behavior를 보존해야 한다는 의미도 아니다.
+
+### 17.1 Initial state 및 consumed input
+
+- initial portfolio value: KRW 50,000,000;
+- nominal initial split: quant sleeve KRW 25,000,000 / FX sleeve KRW 25,000,000;
+- FX fee constant: `F = 0.00175`;
+- quant sleeve driver: archived `총자산` series;
+- archived `남은 현금`은 `TDC`에 할당하지만 selected cell에서 사용하지 않음;
+- FX state: integer USD unit `D` + residual KRW `W`.
+
+Loop는 quant-account date 3,897개를 기준으로 진행하며 모든 quant date에 FX row가
+있으므로 interpolation이나 forward-fill은 하지 않는다.
+
+### 17.2 FX 초기화 및 mark
+
+2007-01-02에는 USD를 매수하지 않는다. 2007-01-03에는
+`(1 + F) * current FX open`으로 integer USD를 매수하고 residual KRW를 남긴다.
+FX sleeve는 current FX close로 mark하며 이후 monthly/intra-month path에서는
+`DMA`를 integer truncation한다.
+
+### 17.3 Monthly rebalance timing
+
+Source는 `str(date)[4:-2]`로 month를 구한다.
+`previous_month < current_month` 또는 `previous_month + current_month == 13`
+이면 새 달의 첫 available quant-data row에 rebalance한다. Active span에서
+189회이며 USD-buy branch 123회, USD-sell branch 66회다.
+
+### 17.4 Quant-sleeve scaling
+
+Selected cell은 underlying quant position을 재구성하지 않는다. Month transition에서는
+이전 달 마지막 `총자산` 대비 current quant-account return을 50% target에
+반영하고, intra-month에서는 month-start quant sleeve에 current
+`총자산 / month-start 총자산`을 곱한다. 두 계산 모두 integer truncation이다.
+
+### 17.5 Residual-KRW behavior
+
+Sell-side rebalance formula는 residual KRW에서 FX fee를 차감한다. Literal source
+path에서 `W`는 2008-12-01 처음 음수가 되고 2,188 row에서 음수다. Final
+residual은 약 `-224,341.878429...` KRW다.
+
+Gate B에서는 이를 correct, defect, compatibility requirement 중 어느 것으로도
+분류하지 않는다. Gate C source-derived baseline을 동결한 뒤 Gate D에서 결정한다.
+
+### 17.6 Source reporting
+
+2022-10-07 final state:
+
+```text
+SMA = 436,851,266 KRW
+DMA = 428,638,384 KRW
+D = 302,974 USD
+W = -224,341.878429... KRW
+Asset = 865,489,650 KRW
+MDD = -6.35%
+```
+
+Source CAGR는 hard-coded `15.76` year exponent를 사용한다. Active span은
+5,757일이고 365.25 days/year 기준 약 15.76180698년이므로 `15.76`은 약
+0.66일 차이로 active span과 수치상 일치한다. 작성자의 의도는 문서화되어 있지
+않다.
+
+이 절의 어떤 항목도 아직 compatibility assumption으로 승인된 것은 아니다.
+다음 단계는 Gate C다.
