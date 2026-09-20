@@ -184,10 +184,10 @@ Gate F validation passed with all **37** repository tests and Ruff. The shared
 `running_peak_mdd` call reproduced the frozen `-38.78%` target inside the
 full regression. The fourth slice is complete through Gate G.
 
-## Planned fifth slice — USD/quant 50:50 compatibility
+## Implemented fifth slice — USD/quant 50:50 compatibility
 
-Gate D is complete for the deterministic fixed-50:50 quant/USD target. The
-planned Gate E boundary remains strategy/domain-specific:
+Gate E implements the deterministic fixed-50:50 quant/USD compatibility slice.
+The boundary remains strategy/domain-specific:
 
 ```text
 normalized FX CSV ──────→ FXRateRow sequence ───┐
@@ -199,7 +199,7 @@ normalized quant CSV ───→ QuantEquityRow sequence┘
                                                      └─ shared running_peak_mdd
 ```
 
-The core will preserve source binary64/int/ceil arithmetic, quant-driven
+The core preserves source binary64/int/ceil arithmetic, quant-driven
 exact-date FX alignment, first-row/second-row initialization, first-quant-row
 monthly rebalancing, integer USD holdings, residual KRW including negative
 values, and source legacy CAGR reporting. Machine-specific paths, pandas
@@ -211,3 +211,19 @@ Therefore no generic portfolio, rebalancing, execution, FX-accounting, or
 monetary-precision engine is introduced. Corrected non-negative accounting and
 canonical calendar CAGR remain separate deferred paths with separate evidence
 requirements.
+
+
+Gate E implementation is committed in:
+
+- `src/stockexercise/usd_quant_50_50.py`;
+- `src/stockexercise/usd_quant_50_50_csv.py`;
+- focused core tests;
+- normalized CSV adapter tests;
+- full 3,897-row regression test.
+
+Focused tests executed in the available sandbox passed `12 passed in 0.04s`.
+The committed Gate C normalized inputs were also replayed independently with the
+date-aware month-transition rule and matched all 3,897 frozen states with zero
+mismatches. Complete current-main pytest/Ruff remains Gate F work; it could not
+be executed in this sandbox because a complete repository checkout is not
+available and Ruff is not installed, while network access is blocked.
