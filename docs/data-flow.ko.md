@@ -922,3 +922,30 @@ Daily equity는 `POCKET = CASH + STOCK * inverse_close`. 2022-09-30 final state�
 ### 16.6 Gate B 결론
 
 **인버스 ETF backtest cell 1의 Gate B는 완료되었다.** 의심스러운 semantics는 조용히 수정하지 않고 Gate D classification 대상으로 남긴다. Gate C baseline evidence는 `tests/fixtures/inverse_etf/`에 동결한다.
+
+## 17. Renewal current flow — 인버스 ETF compatibility
+
+현재 implementation:
+
+```text
+tests/fixtures/inverse_etf/input.csv
+    ↓
+stockexercise.inverse_etf_csv.load_inverse_etf_csv
+    ↓ reverse chronology를 strictly increasing unique date로 normalize
+list[InverseETFBar]
+    ↓
+stockexercise.inverse_etf.run_inverse_etf_backtest
+    ↓
+InverseETFResult
+    ├─ 301 row state
+    ├─ final cash / stock / equity
+    └─ output_rate_percent
+```
+
+Normalized input boundary는 active financial logic에서 실제 사용하는 date, inverse open/close, KOSPI open/close만 유지한다. Dead KOSPI/KOSDAQ Small moving-average calculation, inactive stop-loss, notebook presentation은 core에 옮기지 않았다.
+
+Compatibility core는 selected cell의 비정상적인 `PMA100` arithmetic, current-day-close-dependent BUY formula, whole-share sizing, +/- KRW 5/10 inverse-open execution adjustment, exact legacy counter transition, explicit fee 없음, final open-position mark-to-market을 명시적으로 보존한다.
+
+Adapter는 reverse-chronological fixture input을 받을 수 있지만 core에는 strictly increasing unique-date sequence를 전달한다. 따라서 implicit same-row coupling을 제거하면서 frozen Gate C baseline은 변경하지 않는다.
+
+Gate E implementation은 완료되었다. Gate F에서는 current main 전체 repository를 실행하여 새 301-row inverse regression과 기존 KFAC/volatility-breakout regression 및 Ruff를 함께 확인해야 한다.
