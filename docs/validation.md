@@ -252,3 +252,137 @@ The exact local Git commit SHA was not separately included in the user-provided 
 The renewal implementation is validated against the frozen Gate C compatibility baseline. No intentional financial deviation was introduced in this slice.
 
 This validation does not change the previously documented limitations: same-row close execution remains compatibility-only, and future canonical execution timing remains deferred.
+
+
+## 13. BTC volatility-breakout Gate C baseline
+
+### 13.1 Scope
+
+Second migration target:
+
+- source: `stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb`;
+- source cell: code cell index 11, labeled `BTC ver`;
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- representative configuration:
+  - `filename1 = KRW-BTC_20230613`
+  - `DateFrom = 20170925`
+  - `DateTo = 20230612`
+  - `k = 0.2`.
+
+Gate B behavior is documented in `docs/data-flow.md`.
+
+### 13.2 Verified input identity
+
+The volatility-breakout target uses the same exact BTC workbook blob previously verified for KFAC:
+
+`실험용/변동성돌파/KRW-BTC_20230613.xlsx`
+
+| Field | Verified value |
+|---|---|
+| Git blob SHA | `db2c9ff361f5e972e7d8b016deed028652c2a600` |
+| File size | 162,265 bytes |
+| SHA-256 | `17069b227d7082601fa2f060ea1f2d10a92e0c41af1f205b967a130ebf6646f8` |
+| Used range | `A1:G2088` |
+| Data rows | 2,087 |
+
+Its schema/date-integrity evidence is shared with the already verified KFAC input because the Git blob is identical.
+
+### 13.3 Verified reference output identity
+
+Stored full-period output:
+
+`실험용/변동성돌파/KRW-BTC_20230613_Asset_20170925-20230612_k=0.2.xlsx`
+
+| Field | Verified value |
+|---|---|
+| Git blob SHA | `142dd587019eea8adf40818a94a70ff7d3b554bd` |
+| File size | 71,034 bytes |
+| SHA-256 | `a95273c0b304d3817bfe783577fe26704fc1114a7967f9ba0fac0a37af731c6d` |
+| Workbook sheet | `Sheet1` |
+| Used range | `A1:E2088` |
+| Data rows | 2,087 |
+| Stored columns | pandas index, `Date`, `Asset`, `CAGR`, `MDD` |
+| Worksheet formulas | 0 |
+
+All five stored columns contain values on every data row.
+
+### 13.4 Numerical reproduction method
+
+The source uses Python `Decimal(float)` followed by `int(...)` in financially material places.
+
+A first numerical reproduction using ordinary IEEE-754 multiplication matched dates, index, and MDD but accumulated integer-cash differences beginning on 2019-02-12. This was not treated as a legacy divergence.
+
+The final reproduction explicitly modeled the exact binary value passed by Python floats into `Decimal(float)` for the relevant truncation operations:
+
+- `int((1 + Decimal(F)) * goaln)`;
+- `int(Decimal(Lbudget) * Decimal(LGoal))`.
+
+This removes the approximation artifact and reproduces the stored legacy output within the comparison tolerances below.
+
+### 13.5 Representative state transitions
+
+First entry, 2017-09-27:
+
+| Field | Value |
+|---|---:|
+| current open | 4,322,000 |
+| current high | 4,677,000 |
+| previous high | 4,418,000 |
+| previous low | 4,311,000 |
+| target | 4,343,000 |
+| fee-adjusted integer `LGoal` | 4,345,171 |
+| quantity step | 0.001 BTC |
+| cash available before entry | 250,000 |
+| BTC after entry | 0.057 |
+| residual cash | 2,326 |
+| close-marked equity | 267,775 |
+
+On 2017-09-28 the carried 0.057 BTC is liquidated at the current open before the next day's entry logic. The resulting available cash is 267,642.
+
+Full-period observed execution counts:
+
+- entry events: **1,491**;
+- next-row liquidation events: **1,490**;
+- final position: **open**;
+- final BTC: `0.0285`.
+
+The final row, 2023-06-12, enters again and is marked at the same row's close. There is no final forced liquidation or hypothetical final sell fee.
+
+### 13.6 Final reproduced values
+
+| Metric | Reproduced | Stored workbook |
+|---|---:|---:|
+| Final cash | 1,157 | not stored separately |
+| Final BTC | 0.0285 | not stored separately |
+| Final equity / Asset | 971,838.5 | 971,838.5 |
+| CAGR | 0.2681637426495731 | 0.2681637426495731 |
+| MDD | -66.79% | -66.79% |
+
+The worst drawdown is first reached on 2018-12-16, before the later numerical-sensitivity region.
+
+The source also prints a separate close-to-close Buy-and-Hold CAGR. That benchmark is not part of the persisted `AssetDF` reference and is not used as a Gate C compatibility criterion here.
+
+### 13.7 Row-by-row comparison
+
+All 2,087 stored rows were compared with the reproduced legacy behavior.
+
+Results:
+
+- pandas index mismatches: **0**
+- `Date` mismatches: **0**
+- `Asset` mismatches at absolute tolerance `1e-9`: **0**
+- maximum absolute `Asset` difference: `4.656612873077393e-10`
+- `CAGR` mismatches at absolute tolerance `1e-12`: **0**
+- `MDD` mismatches at absolute tolerance `1e-12`: **0**
+
+There is no first divergence under the documented tolerances.
+
+The sub-nanowon `Asset` maximum difference comes from reproducing the Python numerical path outside the original Python runtime; it is many orders of magnitude below the source's integer cash truncations and does not change any stored economic state.
+
+### 13.8 Gate C conclusion
+
+**Gate C is complete for the BTC volatility-breakout `k=0.2` target.**
+
+The stored `k=0.2` workbook is promoted from candidate artifact to the verified regression reference for the inspected source semantics and exact input.
+
+Remaining interpretation questions — including whether the first-two-row skip, tick/quantity rules, integer truncations, strict `high > goal`, benchmark mismatch, and final open position should be preserved — belong to Gate D. No migration classification is made by this validation result.
