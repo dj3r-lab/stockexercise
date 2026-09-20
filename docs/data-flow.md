@@ -1022,3 +1022,39 @@ The active input spans about **19.0767 years** on a 365-day basis, but the sourc
 **Gate B is complete for bidirectional leverage/inverse breakout cell 0.**
 
 Gate C must freeze a deterministic **source-derived** baseline from the exact archived input and literal source semantics. Gate D must later classify the always-negative inverse range, current-day-low liquidation, intraday bar-path ambiguity, simultaneous-trigger LONG priority, and stale CAGR exponent without silently correcting them.
+
+## 19. Renewal current flow — bidirectional breakout compatibility
+
+Gate E implementation:
+
+```text
+tests/fixtures/bidirectional_breakout/input.csv
+    ↓
+stockexercise.bidirectional_breakout_csv.load_bidirectional_breakout_csv
+    ↓
+list[BidirectionalBar]
+    ↓
+stockexercise.bidirectional_breakout.run_bidirectional_breakout
+    ↓
+BidirectionalResult
+    ├─ 4,717 row states
+    ├─ branch/tie/negative-cash counters
+    ├─ final cash / long shares / inverse shares / equity
+    ├─ legacy CAGR (hard-coded 2.01-year reporting only)
+    └─ shared running_peak_mdd
+```
+
+The adapter reads the normalized UTF-8 fixture, preserves the first row's missing
+open/high/low values, and requires strictly increasing unique dates.
+
+The core owns a local Decimal context with precision 28 and ROUND_HALF_EVEN. It
+preserves integer OHLC truncation, negative inverse ranges, current-day-low
+liquidation, same-day re-entry, LONG-first tie priority, fee `0.00153`,
+precision-induced quantity rounding, negative residual cash, close mark, and
+the final open position.
+
+No generic execution/accounting, multi-series alignment, or monetary-precision
+abstraction was introduced.
+
+Gate E is implemented. Gate F remains pending until current-main pytest and
+Ruff are executed together.
