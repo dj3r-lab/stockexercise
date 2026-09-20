@@ -224,7 +224,7 @@ Optional benchmark curve/console reporting은 첫 core compatibility slice의 �
 
 Generic execution/accounting engine은 도입하지 않았다.
 
-Gate F는 pending 상태다. Repository 전체 regression에서 shared metric 추출이 기존 validated KFAC baseline을 바꾸지 않았고 새 volatility-breakout implementation이 verified `k=0.2` baseline을 재현하는지 확인해야 한다.
+Gate F는 완료되었다. 최종 repository validation에서 pytest 17개와 Ruff가 모두 통과하여 shared metric 추출 이후 KFAC와 volatility-breakout compatibility를 함께 확인했다.
 
 ### 9.6 Gate F validation 상태
 
@@ -250,3 +250,37 @@ Validated compatibility evidence:
 - shared CAGR/MDD function이 두 migrated strategy path에서 모두 검증됨.
 
 다음 단계는 Gate G documentation 및 handoff다. Deferred canonical execution/venue/precision decision은 계속 deferred 상태다.
+
+## 10. 세 번째 선정 target — 인버스 ETF backtest cell 1
+
+다음 Gate B target은 legacy revision
+`7574aea6b09207b9704261338c3da10071d9cc95`의
+**`stockexercise-legacy/실험용/인버스 백테스트.ipynb` code cell 1**이다.
+
+선정 이유:
+
+- live web scraping이 아니라 local data 기반 deterministic backtest다;
+- notebook에 candidate final result로 `POCKET=5,501,100`,
+  `OUTPUTRATE=10.022%`가 저장되어 있다;
+- multi-series date alignment, inverse ETF whole-share trading,
+  holding-duration state, moving-average filter, explicit buy/sell price
+  adjustment라는 새로운 문제를 추가하면서도 달러+퀀트 family보다 범위가 작다;
+- 세 번째 strategy를 통해 shared metric 외에 data/alignment 또는 portfolio
+  boundary를 더 공통화할 근거가 실제로 생기는지 검증할 수 있다.
+
+Cell이 참조하는 초기 source dependency:
+
+- `인버스 가격.csv` — blob `2df2fa794bb0ee34eb86d13ed203759c4561f1dc`;
+- `KOSPI Small Sized 내역.csv` — blob `6da3c27db2a871725691c1ae7eafa5f485379787`;
+- `KOSDAQ Small 내역.csv` — blob `7c78ac287b8cc8dec6719483d5397dd47a3cab53`;
+- source text는 root-level `코스피지수 내역.csv`를 참조하지만 archived tree의 정확한 해당 path에는 파일이 없다.
+
+유사한 column/date coverage를 가진 candidate file
+`코인전략/코스피지수 내역.csv`
+(blob `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`)가 존재하지만,
+아직 historical input으로 인정하지 않는다.
+
+따라서 첫 Gate B 작업은 notebook의 stored final output을 reproducible baseline으로
+취급하기 전에 exact input provenance/alignment를 해결하는 것이다.
+
+이 세 번째 target에 대해서는 아직 migration classification을 하지 않았다.
