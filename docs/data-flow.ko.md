@@ -12,7 +12,7 @@
 - **Renewal / current:** 첫 legacy-compatible KFAC slice가 `src/stockexercise/kfac.py`와 `src/stockexercise/kfac_csv.py`에 구현되어 있다.
 - **Migration decision:** Gate D classification은 `docs/migration/migration-map.ko.md`, financially meaningful assumption은 `docs/backtest-assumptions.ko.md`에 기록되어 있다.
 - **Validation:** KFAC Gate F 완료. 전체 local pytest suite가 통과했으며 (`8 passed in 0.55s`), 2,087-row / 500-trade full regression도 포함된다.
-- **Second target:** BTC volatility-breakout `BTC ver` path의 Gate B와 Gate C 완료; Gate D migration decision이 다음 단계다.
+- **Second target:** BTC volatility-breakout `BTC ver` compatibility path의 Gate B/C/D 및 Gate E implementation 완료; Gate F full regression validation이 다음 단계다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -862,3 +862,26 @@ BTC cell에 존재하지만 active financial result에 사용되지 않는 것�
 **선정한 BTC volatility-breakout path의 Gate B는 완료되었다.**
 
 다음 단계는 Gate C baseline capture다. 어떤 migration 또는 shared-abstraction decision보다 먼저 exact `k=0.2` source behavior를 verified input에 대해 재현하고 candidate workbook의 모든 stored output row와 비교해야 한다.
+
+## 15. Renewal current flow — BTC volatility breakout
+
+현재 implementation:
+
+```text
+tests/fixtures/volatility_breakout/input.csv
+또는 동일 contract의 normalized Date/open/high/low/close CSV
+    ↓
+stockexercise.volatility_breakout_csv.load_volatility_breakout_csv
+    ↓
+list[VolatilityBreakoutBar]
+    ↓
+stockexercise.volatility_breakout.run_volatility_breakout
+    ↓
+VolatilityBreakoutResult
+```
+
+Implementation은 positive integer-KRW OHLC row를 사용하고 duplicate/non-monotonic date를 reject한다. Legacy two-row warm-up, previous-range target, AP/Goal price grid, strict `high > target`, MinimumOrder quantity step, next-open liquidation, same-day re-entry, fee, Decimal(float)-compatible integer truncation, unrounded strategy equity, final open BTC position을 보존한다.
+
+Shared `calendar_cagr`, `running_peak_mdd`는 `stockexercise.metrics`에 존재한다. KFAC도 strategy-specific equity 생성은 유지한 채 이 shared metric function을 사용하도록 최소 refactor했다.
+
+Repository 전체 pytest suite로 KFAC와 volatility-breakout regression을 함께 실행하기 전까지 Gate F는 pending 상태다.
