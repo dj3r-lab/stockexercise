@@ -106,3 +106,25 @@ Exact module/file name과 test-file name은 Gate E design에서 정하며 이 mi
 사용자가 local environment에서 실행한 전체 pytest suite 결과는 `8 passed in 0.55s`였다. 이 suite에는 2,087-row / 500-trade full regression test가 포함되므로 첫 KFAC slice는 frozen Gate C baseline에 대해 validated 상태다.
 
 Future canonical execution timing은 계속 deferred 상태이며 이번 compatibility validation으로 변경되지 않는다.
+
+
+## 8. 다음 선정 target — 아직 migration classification 아님
+
+다음 Gate B target으로 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`의
+`실험용/변동성돌파/변동성 돌파.ipynb`에 있는 **BTC volatility-breakout backtest path**를 선정했다.
+
+초기 inspection/configuration scope:
+
+- source: notebook의 `BTC ver` backtest code cell;
+- input candidate: `실험용/변동성돌파/KRW-BTC_20230613.xlsx`;
+- input Git blob: `db2c9ff361f5e972e7d8b016deed028652c2a600`;
+- representative parameter: `k = 0.2`;
+- candidate stored output:
+  `KRW-BTC_20230613_Asset_20170925-20230612_k=0.2.xlsx`;
+- candidate output Git blob:
+  `142dd587019eea8adf40818a94a70ff7d3b554bd`.
+
+이 target은 아직 Gate B를 완료하지 않았으며 `KEEP`, `REDESIGN`, `DROP` 등의
+migration classification도 하지 않았다. `k=0.2` 선택은 stored full-period
+output이 존재하는 representative inspection configuration일 뿐 전략 parameter
+승인 또는 optimization 결과가 아니다.
