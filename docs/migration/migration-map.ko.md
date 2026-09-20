@@ -869,9 +869,9 @@ sizing, ETF fee `0.0000420870`, open-based liquidation logic이 있다.
 
 ### 선정 boundary
 
-이는 **target-selection decision만** 의미한다.
+이 subsection은 **초기 target-selection 상태**를 기록한다. 아래 Gate B 결과가 이 open item들을 후속 검증으로 대체한다.
 
-아직 미검증:
+선정 시점에는 다음이 아직 미검증이었다:
 
 - candidate input/output pair가 나타내는 exact row range;
 - candidate output이 exact inspected cell/revision에서 생성되었는지;
