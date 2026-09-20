@@ -1084,3 +1084,18 @@ repository suite and Ruff were not executable in this sandbox. Gate F therefore
 remains pending.
 
 No generic volatility-breakout execution/accounting engine was introduced.
+
+
+### Gate F/G closure — sixth target
+
+Complete user-local validation on current `main`:
+
+```text
+61 passed in 1.07s
+All checks passed!
+```
+
+Therefore the sixth `etf_volatility_breakout` compatibility slice is validated
+and complete through Gate G. Deferred items remain deferred: corrected
+`open == high` liquidation and broader generic volatility-breakout
+OHLC/signal/execution/accounting abstractions.
