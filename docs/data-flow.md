@@ -13,6 +13,7 @@ Current status:
 - **Migration decision:** Gate D classification is recorded in `docs/migration/migration-map.md`; financially meaningful assumptions are recorded in `docs/backtest-assumptions.md`.
 - **Validation:** KFAC Gate F complete. The complete local pytest suite passed (`8 passed in 0.55s`), including the 2,087-row / 500-trade full regression.
 - **Second target:** BTC volatility-breakout `BTC ver` compatibility path is complete through Gate G.
+- **Third target:** `실험용/인버스 백테스트.ipynb` code cell 1 is selected for Gate B; exact four-input provenance/alignment is the first unresolved boundary.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
