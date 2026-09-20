@@ -1321,3 +1321,86 @@ Verified:
 
 This is a baseline/evidence claim, not a renewal implementation compatibility
 claim. Gate D migration classification remains pending.
+
+
+## 23. ETF volatility-breakout Gate E implementation checks
+
+Implemented:
+
+- `src/stockexercise/etf_volatility_breakout.py`;
+- `src/stockexercise/etf_volatility_breakout_csv.py`;
+- `tests/test_etf_volatility_breakout.py`;
+- `tests/test_etf_volatility_breakout_csv.py`;
+- `tests/test_etf_volatility_breakout_regression.py`.
+
+Implementation commit:
+
+```text
+1ee6e1e39dd8abfdc23372556f7bdab8b47482cc
+feat: implement ETF volatility breakout compatibility
+```
+
+### 23.1 Focused validation executed in the available sandbox
+
+```text
+10 passed in 0.10s
+```
+
+Additional checks:
+
+- new production modules and regression test pass `py_compile`;
+- no new Python line exceeds the repository Ruff line-length limit of 100;
+- all five committed implementation/test Git blob SHAs match the locally
+  validated source exactly.
+
+Focused coverage includes:
+
+- ETF 5-KRW grid boundaries;
+- first frozen KODEX entry state;
+- non-zero fee-adjusted Decimal entry-price behavior;
+- strict trigger equality;
+- whole-share sizing;
+- ordinary exit/re-entry;
+- `open == high` two-tick penalty;
+- zero-open position preservation;
+- final open-position behavior;
+- invalid config/non-monotonic input;
+- CSV required fields/parsing/date ordering/zero-open support.
+
+### 23.2 Full regression test added
+
+`tests/test_etf_volatility_breakout_regression.py` compares the renewed core
+against every field in the 4,181-row Gate C state fixture:
+
+```text
+Date
+Event
+Goal
+EntryPriceBasis
+ExitPriceBasis
+TradeQty
+Cash
+Holdings
+Asset
+RunningPeak
+WorstMDDPercent
+```
+
+It also requires the frozen event counts, 493 penalty exits, final cash,
+holdings, Asset, running peak, MDD, legacy CAGR, and buy-and-hold CAGR.
+
+### 23.3 Complete-suite boundary
+
+The complete current repository pytest suite and Ruff were **not executed in
+this sandbox** because:
+
+- the sandbox does not contain a complete checkout of the private repository;
+- Ruff is not installed in the available Python environment.
+
+Therefore this section establishes **Gate E implemented**, not Gate F validated.
+The required Gate F commands on a complete current-main checkout remain:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
