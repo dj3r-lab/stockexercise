@@ -1,45 +1,49 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 19:23 KST  
-Active gate: Gate B — As-is behavior and data flow  
+Last updated: 2026-09-20 19:45 KST  
+Active gate: Gate C — Baseline capture  
 Active target: `stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 at `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: in progress — four compatibility slices complete through Gate G; fifth target selected for Gate B
+Overall status: in progress — four compatibility slices complete through Gate G; fifth target Gate B complete, Gate C source-derived baseline pending
 
 Last completed:
-- VERIFIED: KFAC BTC, BTC volatility-breakout, inverse ETF, and bidirectional leverage/inverse compatibility slices are complete through Gate G.
-- VERIFIED: final repository quality gate for the fourth slice is `37 passed in 0.43s`, Ruff `All checks passed!`.
-- VERIFIED: canonical README, architecture, data-flow, assumptions, validation, migration map, and legacy inventory were reconciled to the completed fourth-slice state.
-- VERIFIED: bidirectional shared `running_peak_mdd` reuse is validated by the full regression; generic execution/accounting, multi-series alignment, and monetary-precision engines remain unjustified.
-- VERIFIED: fifth target selected — `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0.
-- VERIFIED: fifth-target notebook blob `f827e2fdca8529faef499d22dad306a84e586b92`.
-- VERIFIED: FX input `실험용/원달러환율.csv`, blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`, has 4,117 unique dates from 2007-01-01 through 2022-10-10.
-- VERIFIED: quant input `실험용/2500거래내역.csv`, blob `8688993278a5ad071c5ee1ab203653202b7ee11a`, has 3,897 unique dates from 2007-01-02 through 2022-10-07.
-- VERIFIED: all 3,897 quant dates exist in the FX input.
-- OBSERVED: selected cell is deterministic fixed-50:50 quant/USD monthly rebalancing with initial KRW 50,000,000 and FX fee `F=0.00175`.
+- VERIFIED: fifth-target Gate B end-to-end as-is trace is complete.
+- VERIFIED: FX input has 4,117 strictly increasing unique dates from 2007-01-01 through 2022-10-10; selected path consumes date/open/close.
+- VERIFIED: quant-account input has 3,897 strictly increasing unique dates from 2007-01-02 through 2022-10-07 with no missing named fields.
+- VERIFIED: all 3,897 quant dates have matching FX rows; 220 FX-only dates do not create portfolio states.
+- VERIFIED: archived quant `남은 현금` is assigned to `TDC` but is dead in selected cell 0.
+- VERIFIED: month-transition logic produces 189 rebalances — USD-buy 123, USD-sell 66.
+- VERIFIED: source replay final state on 2022-10-07 is `SMA=436,851,266`, `DMA=428,638,384`, `D=302,974 USD`, residual `W≈-224,341.878429 KRW`, total asset `865,489,650 KRW`.
+- VERIFIED: source running-peak MDD is `-6.35%`, first reached on 2008-10-14 from the 2008-10-08 peak.
+- VERIFIED: source CAGR with hard-coded `15.76` years is approximately `0.19831727297872437`; `15.76` is within about 0.66 day of the active date span at 365.25 days/year.
+- VERIFIED: residual KRW first becomes negative on 2008-12-01 and is negative on 2,188 portfolio rows.
 - VERIFIED: selected cell has no stored notebook output.
+- VERIFIED: canonical README, data-flow, assumptions, architecture, migration map, and legacy inventory EN/KO records were updated to Gate B complete.
+- VERIFIED: one deeply inspected portfolio-rebalancing case does not yet justify a generic portfolio/execution/FX-accounting/rebalancing abstraction.
 
 Current work:
-- PLANNED: trace both inputs and the fixed-50:50 monthly portfolio/FX state transition end-to-end before any baseline capture.
+- PLANNED: freeze a deterministic source-derived Gate C characterization baseline for the 3,897-row state path.
 
 Blockers:
 - None.
 
 Open questions:
-- Exact row ordering, missing-value characteristics, and date/key alignment semantics of both inputs.
-- Exact monthly-transition rule produced by `datastring[4:-2]` and the January special case.
-- Exact FX buy/sell fee and integer-USD residual-cash accounting.
-- How the quant sleeve is rescaled from the legacy `총자산` series intra-month and at rebalance dates.
-- Whether hard-coded CAGR exponent `15.76` matches the active input span.
-- Whether this first migrated allocation/rebalancing case justifies any future portfolio abstraction.
+- Exact Gate C fixture schema and which intermediate states are required to localize future divergence efficiently.
+- Stable checksums/identities for any normalized fixture files created in renewal.
+- Whether the source-derived baseline should freeze every row of `SMA`, `DMA`, `W`, `D`, `Asset`, and event/rebalance state or a smaller set plus representative intermediate rows.
+- Gate D classification of negative residual KRW, integer truncation, exact rebalance semantics, and source CAGR reporting remains intentionally unresolved.
+- Whether a later materially different portfolio case will justify a shared portfolio/rebalancing boundary.
 
 Next action:
-- Gate B: inspect both exact archived inputs in full and trace code cell 0 from 2007-01-02 through the final date, including monthly rebalance transitions, FX holdings/cash, quant-sleeve scaling, MDD, and source CAGR.
+- Gate C: create deterministic normalized input/reference fixtures for the exact fifth-target source path, freeze stable identities/checksums and the 3,897-row expected state path, then document the source-derived baseline without claiming historical notebook-output reproduction.
 
 Relevant evidence:
 - Fifth-target notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`, blob `f827e2fdca8529faef499d22dad306a84e586b92`.
 - FX input: `실험용/원달러환율.csv`, blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`.
 - Quant input: `실험용/2500거래내역.csv`, blob `8688993278a5ad071c5ee1ab203653202b7ee11a`.
-- Latest validated repository result: `37 passed in 0.43s`, `All checks passed!`.
+- Canonical Gate B trace: `docs/data-flow.md` / `docs/data-flow.ko.md`, section 20.
+- Gate B observations: `docs/backtest-assumptions.md` / `.ko.md`, section 17.
+- Migration status: `docs/migration/migration-map.md` / `.ko.md`, section 14.
+- Latest previously validated repository code quality result remains `37 passed in 0.43s`, Ruff `All checks passed!`; no production code changed in this Gate B documentation task.
 ---
 
 # Chronological Work Log
@@ -2295,3 +2299,146 @@ boundary.
 
 Gate B: trace both fifth-target inputs and the fixed-50:50 monthly
 quant/USD state transition end-to-end.
+
+
+## WL-20260920-28 — USD quant Gate B completion
+
+**Time:** 2026-09-20 19:45 KST  
+**Status:** validated  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+다섯 번째 migration target인 fixed 50:50 quant/USD monthly-rebalancing cell 0의
+두 archived input과 전체 3,897-row state transition을 추적하여 Gate B를 닫고
+Gate C source-derived baseline capture에 필요한 근거를 확정한다.
+
+### Starting point
+
+- Fifth target과 exact notebook/input blob identity는 이미 선정되어 있었다.
+- Quant date 3,897개가 FX input에 모두 존재한다는 preliminary evidence가 있었다.
+- Exact missing-value contract, month-transition rule, FX buy/sell accounting,
+  quant-sleeve rescaling, source MDD/CAGR, residual-cash behavior는 미확정이었다.
+- Selected notebook cell에는 stored output이 없었다.
+
+### Scope inspected
+
+- legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`
+- `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0
+- `실험용/원달러환율.csv`
+- `실험용/2500거래내역.csv`
+- renewal README / architecture / data-flow / assumptions / migration inventory/map
+  EN/KO documentation
+
+### Work performed
+
+- Exact cell 0 source를 추출하여 initialization, month detection, USD buy/sell,
+  quant-sleeve scaling, intra-month marking, MDD, CAGR flow를 추적했다.
+- 두 CSV를 full-row inspection하여 schema, row count, date order/uniqueness,
+  missing-value 특성, date alignment를 확인했다.
+- Literal source semantics를 독립적으로 3,897행 전체 replay했다.
+- 189 month-transition rebalances와 USD buy/sell branch count를 확인했다.
+- Negative residual KRW의 최초 발생일과 row count를 확인했다.
+- Final state, running-peak MDD, source CAGR를 계산했다.
+- 관련 canonical EN/KO 문서와 inventory/map을 Gate B complete 상태로 갱신했다.
+- Gate D classification이나 Gate C baseline claim은 선반영하지 않았다.
+
+### Result
+
+- VERIFIED: FX input 4,117 rows, dates unique/strictly increasing,
+  2007-01-01~2022-10-10.
+- VERIFIED: quant input 3,897 rows, dates unique/strictly increasing,
+  2007-01-02~2022-10-07, named-field missing 0.
+- VERIFIED: quant-date missing in FX = 0; FX-only date = 220.
+- VERIFIED: `TDC = TD["남은 현금"]`은 selected cell에서 dead.
+- VERIFIED: initial USD purchase on 2007-01-03 produces `D=26,975`.
+- VERIFIED: month-transition rebalance 189회 — USD buy 123 / sell 66.
+- VERIFIED: residual KRW `W`는 2008-12-01 처음 음수, 2,188 row에서 음수.
+- VERIFIED: final 2022-10-07 state:
+  - `SMA=436,851,266`
+  - `DMA=428,638,384`
+  - `D=302,974 USD`
+  - `W≈-224,341.878429 KRW`
+  - `Asset=865,489,650 KRW`
+- VERIFIED: MDD `-6.35%`, first reached 2008-10-14.
+- VERIFIED: source CAGR ≈ `0.19831727297872437`.
+- VERIFIED: hard-coded `15.76`은 active span과 365.25 days/year 기준 약
+  0.66일 차이로 수치상 일치.
+- VERIFIED: stored notebook output 없음.
+- VERIFIED: Gate B complete; Gate C source-derived baseline capture가 다음 단계.
+
+### Decisions
+
+None.
+
+특히 negative residual KRW, integer truncation, exact rebalance semantics,
+source CAGR reporting을 preserve/fix/redesign할지는 결정하지 않았다.
+이는 Gate C 이후 Gate D에서 분류한다.
+
+Architecture 측면에서도 이 target은 첫 번째 deep-inspected
+portfolio-rebalancing 사례 하나뿐이므로 generic portfolio/execution/
+FX-accounting/rebalancing abstraction을 승인하지 않았다.
+
+### Validation
+
+- Exact archived source/input blob을 대상으로 inspection 수행.
+- 두 input 전체 row를 검사.
+- Literal cell 0 semantics를 3,897-row 전체 replay.
+- Observed final state, rebalance count, negative-cash count, MDD, CAGR을
+  independently 계산.
+- EN/KO canonical document pair를 같은 사실/상태로 갱신.
+- Production code/fixture 변경이 없으므로 repository pytest/Ruff는 이번
+  documentation-only Gate B close에서 새로 실행하지 않았다.
+- Latest previously validated code-quality result는 `37 passed in 0.43s`,
+  Ruff `All checks passed!`이며 이번 작업에서 production code는 변경하지 않았다.
+
+### Documentation impact
+
+Updated:
+
+- `README.md`
+- `README.ko.md`
+- `docs/data-flow.md`
+- `docs/data-flow.ko.md`
+- `docs/backtest-assumptions.md`
+- `docs/backtest-assumptions.ko.md`
+- `docs/architecture.md`
+- `docs/architecture.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/migration/legacy-inventory.md`
+- `docs/migration/legacy-inventory.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- Production code 변경 없음.
+- Fixture 변경 없음.
+- Financial behavior 변경 없음.
+- Gate C baseline claim 없음.
+- Gate D compatibility decision 없음.
+- Historical notebook output reproduction claim 없음.
+
+### Risks / unknowns
+
+- Gate C fixture schema/checksum은 아직 미정.
+- Negative residual KRW의 migration classification은 미정.
+- Source float/int behavior를 future implementation에서 어떻게 explicit하게
+  모델링할지는 Gate D/E 이전에 baseline evidence와 함께 검토해야 함.
+- Generic portfolio abstraction은 evidence 부족.
+
+### Next action
+
+Gate C에서 exact archived source path를 기준으로 deterministic normalized
+input/reference fixture를 만들고 stable identity/checksum과 3,897-row expected
+state path를 동결한다.
+
+### References
+
+- Code: legacy `실험용/달러+퀀트 백테스트_코드만.ipynb` cell 0
+- Tests: no new executable tests in this Gate B documentation close
+- Docs: `docs/data-flow.*` section 20, `docs/backtest-assumptions.*` section 17,
+  `docs/migration/migration-map.*` section 14, `docs/migration/legacy-inventory.*`
+- Git: renewal base before Gate B documentation close
+  `61dbd3bae5859e3a8b86f0db3f103c4a98c9fb0e`; documentation updates committed
+  on `main` after that base.
