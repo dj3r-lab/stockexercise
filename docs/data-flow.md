@@ -15,7 +15,7 @@ Current status:
 - **Second target:** BTC volatility-breakout `BTC ver` compatibility path is complete through Gate G.
 - **Third target:** inverse ETF cell 1 is complete through Gate G with a validated 301-row compatibility regression.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0 is complete through Gate G with a validated 4,717-row source-derived regression.
-- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 Gate B as-is trace is complete; Gate C source-derived baseline capture is next.
+- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 Gates B/C/D are complete; Gate E narrow `usd_quant_50_50` compatibility implementation is next.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
