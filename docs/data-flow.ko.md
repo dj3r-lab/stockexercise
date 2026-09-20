@@ -16,7 +16,7 @@
 - **Third target:** inverse ETF cell 1은 validated 301-row compatibility regression과 함께 Gate G까지 완료되었다.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0은 validated 4,717-row source-derived regression과 함께 Gate G까지 완료되었다.
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0은 Gate G까지 완료되었으며 complete current-main validation은 `50 passed in 1.07s`, Ruff `All checks passed!`로 통과했다.
-- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2의 KODEX 반도체 ETF full-period `k=0.2` path Gate B/C를 완료했으며 다음 단계는 Gate D migration classification이다.
+- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2의 KODEX 반도체 ETF full-period `k=0.2` path Gate B/C/D를 완료했으며 다음 단계는 Gate E implementation이다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -1553,3 +1553,25 @@ event count, final state가 captured metadata와 모두 일치함을 확인했�
 
 이는 evidence capture일 뿐이다. 어떤 semantics를 preserve/redesign/share/defer할지
 Gate D decision은 아직 하지 않았다.
+
+
+### 22.9 Gate D migration decision
+
+Gate D에서는 여섯 번째 target을 **별도 ETF compatibility slice**로 분류했다.
+
+재사용을 승인한 범위는 의도적으로 좁다.
+
+- shared `calendar_cagr`;
+- shared `running_peak_mdd`.
+
+ETF execution/accounting은 slice-specific으로 유지한다. Frozen ETF path는
+price grid, whole-share sizing, fee/precision arithmetic, next-open liquidation,
+`open == high` penalty, zero-open guard가 BTC와 materially 다르므로 기존 BTC
+volatility-breakout state machine을 generic화하거나 execution에 재사용하지 않는다.
+
+`open == high` two-tick liquidation penalty는 compatibility에서만 보존한다.
+Intended corrected rule이 입증되지 않았으므로 조용히 고치지 않고 corrected
+execution을 deferred로 둔다.
+
+Gate E acceptance는 exact 4,181-row Gate C state path와 frozen summary
+count/result다. Row-level integer tolerance 완화는 승인하지 않는다.
