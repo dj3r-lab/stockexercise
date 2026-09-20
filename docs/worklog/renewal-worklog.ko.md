@@ -33,7 +33,7 @@ Relevant evidence:
 - Code: `stockexercise-legacy/KFAC/백테스트.py` at `7574aea6b09207b9704261338c3da10071d9cc95`; renewal implementation not yet present.
 - Tests: only `tests/test_smoke.py` currently exists; Gate E financial tests are not yet implemented.
 - Documentation: `docs/data-flow.*`, `docs/validation.*`, `docs/migration/migration-map.*`, `docs/backtest-assumptions.*`.
-- Git: verified input blob `db2c9ff361f5e972e7d8b016deed028652c2a600`; verified output blob `38857ea05f9deb6cb7857dae0acbd7276e9b3e70`; Gate D docs were added in commits `29124d76faf8d8ee900304f7d3dbf440f37b640f` and `f297c438b4ff23f51ff7d6307add1ba9f9e83f63`.
+- Git: verified input blob `db2c9ff361f5e972e7d8b016deed028652c2a600`; verified output blob `38857ea05f9deb6cb7857dae0acbd7276e9b3e70`; Gate D docs were added in commits `29124d76faf8d8ee900304f7d3dbf440f37b640f` and `f297c438b4ff23f51ff7d6307add1ba9f9e83f63`; final data-flow reconciliation commits are `5b1159c8da4fb9769db5c6df5ec658053ede7e42` and `64a136ff709107ba9b5d6375e13d62ea7633e603`.
 ---
 
 # Chronological Work Log
@@ -373,6 +373,7 @@ Verified Gate C evidence를 바탕으로 첫 KFAC renewal slice의 financially m
 - EN/KO migration-map pair was created together and reviewed for the same classification/status claims.
 - EN/KO backtest-assumptions pair was created together and reviewed for the same numerical and financial assumptions.
 - Data-flow EN/KO pair was synchronized to the new project status.
+- Final documentation review found and corrected stale Gate B/C-era statements about uninspected workbook schema, date continuity, and candidate output status; the remaining unknowns now match Gate C/D evidence.
 - No renewal code or financial output was changed in this task.
 
 ### Documentation impact
@@ -410,4 +411,5 @@ Implement the minimal Gate E KFAC vertical slice and executable tests, then run 
 - Docs: `docs/migration/migration-map.md`, `docs/migration/migration-map.ko.md`, `docs/backtest-assumptions.md`, `docs/backtest-assumptions.ko.md`, `docs/data-flow.md`, `docs/data-flow.ko.md`, `docs/validation.md`, `docs/validation.ko.md`
 - Gate D commits: `29124d76faf8d8ee900304f7d3dbf440f37b640f`, `f297c438b4ff23f51ff7d6307add1ba9f9e83f63`
 - Assumption commits: `51f390f9cde2040c59e57062678be28f5090a3f7`, `42e170a47f689aaa0de09a501c3f1cdc941f0857`
-- Data-flow sync commits: `924ebc09581061254200816457d621a621e1a205`, `c5cbebd4ed5c6dcc5dc53e4627309aaac69496a8`
+- Data-flow status commits: `924ebc09581061254200816457d621a621e1a205`, `c5cbebd4ed5c6dcc5dc53e4627309aaac69496a8`
+- Data-flow reconciliation commits: `5b1159c8da4fb9769db5c6df5ec658053ede7e42`, `64a136ff709107ba9b5d6375e13d62ea7633e603`
