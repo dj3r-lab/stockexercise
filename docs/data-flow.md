@@ -12,7 +12,7 @@ Current status:
 - **Renewal / current:** the first legacy-compatible KFAC slice is implemented in `src/stockexercise/kfac.py` and `src/stockexercise/kfac_csv.py`.
 - **Migration decision:** Gate D classification is recorded in `docs/migration/migration-map.md`; financially meaningful assumptions are recorded in `docs/backtest-assumptions.md`.
 - **Validation:** KFAC Gate F complete. The complete local pytest suite passed (`8 passed in 0.55s`), including the 2,087-row / 500-trade full regression.
-- **Second target:** Gate B and Gate C are complete for the BTC volatility-breakout `BTC ver` path; Gate D migration decisions are next.
+- **Second target:** Gate B/C/D and Gate E implementation are complete for the BTC volatility-breakout `BTC ver` compatibility path; Gate F full regression validation is next.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -858,3 +858,26 @@ The following remain unresolved:
 **Gate B is complete for the selected BTC volatility-breakout path.**
 
 The next stage is Gate C baseline capture. Gate C should reproduce the exact `k=0.2` source behavior against the verified input and compare every stored output row against the candidate workbook before any migration or shared-abstraction decision is made.
+
+## 15. Renewal current flow — BTC volatility breakout
+
+Current implementation:
+
+```text
+tests/fixtures/volatility_breakout/input.csv
+or equivalent normalized Date/open/high/low/close CSV
+    ↓
+stockexercise.volatility_breakout_csv.load_volatility_breakout_csv
+    ↓
+list[VolatilityBreakoutBar]
+    ↓
+stockexercise.volatility_breakout.run_volatility_breakout
+    ↓
+VolatilityBreakoutResult
+```
+
+The implementation uses positive integer-KRW OHLC rows and rejects duplicate/non-monotonic dates. It preserves the legacy two-row warm-up, previous-range target, AP/Goal price grid, strict `high > target`, MinimumOrder quantity step, next-open liquidation, same-day re-entry, fee, Decimal(float)-compatible integer truncation, unrounded strategy equity, and final open BTC position.
+
+Shared `calendar_cagr` and `running_peak_mdd` live in `stockexercise.metrics`. KFAC was minimally refactored to use those same functions while keeping its strategy-specific equity construction.
+
+Gate F remains pending until the complete repository pytest suite is run against both KFAC and volatility-breakout regression fixtures.
