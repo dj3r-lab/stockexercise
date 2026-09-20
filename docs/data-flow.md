@@ -16,6 +16,7 @@ Current status:
 - **Third target:** inverse ETF cell 1 is complete through Gate G with a validated 301-row compatibility regression.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0 is complete through Gate G with a validated 4,717-row source-derived regression.
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 is complete through Gate G; complete current-main validation passed `50 passed in 1.07s` and Ruff `All checks passed!`.
+- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 1, representative KODEX 반도체 ETF `k=0.2` path, is selected for Gate B; no new baseline/compatibility claim yet.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
