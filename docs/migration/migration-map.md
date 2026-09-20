@@ -226,3 +226,28 @@ Implemented:
 No generic execution/accounting engine was introduced.
 
 Gate F is pending. Full repository regression must confirm that shared-metric extraction did not change the already validated KFAC baseline and that the new volatility-breakout implementation reproduces the verified `k=0.2` baseline.
+
+### 9.6 Gate F validation status
+
+**Gate F is complete for the `k=0.2` compatibility slice.**
+
+Final user-local checks after Ruff cleanup:
+
+```text
+17 passed
+All checks passed!
+```
+
+This confirms both full regression suites after shared-metric extraction and a clean Ruff quality gate.
+
+Validated compatibility evidence includes:
+
+- KFAC frozen baseline unchanged;
+- volatility-breakout 2,087-row equity baseline reproduced;
+- 1,491 entries and 1,490 next-row liquidations;
+- final cash `1157`, BTC `0.0285`, equity `971838.5`;
+- CAGR `0.2681637426495731`;
+- MDD `-66.79`;
+- shared CAGR/MDD functions accepted by both migrated strategy paths.
+
+The next stage is Gate G documentation and handoff. Deferred canonical execution/venue/precision decisions remain deferred.
