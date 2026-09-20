@@ -838,3 +838,35 @@ python -m ruff check .
 Acceptance requires the prior 26 tests plus 11 new bidirectional tests to pass
 together, including exact reproduction of 4,717 states, 48 LONG-priority ties,
 431 negative-cash events, final state, MDD `-38.78%`, and legacy CAGR.
+
+### 18.4 First Gate F run — focused-test fixture correction
+
+The user's first full pytest run after Gate E reported:
+
+```text
+1 failed, 36 passed in 0.53s
+```
+
+The only failure was `test_precision_rounding_can_produce_negative_cash`.
+
+Diagnosis:
+- production/full-regression behavior was not contradicted;
+- the full 4,717-row regression and its `negative_cash_events == 431` assertion passed;
+- the unit test incorrectly assumed the **first Decimal quantity divergence**
+  (2018-05-30) also had negative residual cash;
+- that row's residual cash is actually `+21`.
+
+The frozen fixture shows the first actual negative-cash event on **2018-06-29**:
+
+```text
+budget      = 425291690683977096552347861009
+entry price = 2006
+shares      = 212009815894305631382027847
+cash        = -91
+```
+
+The focused test was corrected to use this real first negative-cash event.
+Production code and the Gate C baseline were not changed.
+
+Gate F remains pending until pytest is rerun after pulling this test correction,
+followed by Ruff.
