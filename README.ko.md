@@ -53,6 +53,13 @@ Gate G까지 완료했다. Narrow `usd_quant_50_50` compatibility core가 frozen
 non-negative FX accounting과 canonical calendar CAGR는 의도적으로 deferred로
 남긴다. Generic portfolio/rebalancing engine은 도입하지 않았다.
 
+여섯 번째 migration target은 Gate B 대상으로
+**`stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb` code cell 1**을
+선정했다. Representative case는 full-period **KODEX 반도체 ETF / `k=0.2`**
+path다. Archived candidate input/output workbook은 존재하지만 exact row-level
+관계는 아직 검증하지 않았으므로 target 선정만으로 새 compatibility/baseline
+claim을 하지 않는다.
+
 ## 목표
 
 - economically meaningful legacy behavior를 보존하거나 의도적으로 교체한다.
