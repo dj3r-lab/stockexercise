@@ -676,3 +676,42 @@ source-derived characterization baseline and must not claim historical notebook
 output reproduction. This is also only the first deeply inspected
 portfolio-rebalancing case, so no generic portfolio/execution/FX-accounting
 abstraction is approved.
+
+
+### Gate C result
+
+Gate C is complete for the fifth target.
+
+Frozen baseline:
+
+- `tests/fixtures/usd_quant_50_50/fx_input.csv` — normalized 4,117-row FX
+  date/open/close fixture;
+- `tests/fixtures/usd_quant_50_50/quant_input.csv` — normalized 3,897-row
+  quant date/total-asset fixture;
+- `tests/fixtures/usd_quant_50_50/expected_states.csv` — full 3,897-row
+  source-derived state characterization;
+- `tests/fixtures/usd_quant_50_50/metadata.json` — provenance, fixture blob
+  identities, SHA-256 checksums, configuration, comparison contract, and expected
+  summary.
+
+Frozen final characterization:
+
+```text
+SMA             = 436,851,266 KRW
+DMA             = 428,638,384 KRW
+Residual KRW    = -224,341.87842994693
+USD holdings    = 302,974
+Asset           = 865,489,650 KRW
+Running peak    = 879,502,375 KRW
+Legacy MDD      = -6.35%
+Legacy CAGR     ≈ 0.19831727297872437
+```
+
+Event counts are `INIT=1`, `FX_INIT_BUY=1`, `REBAL_BUY_USD=123`,
+`REBAL_SELL_USD=66`, and `HOLD=3706`. The state path contains 2,188
+negative residual-KRW rows.
+
+The baseline is source-derived because the notebook cell has no stored output.
+No migration classification is implied. Gate D must decide the treatment of
+negative residual KRW, source integer truncation, rebalance timing/accounting,
+hard-coded source CAGR, and the scope of any future portfolio abstraction.
