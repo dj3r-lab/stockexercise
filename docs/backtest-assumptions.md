@@ -654,3 +654,113 @@ Observed full-path counts/results:
 - archived Asset row mismatch count under literal replay: 0.
 
 These are characterization facts, not approved future semantics.
+
+
+## 20. Sixth-target approved compatibility assumptions
+
+Gate D approves the following **only for the named ETF volatility-breakout
+legacy-compatibility slice**.
+
+### 20.1 Input contract
+
+Normalized input fields:
+
+```text
+Date,Open,High,Low,Close
+```
+
+Approved behavior:
+
+- strictly increasing unique dates;
+- integer OHLC values;
+- source-compatible zero-open / previous-zero-open guards remain representable;
+- Volume and the unnamed Excel index are not runtime inputs.
+
+### 20.2 Signal and price-grid semantics
+
+- first two rows are warm-up/INIT;
+- breakout range is previous-row `High - Low`;
+- trigger goal starts from current Open plus `k * previous_range`;
+- `k=0.2` default;
+- ETF price step is 5 KRW under the observed legacy ETF mode;
+- goal is floored to the legacy 5-KRW grid;
+- entry price basis is goal plus 3 ticks (+15 KRW) before fee/truncation;
+- trigger uses strict `High > Goal`;
+- current-open and previous-open zero guards are preserved.
+
+### 20.3 Execution/accounting semantics
+
+- initial cash 250,000 KRW;
+- fee rate 0.000042087;
+- sell tax 0;
+- whole-share quantity;
+- source Decimal/float/int operation ordering is compatibility material;
+- a held long is liquidated at the next row before entry evaluation;
+- liquidation normally uses current Open less fee;
+- when current Open equals current High, compatibility liquidation uses
+  `Open - 10 KRW` before fee;
+- same-row re-entry is allowed after liquidation;
+- entered holdings are marked at current Close at end of row;
+- final open position is not force-liquidated.
+
+The `Open == High` penalty is not approved as canonical future execution. It is
+only approved for this compatibility slice.
+
+### 20.4 Metrics and comparison semantics
+
+- final CAGR uses existing shared `calendar_cagr` (elapsed days / 365);
+- final MDD uses existing shared `running_peak_mdd`;
+- buy-and-hold comparison uses first/last Close with the same calendar CAGR
+  convention and is returned as a summary;
+- historical per-row broadcast of scalar CAGR/MDD is not preserved.
+
+### 20.5 Architecture boundary
+
+Approved reuse:
+
+- `stockexercise.metrics.calendar_cagr`;
+- `stockexercise.metrics.running_peak_mdd`.
+
+Not approved for extraction/reuse in Gate E:
+
+- BTC execution/accounting state machine;
+- generic OHLC runtime model;
+- generic volatility-breakout signal framework;
+- generic benchmark engine;
+- generic execution/accounting engine.
+
+These remain deferred until materially identical responsibilities appear in
+additional concrete cases.
+
+### 20.6 Regression contract
+
+The 4,181-row Gate C state fixture is the compatibility source of truth for
+Gate E/F.
+
+Exact row fields:
+
+- Date;
+- Event;
+- Goal;
+- EntryPriceBasis;
+- ExitPriceBasis;
+- TradeQty;
+- Cash;
+- Holdings;
+- Asset;
+- RunningPeak;
+- WorstMDDPercent.
+
+Summary requirements:
+
+- entries 2,559;
+- actual held-position exits 2,558;
+- same-row exit/re-entry 1,579;
+- `open == high` penalty exits 493;
+- final cash 25,599 KRW;
+- final holdings 61,095;
+- final Asset 1,808,437,599 KRW;
+- MDD -19.53%;
+- CAGR 0.6907810985258158.
+
+No tolerance weakening is authorized for row-level integer state.
