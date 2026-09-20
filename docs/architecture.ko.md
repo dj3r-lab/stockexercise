@@ -240,11 +240,10 @@ engine을 정당화하지 않는다. 다음 architecture 작업은 broader portf
 framework extraction이 아니라 새 migration target 선정/inspection이다.
 
 
-## 계획된 여섯 번째 slice — ETF volatility-breakout compatibility
+## 구현된 여섯 번째 slice — ETF volatility-breakout compatibility
 
-Gate D에서는 기존 BTC `volatility_breakout` core를 generic execution engine으로
-확장하지 않고 KODEX 반도체 ETF path용 **별도 named compatibility core**를
-승인한다.
+Gate E에서 KODEX 반도체 ETF path용 **별도 named compatibility core**를 구현했다.
+기존 BTC `volatility_breakout` core는 generic execution engine으로 확장하지 않는다.
 
 Planned boundary:
 
@@ -292,3 +291,22 @@ Generic OHLC data model도 deferred다. ETF source의 explicit zero-open guard�
 
 `open == high` penalty의 corrected market-execution behavior는 intended
 corrected rule이 입증되지 않았으므로 별도 deferred path로 남긴다.
+
+
+Gate E implementation:
+
+- `src/stockexercise/etf_volatility_breakout.py`;
+- `src/stockexercise/etf_volatility_breakout_csv.py`;
+- `tests/test_etf_volatility_breakout.py`;
+- `tests/test_etf_volatility_breakout_csv.py`;
+- `tests/test_etf_volatility_breakout_regression.py`.
+
+현재 sandbox에서 수행한 implementation validation:
+
+- focused core/CSV test: `10 passed in 0.10s`;
+- Python syntax compile: 통과;
+- 새 파일 100자 초과 line scan: 통과;
+- committed implementation/test blob SHA가 local validated source와 모두 일치.
+
+Complete current-main pytest와 Ruff는 Gate F 작업으로 남아 있다. 현재 sandbox에는
+private repository 전체 checkout이 없고 Ruff도 설치되어 있지 않다.
