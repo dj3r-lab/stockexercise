@@ -1026,3 +1026,34 @@ Active input은 365-day 기준 약 **19.0767 years**인데 source는 `(A/250000)
 **양방향 leverage/inverse breakout cell 0의 Gate B는 완료되었다.**
 
 Gate C는 exact archived input과 literal source semantics에서 deterministic **source-derived** baseline을 동결해야 한다. Always-negative inverse range, current-day-low liquidation, intraday bar-path ambiguity, simultaneous-trigger LONG priority, stale CAGR exponent는 Gate D에서 classification하며 조용히 수정하지 않는다.
+
+## 19. Renewal current flow — 양방향 breakout compatibility
+
+Gate E implementation:
+
+```text
+tests/fixtures/bidirectional_breakout/input.csv
+    ↓
+stockexercise.bidirectional_breakout_csv.load_bidirectional_breakout_csv
+    ↓
+list[BidirectionalBar]
+    ↓
+stockexercise.bidirectional_breakout.run_bidirectional_breakout
+    ↓
+BidirectionalResult
+```
+
+Adapter는 normalized UTF-8 fixture를 읽고 첫 row의 missing open/high/low를
+보존하면서 strictly increasing unique date를 요구한다.
+
+Core는 precision 28 / ROUND_HALF_EVEN local Decimal context를 명시적으로
+소유한다. Integer OHLC truncation, negative inverse range, current-day-low
+liquidation, same-day re-entry, LONG-first tie priority, fee `0.00153`,
+precision-induced quantity rounding, negative residual cash, close mark, final
+open position을 보존한다.
+
+Generic execution/accounting, multi-series alignment, monetary-precision
+abstraction은 도입하지 않았다.
+
+Gate E는 implemented 상태이며 current-main pytest와 Ruff 실행 전까지 Gate F는
+pending이다.
