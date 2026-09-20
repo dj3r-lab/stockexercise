@@ -1,0 +1,16 @@
+{
+  "legacy_revision": "7574aea6b09207b9704261338c3da10071d9cc95",
+  "input_source": "KFAC/KRW-BTC_20230613.xlsx",
+  "input_git_blob_sha": "db2c9ff361f5e972e7d8b016deed028652c2a600",
+  "input_sha256": "17069b227d7082601fa2f060ea1f2d10a92e0c41af1f205b967a130ebf6646f8",
+  "output_source": "KFAC/KRW-BTC_20230613_Asset_20170925-20230612.xlsx",
+  "output_git_blob_sha": "38857ea05f9deb6cb7857dae0acbd7276e9b3e70",
+  "output_sha256": "a5abea4cf9eb1fea95c43f7fb7d78f0238f24d05ba098a5c53d181aa096b4fc2",
+  "row_count": 2087,
+  "expected_trade_count": 500,
+  "derivation": {
+    "input.csv": "Date and close extracted from the exact verified input workbook",
+    "expected_equity.csv": "Date and Asset extracted from the exact verified reference output workbook",
+    "expected_trades.csv": "Trade date/action/price derived from the frozen legacy KFAC semantics and verified input"
+  }
+}
