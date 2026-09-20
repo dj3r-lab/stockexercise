@@ -12,7 +12,7 @@
 - legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
 - Gate C reference: `docs/validation.md`에서 검증 완료
 - Gate D decision: 첫 slice는 **legacy-compatible reimplementation**
-- implementation status: 아직 미구현
+- implementation status: **implemented — full regression validation pending**
 
 이 가정들은 첫 KFAC slice의 compatibility를 정의한다. 프로젝트의 미래 canonical live-trading model로 자동 승인되는 것은 아니다.
 
@@ -198,3 +198,22 @@ Reusable core는 다음을 재현할 필요가 없다.
 - future project-wide monetary precision/rounding policy.
 
 이 unknown은 inspected semantics와 reference output이 재현 가능하므로 legacy compatibility를 막지는 않는다. 다만 realism 및 live-trading applicability에 대한 주장은 제한한다.
+
+
+## 13. 현재 renewal implementation
+
+현재 compatibility slice는 다음 코드에 구현되어 있다.
+
+- `src/stockexercise/kfac.py`
+  - `KFACConfig`
+  - `KFACPrice`
+  - `run_kfac_backtest`
+  - row/trade/result state object
+- `src/stockexercise/kfac_csv.py`
+  - normalized `Date,close` CSV input adapter
+
+구현은 이 문서의 financial assumption을 변경하지 않았다. Same-row close execution, fee, fixed notional, floating-point cash/BTC state, two-decimal row equity, legacy CAGR/MDD convention은 그대로 유지한다.
+
+Normalized input boundary에서는 duplicate 또는 non-monotonic date를 명시적으로 reject한다. 이는 verified baseline의 financial result에는 영향을 주지 않는 Gate D REDESIGN 항목이다.
+
+현재 실행된 unit test는 통과했지만 full 2,087-row regression은 Gate F에서 최종 검증해야 한다.
