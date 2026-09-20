@@ -450,7 +450,7 @@ Verified:
 - source-derived final cash 219 and final equity `1,909,413,410,451,378,878,265,850,045,489,249,784`;
 - hard-coded CAGR exponent `2.01` is inconsistent with the active 2004-2023 input.
 
-**Current status: Gate D complete; Gate E implementation pending.**
+**Current status: Gate E implemented; Gate F validation pending.**
 
 The selected cell has no stored output, so Gate C must label its frozen reference as source-derived rather than notebook-output-derived.
 
@@ -563,3 +563,21 @@ No generic execution/accounting, multi-series alignment, or monetary-precision e
 **Gate D is complete for bidirectional leverage/inverse breakout cell 0.**
 
 No user decision blocks Gate E. Suspicious financially material behavior is preserved only in the explicit legacy-compatibility path; corrected inverse semantics, causal execution, non-negative accounting, and correct calendar CAGR remain separate future deviations requiring new baselines.
+
+### 13.7 Gate E implementation status
+
+**Gate E is implemented for bidirectional breakout cell 0.**
+
+Implemented:
+- `src/stockexercise/bidirectional_breakout.py`;
+- `src/stockexercise/bidirectional_breakout_csv.py`;
+- focused core tests;
+- CSV adapter tests;
+- full 4,717-row source-derived regression.
+
+The implementation uses an explicit local Decimal context with precision 28 /
+ROUND_HALF_EVEN and follows the Gate D compatibility boundary. No generic
+execution/accounting, multi-series alignment, or monetary-precision engine was
+introduced.
+
+Gate F remains pending until current-main pytest and Ruff are run.
