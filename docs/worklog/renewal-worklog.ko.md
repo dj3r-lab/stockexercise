@@ -1,38 +1,41 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 18:38 KST  
-Active gate: Gate E — Small implementation slice  
-Active target: bidirectional leverage/inverse breakout compatibility slice from `stockexercise-legacy/실험용/양방향백테스트_코드만.ipynb` code cell 0  
-Overall status: in progress — first three slices complete through Gate G; fourth target Gate B/C/D complete
+Last updated: 2026-09-20 18:55 KST  
+Active gate: Gate F — Validation and regression  
+Active target: bidirectional leverage/inverse breakout compatibility slice  
+Overall status: in progress — first three slices complete through Gate G; fourth target Gate B/C/D/E complete
 
 Last completed:
-- VERIFIED: bidirectional Gate B exact source trace and Gate C source-derived baseline complete.
-- VERIFIED: Gate D migration classification complete.
-- DECIDED: hard-coded CP949/pandas I/O and repeated DataFrame date lookup are redesigned into a normalized strategy-specific adapter.
-- DECIDED: frozen synthetic leverage/inverse values, exact skip dates, k=0.5, integer truncation, negative inverse range, current-day-low liquidation, same-day re-entry, LONG-first priority, F=0.00153, final open position, and close mark are preserved in compatibility semantics.
-- DECIDED: Decimal precision 28 / ROUND_HALF_EVEN is made explicit and compatibility code must preserve precision-induced quantity rounding and 431 negative-cash events.
-- DECIDED: source `2.01` CAGR is preserved only as explicit legacy reporting; correct calendar CAGR is deferred.
-- DECIDED: shared `running_peak_mdd` may be reused only if full regression reproduces `-38.78%` exactly.
-- DEFERRED: corrected inverse semantics, causal execution, actual intraday tie ordering, non-negative accounting, correct calendar CAGR, synthetic-series reconstruction.
-- VERIFIED: no generic execution/accounting, multi-series alignment, or monetary-precision engine is justified for Gate E.
+- VERIFIED: bidirectional Gate B/C/D complete.
+- IMPLEMENTED: `src/stockexercise/bidirectional_breakout.py`.
+- IMPLEMENTED: `src/stockexercise/bidirectional_breakout_csv.py`.
+- IMPLEMENTED: focused core tests, CSV adapter tests, and full 4,717-row regression test.
+- IMPLEMENTED: explicit local Decimal precision 28 / ROUND_HALF_EVEN compatibility semantics.
+- IMPLEMENTED: negative inverse range, current-day-low liquidation, same-day re-entry, LONG-first tie priority, negative cash, legacy CAGR, final open-position semantics.
+- VERIFIED: post-commit static inspection found maximum new-file line length 92 and no >100-character lines.
+- VERIFIED: no generic execution/accounting, multi-series alignment, or monetary-precision abstraction introduced.
+- NOT YET VERIFIED: complete current-main pytest suite after Gate E commit.
+- NOT YET VERIFIED: current-main Ruff result after Gate E commit.
 
 Current work:
-- PLANNED: implement the smallest bidirectional-specific typed input/core/result path and focused/full regression tests.
+- PLANNED: execute full current-main pytest and Ruff quality gate.
 
 Blockers:
-- None.
+- No code/design blocker.
+- Full Gate F requires execution in the user's pulled local repository.
 
 Open questions:
-- No user decision blocks Gate E.
-- Upstream intent of the synthetic inverse high/low transform remains unverified, but compatibility implementation does not require it.
+- Whether all expected tests pass together.
+- Whether shared `running_peak_mdd` reproduces `-38.78%` in committed full regression.
+- Whether Ruff reports any issue not detectable from static inspection.
 
 Next action:
-- Gate E: add bidirectional-specific input/core/result modules with explicit Decimal context and a 4,717-row full regression, without introducing generic execution/accounting or alignment abstractions.
+- Gate F: pull current main, run `python -m pytest -q` and `python -m ruff check .`, then record/remediate results.
 
 Relevant evidence:
+- Gate E implementation commit: `85d068d87519b49c440772bd0610f34bc6e224c3`.
 - Gate C fixtures: `tests/fixtures/bidirectional_breakout/`.
-- Gate D decisions: `docs/migration/migration-map.md` / `.ko.md`, section 13.
-- Compatibility assumptions: `docs/backtest-assumptions.md` / `.ko.md`, section 16.
+- Gate E validation notes: `docs/validation.md` / `.ko.md`, section 18.
 ---
 
 # Chronological Work Log
@@ -2033,3 +2036,54 @@ Updated:
 ### Next action
 
 Gate E: implement bidirectional-specific compatibility core/adapter/result and focused + full 4,717-row regression tests.
+
+## WL-20260920-23 — Bidirectional breakout Gate E implementation
+
+**Time:** 2026-09-20 18:55 KST  
+**Status:** implemented  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Gate D compatibility boundary를 넘지 않고 bidirectional-specific typed
+input/core/result path와 focused/full regression tests를 구현한다.
+
+### Implemented
+
+- `src/stockexercise/bidirectional_breakout.py`
+- `src/stockexercise/bidirectional_breakout_csv.py`
+- `tests/test_bidirectional_breakout.py`
+- `tests/test_bidirectional_breakout_csv.py`
+- `tests/test_bidirectional_breakout_regression.py`
+
+### Compatibility semantics
+
+- exact skip dates and k=0.5;
+- integer-truncated OHLC target/trigger/mark;
+- negative inverse range preserved;
+- current-day-low liquidation and same-day re-entry;
+- LONG-first simultaneous-trigger priority;
+- fee F=0.00153;
+- explicit local Decimal precision 28 / ROUND_HALF_EVEN;
+- precision-induced quantity rounding and negative cash allowed;
+- final open position retained;
+- shared running_peak_mdd called on strategy-produced equity;
+- hard-coded 2.01-year CAGR exposed only as legacy reporting.
+
+### Validation status
+
+Post-commit static inspection:
+- max new-file line length 92;
+- no line above Ruff line-length setting 100.
+
+Full pytest/Ruff has not yet been executed on the committed current main.
+
+### Architecture
+
+No generic execution/accounting, multi-series alignment, or monetary-precision
+engine introduced.
+
+### Next action
+
+Gate F: user-local pull and full `python -m pytest -q`,
+`python -m ruff check .`.
