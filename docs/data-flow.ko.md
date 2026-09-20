@@ -15,7 +15,7 @@
 - **Second target:** BTC volatility-breakout `BTC ver` compatibility path는 Gate G까지 완료되었다.
 - **Third target:** inverse ETF cell 1은 validated 301-row compatibility regression과 함께 Gate G까지 완료되었다.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0은 validated 4,717-row source-derived regression과 함께 Gate G까지 완료되었다.
-- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0의 Gate B/C/D를 완료했으며 다음 단계는 narrow `usd_quant_50_50` Gate E compatibility implementation이다.
+- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0의 Gate B/C/D/E implementation까지 완료했으며 Gate F complete-repository validation은 pending이다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -1270,3 +1270,42 @@ Gate C로 진행하기에 필요한 관찰 evidence를 확보했다.
 이는 처음으로 deep inspection한 allocation/rebalancing portfolio 사례다.
 이 사례 하나만으로 project-wide portfolio, execution, FX-accounting,
 rebalancing abstraction을 정당화하지 않는다.
+
+
+## 21. Renewal 다섯 번째 slice flow — USD/quant 50:50 compatibility
+
+Gate D에서 승인한 boundary를 Gate E에서 구현했다.
+
+```text
+fx_input.csv
+    ↓ load_fx_rates_csv
+list[FXRateRow] ─────────────────┐
+                                ├─ run_usd_quant_50_50
+quant_input.csv                  │
+    ↓ load_quant_equity_csv      │
+list[QuantEquityRow] ────────────┘
+                                ↓
+                    USDQuant5050Result
+                        ├─ 3,897 row states
+                        ├─ legacy_cagr
+                        └─ shared running_peak_mdd
+```
+
+Core는 input order/unique, exact compatibility initialization date, positive
+finite numeric input, 모든 quant date의 FX coverage를 검증한다. Extra FX date는
+허용하며 quant-driven state loop에서는 사용하지 않는다.
+
+Source string/month-list 방식 대신 parsed `date`의 year/month transition을
+사용하면서 first-quant-row-of-new-month frozen semantics를 유지한다.
+Binary64 arithmetic, integer USD, source `int`/`ceil` operation order,
+negative residual KRW, legacy `15.76`-year CAGR reporting은 의도적으로 보존한다.
+Dead `TDC`와 notebook print side effect는 제거했다.
+
+Gate E local evidence:
+
+- focused core/CSV test: `12 passed in 0.04s`;
+- Python syntax compile: 통과;
+- new-file line-length scan: 100 초과 없음;
+- committed fixture 독립 replay: 3,897/3,897 state mismatch 0.
+
+Complete repository pytest/Ruff를 통과했다고 주장하지 않는다. Gate F는 pending이다.
