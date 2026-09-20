@@ -1,39 +1,45 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 17:29 KST  
-Active gate: Gate E — Small implementation  
+Last updated: 2026-09-20 17:48 KST  
+Active gate: Gate F — Validation and regression  
 Active target: inverse ETF compatibility slice from `stockexercise-legacy/실험용/인버스 백테스트.ipynb` code cell 1 at `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: in progress — Gate B/C/D complete, implementation pending
+Overall status: in progress — Gate B/C/D/E complete, full repository validation pending
 
 Last completed:
 - VERIFIED: KFAC compatibility slice completed through Gate G.
 - VERIFIED: BTC volatility-breakout `k=0.2` compatibility slice completed through Gate G.
-- VERIFIED: inverse ETF Gate B as-is flow completed.
-- VERIFIED: inverse ETF Gate C baseline captured with 301/301 stored daily states matched and 400/400 dependency dates aligned.
-- VERIFIED: inverse ETF Gate D migration classification completed.
-- DECIDED: explicit date alignment is redesigned because it preserves the verified baseline while removing implicit row coupling.
-- DECIDED: dead KOSPI/KOSDAQ Small MA calculations and inactive stop-loss code are dropped.
-- DECIDED: PMA100 arithmetic, same-day-close-dependent BUY formula, exact legacy counter, whole-share sizing, +/-5/10 execution adjustment, no explicit fee, and final open-position mark are preserved only in the legacy-compatible slice.
-- DEFERRED: corrected PMA100, causal execution timing, true holding-duration semantics, and canonical spread/slippage/tick policy require separate future baselines.
-- VERIFIED: no new shared execution/accounting or generic multi-series alignment abstraction is justified by the third use case.
+- VERIFIED: inverse ETF Gate B/C/D complete.
+- IMPLEMENTED: `src/stockexercise/inverse_etf.py` compatibility core.
+- IMPLEMENTED: `src/stockexercise/inverse_etf_csv.py` normalized chronology adapter.
+- IMPLEMENTED: inverse ETF unit, CSV-adapter, and 301-row full-regression test files.
+- VERIFIED: isolated new unit suite passed `8 passed in 0.07s`.
+- VERIFIED: Python compileall passed for the new implementation/test workspace.
+- VERIFIED: independent Gate C fixture-state comparison reproduced 301/301 rows with 0 mismatches and final `CASH=1,650`, `STOCK=1,010`, `POCKET=5,501,100`, `OUTPUTRATE=10.022%`.
+- VERIFIED: implementation preserves exact compatibility semantics decided in Gate D and introduces no shared execution/accounting abstraction.
 
 Current work:
-- PLANNED: implement the smallest inverse-ETF-specific compatibility core, normalized/aligned input boundary, and tests against the frozen Gate C fixture.
+- PLANNED: run the complete current-main repository pytest suite and Ruff quality gate.
 
 Blockers:
-- None.
+- Current sandbox cannot execute Ruff because the `ruff` module is not installed.
+- Private-repository fixtures are available through the connector but are not directly materialized into the current local Python workspace, so the committed full regression has not been executed here.
 
 Open questions:
-- No user decision blocks Gate E.
-- Original root-level KOSPI physical path identity remains historically unverified but does not block compatibility implementation.
+- Whether current main passes all expected repository tests together after adding the inverse slice.
+- Whether Ruff reports any style issue in the committed files.
+- No financial-semantics decision is blocking validation.
 
 Next action:
-- Gate E: add inverse-specific input/result/core modules and unit/full-regression tests that reproduce all 301 frozen states without introducing shared execution/accounting abstractions.
+- Gate F: on current main run `python -m pytest -q` and `python -m ruff check .`; verify the new inverse full regression and the existing KFAC/volatility-breakout regressions all pass together.
 
 Relevant evidence:
-- Legacy notebook blob: `ede8eb5254d1026054d64c94becb3d3cd715b1b1`.
-- Baseline: `tests/fixtures/inverse_etf/input.csv`, `expected_states.csv`, `metadata.json`.
-- Gate D decisions: `docs/migration/migration-map.md` / `.ko.md`, section 11.
+- Inverse core commit: `2a19a1fb0d7809ddebc789c3704452570ad376b7`.
+- Inverse CSV adapter commit: `53ce749c7060504d20274e2b1e751615496e4d71`.
+- Unit-test commit: `3ab438409cb19a52d1013f8c9c43d50a4694f797`.
+- CSV-test commit: `f68dfbf77d0c65047cd13c3c4ca7c851c09f63f1`.
+- Full-regression-test commit: `b08c506876824f60680187839ee8e0816d593b22`.
+- Gate C baseline: `tests/fixtures/inverse_etf/`.
+- Gate E validation: `docs/validation.md` / `.ko.md`, section 16.
 ---
 
 # Chronological Work Log
@@ -1631,3 +1637,101 @@ Gate E: implement inverse-specific normalized input/core/result path and tests, 
 - Gate C fixtures: `tests/fixtures/inverse_etf/`
 - Legacy source: `실험용/인버스 백테스트.ipynb`
 - Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
+
+## WL-20260920-17 — Inverse ETF Gate E implementation
+
+**Time:** 2026-09-20 17:48 KST  
+**Status:** implemented  
+**Gate:** Gate E — Small implementation  
+
+### Objective
+
+Gate D에서 확정한 compatibility boundary를 넘지 않고 inverse ETF 전용 normalized input/core/result path와 deterministic tests를 구현한다.
+
+### Work performed
+
+- `src/stockexercise/inverse_etf.py` 추가.
+- `src/stockexercise/inverse_etf_csv.py` 추가.
+- Reverse-chronological normalized fixture를 strictly increasing unique-date sequence로 변환하는 adapter 구현.
+- Exact legacy PMA100 arithmetic 구현.
+- Current-day KOSPI close에 의존하는 legacy BUY formula 구현.
+- +/- KRW 5/10 inverse-open execution adjustment 구현.
+- Whole-share sizing 및 no-explicit-fee accounting 구현.
+- 비표준 HOLDINGLENGTH를 misleading한 holding-days 의미로 재해석하지 않고 `legacy_counter` state로 구현.
+- Final open position의 close mark-to-market 보존.
+- Dead KOSPI/KOSDAQ Small MA, inactive stop-loss, notebook presentation은 구현하지 않음.
+- `tests/test_inverse_etf.py`, `tests/test_inverse_etf_csv.py`, `tests/test_inverse_etf_regression.py` 추가.
+- Data-flow, validation, migration-map EN/KO를 Gate E implemented 상태로 갱신.
+
+### Result
+
+- IMPLEMENTED: inverse ETF compatibility core and adapter.
+- IMPLEMENTED: unit/adapter/full-regression tests.
+- VERIFIED: isolated new unit suite `8 passed in 0.07s`.
+- VERIFIED: compileall PASS.
+- VERIFIED: independent frozen-state comparison 301/301 exact match.
+- VERIFIED: action counts BUY 88 / SELL 44 / HOLD 169.
+- VERIFIED: final state `CASH=1,650`, `STOCK=1,010`, `POCKET=5,501,100`, `OUTPUTRATE=10.022%`.
+- NOT YET VERIFIED: committed full repository pytest suite.
+- NOT YET VERIFIED: committed Ruff zero-error result.
+
+### Architecture / compatibility
+
+- No generic execution/accounting engine introduced.
+- No generic multi-series alignment abstraction introduced.
+- Existing KFAC and volatility-breakout source code was not modified.
+- Suspicious financial behavior remains isolated to an explicitly legacy-compatible implementation.
+- Corrected PMA100, causal timing, true holding-days semantics, canonical spread/slippage/tick rules remain deferred.
+
+### Validation performed
+
+```text
+8 passed in 0.07s
+python -m compileall -q src tests
+PASS
+```
+
+Independent Gate C fixture comparison:
+- 301 expected rows;
+- 301 actual rows;
+- 0 state mismatches;
+- exact final output match.
+
+Ruff could not be executed in the current sandbox because the module is unavailable.
+
+### Documentation impact
+
+Updated:
+- `docs/data-flow.md`
+- `docs/data-flow.ko.md`
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+Created:
+- `src/stockexercise/inverse_etf.py`
+- `src/stockexercise/inverse_etf_csv.py`
+- `tests/test_inverse_etf.py`
+- `tests/test_inverse_etf_csv.py`
+- `tests/test_inverse_etf_regression.py`
+
+### Next action
+
+Gate F: run current main locally with:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+Then record the complete regression/lint result and close or remediate Gate F.
+
+### References
+
+- Core: `2a19a1fb0d7809ddebc789c3704452570ad376b7`
+- Adapter: `53ce749c7060504d20274e2b1e751615496e4d71`
+- Unit tests: `3ab438409cb19a52d1013f8c9c43d50a4694f797`
+- CSV tests: `f68dfbf77d0c65047cd13c3c4ca7c851c09f63f1`
+- Regression test: `b08c506876824f60680187839ee8e0816d593b22`
