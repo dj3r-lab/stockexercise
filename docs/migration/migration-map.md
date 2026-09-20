@@ -126,3 +126,86 @@ Initial inspection/configuration scope:
   `142dd587019eea8adf40818a94a70ff7d3b554bd`.
 
 Gate B and Gate C are complete for this target. The `k=0.2` stored workbook is now the verified regression reference documented in `docs/validation.md`. No `KEEP`, `REDESIGN`, `DROP`, or other Gate D migration classification has yet been made. Choosing `k=0.2` remains a representative compatibility configuration, not a parameter endorsement or optimization result.
+
+
+## 9. BTC volatility-breakout Gate D migration decisions
+
+### 9.1 Decision rule for the second slice
+
+The second implementation slice will again be a **legacy-compatible migration first**.
+
+Gate C has shown that the stored `k=0.2` output is reproducible, including numerical behavior that depends on Python `Decimal(float)` plus integer truncation. Therefore financially material behavior required by the frozen baseline is preserved in the compatibility path even when a cleaner or more realistic convention could be chosen.
+
+The second use case is also the first point at which reuse may be evidence-based. Only behavior genuinely shared by KFAC and volatility breakout should be extracted. In particular:
+
+- **shared metrics are now justified** because both targets use the same calendar-day CAGR formula and the same running-peak drawdown formula once each strategy's own equity series has been produced;
+- **shared execution/accounting is not yet justified** because KFAC and volatility breakout have materially different sizing, holding-period, execution-price, rounding, and final-position semantics.
+
+### 9.2 Classification
+
+| Legacy component / behavior | Classification | Planned treatment | Compatibility / rationale | Status |
+|---|---|---|---|---|
+| Notebook parameter/input prompts and direct Excel loading | **REDESIGN** | Explicit config + normalized OHLC input adapter/fixture | I/O is not strategy semantics; exact frozen values remain reproducible | planned |
+| Implicit row order / no duplicate-date validation | **REDESIGN** | Explicit strictly increasing unique-date input contract | Verified baseline already satisfies stricter contract | planned |
+| Repeated `int(...)` conversion of OHLC | **REDESIGN** | Normalize BTC OHLC as positive integer-KRW values at input boundary | Verified input is integer-valued; remove hidden coercion from calculation core | planned |
+| Initial cash `250000` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit configuration | Financially material baseline parameter | planned |
+| Breakout parameter `k` with representative baseline `0.2` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit strategy parameter; fixture uses `0.2` | `0.2` is compatibility configuration, not an optimized recommendation | planned |
+| First two rows remain cash; first trading/benchmark initialization occurs on row 2 | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Explicit warm-up rule | Baseline depends on it; source intent is unclear, so do not silently reduce warm-up to one row | planned |
+| Previous-row range `k * (high[-1] - low[-1])` | **KEEP SEMANTICS / REIMPLEMENT** | Strategy signal calculation | Defining volatility-breakout feature | planned |
+| `AP()` price-band table | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Explicit legacy price-step helper with boundary tests | Baseline BTC path uses 1,000 KRW step; external exchange-rule meaning/version remains unverified | planned |
+| Future canonical exchange tick-size policy | **DEFER** | Separate market-microstructure policy later | Legacy table must not be presented as current exchange truth without external verification | deferred |
+| `Goal()` downward truncation to the active price grid | **KEEP SEMANTICS / REIMPLEMENT** | Pure target-price helper | Directly affects entries and baseline | planned |
+| Strict entry condition `high > goal` | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Preserve strict inequality | Changing to `>=` can change trades; intent cannot be inferred safely | planned |
+| Daily OHLC crossing assumption: full-day high determines fill at target | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Explicit compatibility execution rule | Needed for frozen result; not a claim of realistic intraday execution | planned |
+| Future canonical intraday/execution-fill model | **DEFER** | Separate execution-policy decision | OHLC alone cannot establish queue/path/fill realism | deferred |
+| Start-of-day liquidation of carried BTC at current open less 0.05% sell fee | **KEEP SEMANTICS / REIMPLEMENT** | Strategy-specific execution/accounting | Defines overnight holding interval and baseline PnL | planned |
+| Same-day re-entry after start-of-day liquidation | **KEEP SEMANTICS / REIMPLEMENT** | Strategy-specific state transition | Baseline contains this behavior | planned |
+| `current_open == current_high` special liquidation branch with `0 * tick` adjustment | **DROP** | Remove branch; use ordinary liquidation price | Numerically identical in inspected source, so no compatibility effect | dropped |
+| Zero-open / previous-zero-open fallback branches | **REDESIGN** | Reject non-positive required OHLC values at normalized BTC input boundary | Frozen BTC input has no zero OHLC; fail-fast is safer than preserving unreachable ambiguity | planned |
+| Fee `F = 0.0005` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit cost configuration | Material and reproducible | planned |
+| `FS = 0` additional sell-cost variable | **DROP** | No separate compatibility parameter | It is fixed at zero and has no effect; future slippage/impact should be modeled explicitly | dropped |
+| `MinimumOrder(current_open)` quantity-step formula based on `5000 / price` | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Explicit legacy quantity-step helper with branch tests | Material to position sizing; external interpretation remains unknown | planned |
+| Future canonical minimum-order / quantity-precision rules | **DEFER** | Separate venue-rule policy later | Legacy formula is evidence of historical behavior, not verified current venue policy | deferred |
+| Fee-adjusted integer `LGoal = int((1 + Decimal(F)) * goal)` | **KEEP SEMANTICS / REIMPLEMENT** | Encapsulated legacy-compatibility helper preserving exact float-to-Decimal truncation | Gate C proved ordinary float arithmetic diverges by integer KRW over time | planned |
+| BTC quantity flooring to `MinimumOrder` step and residual-cash calculation | **KEEP SEMANTICS / REIMPLEMENT** | Strategy-specific sizing/accounting | Material and fully baseline-sensitive | planned |
+| `Decimal(Lbudget) * Decimal(LGoal)` then integer cash truncation | **KEEP SEMANTICS / REIMPLEMENT** | Same explicit compatibility numerical helper/policy | Required for row-by-row reproduction | planned |
+| Future project-wide monetary precision / rounding model | **DEFER** | Separate numerical/accounting policy | KFAC and volatility breakout already demonstrate different precision paths | deferred |
+| No spread, slippage, impact, financing, borrow, shorting, or leverage | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Explicit limitations | Needed for regression; not a realism claim | planned |
+| Equity = residual cash + BTC marked at same-row close, without KFAC-style 2-decimal rounding | **KEEP SEMANTICS / REIMPLEMENT** | Strategy-specific portfolio state | Baseline depends on unrounded equity path | planned |
+| Final open BTC position; no forced final liquidation or hypothetical exit fee | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Preserve open ending state | Baseline ends with 0.0285 BTC and no final liquidation | planned |
+| Calendar-day CAGR formula shared with KFAC | **REDESIGN — EXTRACT SHARED** | Shared metrics function operating on final/initial equity and dates | Second independent target confirms identical formula | planned |
+| Running-peak drawdown formula shared with KFAC | **REDESIGN — EXTRACT SHARED** | Shared drawdown metric consumes strategy-produced equity series; metric itself rounds reported worst drawdown to 2 decimals | Common formula is reusable, while each strategy keeps its own equity precision rules | planned |
+| Generic shared execution/accounting engine across KFAC and volatility breakout | **DEFER** | Keep strategy-specific execution/accounting in second slice | Two targets differ materially; current evidence does not support a safe generic engine | deferred |
+| Plotted Buy-and-Hold account curve | **REDESIGN** | Optional explicitly named benchmark/reporting helper, outside strategy core | Useful analysis output but not persisted regression reference | deferred for first Gate E slice |
+| Separately printed close-to-close Buy-and-Hold CAGR | **REDESIGN** | If retained, expose under a distinct name from the account-curve benchmark | Legacy source contains two different benchmark definitions; they must not be silently conflated | deferred for first Gate E slice |
+| Mandatory plotting, Malgun Gothic setup, console printing, Excel write | **REDESIGN** | Optional presentation/reporting boundary | Core must execute headlessly | planned |
+| `MonthList`, `date`, `Ibudget`, unused imports and equivalent dead state | **DROP** | None | No active financial effect | dropped |
+
+### 9.3 Compatibility boundary for Gate E/F
+
+The first volatility-breakout renewal slice is compatible when the frozen `k=0.2` fixture reproduces:
+
+- 2,087 dates and strategy equity values within the Gate C tolerance;
+- 1,491 entry events;
+- 1,490 next-row liquidation events;
+- representative target, `LGoal`, quantity-step, cash, BTC, and equity states;
+- final cash `1157`;
+- final BTC `0.0285`;
+- final equity `971838.5`;
+- CAGR `0.2681637426495731`;
+- MDD `-66.79`.
+
+The optional benchmark curves/console reporting are not required for the first core compatibility slice.
+
+### 9.4 Gate E implementation direction
+
+The smallest coherent implementation should:
+
+1. add a volatility-breakout-specific normalized OHLC/config/result path;
+2. implement the legacy target/tick/quantity/numerical helpers explicitly;
+3. keep execution and portfolio accounting strategy-specific;
+4. extract only the now-evidenced shared CAGR and drawdown metrics from KFAC without changing KFAC results;
+5. add deterministic volatility-breakout fixtures and tests tied to the verified Gate C reference;
+6. run both KFAC and volatility-breakout regression suites after shared-metric extraction.
+
+**Gate D is complete for the BTC volatility-breakout `k=0.2` compatibility slice.**
