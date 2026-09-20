@@ -1,49 +1,51 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 19:45 KST  
-Active gate: Gate C — Baseline capture  
+Last updated: 2026-09-20 20:14 KST  
+Active gate: Gate D — Migration decision  
 Active target: `stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 at `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: in progress — four compatibility slices complete through Gate G; fifth target Gate B complete, Gate C source-derived baseline pending
+Overall status: in progress — four compatibility slices complete through Gate G; fifth target Gates B/C complete, Gate D classification pending
 
 Last completed:
-- VERIFIED: fifth-target Gate B end-to-end as-is trace is complete.
-- VERIFIED: FX input has 4,117 strictly increasing unique dates from 2007-01-01 through 2022-10-10; selected path consumes date/open/close.
-- VERIFIED: quant-account input has 3,897 strictly increasing unique dates from 2007-01-02 through 2022-10-07 with no missing named fields.
-- VERIFIED: all 3,897 quant dates have matching FX rows; 220 FX-only dates do not create portfolio states.
-- VERIFIED: archived quant `남은 현금` is assigned to `TDC` but is dead in selected cell 0.
-- VERIFIED: month-transition logic produces 189 rebalances — USD-buy 123, USD-sell 66.
-- VERIFIED: source replay final state on 2022-10-07 is `SMA=436,851,266`, `DMA=428,638,384`, `D=302,974 USD`, residual `W≈-224,341.878429 KRW`, total asset `865,489,650 KRW`.
-- VERIFIED: source running-peak MDD is `-6.35%`, first reached on 2008-10-14 from the 2008-10-08 peak.
-- VERIFIED: source CAGR with hard-coded `15.76` years is approximately `0.19831727297872437`; `15.76` is within about 0.66 day of the active date span at 365.25 days/year.
-- VERIFIED: residual KRW first becomes negative on 2008-12-01 and is negative on 2,188 portfolio rows.
-- VERIFIED: selected cell has no stored notebook output.
-- VERIFIED: canonical README, data-flow, assumptions, architecture, migration map, and legacy inventory EN/KO records were updated to Gate B complete.
-- VERIFIED: one deeply inspected portfolio-rebalancing case does not yet justify a generic portfolio/execution/FX-accounting/rebalancing abstraction.
+- VERIFIED: fifth-target Gate C deterministic source-derived characterization baseline is captured.
+- VERIFIED: `tests/fixtures/usd_quant_50_50/fx_input.csv` has 4,117 normalized FX rows and SHA-256 `eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4`.
+- VERIFIED: `tests/fixtures/usd_quant_50_50/quant_input.csv` has 3,897 normalized quant rows and SHA-256 `9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5`.
+- VERIFIED: `tests/fixtures/usd_quant_50_50/expected_states.csv` freezes all 3,897 source-derived states and SHA-256 `c27f0d761aeb0be39a4c7988063881ea74d49c6c5fa379969381ea023ccee0c3`.
+- VERIFIED: fixture Git blob identities are recorded in `metadata.json`; metadata blob is `e9456cba430b8aca71a6b5277805a1af8789732a`.
+- VERIFIED: frozen event counts are INIT 1 / FX_INIT_BUY 1 / REBAL_BUY_USD 123 / REBAL_SELL_USD 66 / HOLD 3,706.
+- VERIFIED: frozen path has 189 month-transition rebalances and 2,188 negative residual-KRW rows.
+- VERIFIED: frozen final 2022-10-07 state is `SMA=436,851,266`, `DMA=428,638,384`, `D=302,974 USD`, `W=-224,341.87842994693 KRW`, `Asset=865,489,650 KRW`.
+- VERIFIED: frozen running peak is `879,502,375 KRW` on 2022-08-26; legacy MDD is `-6.35%`, first reached 2008-10-14.
+- VERIFIED: legacy CAGR ratio is approximately `0.19831727297872437`.
+- VERIFIED: committed fixture row counts and SHA-256 values were re-read from `main` and matched generation values.
+- VERIFIED: validation, migration map, legacy inventory, and README EN/KO pairs were reconciled to Gate C complete.
+- VERIFIED: selected cell has no stored notebook output; baseline is explicitly source-derived and does not claim historical-output reproduction.
 
 Current work:
-- PLANNED: freeze a deterministic source-derived Gate C characterization baseline for the 3,897-row state path.
+- PLANNED: classify fifth-target legacy semantics for Gate D before any renewal implementation.
 
 Blockers:
 - None.
 
 Open questions:
-- Exact Gate C fixture schema and which intermediate states are required to localize future divergence efficiently.
-- Stable checksums/identities for any normalized fixture files created in renewal.
-- Whether the source-derived baseline should freeze every row of `SMA`, `DMA`, `W`, `D`, `Asset`, and event/rebalance state or a smaller set plus representative intermediate rows.
-- Gate D classification of negative residual KRW, integer truncation, exact rebalance semantics, and source CAGR reporting remains intentionally unresolved.
-- Whether a later materially different portfolio case will justify a shared portfolio/rebalancing boundary.
+- Whether negative residual KRW should be KEEP SEMANTICS / KEEP WITH FIX / REDESIGN for the compatibility slice.
+- Whether source binary64 + integer-truncation behavior should be reproduced exactly or isolated behind an explicit compatibility policy.
+- Whether the month-transition rebalance rule and December-to-January special case should be preserved literally or replaced in a corrected path.
+- Whether source CAGR `15.76` reporting belongs only to legacy compatibility reporting while canonical reporting uses calendar-span CAGR.
+- How narrowly the fifth-target implementation boundary should be named; one portfolio/rebalancing case still does not justify a project-wide portfolio engine.
+- Exact future regression tolerance for floating fields; integer/event fields are exact.
 
 Next action:
-- Gate C: create deterministic normalized input/reference fixtures for the exact fifth-target source path, freeze stable identities/checksums and the 3,897-row expected state path, then document the source-derived baseline without claiming historical notebook-output reproduction.
+- Gate D: classify each financially meaningful fifth-target behavior as KEEP SEMANTICS / REIMPLEMENT, KEEP WITH FIX, REDESIGN, DROP, or DEFER; define the smallest compatibility implementation slice and its validation contract without introducing a generic portfolio engine.
 
 Relevant evidence:
-- Fifth-target notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`, blob `f827e2fdca8529faef499d22dad306a84e586b92`.
-- FX input: `실험용/원달러환율.csv`, blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`.
-- Quant input: `실험용/2500거래내역.csv`, blob `8688993278a5ad071c5ee1ab203653202b7ee11a`.
-- Canonical Gate B trace: `docs/data-flow.md` / `docs/data-flow.ko.md`, section 20.
-- Gate B observations: `docs/backtest-assumptions.md` / `.ko.md`, section 17.
-- Migration status: `docs/migration/migration-map.md` / `.ko.md`, section 14.
-- Latest previously validated repository code quality result remains `37 passed in 0.43s`, Ruff `All checks passed!`; no production code changed in this Gate B documentation task.
+- Legacy notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`.
+- FX source blob: `6c036dc264b5cb1f65f0885c9fffc861a2afed73`.
+- Quant source blob: `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+- Gate C fixtures: `tests/fixtures/usd_quant_50_50/`.
+- Canonical validation: `docs/validation.md` / `docs/validation.ko.md`, section 19.
+- Migration status: `docs/migration/migration-map.md` / `.ko.md`, section 14 and Gate C result.
+- Latest previously executed production-code quality gate remains `37 passed in 0.43s`, Ruff `All checks passed!`; this Gate C task added fixtures/documentation only and did not modify production code.
+
 ---
 
 # Chronological Work Log
@@ -2442,3 +2444,158 @@ state path를 동결한다.
 - Git: renewal base before Gate B documentation close
   `61dbd3bae5859e3a8b86f0db3f103c4a98c9fb0e`; documentation updates committed
   on `main` after that base.
+
+
+## WL-20260920-29 — USD quant Gate C source-derived baseline capture
+
+**Time:** 2026-09-20 20:14 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+다섯 번째 target의 exact archived source/input을 기준으로 deterministic normalized
+input fixture와 3,897-row expected state path를 고정하고 provenance/checksum을
+기록하여 Gate C를 완료한다.
+
+### Starting point
+
+- Gate B end-to-end source trace는 완료되어 있었다.
+- Exact legacy revision, notebook blob, FX input blob, quant input blob이 확인되어 있었다.
+- Selected cell에는 stored notebook output이 없으므로 baseline은 source-derived여야 했다.
+- Gate C fixture schema/checksum과 stable renewal identity는 아직 없었다.
+
+### Work performed
+
+- Existing Gate C fixture conventions를 확인했다.
+- `tests/fixtures/usd_quant_50_50/` directory에 normalized fixture를 생성했다.
+- FX source에서 selected cell이 소비하는 `Date/Open/Close`만 추출해
+  `fx_input.csv`로 고정했다.
+- Quant source에서 selected cell이 소비하는 `Date/TotalAsset`만 추출해
+  `quant_input.csv`로 고정했다.
+- Literal selected-cell state transition을 3,897 row 전체 replay하여
+  `expected_states.csv`를 생성했다.
+- Event, USD trade quantity, SMA, DMA, residual KRW, USD holdings, Asset,
+  RunningPeak, WorstMDDPercent를 row-by-row 고정했다.
+- `metadata.json`에 source provenance, notebook environment evidence, config,
+  fixture blob identity, SHA-256, expected summary, comparison contract,
+  interpretation boundary를 기록했다.
+- Commit 이후 fixture를 다시 fetch하여 row count와 SHA-256을 재계산했다.
+- README, validation, migration map, legacy inventory EN/KO pair를 Gate C complete
+  상태로 갱신했다.
+
+### Result
+
+Created:
+
+- `tests/fixtures/usd_quant_50_50/fx_input.csv`
+  - 4,117 rows
+  - Git blob `69a6850eb89723eceac20e3656b1a2a26a4be87d`
+  - SHA-256 `eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4`
+- `tests/fixtures/usd_quant_50_50/quant_input.csv`
+  - 3,897 rows
+  - Git blob `89784b81f71556fa75976b5b75c0326b300d5903`
+  - SHA-256 `9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5`
+- `tests/fixtures/usd_quant_50_50/expected_states.csv`
+  - 3,897 rows
+  - Git blob `6c117d911df6920e4aeb8d28df7a9fb784dde18d`
+  - SHA-256 `c27f0d761aeb0be39a4c7988063881ea74d49c6c5fa379969381ea023ccee0c3`
+- `tests/fixtures/usd_quant_50_50/metadata.json`
+  - Git blob `e9456cba430b8aca71a6b5277805a1af8789732a`
+
+Frozen event count:
+
+- INIT 1
+- FX_INIT_BUY 1
+- REBAL_BUY_USD 123
+- REBAL_SELL_USD 66
+- HOLD 3,706
+- rebalance total 189
+
+Frozen path:
+
+- negative residual KRW row 2,188
+- first negative residual: 2008-12-01, approximately `-1,842.1806999965484`
+- final `SMA=436,851,266`
+- final `DMA=428,638,384`
+- final `D=302,974 USD`
+- final `W=-224,341.87842994693 KRW`
+- final `Asset=865,489,650 KRW`
+- running peak `879,502,375 KRW` on 2022-08-26
+- legacy MDD `-6.35%`, first reached 2008-10-14
+- legacy CAGR ratio approximately `0.19831727297872437`
+
+### Decisions
+
+- Baseline kind은 `source-derived`로 명시했다.
+- Historical notebook-output reproduction claim은 하지 않는다.
+- Raw legacy CSV 전체 column을 복사하지 않고 selected cell이 실제 소비하는
+  field만 normalized fixture에 보존했다.
+- FX-only 220 date는 source alignment evidence를 보존하기 위해 FX fixture에
+  남겼다.
+- Negative residual KRW나 source truncation을 옳다고 승인하지 않았다.
+- Migration classification은 Gate D로 남겼다.
+- 이 사례 하나만으로 generic portfolio/execution/FX-accounting/rebalancing
+  abstraction을 승인하지 않았다.
+
+### Validation
+
+- Exact archived legacy blobs에서 fixture를 생성했다.
+- Generated row count:
+  - FX 4,117
+  - quant 3,897
+  - expected state 3,897
+- Commit 후 current `main`에서 fixture를 다시 fetch했다.
+- Re-read row count가 generation count와 모두 일치했다.
+- Re-read SHA-256이 generation SHA-256과 모두 exact match했다.
+- Re-read expected final state와 metadata expected summary가 일치했다.
+- Fixture/data/documentation만 변경했으며 production implementation은 변경하지 않았다.
+- 따라서 새 production regression pytest/Ruff 실행은 Gate C acceptance의
+  필수 검증으로 사용하지 않았다. Existing latest code-quality result는
+  `37 passed in 0.43s`, Ruff `All checks passed!`다.
+
+### Documentation impact
+
+Updated:
+
+- `README.md`
+- `README.ko.md`
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/migration/legacy-inventory.md`
+- `docs/migration/legacy-inventory.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- Production code 변경 없음.
+- Legacy repository 변경 없음.
+- Source behavior correction 없음.
+- Gate D migration classification 없음.
+- Historical stored-output reproduction claim 없음.
+- Baseline은 source behavior characterization만 고정한다.
+
+### Risks / unknowns
+
+- Floating comparison tolerance는 future executable regression 전에 explicit하게
+  정해야 한다.
+- Negative residual KRW, integer truncation, month-transition semantics,
+  hard-coded source CAGR는 Gate D decision 대상이다.
+- Historical pandas version은 unknown이다.
+- Generic portfolio abstraction evidence는 여전히 부족하다.
+
+### Next action
+
+Gate D에서 fifth-target behavior를 component별로 KEEP SEMANTICS / REIMPLEMENT,
+KEEP WITH FIX, REDESIGN, DROP, DEFER 중 하나로 분류하고, 가장 작은 Gate E
+compatibility implementation slice 및 acceptance evidence를 정의한다.
+
+### References
+
+- Fixtures: `tests/fixtures/usd_quant_50_50/`
+- Validation: `docs/validation.md` / `docs/validation.ko.md`, section 19
+- Migration: `docs/migration/migration-map.md` / `.ko.md`, Gate C result
+- Inventory: `docs/migration/legacy-inventory.md` / `.ko.md`
+- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
