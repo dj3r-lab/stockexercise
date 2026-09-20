@@ -1,49 +1,39 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 20:45 KST  
-Active gate: Gate F — Validation and regression  
-Active target: `stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 at `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: implemented — fifth target Gate E committed; complete repository pytest/Ruff validation pending
+Last updated: 2026-09-20 20:51 KST  
+Active gate: none — fifth migration slice complete through Gate G  
+Active target: none selected  
+Overall status: five compatibility slices complete through Gate G; next migration target not yet selected
 
 Last completed:
-- VERIFIED: Gate E implementation commit `a6f87549d47f94ca2186a27c08c20b8a95e33848` is on `main`.
-- VERIFIED: `src/stockexercise/usd_quant_50_50.py` implements the narrow Gate-D-approved compatibility core.
-- VERIFIED: `src/stockexercise/usd_quant_50_50_csv.py` implements separate normalized FX and quant CSV adapters.
-- VERIFIED: focused core tests, CSV adapter tests, and a full 3,897-row regression test are committed.
-- VERIFIED: local focused implementation tests passed `12 passed in 0.04s`.
-- VERIFIED: new production/test files passed Python syntax compilation.
-- VERIFIED: new-file line-length scan found no lines above the repository Ruff limit of 100.
-- VERIFIED: committed implementation/test blob SHAs match the locally validated source.
-- VERIFIED: committed Gate C normalized inputs replayed with the date-aware Gate E semantics match all 3,897 frozen states with mismatch 0.
-- VERIFIED: replay preserved USD-buy 123 / USD-sell 66 / negative residual 2,188 rows / final Asset 865,489,650 / running peak 879,502,375 / MDD -6.35%.
-- VERIFIED: canonical README, architecture, data-flow, validation, migration map, and legacy inventory EN/KO records were updated to Gate E implemented / Gate F pending.
-- VERIFIED: no generic portfolio/rebalancing/accounting abstraction was introduced.
+- VERIFIED: user local current-main complete pytest suite passed `50 passed in 1.07s`.
+- VERIFIED: user local Ruff result is `All checks passed!`.
+- VERIFIED: fifth `usd_quant_50_50` slice Gate F is validated.
+- VERIFIED: fifth slice is complete through Gate G.
+- VERIFIED: the passing complete suite includes the committed 3,897-row USD/quant regression.
+- VERIFIED: no tolerance relaxation, fixture modification, or production semantic change was required for Gate F.
+- VERIFIED: canonical README, architecture, data-flow, validation, migration map, inventory, and work log are reconciled to five completed slices.
+- VERIFIED: corrected non-negative FX accounting, canonical calendar CAGR, and generic portfolio/rebalancing/accounting abstraction remain deferred.
 
 Current work:
-- BLOCKED in this sandbox: run the complete current-main pytest suite and Ruff for Gate F.
+- PLANNED: select the next migration target from the existing Gate A inventory before starting a new Gate B trace.
 
 Blockers:
-- Current execution sandbox does not contain a complete checkout of the private repository.
-- Ruff is not installed in the sandbox.
-- Network access is disabled; attempted `python -m pip install ruff -q` failed because package index name resolution/network access is unavailable.
+- None.
 
 Open questions:
-- Whether complete current-main pytest including the committed 3,897-row Python regression passes together with the prior 37 tests.
-- Whether Ruff reports any import/style findings not covered by syntax and line-length checks.
-- Floating tolerance `pytest.approx(rel=0, abs=1e-8)` has not needed relaxation in the independent baseline replay and must not be loosened without a localized reproducible divergence.
-- Corrected non-negative accounting and canonical calendar CAGR remain intentionally deferred.
-- A second materially distinct portfolio case is still required before shared portfolio/rebalancing abstraction review.
+- Which legacy target should be selected next based on determinism, financial value, baseline availability, and architectural evidence value.
+- Whether a second materially distinct portfolio/rebalancing target will eventually justify a shared portfolio abstraction.
+- Deferred corrected FX accounting and canonical CAGR remain separate future work, not part of the completed compatibility slice.
 
 Next action:
-- On a complete current-main checkout, run `python -m pytest -q` and `python -m ruff check .`; if both pass, record exact outputs and close Gate F. If either fails, localize the first failure before changing production semantics or tolerance.
+- Inspect the remaining Gate A inventory and select the next migration target; then start Gate B as-is tracing for that target.
 
 Relevant evidence:
-- Implementation commit: `a6f87549d47f94ca2186a27c08c20b8a95e33848`.
-- Code: `src/stockexercise/usd_quant_50_50.py`, `src/stockexercise/usd_quant_50_50_csv.py`.
-- Tests: `tests/test_usd_quant_50_50.py`, `tests/test_usd_quant_50_50_csv.py`, `tests/test_usd_quant_50_50_regression.py`.
-- Baseline: `tests/fixtures/usd_quant_50_50/`.
-- Validation record: `docs/validation.md` / `.ko.md`, section 20.
-- Latest previously complete repository quality gate before this slice remains `37 passed in 0.43s`, Ruff `All checks passed!`; it does not include the fifth-slice tests.
+- Fifth implementation: `a6f87549d47f94ca2186a27c08c20b8a95e33848`.
+- Full user-local validation: `50 passed in 1.07s`; Ruff `All checks passed!`.
+- Fifth baseline: `tests/fixtures/usd_quant_50_50/`.
+- Canonical validation: `docs/validation.md` / `.ko.md`, section 21.
 
 ---
 
@@ -2964,3 +2954,95 @@ work log에 기록하고 Gate F를 종료한다.
 - Docs: `docs/validation.*` section 20, `docs/migration/migration-map.*`
 - Git base: `f0a3c5bc014bb3ec20bc2a90b4b6f8102119ab03`
 - Git implementation: `a6f87549d47f94ca2186a27c08c20b8a95e33848`
+
+
+## WL-20260920-32 — USD quant Gate F/G validation and handoff closure
+
+**Time:** 2026-09-20 20:51 KST  
+**Status:** validated  
+**Gate:** Gate F — Validation and regression / Gate G — Documentation and handoff  
+
+### Objective
+
+Gate E implementation이 complete current-main repository 환경에서 기존 regression과
+함께 통과하는지 확인하고, exact validation output을 canonical records에 반영하여
+다섯 번째 migration slice를 Gate G까지 종료한다.
+
+### Starting point
+
+- Gate E implementation commit `a6f87549d47f94ca2186a27c08c20b8a95e33848`가
+  `main`에 존재했다.
+- Sandbox focused tests는 `12 passed in 0.04s`, independent 3,897-row replay는
+  mismatch 0이었다.
+- Complete repository pytest/Ruff는 sandbox 환경 제약으로 pending이었다.
+
+### User-local validation evidence
+
+사용자가 complete current-main checkout에서 제공한 exact output:
+
+```text
+..................................................                                                               [100%]
+50 passed in 1.07s
+All checks passed!
+```
+
+### Result
+
+- VERIFIED: complete pytest suite PASS.
+- VERIFIED: total tests = 50.
+- VERIFIED: Ruff PASS.
+- VERIFIED: fifth-slice full 3,897-row regression is part of the passing suite.
+- VERIFIED: no tolerance relaxation was required.
+- VERIFIED: no Gate C fixture or production financial semantics changed.
+- VERIFIED: Gate F complete.
+- VERIFIED: Gate G documentation/handoff complete.
+- VERIFIED: five migration slices are now complete through Gate G.
+
+### Documentation impact
+
+Updated:
+
+- `README.md`
+- `README.ko.md`
+- `docs/architecture.md`
+- `docs/architecture.ko.md`
+- `docs/data-flow.md`
+- `docs/data-flow.ko.md`
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/migration/legacy-inventory.md`
+- `docs/migration/legacy-inventory.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+No compatibility change.
+
+The validated fifth slice continues to preserve:
+
+- frozen source-derived 3,897-row state path;
+- integer USD / binary64 residual KRW;
+- negative residual KRW compatibility behavior;
+- source `int`/`ceil` ordering;
+- explicit legacy `15.76` CAGR;
+- running-peak MDD `-6.35%`.
+
+Deferred items remain deferred:
+
+- corrected/non-negative FX accounting;
+- canonical calendar CAGR;
+- generic portfolio/rebalancing/accounting abstraction.
+
+### Next action
+
+현재 active migration target을 비우고, Gate A inventory에서 다음 target을
+선정한 뒤 새 Gate B as-is trace를 시작한다.
+
+### References
+
+- Implementation: `a6f87549d47f94ca2186a27c08c20b8a95e33848`
+- Validation: user local `50 passed in 1.07s`, Ruff `All checks passed!`
+- Fixtures: `tests/fixtures/usd_quant_50_50/`
+- Validation docs: `docs/validation.*`, section 21
