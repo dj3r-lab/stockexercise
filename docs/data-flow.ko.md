@@ -12,7 +12,7 @@
 - **Renewal / current:** 첫 legacy-compatible KFAC slice가 `src/stockexercise/kfac.py`와 `src/stockexercise/kfac_csv.py`에 구현되어 있다.
 - **Migration decision:** Gate D classification은 `docs/migration/migration-map.ko.md`, financially meaningful assumption은 `docs/backtest-assumptions.ko.md`에 기록되어 있다.
 - **Validation:** KFAC Gate F 완료. 전체 local pytest suite가 통과했으며 (`8 passed in 0.55s`), 2,087-row / 500-trade full regression도 포함된다.
-- **Second target:** BTC volatility-breakout `BTC ver` compatibility path의 Gate B/C/D 및 Gate E implementation 완료; Gate F full regression validation이 다음 단계다.
+- **Second target:** BTC volatility-breakout `BTC ver` compatibility path의 Gate B/C/D/E/F 완료; Gate G documentation/handoff가 다음 단계다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -884,4 +884,4 @@ Implementation은 positive integer-KRW OHLC row를 사용하고 duplicate/non-mo
 
 Shared `calendar_cagr`, `running_peak_mdd`는 `stockexercise.metrics`에 존재한다. KFAC도 strategy-specific equity 생성은 유지한 채 이 shared metric function을 사용하도록 최소 refactor했다.
 
-Repository 전체 pytest suite로 KFAC와 volatility-breakout regression을 함께 실행하기 전까지 Gate F는 pending 상태다.
+Gate F는 완료되었다. 최종 local check에서 pytest 17개 전부 통과했고 Ruff도 `All checks passed!`를 출력하여 KFAC와 volatility-breakout regression을 모두 검증했다.
