@@ -225,3 +225,16 @@ replay한 결과 frozen state 3,897개 전부 mismatch 0건이었다. Complete
 current-main pytest/Ruff는 Gate F 작업으로 남아 있다. 현재 sandbox에는 complete
 repository checkout이 없고 Ruff가 설치되어 있지 않으며 network도 차단되어 있어
 이 세션에서 전체 suite를 실행하지 못했다.
+
+
+다섯 번째 slice Gate F/G 종료:
+
+- 사용자 local current-main pytest: `50 passed in 1.07s`;
+- Ruff: `All checks passed!`;
+- complete suite에 full 3,897-row regression이 포함됨;
+- 따라서 다섯 번째 slice는 Gate G까지 완료.
+
+다섯 번째 concrete case가 추가되었지만 accounting, alignment, precision
+semantics는 여전히 strategy-specific이므로 generic portfolio/rebalancing
+engine을 정당화하지 않는다. 다음 architecture 작업은 broader portfolio
+framework extraction이 아니라 새 migration target 선정/inspection이다.
