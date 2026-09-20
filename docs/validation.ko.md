@@ -10,16 +10,16 @@
 
 - **Target:** `stockexercise-legacy/KFAC/백테스트.py`
 - **Legacy reference revision:** `7574aea6b09207b9704261338c3da10071d9cc95`
-- **Baseline 상태:** **in progress**
+- **Baseline 상태:** **inspected legacy semantics 기준 capture 및 검증 완료**
 - **Input identity 및 구조적 무결성:** 검증됨
-- **Legacy execution/reference output:** 아직 미검증
+- **Legacy execution/reference output:** 저장된 full-period workbook과 비교하여 검증됨
 - **Renewal regression comparison:** KFAC-equivalent renewal implementation이 아직 없으므로 현재 해당 없음
 
-따라서 현재 단계에서는 재현 가능한 금융 baseline이 완전히 capture되었다고 주장하지 않는다.
+Historical Python/package environment 자체를 재구성한 것은 아니다. 현재 검증된 주장은 더 좁다. 즉, 고정한 exact input과 inspected legacy source가 정의하는 동작을 재현했을 때 저장된 full-period reference output과 row-by-row로 일치한다.
 
 ## 2. KFAC input workbook identity
 
-첫 Gate C 입력은 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`에 저장된 다음 exact workbook이다.
+Gate C 입력은 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`에 저장된 다음 exact workbook이다.
 
 `KFAC/KRW-BTC_20230613.xlsx`
 
@@ -81,35 +81,9 @@ Workbook에는 다음 column이 순서대로 존재한다.
 
 이 검사는 기본적인 input integrity만 확립한다. 외부 data provider와 비교한 시장 데이터의 정확성, provenance 또는 point-in-time semantics를 확립하는 것은 아니다.
 
-## 6. 최초 및 마지막 관찰 row
+## 6. Legacy execution parameter
 
-첫 data row:
-
-| Date | open | high | low | close | volume | value |
-|---:|---:|---:|---:|---:|---:|---:|
-| 20170925 | 4201000 | 4333000 | 4175000 | 4322000 | 132.48475499 | 560214613.8164 |
-
-마지막 data row:
-
-| Date | open | high | low | close | volume | value |
-|---:|---:|---:|---:|---:|---:|---:|
-| 20230612 | 34345000 | 34480000 | 33950000 | 34059000 | 2362.40456114 | 80694211076.02605 |
-
-## 7. 남아 있는 baseline gap
-
-다음 사항은 아직 검증되지 않았다.
-
-- 원본 data provider 및 acquisition process;
-- workbook 생성 당시 timezone convention;
-- 저장된 legacy 결과 생성에 사용된 historical Python, pandas, openpyxl, matplotlib 및 관련 dependency version;
-- `KFAC/KRW-BTC_20230613_Asset_20170925-20230612.xlsx`가 정확히 동일한 inspected legacy revision, input workbook, parameter, environment에서 생성되었는지 여부;
-- controlled legacy execution에서의 exact reference trade event, cash/BTC state, equity path, CAGR, MDD.
-
-기존 full-period output workbook은 여전히 **candidate reference artifact**이며, 아직 verified regression baseline이 아니다.
-
-## 8. 다음 validation 단계
-
-위에서 identity를 고정한 input을 사용하여 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`의 `KFAC/백테스트.py` 동작을 다음 encoded parameter로 실행하거나 정확히 재현한다.
+Inspected source에 다음 값이 encode되어 있다.
 
 - `DateFrom = 20170925`
 - `DateTo = 20230612`
@@ -117,5 +91,101 @@ Workbook에는 다음 column이 순서대로 존재한다.
 - fixed trade notional = `100000`
 - fee `F = 0.0005`
 - SMA window = `5`
+- elapsed period = `2086 / 365 = 5.715068493150685` years
+- signal 평가, trade execution, mark-to-market에 모두 same-row `close`를 사용
+- drawdown 추적 전에 각 row의 equity를 소수점 둘째 자리로 round
 
-대표 intermediate state와 final output을 capture한 뒤 `KFAC/KRW-BTC_20230613_Asset_20170925-20230612.xlsx`와 비교한다. 이 비교가 재현 가능해지기 전에는 compatibility를 분류하지 않는다.
+처음 네 row는 5-row rolling mean이 완성되지 않아 `sma = 0`으로 바뀌며, 이 구간에서는 거래가 발생하지 않는다.
+
+## 7. 재현된 intermediate behavior
+
+대표 warm-up 및 최초 transition:
+
+| Date | close | SMA | Action | Cash after row | BTC after row | Equity |
+|---:|---:|---:|---|---:|---:|---:|
+| 20170925 | 4,322,000 | 0 | — | 250,000 | 0 | 250,000.00 |
+| 20170926 | 4,321,000 | 0 | — | 250,000 | 0 | 250,000.00 |
+| 20170927 | 4,657,000 | 0 | — | 250,000 | 0 | 250,000.00 |
+| 20170928 | 4,586,000 | 0 | — | 250,000 | 0 | 250,000.00 |
+| 20170929 | 4,657,000 | 4,508,600 | BUY | 149,950 | 0.021473051320592657 | 249,950.00 |
+| 20171004 | 4,895,000 | 4,948,200 | SELL | 255,008.03092119392 | 0 | 255,008.03 |
+
+전체 기간 trade event 수:
+
+- BUY: 250
+- SELL: 250
+- total trade events: 500
+- final position: flat
+
+마지막 매도는 `20230607`, 가격 `34,952,000`에서 발생하며, 이후 cash는 `800356.5522959797`, BTC는 0이다.
+
+최악의 drawdown은 `20171214`에 처음 도달한다.
+
+- equity: `406277.33`
+- running peak: `475087.39`
+- MDD: `-14.48%`
+
+## 8. 검증된 reference output
+
+저장된 full-period output workbook:
+
+`KFAC/KRW-BTC_20230613_Asset_20170925-20230612.xlsx`
+
+Stable identity:
+
+| 항목 | 검증된 값 |
+|---|---|
+| Git blob SHA | `38857ea05f9deb6cb7857dae0acbd7276e9b3e70` |
+| File size | 64,489 bytes |
+| SHA-256 | `a5abea4cf9eb1fea95c43f7fb7d78f0238f24d05ba098a5c53d181aa096b4fc2` |
+| Workbook sheet | `Sheet1` |
+| Used range | `A1:E2088` |
+| Data rows | 2,087 |
+| Stored columns | pandas index, `Date`, `Asset`, `CAGR`, `MDD` |
+
+재현된 최종 값:
+
+| Metric | Reproduced | Stored workbook |
+|---|---:|---:|
+| Final cash | 800356.5522959797 | 별도 저장되지 않음 |
+| Final BTC | 0 | 별도 저장되지 않음 |
+| Final equity / Asset | 800356.55 | 800356.55 |
+| CAGR | 0.2258095453047788 | 0.2258095453047788 |
+| MDD | -14.48% | -14.48% |
+
+## 9. Row-by-row 비교 결과
+
+저장된 2,087개 data row 전체를 재현 결과와 비교했다.
+
+비교 결과:
+
+- pandas index mismatch: **0**
+- `Date` mismatch: **0**
+- `Asset` mismatch: **0**
+- maximum absolute `Asset` difference: **0**
+- absolute tolerance `1e-12` 기준 `CAGR` mismatch: **0**
+- absolute tolerance `1e-12` 기준 `MDD` mismatch: **0**
+
+모든 stored row가 일치했으므로 first divergence는 존재하지 않는다.
+
+따라서 저장된 full-period workbook은 위에서 고정한 exact input과 inspected source semantics에 대한 **검증된 Gate C reference output**으로 사용할 수 있다.
+
+## 10. 남아 있는 limitation
+
+성공적인 재현만으로 다음 사항까지 확인된 것은 아니다.
+
+- 원본 market-data provider 및 acquisition process;
+- upstream timezone convention;
+- historical Python, pandas, openpyxl, matplotlib 및 관련 dependency version;
+- same-row close signal/execution이 의도된 trading convention이었는지 implementation shortcut이었는지;
+- final forced liquidation 및 exit fee 생략이 의도된 것인지.
+
+이 항목들은 이후 migration decision에서 해석해야 하지만, inspected legacy semantics의 regression reference로 현재 output을 사용하는 것을 더 이상 막지는 않는다.
+
+## 11. Gate C 결론 및 다음 단계
+
+**KFAC migration target에 대한 Gate C는 완료되었다.**
+
+다음 단계는 Gate D migration decision이다. Renewal code를 구현하기 전에 signal/execution timing, fee handling, fixed trade notional, portfolio accounting, rounding, final-position handling, CAGR/MDD convention 등을 각각 `KEEP SEMANTICS / REIMPLEMENT`, `KEEP WITH FIX`, `REDESIGN`, `DROP`, `DEFER` 중 하나로 분류한다.
+
+Renewal implementation이 존재하고 이 baseline과 비교되기 전에는 renewal compatibility를 주장하지 않는다.
