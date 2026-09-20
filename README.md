@@ -55,6 +55,13 @@ passes with `50 passed in 1.07s` and Ruff `All checks passed!`. Corrected
 non-negative FX accounting and canonical calendar CAGR remain intentionally
 deferred. No generic portfolio/rebalancing engine has been introduced.
 
+The sixth migration target is now selected for Gate B: **code cell 1 of
+`stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb`**, using the
+full-period **KODEX 반도체 ETF / `k=0.2`** path as the representative case.
+Archived candidate input/output workbooks exist, but their exact row-level
+relationship has not yet been verified; no new compatibility or baseline claim
+is made by target selection alone.
+
 ## Goals
 
 - Preserve or deliberately replace economically meaningful legacy behavior.
