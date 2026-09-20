@@ -1,0 +1,161 @@
+{
+  "baseline_kind": "source-derived",
+  "legacy_revision": "7574aea6b09207b9704261338c3da10071d9cc95",
+  "source_notebook": "실험용/달러+퀀트 백테스트_코드만.ipynb",
+  "source_notebook_git_blob_sha": "f827e2fdca8529faef499d22dad306a84e586b92",
+  "source_cell": {
+    "index": 0,
+    "execution_count": null,
+    "stored_outputs": 0
+  },
+  "recorded_python_version": "3.7.11",
+  "package_versions": {
+    "pandas": "unknown"
+  },
+  "source_inputs": {
+    "fx": {
+      "path": "실험용/원달러환율.csv",
+      "git_blob_sha": "6c036dc264b5cb1f65f0885c9fffc861a2afed73",
+      "legacy_read_csv": {
+        "encoding": "cp949",
+        "thousands": ","
+      },
+      "source_rows": 4117,
+      "date_from": "2007-01-01",
+      "date_to": "2022-10-10",
+      "consumed_fields": [
+        "날짜",
+        "오픈",
+        "종가"
+      ]
+    },
+    "quant": {
+      "path": "실험용/2500거래내역.csv",
+      "git_blob_sha": "8688993278a5ad071c5ee1ab203653202b7ee11a",
+      "legacy_read_csv": {
+        "encoding": "default"
+      },
+      "source_rows": 3897,
+      "date_from": "2007-01-02",
+      "date_to": "2022-10-07",
+      "consumed_fields": [
+        "날짜",
+        "총자산"
+      ],
+      "assigned_but_unused_fields": [
+        "남은 현금"
+      ]
+    }
+  },
+  "fixtures": {
+    "fx_input": {
+      "path": "tests/fixtures/usd_quant_50_50/fx_input.csv",
+      "rows": 4117,
+      "sha256": "eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4",
+      "columns": [
+        "Date",
+        "Open",
+        "Close"
+      ]
+    },
+    "quant_input": {
+      "path": "tests/fixtures/usd_quant_50_50/quant_input.csv",
+      "rows": 3897,
+      "sha256": "9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5",
+      "columns": [
+        "Date",
+        "TotalAsset"
+      ]
+    },
+    "expected_states": {
+      "path": "tests/fixtures/usd_quant_50_50/expected_states.csv",
+      "rows": 3897,
+      "sha256": "c27f0d761aeb0be39a4c7988063881ea74d49c6c5fa379969381ea023ccee0c3",
+      "columns": [
+        "Date",
+        "Event",
+        "USDTradeQty",
+        "SMA",
+        "DMA",
+        "ResidualKRW",
+        "USDHoldings",
+        "Asset",
+        "RunningPeak",
+        "WorstMDDPercent"
+      ]
+    }
+  },
+  "config": {
+    "initial_asset_krw": 50000000,
+    "initial_quant_sleeve_krw": 25000000,
+    "initial_fx_sleeve_krw": 25000000,
+    "fx_fee_float": 0.00175,
+    "legacy_cagr_years": 15.76,
+    "initialization_dates": [
+      "2007-01-02",
+      "2007-01-03"
+    ]
+  },
+  "alignment": {
+    "driver": "quant-account dates",
+    "quant_dates_missing_from_fx": 0,
+    "fx_only_dates": 220,
+    "interpolation": false,
+    "forward_fill": false
+  },
+  "expected": {
+    "rows": 3897,
+    "events": {
+      "INIT": 1,
+      "FX_INIT_BUY": 1,
+      "REBAL_BUY_USD": 123,
+      "REBAL_SELL_USD": 66,
+      "HOLD": 3706
+    },
+    "rebalance_count": 189,
+    "negative_residual_krw_rows": 2188,
+    "first_negative_residual_krw": {
+      "date": "2008-12-01",
+      "value": "-1842.1806999965484"
+    },
+    "final_date": "2022-10-07",
+    "final_sma_krw": "436851266",
+    "final_dma_krw": "428638384",
+    "final_residual_krw": "-224341.87842994693",
+    "final_usd_holdings": "302974",
+    "final_asset_krw": "865489650",
+    "running_peak_krw": "879502375",
+    "running_peak_date": "2022-08-26",
+    "legacy_mdd_percent": -6.35,
+    "legacy_mdd_first_reached": "2008-10-14",
+    "legacy_cagr_ratio_approx": 0.19831727297872437
+  },
+  "comparison_contract": {
+    "exact_fields": [
+      "Date",
+      "Event",
+      "USDTradeQty",
+      "SMA",
+      "USDHoldings",
+      "RunningPeak",
+      "WorstMDDPercent"
+    ],
+    "integer_expected_fields": [
+      "SMA",
+      "USDHoldings",
+      "RunningPeak"
+    ],
+    "floating_fields": [
+      "DMA",
+      "ResidualKRW",
+      "Asset"
+    ],
+    "note": "2007-01-03 DMA/Asset and residual KRW are binary64 source values; later DMA/Asset are integer-valued. Future executable regression should use a justified tight tolerance for floating fields and exact comparison for integer/event fields."
+  },
+  "interpretation": {
+    "notebook_output_match": false,
+    "note": "The selected cell has no stored output. This baseline is derived from the exact archived source inputs and literal selected-cell semantics.",
+    "negative_residual_krw": "Observed and frozen for characterization only; migration classification is deferred to Gate D.",
+    "portfolio_abstraction": "This is the first deeply inspected allocation/rebalancing case and does not justify a project-wide portfolio/execution/FX-accounting abstraction."
+  }
+}
