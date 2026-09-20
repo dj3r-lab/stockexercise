@@ -16,7 +16,7 @@ Current status:
 - **Third target:** inverse ETF cell 1 is complete through Gate G with a validated 301-row compatibility regression.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0 is complete through Gate G with a validated 4,717-row source-derived regression.
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 is complete through Gate G; complete current-main validation passed `50 passed in 1.07s` and Ruff `All checks passed!`.
-- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2`, has completed Gates B/C/D; Gate E implementation is next.
+- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2`, has completed Gates B/C/D/E implementation; Gate F complete-repository validation is pending.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -1590,3 +1590,43 @@ is deferred rather than silently substituted.
 
 Gate E acceptance is the exact 4,181-row Gate C state path plus frozen summary
 counts/results. No row-level integer tolerance weakening is approved.
+
+
+### 22.10 Gate E implementation flow
+
+Gate E implements the Gate-D-approved separate ETF compatibility boundary:
+
+```text
+tests/fixtures/etf_volatility_breakout/input.csv
+    ↓ load_etf_volatility_breakout_csv
+list[ETFVolatilityBreakoutBar]
+    ↓
+run_etf_volatility_breakout
+    ↓
+ETFVolatilityBreakoutResult
+    ├─ 4,181 row states
+    ├─ shared calendar_cagr
+    ├─ shared running_peak_mdd
+    └─ buy-and-hold CAGR summary
+```
+
+The core preserves ETF-specific target-grid rounding, whole-share sizing,
+source Decimal/float/int operation order, next-open liquidation, same-row
+re-entry, `open == high` two-tick penalty, close marking, and final open
+position behavior.
+
+The adapter keeps normalized I/O separate from strategy calculation and rejects
+duplicate/non-monotonic dates while still allowing zero Open values required by
+the source-compatible guard path.
+
+Gate E includes focused core tests, CSV adapter tests, and a full 4,181-row
+regression test against `expected_states.csv`.
+
+Available-sandbox checks:
+
+- focused core/CSV tests: `10 passed in 0.10s`;
+- Python syntax compilation: PASS;
+- new-file line length <= 100: PASS;
+- committed source/test blob SHAs exactly match the locally validated files.
+
+Complete repository pytest/Ruff is not yet claimed; Gate F remains pending.
