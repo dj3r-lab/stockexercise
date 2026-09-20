@@ -14,7 +14,8 @@
 - **Validation:** KFAC Gate F 완료. 전체 local pytest suite가 통과했으며 (`8 passed in 0.55s`), 2,087-row / 500-trade full regression도 포함된다.
 - **Second target:** BTC volatility-breakout `BTC ver` compatibility path는 Gate G까지 완료되었다.
 - **Third target:** inverse ETF cell 1은 validated 301-row compatibility regression과 함께 Gate G까지 완료되었다.
-- **Fourth target:** `실험용/양방향백테스트_코드만.ipynb` code cell 0을 Gate B target으로 선정했다.
+- **Fourth target:** bidirectional leverage/inverse breakout cell 0은 validated 4,717-row source-derived regression과 함께 Gate G까지 완료되었다.
+- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0을 Gate B target으로 선정했다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -1055,5 +1056,4 @@ open position을 보존한다.
 Generic execution/accounting, multi-series alignment, monetary-precision
 abstraction은 도입하지 않았다.
 
-Gate E는 implemented 상태이며 current-main pytest와 Ruff 실행 전까지 Gate F는
-pending이다.
+Gate E와 Gate F validation은 완료되었다. Final current-main run은 `37 passed in 0.43s`, Ruff는 `All checks passed!`였으며 네 번째 slice는 Gate G까지 완료되었다.

@@ -438,3 +438,18 @@ Deferred:
 - correct calendar CAGR;
 - synthetic product series upstream reconstruction;
 - generic execution/accounting 또는 multi-series alignment engine.
+
+### 16.7 Validation 상태
+
+위 bidirectional compatibility assumption은 current repository 전체 suite에서
+검증되었다.
+
+```text
+37 passed in 0.43s
+All checks passed!
+```
+
+4,717-row full regression에서 frozen state path, simultaneous LONG-priority
+48건, negative residual cash 431건, Decimal precision-28 behavior, final state,
+legacy MDD `-38.78%`, legacy CAGR reporting을 확인했다. 이는 deferred
+corrected/live-oriented alternative를 승인한다는 의미가 아니다.

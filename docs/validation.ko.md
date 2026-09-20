@@ -905,3 +905,20 @@ Gate F remediation 중 production logic이나 Gate C fixture는 변경하지 않
 수정된 것은 잘못 선택한 focused-test example과 Ruff import formatting뿐이다.
 
 다음 단계는 Gate G documentation and handoff다.
+
+### 18.7 Gate G handoff 상태
+
+**네 번째 bidirectional compatibility slice는 Gate G까지 완료되었다.**
+
+Gate G에서는 validated financial behavior를 변경하지 않는다. Canonical project
+status, architecture, data flow, assumption, migration inventory, handoff record를
+최종 Gate F 결과와 일치시켰다.
+
+```text
+37 passed in 0.43s
+All checks passed!
+```
+
+다음 target은 `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0의
+deterministic fixed-50:50 quant/USD monthly-rebalancing path다. 다섯 번째
+target에 대한 validation/compatibility claim은 아직 없다.

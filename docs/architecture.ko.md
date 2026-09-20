@@ -158,7 +158,7 @@ Gate F에서 repository test 26개와 Ruff가 모두 통과했다. 세 번째 sl
 
 Gate E에서 strategy-specific 네 번째 compatibility slice를 구현했다.
 
-Planned boundary:
+Implemented boundary:
 
 ```text
 normalized bidirectional OHLC fixture
@@ -178,3 +178,11 @@ Generic execution/accounting engine은 도입하지 않는다. 네 번째 target
 Generic multi-series alignment engine도 도입하지 않는다. Inverse ETF는 distinct source series 사이 alignment가 필요했지만 bidirectional source는 이미 한 row에 두 product series를 함께 저장한다. Gate E에서 behavior-identical duplication이 실제로 드러날 때만 common date-sequence validation helper를 검토한다.
 
 Generic Decimal/monetary precision engine도 승인하지 않는다. 네 번째 core가 frozen compatibility baseline에 필요한 explicit local Decimal context를 자체 소유한다.
+
+Gate F에서 repository test **37개**와 Ruff가 모두 통과했다. Shared
+`running_peak_mdd` 호출도 full regression 안에서 frozen `-38.78%` target을
+재현했다. 네 번째 slice는 Gate G까지 완료되었다.
+
+다음 evidence target은 `달러+퀀트 백테스트_코드만.ipynb` cell 0의 deterministic
+fixed-50:50 quant/USD monthly-rebalancing path다. 더 넓은 portfolio abstraction을
+검토하기 전에 portfolio-rebalancing과 FX-account boundary를 검증하는 것이 목적이다.

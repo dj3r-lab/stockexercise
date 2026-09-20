@@ -11,42 +11,42 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-Three legacy-compatible migration slices are now complete through Gate G:
+Four legacy-compatible migration slices are now complete through Gate G:
 
 1. **KFAC BTC backtest**
    - full 2,087-row equity regression;
-   - 500 exact trade events;
-   - validated same-row-close compatibility semantics.
+   - 500 exact trade events.
 2. **BTC volatility breakout (`k=0.2`)**
    - full 2,087-row equity regression;
-   - 1,491 entries / 1,490 next-row liquidations;
-   - validated target/tick/quantity/Decimal(float) compatibility semantics.
+   - 1,491 entries / 1,490 next-row liquidations.
 3. **Inverse ETF backtest**
    - full 301-row state regression;
    - BUY 88 / SELL 44 / HOLD 169;
-   - final `CASH=1,650`, `STOCK=1,010`, `POCKET=5,501,100`,
-     `OUTPUTRATE=10.022%`;
-   - legacy PMA100/look-ahead/counter/execution semantics isolated to the
-     compatibility path.
+   - legacy PMA100/look-ahead/counter semantics isolated to compatibility.
+4. **Bidirectional leverage/inverse breakout**
+   - full 4,717-row source-derived state regression;
+   - LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2;
+   - 48 simultaneous triggers locked to LONG priority;
+   - Decimal precision-28 and 431 negative-cash events preserved only for
+     compatibility.
 
 The current repository validation result is:
 
 ```text
-26 passed in 0.24s
+37 passed in 0.43s
 All checks passed!
 ```
 
-Across the three completed slices, the only project-wide calculation boundary
-supported by repeated evidence remains calendar CAGR and running-peak MDD.
-Execution, portfolio accounting, and multi-series alignment remain
-strategy-specific.
+Across the four completed slices, the repeatedly evidenced shared calculation
+boundary remains the metrics layer, especially running-peak MDD and approved
+calendar CAGR usage. Execution, portfolio accounting, multi-series alignment,
+and monetary precision remain strategy-specific.
 
 The next selected migration target is **code cell 0 of
-`stockexercise-legacy/실험용/양방향백테스트_코드만.ipynb`**. It is selected for
-Gate B inspection. The cell introduces a two-product leverage/inverse breakout
-path and uses the exact archived input
-`실험용/코스피지수 내역20040102-20230125실험용.csv`. No compatibility claim has
-yet been made for this fourth target.
+`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`**. It is a
+deterministic fixed-50:50 quant/USD monthly-rebalancing path using archived
+`원달러환율.csv` and `2500거래내역.csv`. It is selected for Gate B only;
+no compatibility or baseline claim has yet been made.
 
 ## Goals
 
@@ -76,30 +76,24 @@ stockexercise/
 
 ```text
 normalized strategy input
-    ├─ KFAC Date/close CSV
-    │       ↓
-    │   stockexercise.kfac
-    ├─ volatility-breakout OHLC CSV
-    │       ↓
-    │   stockexercise.volatility_breakout
-    └─ inverse-ETF aligned Date/inverse/KOSPI CSV
-            ↓
-        stockexercise.inverse_etf
+    ├─ KFAC Date/close CSV ─────────────→ stockexercise.kfac
+    ├─ volatility-breakout OHLC CSV ───→ stockexercise.volatility_breakout
+    ├─ inverse-ETF aligned CSV ─────────→ stockexercise.inverse_etf
+    └─ bidirectional aligned OHLC CSV ──→ stockexercise.bidirectional_breakout
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
-    └─ volatility breakout ────────────┤
+    ├─ volatility breakout ────────────┤
+    └─ bidirectional breakout ─────────┤
                                       ↓
                             stockexercise.metrics
                                 ├─ calendar_cagr
                                 └─ running_peak_mdd
 ```
 
-The three compatibility cores intentionally preserve different execution,
-sizing, accounting, and precision semantics. The inverse-ETF slice does not
-force its state model through the shared metrics or a generic execution engine.
-No generic execution/accounting or multi-series alignment abstraction is
-currently justified.
+The four compatibility cores intentionally retain different execution, sizing,
+accounting, alignment, and precision semantics. Shared abstractions are limited
+to behavior that repeated migration evidence has actually justified.
 
 ## Development setup
 
@@ -114,7 +108,7 @@ python -m ruff check .
 Latest completed validation:
 
 ```text
-26 passed in 0.24s
+37 passed in 0.43s
 All checks passed!
 ```
 

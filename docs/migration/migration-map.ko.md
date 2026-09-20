@@ -449,7 +449,7 @@ Verified:
 - source-derived final cash 219, final equity `1,909,413,410,451,378,878,265,850,045,489,249,784`;
 - hard-coded CAGR exponent `2.01`이 active 2004-2023 input과 불일치.
 
-**현재 상태: Gate F 완료; Gate G documentation/handoff pending.**
+**현재 상태: Gate G까지 완료.**
 
 Selected cell에는 stored output이 없으므로 Gate C frozen reference는 notebook-output-derived가 아니라 source-derived라고 명시해야 한다.
 
@@ -578,7 +578,7 @@ Implementation은 precision 28 / ROUND_HALF_EVEN explicit local Decimal context�
 사용하고 Gate D compatibility boundary를 따른다. Generic execution/accounting,
 multi-series alignment, monetary-precision engine은 도입하지 않았다.
 
-Current-main pytest와 Ruff를 실행하기 전까지 Gate F는 pending이다.
+Historical Gate-E note: 이 시점에는 current-main pytest/Ruff가 pending이었다. 이후 Gate F는 아래 기록대로 통과했다.
 
 ### 13.8 Gate F validation 상태
 
@@ -599,3 +599,43 @@ Remediation 과정에서 production compatibility semantics는 변경하지 않�
 import-formatting 두 건만 수정했다.
 
 다음 단계는 Gate G documentation and handoff다.
+
+## 14. 다섯 번째 선정 target — fixed 50:50 quant/USD monthly rebalancing
+
+다음 Gate B target은 legacy revision
+`7574aea6b09207b9704261338c3da10071d9cc95`의
+**`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0**이다.
+
+Stable source identity:
+
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- FX input: `실험용/원달러환율.csv`, blob
+  `6c036dc264b5cb1f65f0885c9fffc861a2afed73`;
+- quant-account input: `실험용/2500거래내역.csv`, blob
+  `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+
+선정 이유:
+
+- cell 0은 deterministic하고 bounded하다. 뒤쪽 cell의 random allocation sweep,
+  momentum weighting, risk parity, market-timing overlay가 없다;
+- quant sleeve + FX/USD sleeve, monthly rebalance, integer USD holding, KRW
+  residual cash, FX fee라는 새로운 portfolio layer를 추가한다;
+- required input 두 개 모두 archive에 존재하고 직접 읽을 수 있다;
+- quant input은 2007-01-02~2022-10-07 unique 3,897 date;
+- FX input은 2007-01-01~2022-10-10 unique 4,117 date;
+- quant date 3,897개 전부 FX input에 존재한다;
+- selected cell에는 stored notebook output이 없어 Gate C reference는
+  source-derived여야 한다.
+
+Preliminary source observation:
+
+- initial portfolio KRW 50,000,000;
+- initial allocation quant 50% / FX 50%;
+- FX fee `F=0.00175`;
+- special initialization date 2007-01-02, 2007-01-03;
+- 이후 month transition을 date string에서 감지해 rebalance;
+- FX sleeve는 integer USD unit + KRW residual cash 보유;
+- source CAGR는 `15.76` year exponent를 hard-code.
+
+이는 target-selection observation이며 Gate B conclusion이 아니다. 다음 작업은
+두 input과 monthly state transition을 end-to-end로 trace하는 것이다.

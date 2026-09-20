@@ -14,7 +14,8 @@ Current status:
 - **Validation:** KFAC Gate F complete. The complete local pytest suite passed (`8 passed in 0.55s`), including the 2,087-row / 500-trade full regression.
 - **Second target:** BTC volatility-breakout `BTC ver` compatibility path is complete through Gate G.
 - **Third target:** inverse ETF cell 1 is complete through Gate G with a validated 301-row compatibility regression.
-- **Fourth target:** `실험용/양방향백테스트_코드만.ipynb` code cell 0 is selected for Gate B.
+- **Fourth target:** bidirectional leverage/inverse breakout cell 0 is complete through Gate G with a validated 4,717-row source-derived regression.
+- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 is selected for Gate B.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -1056,5 +1057,4 @@ the final open position.
 No generic execution/accounting, multi-series alignment, or monetary-precision
 abstraction was introduced.
 
-Gate E is implemented. Gate F remains pending until current-main pytest and
-Ruff are executed together.
+Gate E and Gate F validation are complete. The final current-main run passed `37 passed in 0.43s` and Ruff reported `All checks passed!`. The fourth slice is complete through Gate G.

@@ -159,7 +159,7 @@ is complete through Gate G.
 
 Gate E implements the strategy-specific fourth compatibility slice.
 
-Planned boundary:
+Implemented boundary:
 
 ```text
 normalized bidirectional OHLC fixture
@@ -179,3 +179,12 @@ No generic execution/accounting engine is introduced. The fourth target's liquid
 No generic multi-series alignment engine is introduced either. Inverse ETF required alignment across distinct source series, whereas the bidirectional source is already one row containing both product series. A common date-sequence validation helper may be extracted later only if Gate E exposes concrete behavior-identical duplication.
 
 No generic Decimal/monetary precision engine is approved. The fourth core should own an explicit local Decimal context required by its frozen compatibility baseline.
+
+Gate F validation passed with all **37** repository tests and Ruff. The shared
+`running_peak_mdd` call reproduced the frozen `-38.78%` target inside the
+full regression. The fourth slice is complete through Gate G.
+
+The next selected evidence target is the deterministic fixed-50:50 quant/USD
+monthly-rebalancing cell 0 in `달러+퀀트 백테스트_코드만.ipynb`. Its purpose is
+to test portfolio-rebalancing and FX-account boundaries before any broader
+portfolio abstraction is considered.

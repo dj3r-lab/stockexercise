@@ -451,3 +451,19 @@ Deferred:
 - correct calendar CAGR;
 - upstream reconstruction of the synthetic product series;
 - generic execution/accounting or multi-series alignment engines.
+
+### 16.7 Validation status
+
+The bidirectional compatibility assumptions above are now validated by the
+complete current repository suite:
+
+```text
+37 passed in 0.43s
+All checks passed!
+```
+
+The 4,717-row full regression confirms the frozen state path, including 48
+LONG-priority simultaneous triggers, 431 negative residual-cash events,
+Decimal precision-28 behavior, final state, legacy MDD `-38.78%`, and legacy
+CAGR reporting. These validated compatibility assumptions are not approval of
+the deferred corrected/live-oriented alternatives.

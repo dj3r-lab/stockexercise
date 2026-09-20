@@ -1,37 +1,45 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 19:12 KST  
-Active gate: Gate G — Documentation and handoff  
-Active target: bidirectional leverage/inverse breakout compatibility slice  
-Overall status: in progress — first three slices complete through Gate G; fourth target Gate F complete
+Last updated: 2026-09-20 19:23 KST  
+Active gate: Gate B — As-is behavior and data flow  
+Active target: `stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 at `7574aea6b09207b9704261338c3da10071d9cc95`  
+Overall status: in progress — four compatibility slices complete through Gate G; fifth target selected for Gate B
 
 Last completed:
-- USER-VALIDATED: final current-main pytest passed `37 passed in 0.43s`.
-- USER-VALIDATED: final current-main Ruff reported `All checks passed!`.
-- VERIFIED: bidirectional 4,717-row full regression passes together with all prior migration regressions.
-- VERIFIED: Gate F complete.
-- VERIFIED: Gate F remediation changed no production financial logic or Gate C fixture.
-- VERIFIED: fourth-slice validated compatibility includes Decimal precision 28, 431 negative-cash events, 48 LONG-priority simultaneous triggers, final source-derived state, legacy MDD, and legacy CAGR reporting.
+- VERIFIED: KFAC BTC, BTC volatility-breakout, inverse ETF, and bidirectional leverage/inverse compatibility slices are complete through Gate G.
+- VERIFIED: final repository quality gate for the fourth slice is `37 passed in 0.43s`, Ruff `All checks passed!`.
+- VERIFIED: canonical README, architecture, data-flow, assumptions, validation, migration map, and legacy inventory were reconciled to the completed fourth-slice state.
+- VERIFIED: bidirectional shared `running_peak_mdd` reuse is validated by the full regression; generic execution/accounting, multi-series alignment, and monetary-precision engines remain unjustified.
+- VERIFIED: fifth target selected — `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0.
+- VERIFIED: fifth-target notebook blob `f827e2fdca8529faef499d22dad306a84e586b92`.
+- VERIFIED: FX input `실험용/원달러환율.csv`, blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`, has 4,117 unique dates from 2007-01-01 through 2022-10-10.
+- VERIFIED: quant input `실험용/2500거래내역.csv`, blob `8688993278a5ad071c5ee1ab203653202b7ee11a`, has 3,897 unique dates from 2007-01-02 through 2022-10-07.
+- VERIFIED: all 3,897 quant dates exist in the FX input.
+- OBSERVED: selected cell is deterministic fixed-50:50 quant/USD monthly rebalancing with initial KRW 50,000,000 and FX fee `F=0.00175`.
+- VERIFIED: selected cell has no stored notebook output.
 
 Current work:
-- PLANNED: reconcile canonical project status for the completed fourth slice and prepare handoff/next-target selection.
+- PLANNED: trace both inputs and the fixed-50:50 monthly portfolio/FX state transition end-to-end before any baseline capture.
 
 Blockers:
 - None.
 
 Open questions:
-- Exact local tested Git SHA was not included in the command output.
-- Corrected/live-oriented semantics remain deferred by Gate D.
-- Next incremental legacy migration target has not yet been selected.
+- Exact row ordering, missing-value characteristics, and date/key alignment semantics of both inputs.
+- Exact monthly-transition rule produced by `datastring[4:-2]` and the January special case.
+- Exact FX buy/sell fee and integer-USD residual-cash accounting.
+- How the quant sleeve is rescaled from the legacy `총자산` series intra-month and at rebalance dates.
+- Whether hard-coded CAGR exponent `15.76` matches the active input span.
+- Whether this first migrated allocation/rebalancing case justifies any future portfolio abstraction.
 
 Next action:
-- Gate G: reconcile README/architecture/data-flow/validation/migration/assumptions for the completed bidirectional slice, then select the next incremental legacy target.
+- Gate B: inspect both exact archived inputs in full and trace code cell 0 from 2007-01-02 through the final date, including monthly rebalance transitions, FX holdings/cash, quant-sleeve scaling, MDD, and source CAGR.
 
 Relevant evidence:
-- Final pytest: `37 passed in 0.43s`.
-- Final Ruff: `All checks passed!`.
-- Gate C fixtures: `tests/fixtures/bidirectional_breakout/`.
-- Gate F validation: `docs/validation.md` / `.ko.md`, section 18.
+- Fifth-target notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`, blob `f827e2fdca8529faef499d22dad306a84e586b92`.
+- FX input: `실험용/원달러환율.csv`, blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`.
+- Quant input: `실험용/2500거래내역.csv`, blob `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+- Latest validated repository result: `37 passed in 0.43s`, `All checks passed!`.
 ---
 
 # Chronological Work Log
@@ -2225,3 +2233,65 @@ Updated:
 
 Gate G: completed bidirectional slice의 canonical documentation/handoff를 정리하고
 다음 incremental legacy target을 선정한다.
+
+## WL-20260920-27 — Bidirectional Gate G handoff and fifth-target selection
+
+**Time:** 2026-09-20 19:23 KST  
+**Status:** validated  
+**Gate:** Gate G — Documentation and handoff  
+
+### Objective
+
+네 번째 bidirectional compatibility slice의 canonical documentation/handoff를
+닫고, 다음 incremental legacy target을 선정한다.
+
+### Work performed
+
+- README EN/KO를 four-slice Gate G complete 및 latest `37 passed / Ruff clean`
+  상태로 갱신.
+- Current implemented structure에 bidirectional core를 추가.
+- Architecture EN/KO에 fourth-slice final validation 및 Gate G 완료를 기록.
+- Backtest assumptions EN/KO에 fourth-slice validation status를 기록.
+- Data-flow EN/KO의 fourth-target current-state wording을 Gate G complete로 정리.
+- Validation EN/KO에 Gate G handoff status를 추가.
+- Migration map EN/KO에서 fourth target을 Gate G complete로 승격하고 fifth target을 추가.
+- Legacy inventory EN/KO에서 bidirectional을 `migrated / validated`로 승격.
+- Fifth target으로 `달러+퀀트 백테스트_코드만.ipynb` cell 0 선정.
+
+### Fifth-target evidence
+
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
+- FX input blob: `6c036dc264b5cb1f65f0885c9fffc861a2afed73`
+- quant input blob: `8688993278a5ad071c5ee1ab203653202b7ee11a`
+- quant dates: 3,897 unique, 2007-01-02~2022-10-07
+- FX dates: 4,117 unique, 2007-01-01~2022-10-10
+- quant dates missing from FX: 0
+- cell stored output: none
+
+### Selection rationale
+
+Cell 0 is the smallest deterministic member of the USD+quant family. It adds a
+new portfolio/rebalancing evidence class — quant sleeve, FX/USD sleeve, integer
+USD holdings, residual KRW cash, monthly rebalance, and FX fee — without the
+later notebook cells' random sweep, momentum weighting, risk parity, or
+market-timing overlay.
+
+### Architecture conclusion
+
+Fourth-slice evidence still does not justify generic execution/accounting,
+multi-series alignment, or monetary-precision engines. Shared
+`running_peak_mdd` is validated. The fifth target is intended to provide the
+first concrete evidence for or against a reusable portfolio-rebalancing
+boundary.
+
+### Result
+
+- VERIFIED: fourth slice complete through Gate G.
+- VERIFIED: four migration slices complete through Gate G.
+- VERIFIED: fifth target selected with exact source/input identities.
+- VERIFIED: no baseline or compatibility claim made for the fifth target.
+
+### Next action
+
+Gate B: trace both fifth-target inputs and the fixed-50:50 monthly
+quant/USD state transition end-to-end.

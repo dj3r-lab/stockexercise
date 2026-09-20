@@ -450,7 +450,7 @@ Verified:
 - source-derived final cash 219 and final equity `1,909,413,410,451,378,878,265,850,045,489,249,784`;
 - hard-coded CAGR exponent `2.01` is inconsistent with the active 2004-2023 input.
 
-**Current status: Gate F complete; Gate G documentation/handoff pending.**
+**Current status: complete through Gate G.**
 
 The selected cell has no stored output, so Gate C must label its frozen reference as source-derived rather than notebook-output-derived.
 
@@ -580,7 +580,7 @@ ROUND_HALF_EVEN and follows the Gate D compatibility boundary. No generic
 execution/accounting, multi-series alignment, or monetary-precision engine was
 introduced.
 
-Gate F remains pending until current-main pytest and Ruff are run.
+Historical Gate-E note: current-main pytest/Ruff were still pending at this point. Gate F later passed as recorded below.
 
 ### 13.8 Gate F validation status
 
@@ -601,3 +601,44 @@ negative-cash unit example was corrected, and two Ruff I001 import-formatting
 findings were fixed.
 
 The next stage is Gate G documentation and handoff.
+
+## 14. Fifth selected target — fixed 50:50 quant/USD monthly rebalancing
+
+The next Gate B target is **code cell 0 of
+`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`** at legacy revision
+`7574aea6b09207b9704261338c3da10071d9cc95`.
+
+Stable source identities:
+
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- FX input: `실험용/원달러환율.csv`, blob
+  `6c036dc264b5cb1f65f0885c9fffc861a2afed73`;
+- quant-account input: `실험용/2500거래내역.csv`, blob
+  `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+
+Why this target is selected:
+
+- cell 0 is deterministic and bounded: unlike later cells it has no random
+  allocation sweep, momentum weighting, risk parity, or market-timing overlay;
+- it introduces a new portfolio layer: a quant sleeve plus an FX/USD sleeve,
+  monthly rebalancing, integer USD holdings, KRW residual cash, and FX fees;
+- both required inputs are archived and directly readable;
+- the quant input has 3,897 unique dates from 2007-01-02 through 2022-10-07;
+- the FX input has 4,117 unique dates from 2007-01-01 through 2022-10-10;
+- every quant date is present in the FX input;
+- the selected cell has no stored notebook output, so any Gate C reference will
+  need to be explicitly source-derived.
+
+Preliminary source observations only:
+
+- initial portfolio value: KRW 50,000,000;
+- initial allocation: 50% quant sleeve / 50% FX sleeve;
+- FX fee constant: `F=0.00175`;
+- special initialization dates: 2007-01-02 and 2007-01-03;
+- later rebalancing is triggered by month transitions derived from date strings;
+- the FX sleeve holds integer USD units plus KRW residual cash;
+- the source reports CAGR with a hard-coded `15.76`-year exponent.
+
+These are target-selection observations, not Gate B conclusions. The next task
+is to trace both inputs and the complete monthly state transition before any
+baseline or architecture decision.
