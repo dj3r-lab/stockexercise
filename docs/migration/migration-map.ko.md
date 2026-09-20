@@ -832,3 +832,52 @@ All checks passed!
 Gate G까지 완료한다. Gate D deferred item인 corrected non-negative FX
 accounting, canonical calendar CAGR, generic portfolio/rebalancing/accounting
 abstraction은 그대로 deferred다.
+
+
+## 15. 여섯 번째 target 선정 — ETF volatility breakout
+
+선정한 Gate B target:
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/변동성돌파/변동성 돌파.ipynb`;
+- selected code cell: **cell 1**;
+- notebook blob: `d900c1016b9b62ab6590aacf6b336b20d77db36c`;
+- representative case: **KODEX 반도체 ETF**, full-period, `k=0.2`;
+- candidate input workbook:
+  `실험용/변동성돌파/KODEX 반도체_20230525.xlsx`,
+  blob `2ecd0b60ab282bf0f26f03d39154af32a516ec3d`;
+- candidate full-period output workbook:
+  `실험용/변동성돌파/KODEX 반도체_Asset_20060627-20230525_k=0.2.xlsx`,
+  blob `e05d0fe7c39ba17cd1e27dcc176ac51db3d9b9e7`.
+
+### 선정 이유
+
+남아 있는 국내주식 scraping, portfolio-theory, market-timer,
+crypto/TradingView 후보보다 우선 선정한 이유:
+
+1. deterministic archived market input 존재;
+2. candidate archived full-period output 존재;
+3. 이미 migration한 BTC volatility-breakout과 financially meaningful execution
+   semantics가 다름;
+4. signal/target calculation은 공유할 수 있는지, ETF execution/tick-size
+   rounding/whole-share sizing/fee/liquidation은 strategy-specific이어야 하는지를
+   검증할 architecture value가 큼.
+
+Source cell에는 BTC compatibility slice에 없던 ETF-specific behavior가 보인다.
+예를 들어 KRX-style price-step logic(`AP`), target-price rounding, whole-share
+sizing, ETF fee `0.0000420870`, open-based liquidation logic이 있다.
+
+### 선정 boundary
+
+이는 **target-selection decision만** 의미한다.
+
+아직 미검증:
+
+- candidate input/output pair가 나타내는 exact row range;
+- candidate output이 exact inspected cell/revision에서 생성되었는지;
+- complete input schema/order/missingness;
+- 모든 execution branch 및 special case;
+- row-level baseline reproducibility;
+- 기존 volatility-breakout abstraction을 behavior change 없이 재사용할 수 있는지.
+
+Baseline/architecture decision 전에 Gate B에서 이 항목들을 먼저 확정한다.
