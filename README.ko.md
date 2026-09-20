@@ -10,7 +10,7 @@
 Legacy code, data, research note는 역사적 근거로 취급하며 behavior, assumption,
 reference output을 이해한 뒤에만 migration한다.
 
-현재 legacy-compatible migration slice 네 개가 Gate G까지 완료되었다.
+현재 legacy-compatible migration slice 다섯 개가 Gate G까지 완료되었다.
 
 1. **KFAC BTC backtest**
    - 2,087-row equity full regression;
@@ -27,11 +27,16 @@ reference output을 이해한 뒤에만 migration한다.
    - LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2;
    - simultaneous trigger 48건의 LONG priority 고정;
    - Decimal precision 28과 negative-cash 431건을 compatibility에서만 보존.
+5. **USD/quant fixed 50:50 monthly rebalance**
+   - 3,897-row source-derived state full regression;
+   - USD-buy 123 / USD-sell 66 / HOLD 3,706;
+   - negative residual-KRW 2,188 row를 compatibility에서만 보존;
+   - final Asset 865,489,650 KRW, MDD -6.35%.
 
 현재 repository validation 결과:
 
 ```text
-37 passed in 0.43s
+50 passed in 1.07s
 All checks passed!
 ```
 
@@ -40,14 +45,13 @@ metric layer, 특히 running-peak MDD와 승인된 calendar CAGR 사용이다. E
 portfolio accounting, multi-series alignment, monetary precision은 계속
 strategy-specific이다.
 
-다섯 번째 migration target은
-**`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`의 code cell 0**이다.
-Gate B-D를 완료했고 Gate E를 narrow `usd_quant_50_50` compatibility core,
-normalized CSV adapter, test로 구현했다. 3,897-row source-derived baseline은
-`tests/fixtures/usd_quant_50_50/`에 그대로 고정되어 있다. Focused
-implementation test는 local에서 통과했고 frozen state path 독립 replay도
-mismatch 0건이다. Complete repository pytest/Ruff validation은 Gate F에서
-아직 pending이다.
+다섯 번째 migration target인
+**`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`의 code cell 0**은
+Gate G까지 완료했다. Narrow `usd_quant_50_50` compatibility core가 frozen
+3,897-row source-derived path를 재현하며, complete repository validation도
+`50 passed in 1.07s`, Ruff `All checks passed!`로 통과했다. Corrected
+non-negative FX accounting과 canonical calendar CAGR는 의도적으로 deferred로
+남긴다. Generic portfolio/rebalancing engine은 도입하지 않았다.
 
 ## 목표
 
@@ -92,7 +96,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-네 compatibility core는 서로 다른 execution, sizing, accounting, alignment,
+다섯 compatibility core는 서로 다른 execution, sizing, accounting, alignment,
 precision semantics를 의도적으로 보존한다. Shared abstraction은 반복 migration
 evidence가 실제로 정당화한 behavior에만 제한한다.
 
@@ -109,7 +113,7 @@ python -m ruff check .
 가장 최근 완료된 validation:
 
 ```text
-37 passed in 0.43s
+50 passed in 1.07s
 All checks passed!
 ```
 
