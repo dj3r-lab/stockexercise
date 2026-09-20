@@ -9,9 +9,9 @@
 현재 상태:
 
 - **Legacy / as-is:** 첫 migration target으로 `stockexercise-legacy/KFAC/백테스트.py`를 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95` 기준으로 추적함.
-- **Renewal / current:** `src/stockexercise/`에는 아직 KFAC-equivalent backtest flow가 구현되어 있지 않음.
-- **Migration decision:** 첫 legacy-compatible KFAC slice에 대한 Gate D가 완료되었다. Financially meaningful compatibility rule은 `docs/migration/migration-map.ko.md`와 `docs/backtest-assumptions.ko.md`에 기록되어 있다.
-- **Target / planned:** Gate E에서는 verified Gate C baseline을 보존하면서 data I/O, strategy logic, execution/accounting, metrics, optional reporting 책임을 분리하는 가장 작은 coherent KFAC slice를 구현한다.
+- **Renewal / current:** 첫 legacy-compatible KFAC slice가 `src/stockexercise/kfac.py`와 `src/stockexercise/kfac_csv.py`에 구현되어 있다.
+- **Migration decision:** Gate D classification은 `docs/migration/migration-map.ko.md`, financially meaningful assumption은 `docs/backtest-assumptions.ko.md`에 기록되어 있다.
+- **Validation / next:** fixture-independent unit tests는 통과했다. Full 2,087-row renewal-vs-reference regression은 Gate F에서 실행해야 한다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -315,11 +315,27 @@ Gate C에서 stored workbook schema, row continuity, duplicate/missing 특성, f
 
 ## 11. Renewal current flow
 
-**현재 상태: 이 migration target에 대해서는 미구현.**
+**현재 상태: Gate E implementation 완료, Gate F full regression pending.**
 
-Renewal package에는 아직 migrated KFAC strategy, data adapter, execution model, portfolio-accounting implementation, metrics path가 존재하지 않는다. `src/stockexercise/__init__.py`는 package/version surface만 설정하고 있다.
+```text
+tests/fixtures/kfac/input.csv
+또는 동일 contract의 normalized Date,close CSV
+    ↓
+stockexercise.kfac_csv.load_kfac_csv
+    ↓
+list[KFACPrice]
+    ↓
+stockexercise.kfac.run_kfac_backtest
+    ↓
+KFACResult
+    ├─ rows: date / close / sma / action / cash / BTC / equity
+    ├─ trades: date / side / price / cash_after / btc_after
+    └─ summary: final_cash / final_btc / CAGR / MDD
+```
 
-이 단계에서는 renewal repository가 legacy behavior와 compatible하다는 주장을 하지 않는다.
+현재 구현은 filesystem working directory, pandas/openpyxl runtime dependency, plotting, mandatory Excel output, global DataFrame lookup에 의존하지 않는다.
+
+Compatibility calculation은 `src/stockexercise/kfac.py`, normalized CSV parsing은 `src/stockexercise/kfac_csv.py`가 담당한다.
 
 ## 12. 첫 KFAC slice의 승인된 migration direction
 
@@ -343,10 +359,10 @@ metrics
 
 특히 compatibility slice에서는 same-row close signal/execution, fixed trade notional, legacy fee handling, row-level equity rounding, accounting, CAGR, MDD semantics를 보존한다. 이는 verified baseline을 보존하기 위한 것이며 same-close execution을 프로젝트의 future canonical execution policy로 승인한다는 의미는 아니다.
 
-## 13. 다음 implementation boundary
+## 13. 다음 validation boundary
 
-Gate C와 첫 migration target의 Gate D는 완료되었다.
+Gate E implementation은 완료되었다.
 
-다음 단계는 Gate E다. 구현은 verified reference와 비교할 수 있는 가장 작은 coherent vertical slice여야 한다. Acceptance evidence는 `docs/migration/migration-map.ko.md`에 정의되어 있으며 representative intermediate check와 full 2,087-row equity regression을 포함한다.
+다음 단계는 Gate F다. `tests/test_kfac_regression.py`를 포함한 전체 pytest suite를 실행하여 deterministic fixture와 renewal output을 비교해야 한다. Full regression은 2,087-row equity path와 500개 trade event를 검증한다.
 
 Future canonical execution-timing convention은 계속 deferred 상태다.
