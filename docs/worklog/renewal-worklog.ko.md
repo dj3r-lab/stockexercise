@@ -1,6 +1,6 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 20:14 KST  
+Last updated: 2026-09-20 20:16 KST  
 Active gate: Gate D — Migration decision  
 Active target: `stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 at `7574aea6b09207b9704261338c3da10071d9cc95`  
 Overall status: in progress — four compatibility slices complete through Gate G; fifth target Gates B/C complete, Gate D classification pending
@@ -17,6 +17,7 @@ Last completed:
 - VERIFIED: frozen running peak is `879,502,375 KRW` on 2022-08-26; legacy MDD is `-6.35%`, first reached 2008-10-14.
 - VERIFIED: legacy CAGR ratio is approximately `0.19831727297872437`.
 - VERIFIED: committed fixture row counts and SHA-256 values were re-read from `main` and matched generation values.
+- VERIFIED: committed normalized inputs independently replay to all 3,897 expected states with mismatch 0.
 - VERIFIED: validation, migration map, legacy inventory, and README EN/KO pairs were reconciled to Gate C complete.
 - VERIFIED: selected cell has no stored notebook output; baseline is explicitly source-derived and does not claim historical-output reproduction.
 
@@ -2549,6 +2550,7 @@ Frozen path:
 - Re-read row count가 generation count와 모두 일치했다.
 - Re-read SHA-256이 generation SHA-256과 모두 exact match했다.
 - Re-read expected final state와 metadata expected summary가 일치했다.
+- Committed normalized input을 다시 읽어 3,897-row state transition을 재계산했으며 `expected_states.csv`와 mismatch 0건이었다.
 - Fixture/data/documentation만 변경했으며 production implementation은 변경하지 않았다.
 - 따라서 새 production regression pytest/Ruff 실행은 Gate C acceptance의
   필수 검증으로 사용하지 않았다. Existing latest code-quality result는
