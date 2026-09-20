@@ -539,3 +539,75 @@ numerically consistent with the active span to about 0.66 day. The author's
 intent is undocumented.
 
 No compatibility assumption in this section is approved yet. Gate C is next.
+
+
+## 18. Fifth-target approved compatibility assumptions
+
+Gate D approves the following assumptions **only for the named
+`usd_quant_50_50` legacy-compatibility slice**.
+
+### 18.1 Input and alignment contract
+
+- normalized FX input: date/open/close;
+- normalized quant input: date/total asset;
+- dates must be strictly increasing and unique within each input;
+- every quant date must have an FX row;
+- extra FX dates are permitted and ignored by the state loop;
+- no interpolation or forward-fill;
+- initial quant dates must match the frozen 2007-01-02 / 2007-01-03
+  compatibility boundary.
+
+Machine-specific source paths, pandas loading, and CP949 handling are not part
+of the renewal core.
+
+### 18.2 Portfolio state semantics
+
+Compatibility config preserves:
+
+- initial asset KRW 50,000,000;
+- nominal quant/FX split 50:50;
+- FX fee `0.00175`;
+- integer USD holdings;
+- binary64 residual KRW;
+- current-close FX marking;
+- source integer truncation.
+
+The quant sleeve is an exogenous equity sleeve driven by archived `TotalAsset`;
+the selected cell does not reconstruct underlying quant holdings or cash.
+
+### 18.3 Rebalance semantics
+
+A rebalance occurs on the first quant-data row whose calendar `(year, month)`
+differs from the previous quant row. This is the approved reimplementation of
+the source's brittle string/month-list mechanism and must reproduce all 189
+frozen rebalance events.
+
+USD buy and sell formulas, including `ceil` on sell quantity and fee treatment,
+are preserved in the compatibility path. Negative residual KRW is allowed there
+because it is frozen behavior and no intended corrected rule has been proven.
+
+### 18.4 Numerical and metric semantics
+
+Python binary64 `float`, `int`, and `math.ceil` semantics are part of this
+compatibility boundary. A Decimal or exact-rational rewrite is not approved.
+
+Final MDD should reuse shared `running_peak_mdd` when the full regression proves
+the frozen `-6.35%` result. The source CAGR remains explicit
+`legacy_cagr(years=15.76)`; canonical calendar CAGR is deferred.
+
+For regression, event/integer fields are exact. Floating state fields use
+`pytest.approx(rel=0, abs=1e-8)`, which is intentionally tight enough to detect
+changed arithmetic/order while allowing insignificant binary64 representation
+noise.
+
+### 18.5 Deferred corrected behavior
+
+Deferred outside the compatibility slice:
+
+- non-negative/economically reconciled FX cash-transfer accounting;
+- a canonical calendar-span CAGR for this portfolio;
+- a generic portfolio/rebalancing/execution/FX-accounting abstraction;
+- any reinterpretation of the 50:50 monthly process beyond the frozen source
+  semantics.
+
+These require separate evidence and, where results change, a separate baseline.
