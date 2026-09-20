@@ -1,39 +1,42 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 13:28 KST  
-Active gate: Gate E — Small implementation slice  
-Active target: first legacy-compatible KFAC vertical slice derived from `stockexercise-legacy/KFAC/백테스트.py`  
-Overall status: planned — Gate D complete, implementation not started
+Last updated: 2026-09-20 13:49 KST  
+Active gate: Gate F — Validation and regression  
+Active target: first legacy-compatible KFAC vertical slice implemented from `stockexercise-legacy/KFAC/백테스트.py`  
+Overall status: implemented — full regression not yet validated
 
 Last completed:
 - VERIFIED: Gate A high-level legacy inventory is sufficient to proceed target-by-target.
 - VERIFIED: Gate B as-is KFAC data flow was traced and documented.
 - VERIFIED: Gate C input and full-period legacy output baseline were captured and matched row-for-row across all 2,087 rows.
-- VERIFIED: Gate D migration classification is complete for the first KFAC compatibility slice in `docs/migration/migration-map.md` / `.ko.md`.
-- VERIFIED: Financially material compatibility assumptions are explicit in `docs/backtest-assumptions.md` / `.ko.md`.
-- VERIFIED: `docs/data-flow.md` / `.ko.md` now reflect Gate C/D completion and Gate E as the next boundary.
-- VERIFIED: No KFAC-equivalent renewal implementation exists yet.
+- VERIFIED: Gate D migration classification and financially material compatibility assumptions are documented.
+- VERIFIED: Gate E KFAC implementation now exists in `src/stockexercise/kfac.py` and `src/stockexercise/kfac_csv.py`.
+- VERIFIED: deterministic KFAC regression fixtures and executable tests exist under `tests/fixtures/kfac/` and `tests/test_kfac*.py`.
+- VERIFIED: fixture-independent unit tests passed: 5 passed in 0.06s.
+- VERIFIED: Python compile/import check passed for the new implementation/tests.
+- NOT YET VERIFIED: full 2,087-row renewal-vs-reference pytest regression has not been executed in the current sandbox.
 
 Current work:
-- PLANNED: implement the smallest coherent KFAC compatibility slice that can be regression-tested against the verified Gate C reference.
+- PLANNED: execute the complete pytest suite in an environment where the private-repository fixture files are locally available, then classify any divergence or promote the implementation to validated.
 
 Blockers:
-- None currently established for the compatibility slice.
+- Current execution sandbox cannot directly materialize connector-fetched files from the connected private GitHub repository into its local filesystem.
+- This does not block the repository implementation; it blocks only execution of the committed full-regression test in this session.
 
 Open questions:
-- Exact module/file names for the Gate E slice are not yet fixed.
-- Future canonical execution timing remains deferred; same-row close is preserved only for compatibility.
+- Whether the full 2,087-row renewal regression passes without divergence.
+- Future canonical execution timing remains deferred; same-row close is compatibility-only.
 - Future project-wide monetary precision/rounding policy remains deferred.
 - Original market-data provider, upstream timezone convention, and historical dependency versions remain unknown.
 
 Next action:
-- Design and implement one minimal KFAC vertical slice with explicit input contract/configuration, 5-row SMA + warm-up, signal state transitions, fee/accounting logic, legacy-compatible same-close execution, equity/MDD/CAGR metrics, and executable regression tests against the verified baseline.
+- In a local clone of `dj3r-lab/stockexercise`, run `python -m pytest -q`; if it passes, record the exact result in `docs/validation.*` and promote the KFAC slice to Gate F validated. If it fails, identify the first divergent row/event before changing any baseline.
 
 Relevant evidence:
-- Code: `stockexercise-legacy/KFAC/백테스트.py` at `7574aea6b09207b9704261338c3da10071d9cc95`; renewal implementation not yet present.
-- Tests: only `tests/test_smoke.py` currently exists; Gate E financial tests are not yet implemented.
-- Documentation: `docs/data-flow.*`, `docs/validation.*`, `docs/migration/migration-map.*`, `docs/backtest-assumptions.*`.
-- Git: verified input blob `db2c9ff361f5e972e7d8b016deed028652c2a600`; verified output blob `38857ea05f9deb6cb7857dae0acbd7276e9b3e70`; Gate D docs were added in commits `29124d76faf8d8ee900304f7d3dbf440f37b640f` and `f297c438b4ff23f51ff7d6307add1ba9f9e83f63`; final data-flow reconciliation commits are `5b1159c8da4fb9769db5c6df5ec658053ede7e42` and `64a136ff709107ba9b5d6375e13d62ea7633e603`.
+- Code: `src/stockexercise/kfac.py`, `src/stockexercise/kfac_csv.py`.
+- Tests: `tests/test_kfac.py`, `tests/test_kfac_csv.py`, `tests/test_kfac_regression.py`; fixtures under `tests/fixtures/kfac/`.
+- Documentation: `docs/architecture.*`, `docs/data-flow.*`, `docs/backtest-assumptions.*`, `docs/validation.*`, `docs/migration/migration-map.*`.
+- Git: Gate E implementation begins after base `4b98fd8f137750d8c731dc9ec5ebb16a76fbb69a`; latest documented implementation/validation state before this work-log update is `8bb0aa0f7d5affc6ec75bb25bd971aa8863abb28`.
 ---
 
 # Chronological Work Log
@@ -413,3 +416,129 @@ Implement the minimal Gate E KFAC vertical slice and executable tests, then run 
 - Assumption commits: `51f390f9cde2040c59e57062678be28f5090a3f7`, `42e170a47f689aaa0de09a501c3f1cdc941f0857`
 - Data-flow status commits: `924ebc09581061254200816457d621a621e1a205`, `c5cbebd4ed5c6dcc5dc53e4627309aaac69496a8`
 - Data-flow reconciliation commits: `5b1159c8da4fb9769db5c6df5ec658053ede7e42`, `64a136ff709107ba9b5d6375e13d62ea7633e603`
+
+
+## WL-20260920-05 — KFAC Gate E implementation
+
+**Time:** 2026-09-20 13:49 KST  
+**Status:** implemented  
+**Gate:** Gate E — Small implementation slice
+
+### Objective
+
+Gate D에서 정의한 first legacy-compatible KFAC vertical slice를 renewal code와 executable regression tests로 구현한다.
+
+### Starting point
+
+- Verified Gate C baseline과 Gate D migration classification은 완료되어 있었다.
+- Renewal repository에는 KFAC-equivalent implementation이 존재하지 않았다.
+- Runtime dependency는 비어 있었고 test tooling은 pytest/ruff dev extra만 정의되어 있었다.
+
+### Scope inspected
+
+- `pyproject.toml`
+- `src/stockexercise/__init__.py`
+- `tests/test_smoke.py`
+- `docs/architecture.md`
+- `docs/data-flow.*`
+- `docs/backtest-assumptions.*`
+- `docs/migration/migration-map.*`
+- `docs/validation.*`
+- verified legacy input/output at revision `7574aea6b09207b9704261338c3da10071d9cc95`
+
+### Work performed
+
+- Standard-library-only KFAC compatibility core를 `src/stockexercise/kfac.py`에 구현했다.
+- `KFACPrice`, `KFACConfig`, row/trade/result state object를 explicit dataclass로 정의했다.
+- Five-row SMA, explicit warm-up validity, long/flat signal transition, same-close execution, buy/sell fee, cash/BTC accounting, row-level equity rounding, MDD, CAGR를 구현했다.
+- Duplicate/non-monotonic date와 invalid close/config input을 명시적으로 reject하도록 boundary validation을 추가했다.
+- `src/stockexercise/kfac_csv.py`에 normalized `Date,close` CSV adapter를 구현했다.
+- Verified legacy workbook에서 deterministic fixture를 파생해 `tests/fixtures/kfac/`에 저장하고 provenance를 `metadata.json`에 기록했다.
+- Unit tests와 full 2,087-row/500-trade regression test를 작성했다.
+- 실제 implementation boundary를 `docs/architecture.md` / `.ko.md`에 반영했다.
+- Data flow, migration map, backtest assumptions, validation EN/KO pair를 implemented 상태로 동기화했다.
+
+### Result
+
+- VERIFIED: renewal KFAC implementation exists.
+- VERIFIED: core has no pandas/openpyxl runtime dependency, hard-coded working directory, plotting side effect, mandatory Excel write, or global DataFrame lookup.
+- VERIFIED: financial assumptions preserved by code match Gate D compatibility specification.
+- VERIFIED: unit tests cover warm-up, first valid signal behavior, same-close fee/accounting behavior, duplicate/non-monotonic date rejection, CSV schema/date validation.
+- PLANNED/NOT YET VERIFIED: full regression test exists but has not been executed in this sandbox.
+
+### Decisions
+
+- Exact first-slice module boundary:
+  - `stockexercise.kfac`: deterministic compatibility calculation and state objects.
+  - `stockexercise.kfac_csv`: normalized CSV I/O adapter.
+- No generic strategy/execution/portfolio/metrics framework was introduced.
+- No new runtime dependency was added.
+- Direct XLSX runtime support was not added; verified regression fixture is normalized to CSV to keep the calculation path deterministic and dependency-free.
+
+### Validation
+
+Executed:
+
+```text
+PYTHONPATH=src python -m pytest -q tests/test_kfac.py tests/test_kfac_csv.py
+5 passed in 0.06s
+```
+
+Executed:
+
+```text
+PYTHONPATH=src python -m compileall -q src tests/test_kfac.py tests/test_kfac_csv.py tests/test_kfac_regression.py
+PASS
+```
+
+Full regression:
+
+```text
+python -m pytest -q
+NOT RUN
+```
+
+Reason: the current execution sandbox cannot directly materialize connector-fetched files from the connected private GitHub repository into its local filesystem. The committed regression fixture and test exist in the repository.
+
+### Documentation impact
+
+Created:
+- `docs/architecture.ko.md`
+
+Updated:
+- `docs/architecture.md`
+- `docs/data-flow.md`
+- `docs/data-flow.ko.md`
+- `docs/backtest-assumptions.md`
+- `docs/backtest-assumptions.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- PLANNED compatibility target remains unchanged from Gate D.
+- Same-row close execution, fee rate, fixed notional, cash/BTC accounting, row equity rounding, CAGR, and MDD semantics are implemented as specified.
+- Structural intentional differences include normalized CSV input boundary, explicit duplicate/order rejection, dataclass result objects, and removal of mandatory plotting/Excel side effects.
+- Full financial compatibility is not yet claimed as validated until the committed regression test is executed.
+
+### Risks / unknowns
+
+- Full regression execution remains pending.
+- Direct XLSX ingestion is intentionally not part of the first core slice.
+- Future canonical execution timing and precision policy remain deferred.
+- Provider/timezone/historical dependency unknowns remain unchanged.
+
+### Next action
+
+Run the complete pytest suite from a local clone. On failure, localize the first divergence. On success, complete Gate F validation documentation and update this handoff snapshot.
+
+### References
+
+- Code: `src/stockexercise/kfac.py`, `src/stockexercise/kfac_csv.py`
+- Tests: `tests/test_kfac.py`, `tests/test_kfac_csv.py`, `tests/test_kfac_regression.py`
+- Fixtures: `tests/fixtures/kfac/input.csv`, `expected_equity.csv`, `expected_trades.csv`, `metadata.json`
+- Docs: `docs/architecture.*`, `docs/data-flow.*`, `docs/backtest-assumptions.*`, `docs/migration/migration-map.*`, `docs/validation.*`
+- Git: base `4b98fd8f137750d8c731dc9ec5ebb16a76fbb69a`; implementation/test commits include `e7d02527cea0514eb7c8309a15d869ca0a9df81b`, `ce59ce17852b4103f9d6fd4851c6364bd35ac3f0`, `3ffbcf4f319c7cc569ac80794b579106a06410bb`; documentation state before this entry `8bb0aa0f7d5affc6ec75bb25bd971aa8863abb28`.
