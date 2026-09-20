@@ -1404,3 +1404,28 @@ The required Gate F commands on a complete current-main checkout remain:
 python -m pytest -q
 python -m ruff check .
 ```
+
+
+## 24. ETF volatility-breakout Gate F complete-repository validation
+
+User-reported local validation on complete current `main` after Gate E:
+
+```text
+.............................................................                                                    [100%]
+61 passed in 1.07s
+All checks passed!
+```
+
+Interpretation:
+
+- complete pytest suite: **PASS**;
+- total tests: **61**;
+- Ruff: **PASS**;
+- the committed 4,181-row ETF full regression is included;
+- no tolerance weakening was required;
+- no Gate C fixture or production financial semantics changed.
+
+**Gate F is validated.**
+
+With implementation, regression evidence, canonical documentation, and handoff
+synchronized, the sixth slice is complete through **Gate G**.
