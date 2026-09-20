@@ -822,3 +822,18 @@ Available-sandbox checks passed focused tests (`12 passed in 0.04s`), syntax,
 line-length inspection, and an independent 3,897-state committed-fixture replay
 with zero mismatches. Complete repository pytest/Ruff has not yet been run in
 this environment, so Gate F remains pending.
+
+
+### Gate F/G closure — fifth target
+
+Complete user-local validation on current `main`:
+
+```text
+50 passed in 1.07s
+All checks passed!
+```
+
+Therefore the fifth `usd_quant_50_50` compatibility slice is validated and
+complete through Gate G. The Gate D deferred items remain deferred: corrected
+non-negative FX accounting, canonical calendar CAGR, and any generic
+portfolio/rebalancing/accounting abstraction.
