@@ -1,38 +1,43 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 15:43 KST  
-Active gate: Gate F — Validation and regression  
-Active target: BTC volatility-breakout compatibility slice (`k=0.2`) + KFAC shared-metric regression  
-Overall status: pre-validated — 17 tests passed before Ruff-only cleanup; final rerun pending
+Last updated: 2026-09-20 15:48 KST  
+Active gate: Gate G — Documentation and handoff  
+Active target: BTC volatility-breakout compatibility slice (`k=0.2`) + shared metrics handoff  
+Overall status: validated — Gate F complete
 
 Last completed:
-- VERIFIED: BTC volatility-breakout Gate E implementation complete.
-- VERIFIED: complete local repository pytest suite passed before cleanup: `17 passed in 0.22s`.
-- VERIFIED: that suite contains both full regression tests, covering KFAC and volatility-breakout baselines.
-- VERIFIED: Ruff then found exactly 5 style violations: 3 × UP035 and 2 × B008.
-- VERIFIED: all 5 Ruff findings were fixed in `src/stockexercise/kfac.py`, `src/stockexercise/metrics.py`, and `src/stockexercise/volatility_breakout.py`.
-- VERIFIED: cleanup changes only import locations and default-config construction; no financial calculation logic was changed.
-- NOT YET VERIFIED: pytest and Ruff after the cleanup commits.
+- VERIFIED: BTC volatility-breakout Gate B/C/D/E completed.
+- VERIFIED: shared `calendar_cagr` and `running_peak_mdd` implemented and consumed by both KFAC and volatility-breakout paths.
+- VERIFIED: Ruff-only cleanup completed with no intended financial behavior change.
+- VERIFIED: user reran current code locally and reported `17 passed`.
+- VERIFIED: user reran Ruff and reported `All checks passed!`.
+- VERIFIED: both full regression tests pass after cleanup.
+- VERIFIED: KFAC frozen baseline remains intact after shared-metric extraction.
+- VERIFIED: volatility-breakout `k=0.2` baseline is reproduced and validated.
+- VERIFIED: Gate F canonical validation/migration/data-flow/assumption docs are updated.
 
 Current work:
-- PLANNED: perform one final local pytest + Ruff rerun against current `main`.
+- PLANNED: complete Gate G handoff review for the second migration slice and shared metrics, then select the next legacy target.
 
 Blockers:
-- None, provided the user can run the local commands against the latest pulled `main`.
+- None.
 
 Open questions:
-- Whether current `main` passes all 17 tests after Ruff cleanup.
-- Whether Ruff now reports zero errors.
-- Future canonical execution/tick/minimum-order/global precision policies remain deferred.
+- Future canonical intraday execution model.
+- Future canonical venue tick-size policy.
+- Future canonical minimum-order/quantity precision policy.
+- Project-wide monetary precision/rounding policy.
+- Whether a third strategy justifies additional shared execution/accounting abstraction.
 
 Next action:
-- User: `git pull origin main`, then run `python -m pytest -q` and `python -m ruff check .` and report both outputs.
+- Gate G: reconcile README/architecture/validation/migration/work-log status for the second slice, confirm no stale pending wording remains, and choose the next migration target from the legacy inventory without changing validated KFAC/volatility-breakout semantics.
 
 Relevant evidence:
-- Pre-cleanup local pytest: `17 passed in 0.22s`.
-- Ruff findings: UP035 ×3, B008 ×2.
-- Ruff cleanup commits: `e2cfb40b1422d904973b2be6ceec00e66226b672`, `84f8c934e815973181b7224c362d3c8b2aba1ff3`, `adcdb3f97032c3c06959beb116e9bb05efaeedd1`.
+- Final user-local pytest: `17 passed`.
+- Final user-local Ruff: `All checks passed!`.
 - Validation docs: `docs/validation.md`, `docs/validation.ko.md`.
+- Migration map: `docs/migration/migration-map.md`, `.ko.md`.
+- Current code: `src/stockexercise/metrics.py`, `kfac.py`, `volatility_breakout.py`, `volatility_breakout_csv.py`.
 ---
 
 # Chronological Work Log
@@ -1286,3 +1291,77 @@ Run latest `main` locally: `python -m pytest -q` and `python -m ruff check .`.
 - KFAC Ruff cleanup: `e2cfb40b1422d904973b2be6ceec00e66226b672`.
 - Metrics Ruff cleanup: `84f8c934e815973181b7224c362d3c8b2aba1ff3`.
 - Volatility-breakout Ruff cleanup: `adcdb3f97032c3c06959beb116e9bb05efaeedd1`.
+
+## WL-20260920-13 — Gate F final validation
+
+**Time:** 2026-09-20 15:48 KST  
+**Status:** validated  
+**Gate:** Gate F — Validation and regression
+
+### Objective
+
+Ruff cleanup 이후 current implementation이 regression 및 lint quality gate를 모두 통과하는지 최종 확인하여 Gate F를 종료한다.
+
+### Starting point
+
+- Cleanup 이전 full repository pytest는 `17 passed in 0.22s`로 통과했다.
+- Ruff는 UP035 ×3, B008 ×2를 발견했고 semantics-neutral cleanup을 적용했다.
+- Cleanup 이후 최종 pytest/Ruff rerun만 남아 있었다.
+
+### Work performed
+
+- 사용자가 latest code에서 `python -m pytest -q`를 재실행했다.
+- 사용자가 latest code에서 `python -m ruff check .`를 재실행했다.
+- 사용자가 각각 `17 passed`, `All checks passed!` 결과를 제공했다.
+- Canonical validation/data-flow/backtest-assumptions/migration-map EN/KO 문서를 Gate F complete 상태로 갱신했다.
+
+### Result
+
+- VERIFIED: pytest 17개 전부 통과.
+- VERIFIED: KFAC full regression 통과.
+- VERIFIED: volatility-breakout full regression 통과.
+- VERIFIED: shared-metric extraction 이후 KFAC baseline 유지.
+- VERIFIED: volatility-breakout `k=0.2` baseline 유지.
+- VERIFIED: Ruff error 0건.
+- VERIFIED: Gate F complete.
+
+### Decisions
+
+- Gate F를 validated로 종료한다.
+- No intentional financial deviation.
+- Deferred execution/venue/precision policy는 그대로 유지한다.
+- Exact local tested commit SHA는 user output에 포함되지 않았으므로 independently captured로 기록하지 않는다.
+
+### Validation
+
+Final user-local results:
+
+```text
+17 passed
+All checks passed!
+```
+
+### Documentation impact
+
+Updated:
+- `docs/validation.md` / `.ko.md`
+- `docs/data-flow.md` / `.ko.md`
+- `docs/backtest-assumptions.md` / `.ko.md`
+- `docs/migration/migration-map.md` / `.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- KFAC compatibility: validated.
+- BTC volatility-breakout `k=0.2` compatibility: validated.
+- Shared CAGR/MDD extraction: validated across both migrated strategies.
+
+### Risks / unknowns
+
+- Future canonical execution realism remains unresolved.
+- Legacy venue-rule interpretation remains unresolved.
+- Additional abstraction beyond shared metrics remains intentionally deferred.
+
+### Next action
+
+Gate G documentation/handoff review, then select the next legacy migration target.
