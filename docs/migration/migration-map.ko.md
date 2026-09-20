@@ -225,3 +225,28 @@ Optional benchmark curve/console reporting은 첫 core compatibility slice의 �
 Generic execution/accounting engine은 도입하지 않았다.
 
 Gate F는 pending 상태다. Repository 전체 regression에서 shared metric 추출이 기존 validated KFAC baseline을 바꾸지 않았고 새 volatility-breakout implementation이 verified `k=0.2` baseline을 재현하는지 확인해야 한다.
+
+### 9.6 Gate F validation 상태
+
+**`k=0.2` compatibility slice의 Gate F는 완료되었다.**
+
+Ruff cleanup 이후 최종 user-local check:
+
+```text
+17 passed
+All checks passed!
+```
+
+Shared metric 추출 이후 두 full regression suite와 Ruff quality gate가 모두 통과했음을 확인했다.
+
+Validated compatibility evidence:
+
+- KFAC frozen baseline 유지;
+- volatility-breakout 2,087-row equity baseline 재현;
+- entry 1,491개, next-row liquidation 1,490개;
+- final cash `1157`, BTC `0.0285`, equity `971838.5`;
+- CAGR `0.2681637426495731`;
+- MDD `-66.79`;
+- shared CAGR/MDD function이 두 migrated strategy path에서 모두 검증됨.
+
+다음 단계는 Gate G documentation 및 handoff다. Deferred canonical execution/venue/precision decision은 계속 deferred 상태다.
