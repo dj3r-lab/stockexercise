@@ -1,43 +1,45 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 15:48 KST  
-Active gate: Gate G — Documentation and handoff  
-Active target: BTC volatility-breakout compatibility slice (`k=0.2`) + shared metrics handoff  
-Overall status: validated — Gate F complete
+Last updated: 2026-09-20 15:57 KST  
+Active gate: Gate B — As-is behavior and data flow  
+Active target: `stockexercise-legacy/실험용/인버스 백테스트.ipynb` code cell 1 at `7574aea6b09207b9704261338c3da10071d9cc95`  
+Overall status: in progress — third target selected, detailed trace pending
 
 Last completed:
-- VERIFIED: BTC volatility-breakout Gate B/C/D/E completed.
-- VERIFIED: shared `calendar_cagr` and `running_peak_mdd` implemented and consumed by both KFAC and volatility-breakout paths.
-- VERIFIED: Ruff-only cleanup completed with no intended financial behavior change.
-- VERIFIED: user reran current code locally and reported `17 passed`.
-- VERIFIED: user reran Ruff and reported `All checks passed!`.
-- VERIFIED: both full regression tests pass after cleanup.
-- VERIFIED: KFAC frozen baseline remains intact after shared-metric extraction.
-- VERIFIED: volatility-breakout `k=0.2` baseline is reproduced and validated.
-- VERIFIED: Gate F canonical validation/migration/data-flow/assumption docs are updated.
+- VERIFIED: KFAC compatibility slice completed through Gate G.
+- VERIFIED: BTC volatility-breakout `k=0.2` compatibility slice completed through Gate G.
+- VERIFIED: final repository validation after Ruff cleanup passed: `17 passed`, `All checks passed!`.
+- VERIFIED: KFAC and volatility-breakout share only evidence-backed CAGR/MDD metrics; execution/accounting remains strategy-specific.
+- VERIFIED: README EN/KO, architecture EN/KO, data-flow EN/KO, migration map EN/KO, validation EN/KO, assumptions EN/KO were reconciled to the completed second-slice state.
+- VERIFIED: stale volatility-breakout pending/planned current-state wording was removed or superseded in canonical status sections.
+- VERIFIED: third target selected — inverse ETF backtest notebook code cell 1.
+- VERIFIED: notebook stores candidate final output `POCKET=5,501,100`, `OUTPUTRATE=10.022%`.
+- VERIFIED: three referenced root CSV identities are present; exact root `코스피지수 내역.csv` referenced by source is absent from the archived root.
+- VERIFIED: candidate `코인전략/코스피지수 내역.csv` exists but is not yet accepted as the historical input.
 
 Current work:
-- PLANNED: complete Gate G handoff review for the second migration slice and shared metrics, then select the next legacy target.
+- PLANNED: trace code cell 1 end-to-end and resolve the exact four-series input provenance/alignment before treating the stored notebook output as a baseline.
 
 Blockers:
-- None.
+- No hard blocker yet, but KOSPI index input provenance is unresolved and must be resolved or explicitly marked unavailable before Gate C.
 
 Open questions:
-- Future canonical intraday execution model.
-- Future canonical venue tick-size policy.
-- Future canonical minimum-order/quantity precision policy.
-- Project-wide monetary precision/rounding policy.
-- Whether a third strategy justifies additional shared execution/accounting abstraction.
+- Whether `코인전략/코스피지수 내역.csv` is the actual historical file loaded by cell 1.
+- Exact date-order/index alignment across inverse ETF, KOSPI Small, KOSDAQ Small, and KOSPI series.
+- Exact meaning of the cell's PMA100 indexing, holding-length transitions, price adjustments, and signal timing.
+- Whether notebook-stored final output is reproducible from archived inputs.
+- Whether a third strategy provides enough evidence for any shared data-alignment or portfolio boundary beyond metrics.
 
 Next action:
-- Gate G: reconcile README/architecture/validation/migration/work-log status for the second slice, confirm no stale pending wording remains, and choose the next migration target from the legacy inventory without changing validated KFAC/volatility-breakout semantics.
+- Gate B: inspect all four input files and cell-1 state transitions line-by-line; establish or reject the candidate KOSPI input match before baseline reproduction.
 
 Relevant evidence:
-- Final user-local pytest: `17 passed`.
-- Final user-local Ruff: `All checks passed!`.
-- Validation docs: `docs/validation.md`, `docs/validation.ko.md`.
-- Migration map: `docs/migration/migration-map.md`, `.ko.md`.
-- Current code: `src/stockexercise/metrics.py`, `kfac.py`, `volatility_breakout.py`, `volatility_breakout_csv.py`.
+- Source notebook: `실험용/인버스 백테스트.ipynb`, blob `ede8eb5254d1026054d64c94becb3d3cd715b1b1`.
+- Candidate target: code cell 1.
+- Inverse ETF CSV: blob `2df2fa794bb0ee34eb86d13ed203759c4561f1dc`.
+- KOSPI Small CSV: blob `6da3c27db2a871725691c1ae7eafa5f485379787`.
+- KOSDAQ Small CSV: blob `7c78ac287b8cc8dec6719483d5397dd47a3cab53`.
+- Candidate KOSPI CSV: `코인전략/코스피지수 내역.csv`, blob `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`.
 ---
 
 # Chronological Work Log
@@ -1365,3 +1367,114 @@ Updated:
 ### Next action
 
 Gate G documentation/handoff review, then select the next legacy migration target.
+
+
+## WL-20260920-14 — Volatility-breakout Gate G handoff and third-target selection
+
+**Time:** 2026-09-20 15:57 KST  
+**Status:** validated  
+**Gate:** Gate G — Documentation and handoff
+
+### Objective
+
+두 번째 migration slice의 documentation/handoff를 닫고, KFAC + volatility-breakout에서 실제로 확인된 공통 구조만 유지한 채 다음 legacy migration target을 하나 선정한다.
+
+### Starting point
+
+- BTC volatility-breakout Gate F는 pytest 17개 및 Ruff 전부 통과한 validated 상태였다.
+- Work log active gate는 Gate G였다.
+- README와 일부 canonical 문서에는 두 번째 slice 이전 상태 문구가 남아 있었다.
+- 다음 target은 아직 formal하게 선정되지 않았다.
+
+### Scope inspected
+
+- `README.md` / `README.ko.md`
+- `docs/architecture.*`
+- `docs/data-flow.*`
+- `docs/validation.*`
+- `docs/migration/legacy-inventory.*`
+- `docs/migration/migration-map.*`
+- `docs/worklog/renewal-worklog.ko.md`
+- legacy candidate notebooks:
+  - `실험용/인버스 백테스트.ipynb`
+  - `실험용/마켓타이머*.ipynb`
+  - `실험용/양방향백테스트_코드만.ipynb`
+  - `실험용/달러+퀀트 백테스트_코드만.ipynb`
+  - `코인전략/` candidate artifacts
+
+### Work performed
+
+- README EN/KO를 두 migrated slice 완료 및 최신 `17 passed / All checks passed!` 상태로 갱신했다.
+- Architecture에서 KFAC-only 시점의 “metrics 공통화 근거 없음” 문구를 현재 shared metrics 구조와 일치하도록 수정했다.
+- Data-flow에서 volatility-breakout Gate B 당시의 candidate/pending 문구 중 현재 상태와 충돌하는 부분을 historical note 또는 verified 상태로 정리했다.
+- Migration map의 volatility-breakout Gate D table에서 core implementation 항목의 `planned` status를 `implemented / validated`로 승격했다.
+- Migration map/inventory EN/KO에 세 번째 target 선정 사실과 provenance risk를 기록했다.
+- Candidate notebooks를 비교했다.
+- `마켓타이머`는 live web scraping 중심이라 reproducible backtest baseline 대상으로 부적합하다고 판단했다.
+- `달러+퀀트`, `양방향`은 여러 sub-strategy와 다중 자산/accounting을 한 번에 포함해 다음 incremental slice로는 범위가 크다고 판단했다.
+- `인버스 백테스트.ipynb` code cell 1을 세 번째 Gate B target으로 선정했다.
+- 해당 cell notebook output에서 candidate final result `POCKET=5,501,100`, `OUTPUTRATE=10.022%`를 확인했다.
+- Source가 참조하는 네 입력 중 세 root CSV는 archived tree에서 exact identity를 확인했다.
+- Source가 참조하는 root `코스피지수 내역.csv`는 exact path에 없음을 확인했고, `코인전략/코스피지수 내역.csv`를 candidate로만 기록했다.
+
+### Result
+
+- VERIFIED: second migration slice is complete through Gate G.
+- VERIFIED: current reusable boundary remains shared CAGR/MDD only.
+- VERIFIED: strategy execution/accounting remains separate for KFAC and volatility breakout.
+- VERIFIED: third target selected — inverse ETF backtest notebook cell 1.
+- VERIFIED: target introduces new evidence dimensions: multi-series alignment, whole-share trading, holding-duration state, moving-average filters, and explicit execution-price adjustments.
+- INFERRED: this target is a useful third case for testing whether data-alignment or portfolio abstractions deserve extraction.
+- NOT YET VERIFIED: exact four-input provenance and notebook-output reproducibility.
+
+### Decisions
+
+- Next active gate: Gate B.
+- Next target: `실험용/인버스 백테스트.ipynb` code cell 1.
+- Do not accept `코인전략/코스피지수 내역.csv` as the source KOSPI input until evidence supports the match.
+- Do not extract additional shared abstractions before Gate B/C evidence from the third strategy.
+
+### Validation
+
+- Canonical current-state docs were searched for stale second-target pending/planned wording and reconciled where it affected current status.
+- Final known repository quality state remains user-verified `17 passed` and `All checks passed!`.
+- Source notebook output and candidate input file identities were inspected directly from the archived legacy repository.
+
+### Documentation impact
+
+Updated:
+- `README.md`
+- `README.ko.md`
+- `docs/architecture.md`
+- `docs/architecture.ko.md`
+- `docs/data-flow.md`
+- `docs/data-flow.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/migration/legacy-inventory.md`
+- `docs/migration/legacy-inventory.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- No KFAC or volatility-breakout code/fixture was changed during Gate G.
+- Validated financial semantics remain frozen.
+- Third-target selection creates no compatibility claim for the inverse strategy.
+
+### Risks / unknowns
+
+- KOSPI source-file provenance is unresolved.
+- Notebook cell 1 may rely on reverse-ordered CSV index assumptions and date alignment that need explicit tracing.
+- Stored notebook output may not be reproducible from archived files.
+
+### Next action
+
+Gate B: inspect four input series and code cell 1 end-to-end, resolving exact provenance/alignment before any Gate C baseline claim.
+
+### References
+
+- Inverse notebook blob: `ede8eb5254d1026054d64c94becb3d3cd715b1b1`
+- Inverse price blob: `2df2fa794bb0ee34eb86d13ed203759c4561f1dc`
+- KOSPI Small blob: `6da3c27db2a871725691c1ae7eafa5f485379787`
+- KOSDAQ Small blob: `7c78ac287b8cc8dec6719483d5397dd47a3cab53`
+- Candidate KOSPI blob: `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`
