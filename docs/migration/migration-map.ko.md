@@ -1072,3 +1072,18 @@ Full 4,181-row regression test는 commit되었지만 complete private repository
 Ruff는 현재 sandbox에서 실행할 수 없었다. 따라서 Gate F는 pending이다.
 
 Generic volatility-breakout execution/accounting engine은 도입하지 않았다.
+
+
+### Gate F/G 종료 — 여섯 번째 target
+
+사용자 local current `main` complete validation:
+
+```text
+61 passed in 1.07s
+All checks passed!
+```
+
+따라서 여섯 번째 `etf_volatility_breakout` compatibility slice를 validated
+처리하고 Gate G까지 완료한다. Corrected `open == high` liquidation 및
+broader generic volatility-breakout OHLC/signal/execution/accounting abstraction은
+그대로 deferred다.
