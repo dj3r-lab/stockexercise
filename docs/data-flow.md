@@ -9,9 +9,9 @@ This document records observed end-to-end data lineage and state transitions for
 Current status:
 
 - **Legacy / as-is:** first migration target traced: `stockexercise-legacy/KFAC/백테스트.py` at legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`.
-- **Renewal / current:** no KFAC-equivalent backtest flow is implemented yet in `src/stockexercise/`.
-- **Migration decision:** Gate D is complete for the first legacy-compatible KFAC slice. The financially meaningful compatibility rules are recorded in `docs/migration/migration-map.md` and `docs/backtest-assumptions.md`.
-- **Target / planned:** Gate E will implement the smallest coherent KFAC slice that preserves the verified Gate C baseline while separating data I/O, strategy logic, execution/accounting, metrics, and optional reporting responsibilities.
+- **Renewal / current:** the first legacy-compatible KFAC slice is implemented in `src/stockexercise/kfac.py` and `src/stockexercise/kfac_csv.py`.
+- **Migration decision:** Gate D classification is recorded in `docs/migration/migration-map.md`; financially meaningful assumptions are recorded in `docs/backtest-assumptions.md`.
+- **Validation / next:** fixture-independent unit tests pass. The full 2,087-row renewal-versus-reference regression remains to be executed in Gate F.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -315,11 +315,27 @@ Gate C resolved the stored workbook schema, row continuity, duplicate/missing ch
 
 ## 11. Renewal current flow
 
-**Current status: not implemented for this migration target.**
+**Current status: Gate E implemented; Gate F full regression pending.**
 
-The renewal package currently does not contain a migrated KFAC strategy, data adapter, execution model, portfolio-accounting implementation, or metrics path. `src/stockexercise/__init__.py` only establishes the package/version surface.
+```text
+tests/fixtures/kfac/input.csv
+or another normalized Date,close CSV with the same contract
+    ↓
+stockexercise.kfac_csv.load_kfac_csv
+    ↓
+list[KFACPrice]
+    ↓
+stockexercise.kfac.run_kfac_backtest
+    ↓
+KFACResult
+    ├─ rows: date / close / sma / action / cash / BTC / equity
+    ├─ trades: date / side / price / cash_after / btc_after
+    └─ summary: final_cash / final_btc / CAGR / MDD
+```
 
-No legacy behavior is claimed compatible in the renewal repository at this stage.
+The current implementation has no working-directory assumption, pandas/openpyxl runtime dependency, plotting side effect, mandatory Excel output, or global DataFrame lookup.
+
+Compatibility calculation lives in `src/stockexercise/kfac.py`; normalized CSV parsing lives in `src/stockexercise/kfac_csv.py`.
 
 ## 12. Approved migration direction for the first KFAC slice
 
@@ -343,10 +359,10 @@ For the first KFAC slice, Gate D now approves a legacy-compatible reimplementati
 
 In particular, same-row close signal/execution, fixed trade notional, legacy fee handling, row-level equity rounding, accounting, CAGR, and MDD semantics are preserved for the compatibility slice. This preserves the verified baseline without endorsing same-close execution as the project's future canonical execution policy.
 
-## 13. Next implementation boundary
+## 13. Next validation boundary
 
-Gate C is complete and Gate D is complete for this first migration target.
+Gate E implementation is complete.
 
-The next stage is Gate E. The implementation must be the smallest coherent vertical slice that can be tested against the verified reference. Acceptance evidence is defined in `docs/migration/migration-map.md` and includes representative intermediate checks plus the full 2,087-row equity regression.
+The next stage is Gate F. Run the complete pytest suite including `tests/test_kfac_regression.py` to compare the renewal output with the deterministic fixture. The full regression validates the 2,087-row equity path and all 500 trade events.
 
 The future canonical execution-timing convention remains deferred.
