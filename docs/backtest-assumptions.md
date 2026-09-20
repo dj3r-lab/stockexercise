@@ -402,3 +402,52 @@ All checks passed!
 
 Corrected PMA100, causal timing, true holding duration, and a canonical
 spread/slippage/tick policy remain deferred and require new explicit baselines.
+
+## 16. Bidirectional breakout compatibility assumptions
+
+### 16.1 Input contract
+
+The compatibility path consumes the frozen normalized 4,717-row leverage/inverse OHLC fixture in strictly increasing unique-date order. The archived synthetic product values are historical inputs, not reconstructed market data.
+
+The two source skip dates, 2004-01-02 and 2004-01-05, remain part of the compatibility contract.
+
+### 16.2 Signal semantics
+
+Both products use `k=0.5` and integer-truncated OHLC values.
+
+The inverse fields are not corrected: the frozen input has inverse high below inverse low on every populated row, so the inverse previous-day range is always negative.
+
+When both products satisfy their breakout conditions, LONG has priority because the source uses `if ... elif`. This affects 48 frozen rows.
+
+### 16.3 Execution and bar-path semantics
+
+A carried position is liquidated on the next row at integer-truncated current-day low less `F=0.00153`, after which the same daily bar may generate a new breakout entry.
+
+This is a compatibility rule with unresolved intraday bar-path ambiguity. It must not be presented as a causal/live-executable model.
+
+### 16.4 Decimal/accounting semantics
+
+The compatibility implementation must use an explicit local Decimal context equivalent to Python's default precision 28 and ROUND_HALF_EVEN.
+
+Quantity uses `int(Decimal(budget) / Decimal(entry_price))`. Once values become sufficiently large, precision-28 rounding differs from exact integer flooring. The frozen path contains 431 negative residual-cash events and compatibility code must allow them.
+
+A corrected non-negative-cash sizing policy is deferred.
+
+### 16.5 Equity and metrics
+
+End-of-row equity marks the selected position at integer-truncated current close. The final position is not forcibly liquidated.
+
+The legacy running-peak MDD target is `-38.78%`. Shared `running_peak_mdd` may be used only if the full regression proves exact compatibility.
+
+The source CAGR hard-codes `2.01` years. Compatibility reporting may expose this only under an explicit legacy name. Correct calendar-span CAGR belongs to a separate corrected/reporting path.
+
+### 16.6 Deferred corrections
+
+Deferred:
+- corrected/reinterpreted inverse high-low semantics;
+- causal liquidation/fill timing;
+- intraday simultaneous-trigger ordering;
+- exact-integer/non-negative-cash accounting;
+- correct calendar CAGR;
+- upstream reconstruction of the synthetic product series;
+- generic execution/accounting or multi-series alignment engines.

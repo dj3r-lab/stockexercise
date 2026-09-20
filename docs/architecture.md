@@ -154,3 +154,28 @@ and volatility breakout.
 
 Gate F validation passed with all 26 repository tests and Ruff. The third slice
 is complete through Gate G.
+
+## Planned fourth slice — bidirectional breakout compatibility
+
+Gate D approves a strategy-specific fourth implementation slice.
+
+Planned boundary:
+
+```text
+normalized bidirectional OHLC fixture
+    ↓
+bidirectional-specific CSV adapter
+    ↓
+typed date/leverage/inverse row sequence
+    ↓
+bidirectional compatibility core
+    ↓
+structured 4,717-row state result
+    └─ optional shared running_peak_mdd after exact regression
+```
+
+No generic execution/accounting engine is introduced. The fourth target's liquidation timing, tie priority, large-integer state, Decimal precision-28 behavior, and negative residual cash differ materially from the existing strategy cores.
+
+No generic multi-series alignment engine is introduced either. Inverse ETF required alignment across distinct source series, whereas the bidirectional source is already one row containing both product series. A common date-sequence validation helper may be extracted later only if Gate E exposes concrete behavior-identical duplication.
+
+No generic Decimal/monetary precision engine is approved. The fourth core should own an explicit local Decimal context required by its frozen compatibility baseline.

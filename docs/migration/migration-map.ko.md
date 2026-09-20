@@ -449,7 +449,7 @@ Verified:
 - source-derived final cash 219, final equity `1,909,413,410,451,378,878,265,850,045,489,249,784`;
 - hard-coded CAGR exponent `2.01`이 active 2004-2023 input과 불일치.
 
-**현재 상태: Gate C 완료; Gate D migration classification pending.**
+**현재 상태: Gate D 완료; Gate E implementation pending.**
 
 Selected cell에는 stored output이 없으므로 Gate C frozen reference는 notebook-output-derived가 아니라 source-derived라고 명시해야 한다.
 
@@ -462,3 +462,103 @@ Baseline은 4,717 row 전체와 Python Decimal default precision 28 semantics를
 Frozen final equity는 `1,909,413,410,451,378,580,965,544,463,804,051,285`, branch count는 LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2다.
 
 Suspicious source semantics에 대한 migration classification은 아직 하지 않았다. 다음 단계는 Gate D다.
+
+## 13. 양방향 breakout Gate D migration decision
+
+### 13.1 네 번째 slice의 decision rule
+
+네 번째 slice도 **legacy-compatible first** 원칙을 적용한다.
+
+Gate C에서 exact archived input으로부터 source-derived 4,717-row state path를 동결했다. 따라서 suspicious, non-causal, numerically pathological, stale 가능성이 있더라도 frozen path에 필요한 financially material behavior는 compatibility implementation에서 보존한다.
+
+보존은 해당 behavior가 경제적으로 옳다는 승인이 아니다. Corrected/live-oriented semantics는 별도 baseline이 필요하다.
+
+### 13.2 Classification
+
+| Legacy component / behavior | Classification | Planned treatment | Compatibility / rationale | Status |
+|---|---|---|---|---|
+| Hard-coded CP949 CSV path 및 direct pandas loading | **REDESIGN** | Frozen UTF-8 fixture를 읽는 explicit normalized input adapter | Path/encoding mechanics는 financial semantics가 아님 | planned |
+| Date별 반복 DataFrame lookup | **REDESIGN** | Strict unique/increasing date validation을 가진 ordered typed row | 동일 exact row sequence를 deterministic하게 사용 | planned |
+| Exact archived synthetic leverage/inverse OHLC value | **KEEP INPUT DATA** for compatibility | Frozen value를 opaque historical input으로 취급 | Upstream generation intent는 unverified | planned |
+| Synthetic leverage/inverse series upstream reconstruction | **DEFER** | 별도 provenance/generator audit | Selected-cell reproduction에 필요 없음 | deferred |
+| 2004-01-02 및 2004-01-05 explicit skip | **KEEP SEMANTICS / REIMPLEMENT** | Exact-date regression을 가진 compatibility warm-up/skip config | First active row와 previous-day reference를 결정 | planned |
+| Breakout coefficient `0.5` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit compatibility config | Material target parameter | planned |
+| Range/target/mark 이전 OHLC integer truncation | **KEEP SEMANTICS / REIMPLEMENT** | Source `int(...)` boundary를 명시 보존 | 제거 시 target/trigger/price/equity 변경 | planned |
+| Populated 모든 row의 inverse `high < low` 및 always-negative inverse range | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Frozen field를 그대로 사용; core에서 swap/relabel하지 않음 | Gate C baseline이 negative range에 의존하며 intended column semantics는 unverified | planned |
+| Corrected/reinterpreted inverse high-low semantics | **DEFER** | Upstream intent가 확인되면 별도 corrected strategy/input baseline | Silent correction은 source-derived baseline을 무효화 | deferred |
+| Next-row current-day low × `(1-F)` liquidation | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Explicit legacy liquidation helper | Non-causal/bar-path concern이 있어도 baseline-defining | planned |
+| Execution 시점에 알 수 있는 정보만 사용하는 causal liquidation | **DEFER** | 별도 execution model/baseline | Daily bar로 legacy intraday order를 복구할 수 없음 | deferred |
+| Current-day-low liquidation 후 same-day re-entry | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Exact source state order 보존 및 bar-path ambiguity 문서화 | Full state-path compatibility에 필요 | planned |
+| LONG-first `if ... elif` priority | **KEEP SEMANTICS / REIMPLEMENT** | Simultaneous-trigger test를 가진 explicit priority | 다른 tie-break는 48 row를 변경 | planned |
+| Intraday trigger order 기반 future simultaneous-trigger policy | **DEFER** | Higher-frequency/order-path evidence와 새 baseline 필요 | Daily OHLC로 actual first trigger를 알 수 없음 | deferred |
+| Fee `F=0.00153` | **KEEP SEMANTICS / REIMPLEMENT** | Entry/liquidation에 사용하는 explicit compatibility config | Material baseline parameter | planned |
+| Entry `int((1 + Decimal(F)) * target)` | **KEEP SEMANTICS / REIMPLEMENT** | Exact source operation 보존 | Share quantity와 residual cash 결정 | planned |
+| Decimal default context precision 28 / ROUND_HALF_EVEN | **KEEP SEMANTICS / REIMPLEMENT EXPLICITLY** | Ambient process state에 의존하지 않고 explicit local Decimal context 사용 | 2018-05-30부터 quantity에 실제 영향 | planned |
+| `int(Decimal(budget) / Decimal(entry_price))` quantity semantics | **KEEP SEMANTICS / REIMPLEMENT** | `int` 전에 precision-28 division 보존 | Large compounding 이후 exact integer floor와 divergence | planned |
+| Decimal precision 때문에 발생하는 negative residual cash | **KEEP SEMANTICS** for compatibility slice | Compatibility core에서 non-negative cash assertion 금지; 431건 regression lock | Frozen source arithmetic의 직접 결과 | planned |
+| Corrected exact-integer/non-negative-cash sizing | **DEFER** | 별도 corrected accounting policy/baseline | Gate C와 intentional divergence | deferred |
+| End-of-row selected-product close mark | **KEEP SEMANTICS / REIMPLEMENT** | Explicit equity mark | Frozen daily equity 정의 | planned |
+| Final open position 유지 / forced liquidation 없음 | **KEEP SEMANTICS / REIMPLEMENT** | Final state 보존 | Frozen final equity에 필요 | planned |
+| Legacy running-peak MDD | **KEEP SEMANTICS / REUSE SHARED METRIC** | Full regression에서 `-38.78%` exact match일 때 `stockexercise.metrics.running_peak_mdd` 사용 | Evidence-backed shared metric algorithm과 구조적으로 일치 | planned |
+| Hard-coded CAGR exponent `1/2.01` | **KEEP SEMANTICS / REIMPLEMENT AS LEGACY REPORTING ONLY** | Explicit legacy 이름으로 노출하고 canonical calendar CAGR로 부르지 않음 | Baseline/source behavior지만 active input에는 stale | planned |
+| Correct 2004-2023 calendar-span CAGR | **DEFER** | 별도 corrected/reporting path에서만 shared `calendar_cagr` 사용 | Source CAGR를 silently replace하면 known legacy deviation 소실 | deferred |
+| Notebook print/plot 및 unused exploratory variable/import | **DROP / REDESIGN** | Core는 structured result 반환; presentation은 core 밖 | Financial state effect 없음 | planned |
+
+### 13.3 Gate E/F compatibility boundary
+
+Compatibility implementation acceptance 기준:
+
+- 4,717 row state 전체;
+- LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2;
+- simultaneous-trigger 48 row 전부 LONG;
+- 모든 row의 target, breakout flag, entry price, cash, 두 position quantity, equity;
+- 2018-05-30 최초 divergence를 포함한 Decimal precision-28 behavior;
+- negative residual cash **431건**;
+- final cash `604,051,285`;
+- final long shares `0`;
+- final inverse shares `1,727,975,937,060,071,113,995,967,840,000,000`;
+- final equity `1,909,413,410,451,378,580,965,544,463,804,051,285`;
+- legacy MDD `-38.78%`;
+- source exponent `1/2.01`을 사용하는 legacy CAGR.
+
+### 13.4 네 번째 target 이후 abstraction review
+
+네 번째 target도 generic execution/accounting engine을 정당화하지 않는다. Current-day-low liquidation, dual-product branch priority, huge integer state, Decimal precision dependency, negative-cash compatibility semantics가 KFAC/volatility breakout/inverse ETF와 materially 다르다.
+
+두 번째 multi-product/multi-series 사례가 생겼지만 generic multi-series alignment engine도 아직 정당화되지 않는다.
+
+- inverse ETF는 원래 서로 다른 series를 결합해 explicit alignment validation이 필요했다.
+- bidirectional breakout은 source 자체가 한 date row에 leverage/inverse 값을 함께 보유한다.
+- 따라서 source-boundary 문제가 서로 다르다.
+
+Gate E에서는 strategy-specific typed row/adapter를 유지한다. Implementation에서 behavior-identical duplication이 실제로 확인될 때에만 작은 shared date-sequence validation helper를 재검토한다.
+
+Shared `running_peak_mdd`는 regression을 전제로 재사용할 근거가 충분하다. 반면 stale source CAGR는 compatibility path에서 shared `calendar_cagr` 대상으로 취급하지 않는다.
+
+Project-wide Decimal/accounting precision abstraction도 도입하지 않는다. Volatility breakout과 이번 slice 모두 Decimal을 사용하지만 operation과 material precision effect가 다르다.
+
+### 13.5 Gate E implementation direction
+
+가장 작은 coherent Gate E slice:
+
+1. bidirectional-specific typed input model/CSV adapter 추가;
+2. strictly increasing unique date 및 exact compatibility warm-up boundary 검증;
+3. integer-truncated leverage/inverse target + `k=0.5` 구현;
+4. supplied negative inverse range 그대로 보존;
+5. current-day-low liquidation, same-day re-entry, LONG-first tie priority 명시 구현;
+6. precision 28 / ROUND_HALF_EVEN explicit local Decimal context 사용;
+7. precision-28 quantity/multiplication 및 compatibility negative cash 허용;
+8. final open position 및 close mark 보존;
+9. full regression이 exact match할 때 shared running-peak MDD 재사용;
+10. `2.01` CAGR는 explicit legacy reporting으로만 노출;
+11. negative inverse range, simultaneous trigger, liquidation order, Decimal precision divergence, negative cash focused unit test 추가;
+12. `expected_states.csv` 전체 4,717-row regression 추가;
+13. 기존 모든 migration regression 및 Ruff 재실행.
+
+이 slice에서는 generic execution/accounting, multi-series alignment, monetary-precision engine을 도입하지 않는다.
+
+### 13.6 Gate D 결론
+
+**양방향 leverage/inverse breakout cell 0의 Gate D는 완료되었다.**
+
+Gate E를 막는 사용자 decision은 없다. Suspicious financially material behavior는 explicit legacy-compatibility path에만 보존한다. Corrected inverse semantics, causal execution, non-negative accounting, correct calendar CAGR는 새 baseline이 필요한 future deviation으로 남긴다.

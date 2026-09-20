@@ -1,44 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 18:33 KST  
-Active gate: Gate D — Migration decision  
-Active target: `stockexercise-legacy/실험용/양방향백테스트_코드만.ipynb` code cell 0 at `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: in progress — first three slices complete through Gate G; fourth target Gate B/C complete
+Last updated: 2026-09-20 18:38 KST  
+Active gate: Gate E — Small implementation slice  
+Active target: bidirectional leverage/inverse breakout compatibility slice from `stockexercise-legacy/실험용/양방향백테스트_코드만.ipynb` code cell 0  
+Overall status: in progress — first three slices complete through Gate G; fourth target Gate B/C/D complete
 
 Last completed:
-- VERIFIED: bidirectional Gate B exact source trace complete.
-- VERIFIED: Gate C source-derived baseline captured under `tests/fixtures/bidirectional_breakout/`.
-- VERIFIED: normalized input rows = 4,717; expected state rows = 4,717.
-- VERIFIED: branch counts LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2; simultaneous triggers 48.
-- VERIFIED: frozen final cash 604,051,285; inverse shares `1,727,975,937,060,071,113,995,967,840,000,000`; equity `1,909,413,410,451,378,580,965,544,463,804,051,285`.
-- VERIFIED: legacy MDD = -38.78%.
-- VERIFIED: source CAGR uses hard-coded `2.01` year exponent and is frozen as source behavior.
-- VERIFIED: Python Decimal default precision 28 is financially material; first exact-floor divergence occurs 2018-05-30.
-- VERIFIED: frozen source run contains 431 negative residual-cash events due to Decimal precision behavior.
-- VERIFIED: selected cell has no stored notebook output; baseline is explicitly source-derived.
+- VERIFIED: bidirectional Gate B exact source trace and Gate C source-derived baseline complete.
+- VERIFIED: Gate D migration classification complete.
+- DECIDED: hard-coded CP949/pandas I/O and repeated DataFrame date lookup are redesigned into a normalized strategy-specific adapter.
+- DECIDED: frozen synthetic leverage/inverse values, exact skip dates, k=0.5, integer truncation, negative inverse range, current-day-low liquidation, same-day re-entry, LONG-first priority, F=0.00153, final open position, and close mark are preserved in compatibility semantics.
+- DECIDED: Decimal precision 28 / ROUND_HALF_EVEN is made explicit and compatibility code must preserve precision-induced quantity rounding and 431 negative-cash events.
+- DECIDED: source `2.01` CAGR is preserved only as explicit legacy reporting; correct calendar CAGR is deferred.
+- DECIDED: shared `running_peak_mdd` may be reused only if full regression reproduces `-38.78%` exactly.
+- DEFERRED: corrected inverse semantics, causal execution, actual intraday tie ordering, non-negative accounting, correct calendar CAGR, synthetic-series reconstruction.
+- VERIFIED: no generic execution/accounting, multi-series alignment, or monetary-precision engine is justified for Gate E.
 
 Current work:
-- PLANNED: classify financially material suspicious behavior before implementation.
+- PLANNED: implement the smallest bidirectional-specific typed input/core/result path and focused/full regression tests.
 
 Blockers:
 - None.
 
 Open questions:
-- Whether inverse high/low reversal should be preserved for compatibility only or corrected in a separate strategy.
-- Whether current-day-low liquidation / bar-path ambiguity is compatibility-only or should be redesigned.
-- Whether LONG priority on 48 simultaneous triggers is intended.
-- Whether Decimal precision-28 behavior, including negative residual cash, belongs only in compatibility mode.
-- Whether stale CAGR exponent `2.01` should be kept only for legacy reporting and replaced in renewal reporting.
-- Whether this second multi-product/multi-series example justifies any shared input/alignment boundary.
+- No user decision blocks Gate E.
+- Upstream intent of the synthetic inverse high/low transform remains unverified, but compatibility implementation does not require it.
 
 Next action:
-- Gate D: classify inverse range semantics, liquidation timing, simultaneous-trigger priority, Decimal precision/accounting, CAGR period, and reusable alignment scope as KEEP SEMANTICS / KEEP WITH FIX / REDESIGN / DROP / DEFER.
+- Gate E: add bidirectional-specific input/core/result modules with explicit Decimal context and a 4,717-row full regression, without introducing generic execution/accounting or alignment abstractions.
 
 Relevant evidence:
 - Gate C fixtures: `tests/fixtures/bidirectional_breakout/`.
-- Validation: `docs/validation.md` / `.ko.md`, section 17.
-- Source notebook blob: `31774e802c08c2796470c210c789a31382d8a723`.
-- Source input blob: `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
+- Gate D decisions: `docs/migration/migration-map.md` / `.ko.md`, section 13.
+- Compatibility assumptions: `docs/backtest-assumptions.md` / `.ko.md`, section 16.
 ---
 
 # Chronological Work Log
@@ -1980,3 +1974,62 @@ Frozen run에서 negative residual cash event는 431건이다. 따라서 future 
 ### Next action
 
 Gate D migration classification.
+
+## WL-20260920-22 — Bidirectional breakout Gate D classification
+
+**Time:** 2026-09-20 18:38 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Gate C source-derived baseline에 대해 suspicious financially material behavior와 structural cleanup을 분리하고 Gate E implementation boundary를 확정한다.
+
+### Decisions
+
+- **REDESIGN**: hard-coded CP949 path/direct pandas loading and repeated date lookup.
+- **KEEP INPUT DATA**: exact frozen synthetic leverage/inverse OHLC.
+- **KEEP SEMANTICS / REIMPLEMENT**: exact skip dates, k=0.5, integer truncation, fee, targets, close mark, final open position.
+- **KEEP SEMANTICS / REIMPLEMENT (compatibility only)**: always-negative inverse range, current-day-low liquidation, same-day re-entry, LONG-first simultaneous-trigger priority.
+- **KEEP SEMANTICS / REIMPLEMENT EXPLICITLY**: Decimal precision 28 / ROUND_HALF_EVEN.
+- **KEEP SEMANTICS**: precision-induced negative residual cash; 431 events are regression requirements.
+- **KEEP SEMANTICS / REUSE SHARED METRIC conditionally**: running-peak MDD, only if `-38.78%` matches exactly.
+- **KEEP SEMANTICS / LEGACY REPORTING ONLY**: hard-coded CAGR exponent `1/2.01`.
+- **DEFER**: corrected inverse semantics, causal liquidation, intraday tie ordering, non-negative accounting, correct calendar CAGR, upstream synthetic-series generator reconstruction.
+- **DEFER / DO NOT INTRODUCE**: generic execution/accounting, multi-series alignment, and monetary-precision engines.
+
+### Compatibility boundary
+
+Gate E/F must reproduce the full 4,717-row fixture, including:
+- LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2;
+- simultaneous LONG-priority rows 48;
+- Decimal divergence from 2018-05-30;
+- negative residual cash events 431;
+- final cash 604,051,285;
+- final inverse shares `1,727,975,937,060,071,113,995,967,840,000,000`;
+- final equity `1,909,413,410,451,378,580,965,544,463,804,051,285`;
+- legacy MDD -38.78%;
+- legacy CAGR using `1/2.01`.
+
+### Architecture
+
+- Strategy-specific typed input/adapter/core.
+- No generic execution/accounting engine.
+- No generic multi-series alignment engine.
+- No generic Decimal/monetary precision engine.
+- Shared `running_peak_mdd` reuse is allowed only after exact regression.
+
+### Documentation impact
+
+Updated:
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/backtest-assumptions.md`
+- `docs/backtest-assumptions.ko.md`
+- `docs/architecture.md`
+- `docs/architecture.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Next action
+
+Gate E: implement bidirectional-specific compatibility core/adapter/result and focused + full 4,717-row regression tests.

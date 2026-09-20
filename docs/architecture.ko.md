@@ -153,3 +153,28 @@ KFAC와 volatility breakout에서 이미 확립된 CAGR/MDD metric layer다.
 
 Gate F에서 repository test 26개와 Ruff가 모두 통과했다. 세 번째 slice는 Gate G까지
 완료되었다.
+
+## 계획된 네 번째 slice — 양방향 breakout compatibility
+
+Gate D에서 strategy-specific 네 번째 implementation slice를 승인했다.
+
+Planned boundary:
+
+```text
+normalized bidirectional OHLC fixture
+    ↓
+bidirectional-specific CSV adapter
+    ↓
+typed date/leverage/inverse row sequence
+    ↓
+bidirectional compatibility core
+    ↓
+structured 4,717-row state result
+    └─ exact regression 이후 optional shared running_peak_mdd
+```
+
+Generic execution/accounting engine은 도입하지 않는다. 네 번째 target의 liquidation timing, tie priority, large-integer state, Decimal precision-28 behavior, negative residual cash는 기존 strategy core와 materially 다르다.
+
+Generic multi-series alignment engine도 도입하지 않는다. Inverse ETF는 distinct source series 사이 alignment가 필요했지만 bidirectional source는 이미 한 row에 두 product series를 함께 저장한다. Gate E에서 behavior-identical duplication이 실제로 드러날 때만 common date-sequence validation helper를 검토한다.
+
+Generic Decimal/monetary precision engine도 승인하지 않는다. 네 번째 core가 frozen compatibility baseline에 필요한 explicit local Decimal context를 자체 소유한다.

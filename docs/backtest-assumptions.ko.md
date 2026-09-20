@@ -389,3 +389,52 @@ All checks passed!
 ```
 
 Corrected PMA100, causal timing, true holding duration, canonical spread/slippage/tick policy는 계속 deferred이며 새 explicit baseline이 필요하다.
+
+## 16. 양방향 breakout compatibility assumption
+
+### 16.1 Input contract
+
+Compatibility path는 strictly increasing unique-date order의 frozen normalized 4,717-row leverage/inverse OHLC fixture를 사용한다. Archived synthetic product value는 historical input이며 reconstruction한 market data로 취급하지 않는다.
+
+Source의 skip date 2004-01-02, 2004-01-05도 compatibility contract에 포함한다.
+
+### 16.2 Signal semantics
+
+두 product 모두 `k=0.5`와 integer-truncated OHLC를 사용한다.
+
+Inverse field는 correction하지 않는다. Frozen input의 populated 모든 row에서 inverse high < inverse low이므로 inverse previous-day range는 항상 음수다.
+
+두 product breakout condition이 동시에 true이면 source `if ... elif` 때문에 LONG이 우선한다. Frozen row 48개에 영향을 준다.
+
+### 16.3 Execution 및 bar-path semantics
+
+Carried position은 next row에서 integer-truncated current-day low less `F=0.00153`로 liquidate하고, 같은 daily bar에서 새 breakout entry가 가능하다.
+
+이는 unresolved intraday bar-path ambiguity를 가진 compatibility rule이다. Causal/live-executable model로 표현하면 안 된다.
+
+### 16.4 Decimal/accounting semantics
+
+Compatibility implementation은 Python default와 동등한 precision 28 / ROUND_HALF_EVEN explicit local Decimal context를 사용해야 한다.
+
+Quantity는 `int(Decimal(budget) / Decimal(entry_price))`를 사용한다. 값이 충분히 커지면 precision-28 rounding이 exact integer floor와 달라진다. Frozen path에는 negative residual cash 431건이 있으므로 compatibility code는 이를 허용해야 한다.
+
+Corrected non-negative-cash sizing policy는 deferred다.
+
+### 16.5 Equity 및 metric
+
+End-of-row equity는 selected position을 integer-truncated current close로 mark한다. Final position은 forced liquidation하지 않는다.
+
+Legacy running-peak MDD target은 `-38.78%`다. Shared `running_peak_mdd`는 full regression에서 exact compatibility가 확인될 때에만 사용한다.
+
+Source CAGR는 `2.01` years를 hard-code한다. Compatibility reporting에서는 explicit legacy 이름으로만 노출한다. Correct calendar-span CAGR는 별도 corrected/reporting path다.
+
+### 16.6 Deferred correction
+
+Deferred:
+- corrected/reinterpreted inverse high-low semantics;
+- causal liquidation/fill timing;
+- intraday simultaneous-trigger ordering;
+- exact-integer/non-negative-cash accounting;
+- correct calendar CAGR;
+- synthetic product series upstream reconstruction;
+- generic execution/accounting 또는 multi-series alignment engine.

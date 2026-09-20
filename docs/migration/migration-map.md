@@ -450,7 +450,7 @@ Verified:
 - source-derived final cash 219 and final equity `1,909,413,410,451,378,878,265,850,045,489,249,784`;
 - hard-coded CAGR exponent `2.01` is inconsistent with the active 2004-2023 input.
 
-**Current status: Gate C complete; Gate D migration classification pending.**
+**Current status: Gate D complete; Gate E implementation pending.**
 
 The selected cell has no stored output, so Gate C must label its frozen reference as source-derived rather than notebook-output-derived.
 
@@ -463,3 +463,103 @@ The baseline contains all 4,717 rows and preserves Python Decimal default precis
 Final frozen equity is `1,909,413,410,451,378,580,965,544,463,804,051,285`, with LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2.
 
 No migration classification has yet been made for the suspicious source semantics. Gate D is next.
+
+## 13. Bidirectional breakout Gate D migration decisions
+
+### 13.1 Decision rule for the fourth slice
+
+The fourth slice remains **legacy-compatible first**.
+
+Gate C froze a source-derived 4,717-row state path from the exact archived input. Therefore financially material behavior required for that frozen path is preserved in the compatibility implementation even where the behavior is suspicious, non-causal, numerically pathological, or likely stale.
+
+Preservation is not endorsement. Corrected or live-oriented semantics require a separate baseline.
+
+### 13.2 Classification
+
+| Legacy component / behavior | Classification | Planned treatment | Compatibility / rationale | Status |
+|---|---|---|---|---|
+| Hard-coded CP949 CSV path and direct pandas loading | **REDESIGN** | Explicit normalized input adapter over the frozen UTF-8 fixture | File path/encoding mechanics are not financial semantics | planned |
+| Repeated DataFrame lookup by date | **REDESIGN** | Ordered typed rows with strict unique/increasing-date validation | Same exact row sequence; simpler deterministic access | planned |
+| Exact archived synthetic leverage/inverse OHLC values | **KEEP INPUT DATA** for compatibility | Treat frozen values as opaque historical inputs | Upstream generation intent is not verified | planned |
+| Upstream reconstruction of synthetic leverage/inverse series | **DEFER** | Separate provenance/generator audit | Not required to reproduce selected-cell behavior | deferred |
+| Explicit skip of 2004-01-02 and 2004-01-05 | **KEEP SEMANTICS / REIMPLEMENT** | Explicit compatibility warm-up/skip configuration with exact-date regression | Determines first active row and previous-day reference | planned |
+| Breakout coefficient `0.5` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit compatibility config | Material target parameter | planned |
+| Integer truncation of OHLC before range/target/mark calculations | **KEEP SEMANTICS / REIMPLEMENT** | Preserve source `int(...)` boundaries explicitly | Changes target, trigger, price, and equity if removed | planned |
+| Inverse `high < low` on all populated rows and always-negative inverse range | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Consume frozen fields exactly; do not swap or relabel in core | Gate C baseline depends on negative range; intended column semantics are unverified | planned |
+| Corrected/reinterpreted inverse high-low semantics | **DEFER** | Separate corrected strategy/input baseline if upstream intent is established | Silent correction would invalidate the source-derived baseline | deferred |
+| Next-row liquidation at current-day low × `(1-F)` | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Explicit legacy liquidation helper | Financially material and baseline-defining despite non-causal/bar-path concerns | planned |
+| Causal liquidation timing using information available at execution | **DEFER** | Separate execution model and baseline | Daily bars cannot resolve the legacy intraday order | deferred |
+| Same-day re-entry after current-day-low liquidation | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Preserve source state order and document bar-path ambiguity | Required for full state-path compatibility | planned |
+| LONG-first `if ... elif` branch priority | **KEEP SEMANTICS / REIMPLEMENT** | Explicit priority rule with simultaneous-trigger tests | Changes 48 rows if replaced by another tie-break | planned |
+| Future simultaneous-trigger policy based on intraday trigger order | **DEFER** | Requires higher-frequency/order-path evidence and a new baseline | Daily OHLC cannot identify the actual first trigger | deferred |
+| Fee constant `F=0.00153` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit compatibility config used on entry and liquidation | Material baseline parameter | planned |
+| Entry price `int((1 + Decimal(F)) * target)` | **KEEP SEMANTICS / REIMPLEMENT** | Preserve exact source operation | Defines share quantity and residual cash | planned |
+| Decimal default context precision 28 / ROUND_HALF_EVEN | **KEEP SEMANTICS / REIMPLEMENT EXPLICITLY** | Use an explicit local Decimal context instead of ambient process state | First materially changes quantity on 2018-05-30; required for reproducibility | planned |
+| `int(Decimal(budget) / Decimal(entry_price))` quantity semantics | **KEEP SEMANTICS / REIMPLEMENT** for compatibility | Preserve precision-28 division before `int` | Exact integer floor diverges from source after large compounding | planned |
+| Negative residual cash caused by Decimal precision | **KEEP SEMANTICS** for compatibility slice | Do not enforce non-negative cash in compatibility core; regression-lock the 431 events | It is a direct consequence of frozen source arithmetic | planned |
+| Corrected exact-integer/non-negative-cash sizing | **DEFER** | Separate corrected accounting policy and baseline | Would intentionally diverge from Gate C | deferred |
+| End-of-row close mark for selected product | **KEEP SEMANTICS / REIMPLEMENT** | Explicit equity mark | Defines frozen daily equity states | planned |
+| Final open position retained without forced liquidation | **KEEP SEMANTICS / REIMPLEMENT** | Preserve final state | Required for frozen final equity | planned |
+| Legacy running-peak MDD | **KEEP SEMANTICS / REUSE SHARED METRIC** | Use `stockexercise.metrics.running_peak_mdd` only if full regression reproduces `-38.78%` exactly | Algorithm matches the evidence-backed shared metric boundary | planned |
+| Hard-coded CAGR exponent `1/2.01` | **KEEP SEMANTICS / REIMPLEMENT AS LEGACY REPORTING ONLY** | Expose under an explicit legacy name; do not call it canonical calendar CAGR | Baseline/source behavior is material, but the period is stale for active input | planned |
+| Correct calendar-span CAGR for 2004-2023 | **DEFER** | Use shared `calendar_cagr` only in a separately identified corrected/reporting path | Replacing source CAGR silently would erase a known legacy deviation | deferred |
+| Notebook printing/plotting and unused exploratory variables/imports | **DROP / REDESIGN** | Return structured result; presentation remains outside core | No financial state effect | planned |
+
+### 13.3 Gate E/F compatibility boundary
+
+The compatibility implementation is accepted when it reproduces the frozen Gate C fixture:
+
+- all 4,717 row states;
+- LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2;
+- 48 simultaneous-trigger rows with LONG selected;
+- target values, breakout flags, entry prices, cash, both position quantities, and equity for every row;
+- Decimal precision-28 behavior including the first quantity divergence on 2018-05-30;
+- **431** negative residual-cash events;
+- final cash `604,051,285`;
+- final long shares `0`;
+- final inverse shares `1,727,975,937,060,071,113,995,967,840,000,000`;
+- final equity `1,909,413,410,451,378,580,965,544,463,804,051,285`;
+- legacy MDD `-38.78%`;
+- legacy CAGR calculation using the source exponent `1/2.01`.
+
+### 13.4 Abstraction review after the fourth target
+
+The fourth target still does **not** justify a generic execution/accounting engine. Its current-day-low liquidation, dual-product branch priority, huge integer state, Decimal precision dependency, and negative-cash compatibility semantics differ materially from KFAC, volatility breakout, and inverse ETF.
+
+This is the second migrated multi-product/multi-series case, but it also does **not** yet justify a generic multi-series alignment engine:
+
+- inverse ETF originally combined distinct series and needed explicit alignment validation;
+- bidirectional breakout already stores leverage/inverse product values in one date-aligned source row;
+- their source-boundary problems are therefore different.
+
+Gate E should keep a strategy-specific typed row/adapter. A smaller shared date-sequence validation helper may be reconsidered only if implementation-level duplication is concrete and behavior-identical.
+
+The shared `running_peak_mdd` boundary has enough evidence to be reused, subject to regression. The source's stale CAGR is **not** eligible for shared `calendar_cagr` in the compatibility path.
+
+No project-wide Decimal/accounting precision abstraction is introduced: volatility breakout and this slice both use Decimal, but their operations and material precision effects differ.
+
+### 13.5 Gate E implementation direction
+
+The smallest coherent Gate E slice should:
+
+1. add a bidirectional-specific typed input model and CSV adapter for the frozen normalized fixture;
+2. validate strictly increasing unique dates and the exact compatibility warm-up boundary;
+3. implement integer-truncated leverage/inverse target calculations with `k=0.5`;
+4. preserve negative inverse ranges exactly as supplied;
+5. implement current-day-low liquidation, same-day re-entry, and LONG-first tie priority explicitly;
+6. use an explicit local Decimal context with precision 28 and ROUND_HALF_EVEN;
+7. preserve precision-28 quantity/multiplication behavior and allow compatibility negative cash;
+8. preserve final open position and close mark;
+9. reuse shared running-peak MDD only if regression proves exact compatibility;
+10. expose the `2.01` CAGR only as explicitly legacy reporting;
+11. add focused unit tests for negative inverse range, simultaneous trigger priority, liquidation order, Decimal precision divergence, and negative cash;
+12. add a full 4,717-row regression against `expected_states.csv`;
+13. rerun all existing migration regressions and Ruff.
+
+No generic execution/accounting, multi-series alignment, or monetary-precision engine should be introduced in this slice.
+
+### 13.6 Gate D conclusion
+
+**Gate D is complete for bidirectional leverage/inverse breakout cell 0.**
+
+No user decision blocks Gate E. Suspicious financially material behavior is preserved only in the explicit legacy-compatibility path; corrected inverse semantics, causal execution, non-negative accounting, and correct calendar CAGR remain separate future deviations requiring new baselines.
