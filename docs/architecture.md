@@ -240,3 +240,58 @@ The fifth concrete case still does not justify a generic portfolio/rebalancing
 engine because its accounting, alignment, and precision semantics remain
 strategy-specific. The next architectural step is selection and inspection of a
 new migration target, not extraction of a broader portfolio framework.
+
+
+## Planned sixth slice — ETF volatility-breakout compatibility
+
+Gate D approves a **separate named compatibility core** for the KODEX
+semiconductor ETF path rather than extending the existing BTC
+`volatility_breakout` core into a generic execution engine.
+
+Planned boundary:
+
+```text
+tests/fixtures/etf_volatility_breakout/input.csv
+    ↓
+ETF-specific normalized CSV adapter
+    ↓
+ETFVolatilityBreakoutBar sequence
+    ↓
+etf_volatility_breakout compatibility core
+    ↓
+structured 4,181-row state result
+    ├─ shared calendar_cagr
+    ├─ shared running_peak_mdd
+    └─ buy-and-hold CAGR summary
+```
+
+The ETF core will preserve:
+
+- two-row warm-up;
+- previous-row range and `k` breakout formula;
+- strict `high > goal` trigger;
+- 5-KRW ETF target grid;
+- three-tick (+15 KRW) entry offset;
+- source fee/truncation arithmetic and whole-share sizing;
+- next-row open liquidation before same-row re-entry;
+- the source `open == high` two-tick liquidation penalty;
+- final open-position mark-to-market;
+- source days/365 CAGR and running-peak MDD.
+
+It will not reuse the BTC execution/accounting state machine. BTC uses
+fractional quantity stepping and a different price ladder, while the ETF path
+uses whole shares, fixed 5-KRW ticks, a special liquidation penalty, and mixed
+Decimal/float truncation semantics.
+
+The repeated BTC/ETF evidence is sufficient to confirm the **conceptual**
+volatility-breakout family, but not to justify a generic execution engine or a
+new shared signal framework. Extracting the one-line raw breakout formula would
+add indirection without removing a materially meaningful responsibility.
+Therefore the only approved shared runtime boundary remains the existing metric
+layer.
+
+A generic OHLC data model is also deferred. The ETF source has explicit
+zero-open guards that do not match the existing BTC input-validation contract.
+
+Corrected market-execution behavior for the `open == high` penalty remains a
+separate deferred path because no intended corrected rule is proven.
