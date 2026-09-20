@@ -208,3 +208,20 @@ Optional benchmark curve/console reporting은 첫 core compatibility slice의 �
 6. shared metric extraction 후 KFAC와 volatility-breakout regression suite를 모두 실행.
 
 **BTC volatility-breakout `k=0.2` compatibility slice의 Gate D는 완료되었다.**
+
+### 9.5 Gate E implementation 상태
+
+**`k=0.2` compatibility slice의 Gate E implementation은 완료되었다.**
+
+구현됨:
+
+- `src/stockexercise/volatility_breakout.py`: strategy-specific compatibility core;
+- `src/stockexercise/volatility_breakout_csv.py`: normalized OHLC CSV adapter;
+- `src/stockexercise/metrics.py`: shared calendar CAGR 및 running-peak MDD;
+- `src/stockexercise/kfac.py`: shared metrics를 사용하도록 최소 refactor;
+- `tests/fixtures/volatility_breakout/`: deterministic input/equity fixture 및 provenance;
+- `tests/test_metrics.py`, `tests/test_volatility_breakout*.py`: unit/regression test.
+
+Generic execution/accounting engine은 도입하지 않았다.
+
+Gate F는 pending 상태다. Repository 전체 regression에서 shared metric 추출이 기존 validated KFAC baseline을 바꾸지 않았고 새 volatility-breakout implementation이 verified `k=0.2` baseline을 재현하는지 확인해야 한다.
