@@ -715,3 +715,89 @@ The baseline is source-derived because the notebook cell has no stored output.
 No migration classification is implied. Gate D must decide the treatment of
 negative residual KRW, source integer truncation, rebalance timing/accounting,
 hard-coded source CAGR, and the scope of any future portfolio abstraction.
+
+
+### Gate D classification — fifth target
+
+The fifth target is migrated as an **explicit legacy-compatibility slice**. No
+financially material source behavior is corrected inside that slice unless a
+verified defect and intentional incompatibility are separately approved.
+
+| Legacy behavior / component | Decision | Renewal treatment | Compatibility / evidence |
+|---|---|---|---|
+| Machine-specific absolute paths, pandas raw-source loading, CP949/thousands handling inside the notebook | **REDESIGN** | Use narrow UTF-8 CSV adapters over the frozen normalized fixtures; core receives typed rows | Structural replacement only; Gate C values are already normalized and frozen |
+| Dead `TDC = TD["남은 현금"]` assignment | **DROP** | Do not expose or carry the unused field in the compatibility core | Gate B proved it is never consumed by selected cell 0 |
+| Initial KRW 50,000,000 and nominal 50:50 sleeve split | **KEEP SEMANTICS / REIMPLEMENT** | Explicit config defaults | Material to every state |
+| 2007-01-02 initialization and 2007-01-03 first USD purchase | **KEEP SEMANTICS / REIMPLEMENT** | Explicit compatibility dates with validation | Frozen first two states depend on this boundary |
+| Quant dates drive the loop; FX is exact-date lookup; FX-only dates are ignored; no interpolation/forward-fill | **KEEP SEMANTICS / REIMPLEMENT** | Core validates all quant dates exist in FX and permits extra FX dates | Gate C freezes 3,897 quant states from 4,117 FX rows |
+| Literal `str(date)[4:-2]`, mutable `MonthList`, and `month_a + month_b == 13` mechanism | **REDESIGN** | Parse real dates and detect a change in `(year, month)` | Preserve the observed first-quant-row-of-new-month behavior without brittle string arithmetic |
+| Rebalance on first available quant row of each new month, including December→January | **KEEP SEMANTICS / REIMPLEMENT** | Date-aware month-transition helper local to this slice | Frozen path contains exactly 189 rebalances |
+| Quant sleeve uses archived `TotalAsset` only; month-start and intra-month rescaling formulas; integer truncation | **KEEP SEMANTICS / REIMPLEMENT** | Preserve operation order and Python `int` truncation | Material to the full 3,897-row state path |
+| Initial FX buy at `(1 + F) * open`, integer USD floor, retained KRW residual | **KEEP SEMANTICS / REIMPLEMENT** | Slice-specific compatibility arithmetic using Python float | Produces frozen `D=26,975` and residual KRW |
+| USD-buy rebalance formula | **KEEP SEMANTICS / REIMPLEMENT** | Preserve source formula and operation order | 123 frozen branches |
+| USD-sell rebalance formula using `ceil`, residual-KRW update, and fee deduction | **KEEP SEMANTICS / REIMPLEMENT** for compatibility | Preserve literally in the compatibility core, including negative residual KRW | 66 sell branches; 2,188 frozen negative-residual rows. Source intent is insufficient to call this a verified defect |
+| Corrected/non-negative FX cash-transfer accounting | **DEFER** | Separate future corrected path with its own baseline | Would intentionally change frozen financial results |
+| Binary64 float behavior plus source `int` / `ceil` operation ordering | **KEEP SEMANTICS / REIMPLEMENT** | Use Python `float`, `int`, and `math.ceil`; do not introduce Decimal/exact-rational accounting | Gate C contains material fractional residual-KRW state |
+| FX sleeve marked at current close; later `DMA` integer truncation | **KEEP SEMANTICS / REIMPLEMENT** | Preserve selected-cell order of operations | Material to monthly/intra-month states |
+| Running-peak MDD semantics | **KEEP SEMANTICS / REUSE SHARED** | Reuse `stockexercise.metrics.running_peak_mdd` for final MDD only if full regression reproduces `-6.35%`; row-level running peak/worst state stays slice-specific for regression localization | Shared function implements the same running-peak/2-decimal rule and is already multi-slice evidence |
+| Hard-coded `15.76` CAGR | **KEEP SEMANTICS / REIMPLEMENT** only as explicit legacy reporting | Expose as `legacy_cagr` / `legacy_cagr_years`; do not present it as canonical calendar CAGR | Numerically close to active span but author intent is undocumented |
+| Canonical calendar-span CAGR for this portfolio | **DEFER** | Future corrected/reporting path may use an approved calendar convention with a separate expected result | Must not silently replace the frozen source report |
+| Per-row prints, `"다음달로 넘어감"`, notebook presentation, and transient `Asset`/list bookkeeping not needed by the result contract | **DROP** | Return structured state/results; no print side effects | Presentation/nonessential implementation detail |
+| Generic portfolio, execution, FX-accounting, rebalancing, or monetary-precision engine | **DEFER** | Keep the fifth core strategy/domain-specific | This is only the first deeply inspected allocation/rebalancing case |
+
+No **KEEP WITH FIX** decision is made in this Gate D pass. In particular,
+negative residual KRW is suspicious but not sufficiently evidenced as a defect
+whose intended corrected semantics are known.
+
+### Gate E implementation direction — fifth target
+
+The smallest coherent Gate E slice should:
+
+1. add `src/stockexercise/usd_quant_50_50.py` with narrow typed models such as
+   `FXRateRow`, `QuantEquityRow`, compatibility config, row state, and result;
+2. add `src/stockexercise/usd_quant_50_50_csv.py` with separate normalized FX
+   and quant CSV loaders;
+3. keep the core pure and independent of pandas, notebook state, absolute paths,
+   and file-system assumptions;
+4. validate strictly increasing unique dates, positive finite numeric inputs,
+   the exact compatibility initialization dates, and that every quant date has
+   an FX row while allowing extra FX dates;
+5. preserve the initial 50:50 state, second-row USD initialization, quant-driven
+   alignment, month-transition rebalance semantics, all buy/sell formulas,
+   integer USD holdings, float residual KRW, integer truncation, and close mark;
+6. implement month changes with parsed `date` values rather than source string
+   slicing while reproducing all 189 frozen rebalance events;
+7. allow negative residual KRW in the explicit compatibility result and expose a
+   count for regression diagnostics;
+8. preserve source binary64 operation order using ordinary Python `float`;
+   introduce no Decimal or generic monetary-precision layer;
+9. expose the hard-coded-period result only as explicit `legacy_cagr`;
+10. use shared `running_peak_mdd` for final MDD only after the full regression
+    confirms exact `-6.35%` compatibility;
+11. add focused tests for initialization, December→January transition,
+    buy/sell rebalance branches, negative residual KRW, intra-month quant
+    rescaling, missing FX dates, duplicate/non-monotonic dates, and invalid
+    numeric values;
+12. add a full 3,897-row regression against
+    `tests/fixtures/usd_quant_50_50/expected_states.csv`;
+13. compare Date/Event/trade quantity/integer state exactly; compare
+    `ResidualKRW`, floating `DMA`, and floating `Asset` with
+    `pytest.approx(rel=0, abs=1e-8)`; require exact event counts, negative-row
+    count, final integer state, running peak, and MDD; compare legacy CAGR with a
+    tight relative tolerance;
+14. rerun the complete repository pytest suite and Ruff.
+
+Allowed intentional differences from the notebook are limited to structure and
+I/O: normalized UTF-8 fixtures, typed rows/results, date-aware month detection,
+explicit validation, no dead `TDC`, and no print/notebook side effects. These
+differences must not change the frozen 3,897-row financial state path.
+
+### Gate D conclusion — fifth target
+
+**Gate D is complete for fixed 50:50 quant/USD monthly-rebalancing cell 0.**
+
+The Gate E acceptance boundary is now explicit. Suspicious accounting is
+preserved only inside the named compatibility slice; corrected non-negative
+accounting and canonical calendar CAGR remain deferred and would require their
+own intentional-deviation evidence. No generic portfolio/rebalancing engine is
+approved.
