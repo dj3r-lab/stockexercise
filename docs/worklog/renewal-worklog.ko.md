@@ -1,42 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 15:34 KST  
+Last updated: 2026-09-20 15:43 KST  
 Active gate: Gate F — Validation and regression  
-Active target: BTC volatility-breakout compatibility slice (`k=0.2`)  
-Overall status: implemented — full repository regression pending
+Active target: BTC volatility-breakout compatibility slice (`k=0.2`) + KFAC shared-metric regression  
+Overall status: pre-validated — 17 tests passed before Ruff-only cleanup; final rerun pending
 
 Last completed:
-- VERIFIED: KFAC migration slice remains completed through Gate G before the shared-metric refactor.
-- VERIFIED: BTC volatility-breakout Gate B/C/D completed.
-- VERIFIED: Gate E implementation now exists in `src/stockexercise/volatility_breakout.py` and `src/stockexercise/volatility_breakout_csv.py`.
-- VERIFIED: shared `calendar_cagr` and `running_peak_mdd` now exist in `src/stockexercise/metrics.py`.
-- VERIFIED: `src/stockexercise/kfac.py` was minimally refactored to use shared metrics while preserving strategy-specific row equity construction.
-- VERIFIED: volatility-breakout deterministic regression fixtures exist under `tests/fixtures/volatility_breakout/`.
-- VERIFIED: unit/adapter checks in an isolated local workspace passed: `14 passed in 0.06s`.
-- VERIFIED: `python -m compileall -q src tests` passed in the isolated workspace.
-- NOT RUN: complete repository pytest suite after shared-metric extraction.
-- NOT RUN: ruff, because the current sandbox does not have the executable installed.
+- VERIFIED: BTC volatility-breakout Gate E implementation complete.
+- VERIFIED: complete local repository pytest suite passed before cleanup: `17 passed in 0.22s`.
+- VERIFIED: that suite contains both full regression tests, covering KFAC and volatility-breakout baselines.
+- VERIFIED: Ruff then found exactly 5 style violations: 3 × UP035 and 2 × B008.
+- VERIFIED: all 5 Ruff findings were fixed in `src/stockexercise/kfac.py`, `src/stockexercise/metrics.py`, and `src/stockexercise/volatility_breakout.py`.
+- VERIFIED: cleanup changes only import locations and default-config construction; no financial calculation logic was changed.
+- NOT YET VERIFIED: pytest and Ruff after the cleanup commits.
 
 Current work:
-- PLANNED: run the complete repository pytest suite containing both KFAC and volatility-breakout full regressions.
+- PLANNED: perform one final local pytest + Ruff rerun against current `main`.
 
 Blockers:
-- Current sandbox cannot directly materialize private-repository fixture files from the GitHub connector into its local filesystem.
-- This blocks only Gate F execution in this session, not the committed implementation.
+- None, provided the user can run the local commands against the latest pulled `main`.
 
 Open questions:
-- Whether the complete 17-test repository suite passes after shared-metric extraction.
-- Future canonical intraday execution, exchange tick-size, minimum-order precision, and project-wide monetary precision remain deferred.
-- Generic execution/accounting remains deferred pending additional strategy evidence.
+- Whether current `main` passes all 17 tests after Ruff cleanup.
+- Whether Ruff now reports zero errors.
+- Future canonical execution/tick/minimum-order/global precision policies remain deferred.
 
 Next action:
-- In a local clone, run `python -m pytest -q`; if available, also run `python -m ruff check .`. On pytest failure, identify the first KFAC or volatility-breakout divergence before changing any frozen baseline.
+- User: `git pull origin main`, then run `python -m pytest -q` and `python -m ruff check .` and report both outputs.
 
 Relevant evidence:
-- Code: `src/stockexercise/metrics.py`, `src/stockexercise/volatility_breakout.py`, `src/stockexercise/volatility_breakout_csv.py`, `src/stockexercise/kfac.py`.
-- Tests: `tests/test_metrics.py`, `tests/test_volatility_breakout.py`, `tests/test_volatility_breakout_csv.py`, `tests/test_volatility_breakout_regression.py`, existing KFAC tests.
-- Fixtures: `tests/fixtures/volatility_breakout/` and `tests/fixtures/kfac/`.
-- Documentation: `docs/architecture.*`, `docs/data-flow.*`, `docs/backtest-assumptions.*`, `docs/validation.*`, `docs/migration/migration-map.*`.
+- Pre-cleanup local pytest: `17 passed in 0.22s`.
+- Ruff findings: UP035 ×3, B008 ×2.
+- Ruff cleanup commits: `e2cfb40b1422d904973b2be6ceec00e66226b672`, `84f8c934e815973181b7224c362d3c8b2aba1ff3`, `adcdb3f97032c3c06959beb116e9bb05efaeedd1`.
+- Validation docs: `docs/validation.md`, `docs/validation.ko.md`.
 ---
 
 # Chronological Work Log
@@ -1209,3 +1205,84 @@ Run complete repository pytest suite locally; on success, complete Gate F valida
 - Code commits include `ccf045e5a365949623025e663f9d82b3fa9dfd0b`, `d0f24d11a472b1a24076781ac6a449b99f160de1`, `f191974a429ea3c35e561578dfe2d7052d7d68a8`, `9f072f115e9bd09f67fae69628e964c553d3f24c`, `2858c9e5f0ec20c8429b4c252727756cca91dd91`.
 - Fixture commits include `6da58458b7548f479dfc0e05a89c05c25675f529`, `f0da2f5e87eecb2337aa16a0edbec090dcc6875f`, `5aa0f8011b2b9fb92040f62d844a68e5cb6491a9`.
 - Test commits include `7c481e898e97629be43a47a8fd8d9f949a7f9f98`, `2a5e17cd333e7c81a40d74461fd7dd38fead1c35`, `47ba0f56e14d87e260e0650b121941c09b90ba10`, `36138a65fb6d3204fb8a36218eeab57b0f98c0e6`.
+
+## WL-20260920-12 — Gate F pre-validation and Ruff cleanup
+
+**Time:** 2026-09-20 15:43 KST  
+**Status:** in progress  
+**Gate:** Gate F — Validation and regression
+
+### Objective
+
+Gate E 이후 전체 repository regression을 검증하고 Ruff quality gate를 통과하도록 non-semantic style issue를 정리한다.
+
+### Starting point
+
+- Gate E implementation 완료.
+- Full repository regression은 아직 사용자 local 환경에서 실행되지 않은 상태였다.
+
+### Work performed
+
+- 사용자가 `python -m pytest -q`를 실행하여 `17 passed in 0.22s` 결과를 제공했다.
+- 사용자가 `python -m ruff check .`를 실행했다.
+- Ruff output에서 UP035 3건, B008 2건을 확인했다.
+- `Sequence` import를 `collections.abc`로 이동했다.
+- KFAC 및 volatility-breakout run function의 config default를 `None`으로 변경하고 function 내부에서 default config를 생성하도록 수정했다.
+- Validation EN/KO 문서에 pre-validation과 cleanup 상태를 기록했다.
+
+### Result
+
+- VERIFIED: cleanup 이전 전체 17-test suite 통과.
+- VERIFIED: 두 full regression이 포함되어 KFAC와 volatility-breakout financial baseline 통과.
+- VERIFIED: Ruff issue 5개 모두 source-level로 수정 완료.
+- NOT YET VERIFIED: cleanup 이후 pytest rerun.
+- NOT YET VERIFIED: cleanup 이후 Ruff zero-error result.
+
+### Decisions
+
+- Ruff fix는 semantics-neutral change로 제한했다.
+- 금융 계산 로직, regression fixture, baseline tolerance는 변경하지 않았다.
+- Gate F 최종 완료는 cleanup 이후 pytest + Ruff 재실행 결과까지 확인한 뒤에만 선언한다.
+
+### Validation
+
+Pre-cleanup:
+
+```text
+17 passed in 0.22s
+```
+
+Pre-cleanup Ruff:
+
+```text
+UP035 × 3
+B008 × 2
+```
+
+Post-cleanup validation: pending.
+
+### Documentation impact
+
+Updated:
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- No intended financial behavior change.
+- KFAC and volatility-breakout compatibility baselines remain unchanged.
+
+### Risks / unknowns
+
+- Very low regression risk from signature/default-construction cleanup still requires final execution proof.
+
+### Next action
+
+Run latest `main` locally: `python -m pytest -q` and `python -m ruff check .`.
+
+### References
+
+- KFAC Ruff cleanup: `e2cfb40b1422d904973b2be6ceec00e66226b672`.
+- Metrics Ruff cleanup: `84f8c934e815973181b7224c362d3c8b2aba1ff3`.
+- Volatility-breakout Ruff cleanup: `adcdb3f97032c3c06959beb116e9bb05efaeedd1`.
