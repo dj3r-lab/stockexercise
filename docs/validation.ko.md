@@ -1016,6 +1016,12 @@ Exact archived blob과 literal selected-cell state transition에서 fixture를
 재생성한 뒤 committed `main`에서 다시 읽었다. Re-read row count와 SHA-256은
 생성 시 값과 모두 정확히 일치했다.
 
+추가 frozen-state check로 committed normalized FX/quant fixture를 다시 읽어
+selected-cell transition을 3,897 quant row 전체에 독립적으로 replay했다.
+Committed `expected_states.csv` 3,897 row 전부 **mismatch 0건**으로 일치했으며
+event count, negative residual-KRW 2,188 row, final state, running peak, MDD도
+일치했다.
+
 Event/integer field는 exact comparison이 가능하다. `ResidualKRW`와
 2007-01-03의 pre-truncation `DMA`/total asset에는 source binary64
 floating-point value가 포함된다. 따라서 future executable regression은
