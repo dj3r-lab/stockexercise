@@ -108,7 +108,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-The five compatibility cores intentionally retain different execution, sizing,
+The six implemented compatibility cores intentionally retain different execution, sizing,
 accounting, alignment, and precision semantics. Shared abstractions are limited
 to behavior that repeated migration evidence has actually justified.
 
