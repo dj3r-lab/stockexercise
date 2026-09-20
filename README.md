@@ -43,12 +43,12 @@ calendar CAGR usage. Execution, portfolio accounting, multi-series alignment,
 and monetary precision remain strategy-specific.
 
 The fifth selected migration target is **code cell 0 of
-`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`**. Its Gate B
-as-is trace is complete for the deterministic fixed-50:50 quant/USD
-monthly-rebalancing path using archived `원달러환율.csv` and
-`2500거래내역.csv`. No compatibility claim has been made; Gate C
-source-derived baseline capture is next because the selected cell has no stored
-notebook output.
+`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`**. Gate B and
+Gate C are complete for this deterministic fixed-50:50 quant/USD
+monthly-rebalancing path. A 3,897-row source-derived characterization baseline
+is frozen under `tests/fixtures/usd_quant_50_50/`. The selected cell has no
+stored notebook output, so the baseline is explicitly source-derived rather
+than historical-output-derived. Gate D migration classification is next.
 
 ## Goals
 
