@@ -154,9 +154,9 @@ KFAC와 volatility breakout에서 이미 확립된 CAGR/MDD metric layer다.
 Gate F에서 repository test 26개와 Ruff가 모두 통과했다. 세 번째 slice는 Gate G까지
 완료되었다.
 
-## 계획된 네 번째 slice — 양방향 breakout compatibility
+## 구현된 네 번째 slice — 양방향 breakout compatibility
 
-Gate D에서 strategy-specific 네 번째 implementation slice를 승인했다.
+Gate E에서 strategy-specific 네 번째 compatibility slice를 구현했다.
 
 Planned boundary:
 
