@@ -226,7 +226,7 @@ Status:
 - Gate B as-is trace: complete;
 - Gate C baseline: verified for `k=0.2`;
 - Gate D migration decision: complete;
-- Gate E implementation: not yet started.
+- Gate E implementation: **implemented — Gate F full regression pending**.
 
 The first renewal slice for this target is explicitly a **legacy-compatibility slice**. These assumptions are not automatically the future canonical execution or venue rules.
 
