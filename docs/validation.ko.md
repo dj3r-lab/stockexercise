@@ -197,7 +197,7 @@ Stable identity:
 
 ```text
 PYTHONPATH=src python -m pytest -q tests/test_kfac.py tests/test_kfac_csv.py
-5 passed in 0.06s
+6 passed in 0.04s
 ```
 
 추가 syntax/import check:
@@ -214,7 +214,8 @@ PASS
 - first valid SMA 이후 BUY;
 - same-close BUY/SELL fee accounting;
 - CSV required-column validation;
-- invalid Date row validation.
+- invalid Date row validation;
+- synthetic case의 legacy MDD/CAGR formula behavior.
 
 Full regression test는 `tests/test_kfac_regression.py`에 구현되어 있으며 다음 deterministic fixture를 사용한다.
 
