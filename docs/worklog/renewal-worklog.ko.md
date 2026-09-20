@@ -1,45 +1,42 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 22:11 KST  
-Active gate: Gate D — Migration decision  
+Last updated: 2026-09-20 22:28 KST  
+Active gate: Gate E — Small implementation slice  
 Active target: `stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2` at legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: in progress — five compatibility slices complete through Gate G; sixth target Gates B/C complete, Gate D pending
+Overall status: in progress — five compatibility slices complete through Gate G; sixth target Gates B/C/D complete, Gate E pending
 
 Last completed:
-- VERIFIED: Gate C fixture directory `tests/fixtures/etf_volatility_breakout/` created.
-- VERIFIED: `input.csv` contains 4,181 normalized Date/Open/High/Low/Close rows.
-- VERIFIED: `input.csv` blob `d4a6a56c19a94a22a38f7832feccb3b0c3864ef2`, SHA-256 `414f70752fa8e3d52ff440998ee12ccb0f61c7552961cfdd92fcdcbdf92da16c`.
-- VERIFIED: `expected_states.csv` contains 4,181 row states with event/goal/entry/exit/trade/cash/holdings/Asset/running-peak/MDD fields.
-- VERIFIED: `expected_states.csv` blob `9fd5d36b56eb4771174a990077bd5e8149bb44f6`, SHA-256 `1d6e500c7e792fafe5c44c8d7e9ef2cbd776cd00daaeb915caf7abf88ccef664`.
-- VERIFIED: `metadata.json` records exact legacy source/input/output identities, config, numerical semantics, event counts, and final state.
-- VERIFIED: committed fixtures were reread from current `main`; both SHA-256 values, row counts, event counts, and final state matched metadata.
-- VERIFIED: archived Asset relation remains 4,181/4,181 mismatch 0.
-- VERIFIED: final state remains cash 25,599 KRW, holdings 61,095, Asset/running peak 1,808,437,599 KRW, MDD -19.53%, CAGR 0.6907810985258158.
-- VERIFIED: canonical README, data-flow, validation, migration map, inventory, and work log are being reconciled to Gate C complete.
+- VERIFIED: Gate D migration classification is complete for the ETF volatility-breakout target.
+- VERIFIED: Gate E will use a separate named `etf_volatility_breakout` compatibility core rather than generalizing the BTC core.
+- VERIFIED: shared reuse is limited to `calendar_cagr` and `running_peak_mdd`.
+- VERIFIED: two-row warm-up, previous-range/k target, 5-KRW grid, +3-tick entry basis, strict trigger, zero-open guards, whole-share sizing, mixed Decimal/float/int order, next-open liquidation, same-row re-entry, `open == high` two-tick penalty, close mark, and final open position are KEEP SEMANTICS / REIMPLEMENT.
+- VERIFIED: notebook/Excel/prompt/plot/persistence structure is REDESIGN/DROP; unused Volume/index and per-row broadcast CAGR/MDD are DROP.
+- VERIFIED: corrected `open == high` execution, generic OHLC model, generic volatility-breakout signal framework, generic benchmark engine, and generic execution/accounting engine are DEFER.
+- VERIFIED: no KEEP WITH FIX decision was made.
+- VERIFIED: Gate E acceptance requires exact 4,181-row integer state regression, frozen event/penalty counts, final state/MDD, and tight CAGR comparison.
+- VERIFIED: canonical README, architecture, migration map, backtest assumptions, data-flow, inventory, and work log are reconciled to Gate D complete.
 
 Current work:
-- PLANNED: Gate D classify ETF volatility-breakout semantics and decide the smallest Gate E implementation boundary.
+- PLANNED: implement ETF-specific compatibility core, normalized CSV adapter, focused tests, and full 4,181-row regression.
 
 Blockers:
 - None.
 
 Open questions:
-- Which ETF-specific semantics are KEEP SEMANTICS / REIMPLEMENT versus REDESIGN/DROP/DEFER.
-- Whether the existing BTC volatility-breakout core can safely share only metric/signal helpers, or whether ETF tick rounding/whole-share/liquidation behavior justifies a separate named compatibility core.
-- Whether the open==high two-tick liquidation penalty should be preserved only for compatibility or classified as a verified defect; no intended corrected rule is proven yet.
-- Whether source Decimal/float mixed arithmetic should be preserved literally in compatibility code.
+- Exact dataclass/API names may be refined during Gate E without changing the approved financial contract.
+- The representative fixture has no zero OHLC rows, so focused tests must cover the preserved zero-open guard explicitly.
+- The source mixes Decimal-based entry/sizing with float-based liquidation fee arithmetic; Gate E must preserve this operation order and localize any divergence before changing precision.
+- Corrected `open == high` execution remains outside Gate E.
 
 Next action:
-- Gate D: classify the frozen cell-2 behavior component-by-component and define Gate E acceptance evidence before implementation.
+- Gate E: add `src/stockexercise/etf_volatility_breakout.py`, `src/stockexercise/etf_volatility_breakout_csv.py`, focused tests, adapter tests, and exact full 4,181-row regression against `tests/fixtures/etf_volatility_breakout/expected_states.csv`.
 
 Relevant evidence:
 - Gate C fixtures: `tests/fixtures/etf_volatility_breakout/`.
-- Input fixture SHA-256: `414f70752fa8e3d52ff440998ee12ccb0f61c7552961cfdd92fcdcbdf92da16c`.
-- Expected-state SHA-256: `1d6e500c7e792fafe5c44c8d7e9ef2cbd776cd00daaeb915caf7abf88ccef664`.
-- Source notebook cell 2 blob: `d900c1016b9b62ab6590aacf6b336b20d77db36c`.
-- Source input blob: `2ecd0b60ab282bf0f26f03d39154af32a516ec3d`.
-- Historical output blob: `e05d0fe7c39ba17cd1e27dcc176ac51db3d9b9e7`.
-- Canonical validation: `docs/validation.md` / `.ko.md`, section 22.
+- Gate D decision: `docs/migration/migration-map.md` / `.ko.md`, sixth-target Gate D classification.
+- Approved assumptions: `docs/backtest-assumptions.md` / `.ko.md`, section 20.
+- Planned architecture: `docs/architecture.md` / `.ko.md`, planned sixth slice.
+- Latest completed repository quality gate remains `50 passed in 1.07s`, Ruff `All checks passed!`; Gate D changed documentation/decision records only.
 
 ---
 
@@ -3388,3 +3385,159 @@ contract definition.
 - Validation: `docs/validation.*`, section 22
 - Data flow: `docs/data-flow.*`, section 22
 - Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
+
+
+## WL-20260920-36 — ETF volatility breakout Gate D migration classification
+
+**Time:** 2026-09-20 22:28 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Gate C frozen evidence를 기준으로 ETF volatility-breakout의 financially
+meaningful semantics를 component별로 분류하고, BTC compatibility core와의
+공유 범위를 제한하면서 가장 작은 Gate E implementation/acceptance boundary를
+확정한다.
+
+### Starting point
+
+- Gate B/C 완료.
+- `tests/fixtures/etf_volatility_breakout/`에 exact 4,181-row state baseline 고정.
+- Existing BTC volatility-breakout core와 shared metrics가 이미 존재.
+- ETF-specific price grid, whole-share sizing, mixed precision, liquidation
+  penalty, zero-open guard의 migration classification이 pending이었다.
+
+### Work performed
+
+- Existing BTC `volatility_breakout` core/CSV/tests를 검토했다.
+- Shared `metrics.py` semantics와 ETF Gate C baseline을 대조했다.
+- ETF source behavior를 KEEP SEMANTICS / REDESIGN / DROP / DEFER로 분류했다.
+- Gate E file boundary와 focused/full-regression acceptance contract를 정의했다.
+- Architecture, migration map, approved assumptions, README/data-flow/inventory
+  EN/KO pair를 Gate D 상태로 갱신했다.
+
+### Result
+
+KEEP SEMANTICS / REIMPLEMENT:
+
+- initial cash / fee / sell tax;
+- two-row warm-up;
+- previous-row range and k target;
+- 5-KRW target grid;
+- +3-tick entry basis;
+- strict trigger and zero-open guards;
+- whole-share sizing;
+- mixed Decimal/float/int operation ordering;
+- next-open liquidation;
+- same-row exit/re-entry;
+- open==high two-tick penalty for compatibility;
+- current-close mark;
+- final open position.
+
+KEEP SEMANTICS / REUSE SHARED:
+
+- `calendar_cagr`;
+- `running_peak_mdd`.
+
+REDESIGN / DROP:
+
+- machine-specific path, pandas/Excel notebook I/O, prompt execution;
+- plotting/persistence side effects from core;
+- unused Volume/unnamed index;
+- per-row broadcast CAGR/MDD output columns.
+
+DEFER:
+
+- corrected open==high liquidation model;
+- generic OHLC runtime model;
+- generic volatility-breakout signal framework;
+- generic benchmark engine;
+- generic execution/accounting engine;
+- reuse of the BTC execution/accounting state machine.
+
+### Architecture decision
+
+Separate named ETF compatibility core:
+
+```text
+src/stockexercise/etf_volatility_breakout.py
+src/stockexercise/etf_volatility_breakout_csv.py
+```
+
+Only shared metrics are reused.
+
+Rationale:
+
+- BTC fractional quantity stepping vs ETF whole shares;
+- different price ladder/grid;
+- different fee/precision path;
+- ETF-only open==high liquidation penalty;
+- source zero-open guards incompatible with the current BTC positive-price
+  runtime contract.
+
+A trivial shared raw breakout formula is not extracted because it would add
+indirection without establishing an independent shared responsibility.
+
+### Gate E acceptance
+
+- exact 4,181 row-state comparison;
+- row fields exact, no tolerance weakening;
+- entries 2,559;
+- held-position exits 2,558;
+- same-row exit/re-entry 1,579;
+- open==high penalty exits 493;
+- final cash 25,599;
+- final holdings 61,095;
+- final Asset 1,808,437,599;
+- MDD -19.53%;
+- CAGR tight floating comparison;
+- archived historical Asset 4,181/4,181 match;
+- complete repository pytest + Ruff.
+
+### Validation
+
+Gate D is classification/design only.
+
+- No production code changed.
+- No Gate C fixture bytes changed.
+- Decisions were checked against the frozen 4,181-row state baseline and current
+  BTC/core/shared-metric implementation.
+- No new pytest/Ruff run was required for documentation-only Gate D.
+- Latest complete quality gate remains `50 passed in 1.07s`, Ruff
+  `All checks passed!`.
+
+### Documentation impact
+
+Updated:
+
+- `README.md` / `README.ko.md`;
+- `docs/architecture.md` / `.ko.md`;
+- `docs/backtest-assumptions.md` / `.ko.md`;
+- `docs/migration/migration-map.md` / `.ko.md`;
+- `docs/data-flow.md` / `.ko.md`;
+- `docs/migration/legacy-inventory.md` / `.ko.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Compatibility
+
+No financial behavior changed.
+Gate D defines the future compatibility implementation contract.
+
+### Risks / unknowns
+
+- Mixed Decimal/float ordering must be tested exactly in Gate E.
+- Zero-open source guards require focused synthetic coverage because the frozen
+  representative fixture has no zero OHLC values.
+- Corrected open==high execution semantics remain undefined.
+
+### Next action
+
+Implement the separate ETF compatibility core and full regression in Gate E.
+
+### References
+
+- Fixtures: `tests/fixtures/etf_volatility_breakout/`
+- Migration decision: `docs/migration/migration-map.*`
+- Assumptions: `docs/backtest-assumptions.*`, section 20
+- Architecture: `docs/architecture.*`
