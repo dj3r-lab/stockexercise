@@ -11,7 +11,7 @@ Current status:
 - **Legacy / as-is:** first migration target traced: `stockexercise-legacy/KFAC/백테스트.py` at legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`.
 - **Renewal / current:** the first legacy-compatible KFAC slice is implemented in `src/stockexercise/kfac.py` and `src/stockexercise/kfac_csv.py`.
 - **Migration decision:** Gate D classification is recorded in `docs/migration/migration-map.md`; financially meaningful assumptions are recorded in `docs/backtest-assumptions.md`.
-- **Validation / next:** fixture-independent unit tests pass. The full 2,087-row renewal-versus-reference regression remains to be executed in Gate F.
+- **Validation:** Gate F complete. The complete local pytest suite passed (`8 passed in 0.55s`), including the 2,087-row / 500-trade full regression.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -359,10 +359,10 @@ For the first KFAC slice, Gate D now approves a legacy-compatible reimplementati
 
 In particular, same-row close signal/execution, fixed trade notional, legacy fee handling, row-level equity rounding, accounting, CAGR, and MDD semantics are preserved for the compatibility slice. This preserves the verified baseline without endorsing same-close execution as the project's future canonical execution policy.
 
-## 13. Next validation boundary
+## 13. Validation status and next boundary
 
-Gate E implementation is complete.
+Gate E implementation and Gate F regression validation are complete for the first KFAC slice.
 
-The next stage is Gate F. Run the complete pytest suite including `tests/test_kfac_regression.py` to compare the renewal output with the deterministic fixture. The full regression validates the 2,087-row equity path and all 500 trade events.
+The complete local pytest suite passed with `8 passed in 0.55s`, including the test that validates the full 2,087-row equity path and all 500 trade events against the frozen fixtures.
 
-The future canonical execution-timing convention remains deferred.
+No further KFAC compatibility work is required before documentation/handoff. The future canonical execution-timing convention remains deferred.
