@@ -108,7 +108,7 @@ Exact module/file name과 test-file name은 Gate E design에서 정하며 이 mi
 Future canonical execution timing은 계속 deferred 상태이며 이번 compatibility validation으로 변경되지 않는다.
 
 
-## 8. 다음 선정 target — 아직 migration classification 아님
+## 8. 두 번째 target baseline 확보 — migration classification 대기
 
 다음 Gate B target으로 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`의
 `실험용/변동성돌파/변동성 돌파.ipynb`에 있는 **BTC volatility-breakout backtest path**를 선정했다.
@@ -124,7 +124,4 @@ Future canonical execution timing은 계속 deferred 상태이며 이번 compati
 - candidate output Git blob:
   `142dd587019eea8adf40818a94a70ff7d3b554bd`.
 
-이 target은 아직 Gate B를 완료하지 않았으며 `KEEP`, `REDESIGN`, `DROP` 등의
-migration classification도 하지 않았다. `k=0.2` 선택은 stored full-period
-output이 존재하는 representative inspection configuration일 뿐 전략 parameter
-승인 또는 optimization 결과가 아니다.
+이 target의 Gate B와 Gate C는 완료되었다. `k=0.2` stored workbook은 `docs/validation.ko.md`에 기록된 verified regression reference로 승격되었다. 아직 `KEEP`, `REDESIGN`, `DROP` 등의 Gate D migration classification은 하지 않았다. `k=0.2` 선택은 계속 representative compatibility configuration일 뿐 전략 parameter 승인 또는 optimization 결과가 아니다.
