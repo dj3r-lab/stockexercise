@@ -726,3 +726,82 @@ All checks passed!
 - Ruff quality gate 통과.
 
 Intentional financial deviation은 도입하지 않았다. Corrected PMA100, causal timing, true holding duration, canonical execution-cost policy는 계속 deferred 상태다.
+
+## 17. 양방향 breakout Gate C source-derived baseline
+
+### 17.1 Reference identity
+
+이번 baseline은 **source-derived**이며 notebook-output-derived가 아니다.
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/양방향백테스트_코드만.ipynb`;
+- notebook blob: `31774e802c08c2796470c210c789a31382d8a723`;
+- selected cell: index 0;
+- stored notebook output: 없음;
+- exact source input: `실험용/코스피지수 내역20040102-20230125실험용.csv`;
+- source input blob: `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
+
+### 17.2 Frozen fixture
+
+`tests/fixtures/bidirectional_breakout/` 아래에 생성:
+
+- `input.csv`: selected leverage/inverse OHLC와 date만 포함한 normalized 4,717 row;
+- `expected_states.csv`: pre-state, liquidation budget, target, breakout flag, selected entry price, cash, 두 position quantity, equity를 포함한 4,717 literal source-semantic state;
+- `metadata.json`: provenance, source environment, config, expected summary, ambiguity, source-derived-baseline label.
+
+### 17.3 Expected baseline summary
+
+Frozen branch count:
+
+- LONG: **1,782**;
+- INVERSE: **2,903**;
+- FLAT: **30**;
+- SKIP: **2**;
+- leverage+inverse simultaneous breakout: **48**.
+
+2023-01-25 frozen final state:
+
+```text
+Action         = INVERSE
+Cash           = 604,051,285
+Long shares    = 0
+Inverse shares = 1,727,975,937,060,071,113,995,967,840,000,000
+Equity         = 1,909,413,410,451,378,580,965,544,463,804,051,285
+Legacy MDD     = -38.78%
+Legacy CAGR    ≈ 2,315,563,506,357,038  (source exponent 1/2.01 사용 ratio)
+```
+
+매우 큰 값은 synthetic product series와 repeated all-in compounding의 frozen source behavior이며 경제적으로 realistic하다는 뜻이 아니다.
+
+### 17.4 Decimal context dependency
+
+Notebook 전체에서 Python `decimal` context를 override하지 않으므로 default precision **28**이 selected-cell runtime semantics의 일부다.
+
+Account value가 28 significant digit를 넘으면 실제 결과에 영향을 준다. Exact integer floor와 `int(Decimal(budget)/Decimal(price))`의 최초 divergence는 **2018-05-30**이다.
+
+```text
+budget              = 263877042301381050781692592621
+entry price         = 1825
+exact integer floor = 144590160165140301798187721
+Decimal(prec=28)    = 144590160165140301798187722
+```
+
+이 rounding-up으로 negative residual cash가 발생할 수 있으며 frozen run에는 **431건**이 존재한다. 따라서 future compatibility implementation에서 이를 exact integer division으로 조용히 교체하면 안 된다.
+
+### 17.5 Interpretation boundary
+
+Baseline은 다음 observed source behavior를 옳다고 승인하지 않고 그대로 동결한다.
+
+- populated 모든 row에서 inverse high < inverse low;
+- 따라서 inverse previous-day range가 항상 음수;
+- exact current-day low liquidation 후 same-day re-entry 가능;
+- simultaneous trigger 48건 모두 LONG priority;
+- `Decimal(float)` / precision-28 arithmetic;
+- 2004-2023 active input에도 source CAGR year constant `2.01`;
+- final forced liquidation 없음.
+
+### 17.6 Gate C 결론
+
+**양방향 leverage/inverse breakout cell 0의 Gate C는 완료되었다.**
+
+Deterministic source-derived characterization baseline을 고정했다. Stored notebook output이 없으므로 historical notebook output을 재현했다고 주장하지 않는다. 다음 단계는 Gate D migration classification이다.

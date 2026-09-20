@@ -729,3 +729,82 @@ Current validated compatibility evidence includes:
 - Ruff quality gate passed.
 
 No intentional financial deviation was introduced. Deferred corrected-PMA100, causal-timing, true-holding-duration, and canonical execution-cost policies remain outside this compatibility validation.
+
+## 17. Bidirectional breakout Gate C source-derived baseline
+
+### 17.1 Reference identity
+
+This baseline is **source-derived**, not notebook-output-derived.
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/양방향백테스트_코드만.ipynb`;
+- notebook blob: `31774e802c08c2796470c210c789a31382d8a723`;
+- selected cell: index 0;
+- stored notebook outputs: none;
+- exact source input: `실험용/코스피지수 내역20040102-20230125실험용.csv`;
+- source input blob: `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
+
+### 17.2 Frozen fixtures
+
+Created under `tests/fixtures/bidirectional_breakout/`:
+
+- `input.csv`: 4,717 normalized rows with only the selected leverage/inverse OHLC fields and date;
+- `expected_states.csv`: 4,717 literal source-semantic states including pre-state, liquidation budget, targets, breakout flags, selected entry price, cash, both position quantities, and equity;
+- `metadata.json`: provenance, source environment, configuration, expected summaries, known ambiguities, and the source-derived-baseline label.
+
+### 17.3 Expected baseline summary
+
+Frozen branch counts:
+
+- LONG: **1,782**;
+- INVERSE: **2,903**;
+- FLAT: **30**;
+- SKIP: **2**;
+- simultaneous leverage+inverse breakout conditions: **48**.
+
+Frozen final state on 2023-01-25:
+
+```text
+Action        = INVERSE
+Cash          = 604,051,285
+Long shares   = 0
+Inverse shares= 1,727,975,937,060,071,113,995,967,840,000,000
+Equity        = 1,909,413,410,451,378,580,965,544,463,804,051,285
+Legacy MDD    = -38.78%
+Legacy CAGR   ≈ 2,315,563,506,357,038  (ratio, using source exponent 1/2.01)
+```
+
+The huge values are frozen source behavior from the synthetic product series and repeated all-in compounding. They are not presented as economically realistic.
+
+### 17.4 Decimal context dependency
+
+The notebook does not override the Python `decimal` context, so default precision **28** is part of the selected-cell runtime semantics.
+
+This matters materially once account values exceed 28 significant digits. The first quantity divergence between exact integer floor and `int(Decimal(budget)/Decimal(price))` occurs on **2018-05-30**:
+
+```text
+budget             = 263877042301381050781692592621
+entry price        = 1825
+exact integer floor= 144590160165140301798187721
+Decimal(prec=28)   = 144590160165140301798187722
+```
+
+The rounded-up quantity can produce negative residual cash. The frozen run contains **431** negative residual-cash events. Therefore a future compatibility implementation must reproduce Decimal context behavior rather than silently replacing it with exact integer division.
+
+### 17.5 Interpretation boundary
+
+The baseline intentionally freezes observed source behavior without endorsing it:
+
+- inverse high is below inverse low on every populated row;
+- inverse previous-day range is therefore always negative;
+- liquidation uses exact current-day low before possible same-day re-entry;
+- 48 simultaneous triggers always prefer LONG;
+- `Decimal(float)` / precision-28 arithmetic is preserved;
+- source CAGR hard-codes `2.01` years despite the 2004-2023 active input;
+- no final forced liquidation.
+
+### 17.6 Gate C conclusion
+
+**Gate C is complete for bidirectional leverage/inverse breakout cell 0.**
+
+This is a deterministic source-derived characterization baseline. It does **not** claim to reproduce a historical stored notebook output because none exists. The next stage is Gate D migration classification.

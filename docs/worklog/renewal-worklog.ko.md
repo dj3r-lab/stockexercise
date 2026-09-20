@@ -1,43 +1,44 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 18:19 KST  
-Active gate: Gate C — Baseline capture  
+Last updated: 2026-09-20 18:33 KST  
+Active gate: Gate D — Migration decision  
 Active target: `stockexercise-legacy/실험용/양방향백테스트_코드만.ipynb` code cell 0 at `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: in progress — first three slices complete through Gate G; fourth target Gate B complete
+Overall status: in progress — first three slices complete through Gate G; fourth target Gate B/C complete
 
 Last completed:
-- VERIFIED: exact bidirectional input blob `35cb1c161aa63908c57bd2bf26bb1012c649f686` inspected end-to-end.
-- VERIFIED: 4,717 rows, 28 columns, strictly increasing unique dates from 2004-01-02 through 2023-01-25.
-- VERIFIED: inverse high < low on all 4,716 populated rows; previous-day inverse integer range is negative on every active day.
-- VERIFIED: source-semantic counts LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2.
-- VERIFIED: simultaneous leverage+inverse triggers = 48, all selecting LONG due `if ... elif` priority.
-- VERIFIED: next-row current-day-low liquidation plus same-day re-entry creates intraday bar-path ambiguity.
-- VERIFIED: exact source-derived final cash 219, inverse shares `1,727,975,937,060,071,383,046,018,140,714,253`, equity `1,909,413,410,451,378,878,265,850,045,489,249,784`.
-- VERIFIED: selected cell has no stored notebook output.
-- OBSERVED: CAGR exponent `2.01` conflicts with the active 2004-2023 input and nearby source comments.
-- VERIFIED: Gate B complete.
+- VERIFIED: bidirectional Gate B exact source trace complete.
+- VERIFIED: Gate C source-derived baseline captured under `tests/fixtures/bidirectional_breakout/`.
+- VERIFIED: normalized input rows = 4,717; expected state rows = 4,717.
+- VERIFIED: branch counts LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2; simultaneous triggers 48.
+- VERIFIED: frozen final cash 604,051,285; inverse shares `1,727,975,937,060,071,113,995,967,840,000,000`; equity `1,909,413,410,451,378,580,965,544,463,804,051,285`.
+- VERIFIED: legacy MDD = -38.78%.
+- VERIFIED: source CAGR uses hard-coded `2.01` year exponent and is frozen as source behavior.
+- VERIFIED: Python Decimal default precision 28 is financially material; first exact-floor divergence occurs 2018-05-30.
+- VERIFIED: frozen source run contains 431 negative residual-cash events due to Decimal precision behavior.
+- VERIFIED: selected cell has no stored notebook output; baseline is explicitly source-derived.
 
 Current work:
-- PLANNED: freeze a deterministic source-derived Gate C baseline from the exact input and literal selected-cell semantics.
+- PLANNED: classify financially material suspicious behavior before implementation.
 
 Blockers:
 - None.
 
 Open questions:
-- Gate D classification of always-negative inverse range and inverse high/low semantics.
-- Gate D classification of current-day-low liquidation and daily-bar path ambiguity.
-- Gate D classification of LONG priority on 48 simultaneous triggers.
-- Gate D classification of stale CAGR exponent `2.01`.
-- Whether this second multi-product/multi-series case is enough evidence for a shared alignment boundary.
-- Upstream provenance/generation of the synthetic leverage/inverse columns remains unverified.
+- Whether inverse high/low reversal should be preserved for compatibility only or corrected in a separate strategy.
+- Whether current-day-low liquidation / bar-path ambiguity is compatibility-only or should be redesigned.
+- Whether LONG priority on 48 simultaneous triggers is intended.
+- Whether Decimal precision-28 behavior, including negative residual cash, belongs only in compatibility mode.
+- Whether stale CAGR exponent `2.01` should be kept only for legacy reporting and replaced in renewal reporting.
+- Whether this second multi-product/multi-series example justifies any shared input/alignment boundary.
 
 Next action:
-- Gate C: create normalized deterministic input and expected-state fixtures from the exact 4,717-row archived blob and explicitly label the reference source-derived.
+- Gate D: classify inverse range semantics, liquidation timing, simultaneous-trigger priority, Decimal precision/accounting, CAGR period, and reusable alignment scope as KEEP SEMANTICS / KEEP WITH FIX / REDESIGN / DROP / DEFER.
 
 Relevant evidence:
-- Notebook blob: `31774e802c08c2796470c210c789a31382d8a723`.
-- Exact input blob: `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
-- Canonical trace: `docs/data-flow.md` / `.ko.md`, section 18.
+- Gate C fixtures: `tests/fixtures/bidirectional_breakout/`.
+- Validation: `docs/validation.md` / `.ko.md`, section 17.
+- Source notebook blob: `31774e802c08c2796470c210c789a31382d8a723`.
+- Source input blob: `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
 ---
 
 # Chronological Work Log
@@ -1929,3 +1930,53 @@ Gate B에서는 suspicious behavior를 수정하거나 migration classification�
 ### Next action
 
 Gate C: exact input/source semantics에서 normalized input 및 expected-state fixture를 동결하고 source-derived baseline으로 기록한다.
+
+## WL-20260920-21 — Bidirectional breakout Gate C baseline capture
+
+**Time:** 2026-09-20 18:33 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+Stored notebook output이 없는 bidirectional cell 0에 대해 exact archived input과 literal source semantics에서 deterministic source-derived characterization baseline을 고정한다.
+
+### Created fixtures
+
+- `tests/fixtures/bidirectional_breakout/input.csv`
+- `tests/fixtures/bidirectional_breakout/expected_states.csv`
+- `tests/fixtures/bidirectional_breakout/metadata.json`
+
+### Baseline
+
+- rows: 4,717 input / 4,717 expected states
+- LONG 1,782
+- INVERSE 2,903
+- FLAT 30
+- SKIP 2
+- simultaneous triggers 48
+- final cash 604,051,285
+- final inverse shares `1,727,975,937,060,071,113,995,967,840,000,000`
+- final equity `1,909,413,410,451,378,580,965,544,463,804,051,285`
+- legacy MDD -38.78%
+- source CAGR frozen with `1/2.01`
+
+### Decimal precision finding
+
+Notebook에 decimal context override가 없으므로 default precision 28을 baseline semantics로 기록했다.
+
+2018-05-30 최초 divergence:
+- exact integer floor: `144590160165140301798187721`
+- Decimal precision-28 quantity: `144590160165140301798187722`
+
+Frozen run에서 negative residual cash event는 431건이다. 따라서 future compatibility implementation은 exact integer arithmetic으로 바꾸면 안 된다.
+
+### Interpretation
+
+- Baseline kind: source-derived.
+- Historical stored notebook output reproduction claim: 없음.
+- Suspicious semantics는 Gate C에서 수정하지 않음.
+
+### Next action
+
+Gate D migration classification.

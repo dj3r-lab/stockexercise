@@ -449,6 +449,16 @@ Verified:
 - source-derived final cash 219, final equity `1,909,413,410,451,378,878,265,850,045,489,249,784`;
 - hard-coded CAGR exponent `2.01`이 active 2004-2023 input과 불일치.
 
-**현재 상태: Gate B 완료; Gate C baseline capture pending.**
+**현재 상태: Gate C 완료; Gate D migration classification pending.**
 
 Selected cell에는 stored output이 없으므로 Gate C frozen reference는 notebook-output-derived가 아니라 source-derived라고 명시해야 한다.
+
+### 12.1 Gate C baseline 상태
+
+Gate C에서 exact archived blob으로부터 `tests/fixtures/bidirectional_breakout/input.csv`, `expected_states.csv`, `metadata.json`을 **source-derived** reference로 동결했다.
+
+Baseline은 4,717 row 전체와 Python Decimal default precision 28 semantics를 보존한다. 이 precision은 2018-05-30부터 financially material해지며 frozen source run에서 negative residual cash 431건을 만든다.
+
+Frozen final equity는 `1,909,413,410,451,378,580,965,544,463,804,051,285`, branch count는 LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2다.
+
+Suspicious source semantics에 대한 migration classification은 아직 하지 않았다. 다음 단계는 Gate D다.

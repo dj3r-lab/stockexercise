@@ -450,6 +450,16 @@ Verified:
 - source-derived final cash 219 and final equity `1,909,413,410,451,378,878,265,850,045,489,249,784`;
 - hard-coded CAGR exponent `2.01` is inconsistent with the active 2004-2023 input.
 
-**Current status: Gate B complete; Gate C baseline capture pending.**
+**Current status: Gate C complete; Gate D migration classification pending.**
 
 The selected cell has no stored output, so Gate C must label its frozen reference as source-derived rather than notebook-output-derived.
+
+### 12.1 Gate C baseline status
+
+Gate C froze `tests/fixtures/bidirectional_breakout/input.csv`, `expected_states.csv`, and `metadata.json` as a **source-derived** reference from the exact archived blob.
+
+The baseline contains all 4,717 rows and preserves Python Decimal default precision 28. This precision becomes financially material from 2018-05-30 onward and produces 431 negative residual-cash events in the frozen source run.
+
+Final frozen equity is `1,909,413,410,451,378,580,965,544,463,804,051,285`, with LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2.
+
+No migration classification has yet been made for the suspicious source semantics. Gate D is next.

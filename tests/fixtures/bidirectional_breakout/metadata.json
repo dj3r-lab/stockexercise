@@ -1,0 +1,72 @@
+{
+  "baseline_kind": "source-derived",
+  "legacy_revision": "7574aea6b09207b9704261338c3da10071d9cc95",
+  "source_notebook": "실험용/양방향백테스트_코드만.ipynb",
+  "source_notebook_git_blob_sha": "31774e802c08c2796470c210c789a31382d8a723",
+  "source_cell": {
+    "index": 0,
+    "execution_count": null,
+    "stored_outputs": 0
+  },
+  "source_input": {
+    "path": "실험용/코스피지수 내역20040102-20230125실험용.csv",
+    "git_blob_sha": "35cb1c161aa63908c57bd2bf26bb1012c649f686",
+    "read_csv": {
+      "encoding": "cp949",
+      "thousands": ","
+    }
+  },
+  "source_environment": {
+    "decimal_context_precision": 28,
+    "decimal_context_override_found_in_notebook": false
+  },
+  "normalized_input": {
+    "rows": 4717,
+    "date_from": "2004-01-02",
+    "date_to": "2023-01-25",
+    "strictly_increasing_dates": true,
+    "duplicate_dates": 0,
+    "selected_columns": 9
+  },
+  "config": {
+    "initial_cash_krw": 250000,
+    "fee_float": 0.00153,
+    "breakout_k": 0.5,
+    "skip_dates": [
+      "2004-01-02",
+      "2004-01-05"
+    ],
+    "legacy_cagr_years": 2.01
+  },
+  "expected": {
+    "rows": 4717,
+    "actions": {
+      "LONG": 1782,
+      "INVERSE": 2903,
+      "FLAT": 30,
+      "SKIP": 2
+    },
+    "simultaneous_breakouts": 48,
+    "final_cash": "604051285",
+    "final_long_shares": "0",
+    "final_inverse_shares": "1727975937060071113995967840000000",
+    "final_equity": "1909413410451378580965544463804051285",
+    "legacy_mdd_percent": -38.78,
+    "legacy_cagr_ratio_approx": 2315563506357038,
+    "negative_residual_cash_events_due_to_decimal_precision": 431,
+    "first_decimal_precision_quantity_divergence": {
+      "date": "2018-05-30",
+      "exact_floor": "144590160165140301798187721",
+      "decimal28_int": "144590160165140301798187722",
+      "budget": "263877042301381050781692592621",
+      "entry_price": "1825"
+    }
+  },
+  "interpretation": {
+    "notebook_output_match": false,
+    "note": "The selected cell has no stored output. This baseline is derived from the exact archived source input and literal selected-cell semantics.",
+    "inverse_range": "InverseHigh < InverseLow on every populated input row; do not reinterpret before Gate D.",
+    "bar_path": "Next-row liquidation at current-day low followed by possible same-day breakout re-entry is ambiguous on daily OHLC bars.",
+    "cagr": "The source hard-codes 2.01 years despite the active 2004-2023 input; preserve as source behavior until Gate D."
+  }
+}
