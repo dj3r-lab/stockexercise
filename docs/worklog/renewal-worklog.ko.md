@@ -1,37 +1,39 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 13:18 KST  
-Active gate: Gate D — Migration decision  
-Active target: `stockexercise-legacy/KFAC/백테스트.py` at legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: Gate C complete — verified legacy baseline captured
+Last updated: 2026-09-20 13:28 KST  
+Active gate: Gate E — Small implementation slice  
+Active target: first legacy-compatible KFAC vertical slice derived from `stockexercise-legacy/KFAC/백테스트.py`  
+Overall status: planned — Gate D complete, implementation not started
 
 Last completed:
 - VERIFIED: Gate A high-level legacy inventory is sufficient to proceed target-by-target.
-- VERIFIED: Gate B as-is data flow for the first migration target, `KFAC/백테스트.py`, has been traced and documented in both English and Korean.
-- VERIFIED: Gate C input identity and structural integrity were captured for `KFAC/KRW-BTC_20230613.xlsx`.
-- VERIFIED: Legacy behavior was reproduced against the validated input and matched the stored full-period output workbook row-for-row across all 2,087 rows.
-- VERIFIED: Stored reference output identity, final equity, CAGR, MDD, and intermediate execution evidence are recorded in `docs/validation.md` and `docs/validation.ko.md`.
-- VERIFIED: No KFAC-equivalent renewal backtest flow is implemented yet.
+- VERIFIED: Gate B as-is KFAC data flow was traced and documented.
+- VERIFIED: Gate C input and full-period legacy output baseline were captured and matched row-for-row across all 2,087 rows.
+- VERIFIED: Gate D migration classification is complete for the first KFAC compatibility slice in `docs/migration/migration-map.md` / `.ko.md`.
+- VERIFIED: Financially material compatibility assumptions are explicit in `docs/backtest-assumptions.md` / `.ko.md`.
+- VERIFIED: `docs/data-flow.md` / `.ko.md` now reflect Gate C/D completion and Gate E as the next boundary.
+- VERIFIED: No KFAC-equivalent renewal implementation exists yet.
 
 Current work:
-- PLANNED: classify observed KFAC legacy behaviors before implementing renewal code.
+- PLANNED: implement the smallest coherent KFAC compatibility slice that can be regression-tested against the verified Gate C reference.
 
 Blockers:
-- None currently established.
+- None currently established for the compatibility slice.
 
 Open questions:
-- Whether same-row close signal/execution should be preserved or intentionally changed.
-- Whether fixed trade notional, final-position handling, row-level rounding, and CAGR/MDD conventions should be preserved or revised.
-- Original market-data provider/acquisition provenance, upstream timezone convention, and historical dependency versions remain unknown.
+- Exact module/file names for the Gate E slice are not yet fixed.
+- Future canonical execution timing remains deferred; same-row close is preserved only for compatibility.
+- Future project-wide monetary precision/rounding policy remains deferred.
+- Original market-data provider, upstream timezone convention, and historical dependency versions remain unknown.
 
 Next action:
-- Create the Gate D migration decision record for KFAC, classifying signal/execution timing, fee handling, fixed trade notional, accounting, rounding, final-position handling, and metrics conventions as `KEEP SEMANTICS / REIMPLEMENT`, `KEEP WITH FIX`, `REDESIGN`, `DROP`, or `DEFER`.
+- Design and implement one minimal KFAC vertical slice with explicit input contract/configuration, 5-row SMA + warm-up, signal state transitions, fee/accounting logic, legacy-compatible same-close execution, equity/MDD/CAGR metrics, and executable regression tests against the verified baseline.
 
 Relevant evidence:
-- Code: `stockexercise-legacy/KFAC/백테스트.py` at `7574aea6b09207b9704261338c3da10071d9cc95`.
-- Tests: no renewal financial regression test exists yet.
-- Documentation: `docs/migration/legacy-inventory.md`, `docs/migration/legacy-inventory.ko.md`, `docs/data-flow.md`, `docs/data-flow.ko.md`, `docs/validation.md`, `docs/validation.ko.md`.
-- Git: input blob `db2c9ff361f5e972e7d8b016deed028652c2a600`, input SHA-256 `17069b227d7082601fa2f060ea1f2d10a92e0c41af1f205b967a130ebf6646f8`; verified output blob `38857ea05f9deb6cb7857dae0acbd7276e9b3e70`, output SHA-256 `a5abea4cf9eb1fea95c43f7fb7d78f0238f24d05ba098a5c53d181aa096b4fc2`.
+- Code: `stockexercise-legacy/KFAC/백테스트.py` at `7574aea6b09207b9704261338c3da10071d9cc95`; renewal implementation not yet present.
+- Tests: only `tests/test_smoke.py` currently exists; Gate E financial tests are not yet implemented.
+- Documentation: `docs/data-flow.*`, `docs/validation.*`, `docs/migration/migration-map.*`, `docs/backtest-assumptions.*`.
+- Git: verified input blob `db2c9ff361f5e972e7d8b016deed028652c2a600`; verified output blob `38857ea05f9deb6cb7857dae0acbd7276e9b3e70`; Gate D docs were added in commits `29124d76faf8d8ee900304f7d3dbf440f37b640f` and `f297c438b4ff23f51ff7d6307add1ba9f9e83f63`.
 ---
 
 # Chronological Work Log
@@ -310,3 +312,102 @@ Perform Gate D migration classification for KFAC behavior before writing renewal
 - Code: `stockexercise-legacy/KFAC/백테스트.py`
 - Docs: `docs/data-flow.md`, `docs/data-flow.ko.md`, `docs/validation.md`, `docs/validation.ko.md`
 - Git: validation commits `81cc895ce874a3edd3e62cd85bbc40c7efa2e783`, `865f0ea844f8a92aa6f17f364714dce8008ee5d5`
+
+
+## WL-20260920-04 — KFAC Gate D migration classification
+
+**Time:** 2026-09-20 13:28 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision
+
+### Objective
+
+Verified Gate C evidence를 바탕으로 첫 KFAC renewal slice의 financially meaningful behavior, structural redesign, dropped legacy debris, deferred policy를 분류하고 Gate E acceptance boundary를 확정한다.
+
+### Starting point
+
+- KFAC legacy behavior와 full 2,087-row baseline은 재현 및 검증 완료 상태였다.
+- Renewal implementation은 아직 없었다.
+- same-row close execution, fixed notional, fee/accounting, rounding, final-position handling, CAGR/MDD convention의 migration classification이 아직 없었다.
+- `docs/migration/migration-map.*`와 `docs/backtest-assumptions.*`가 존재하지 않았다.
+
+### Scope inspected
+
+- `Stockexercise_Renewal_Operating_Standard_v1.3` Gate D 및 documentation requirements
+- `Stockexercise Renewal Work Log Standard v1.0`
+- `docs/architecture.md`
+- `docs/data-flow.md`
+- `docs/validation.md`
+- `stockexercise-legacy/KFAC/백테스트.py`
+- Gate C verified input/output evidence
+
+### Work performed
+
+- 첫 Gate E target을 **legacy-compatible KFAC vertical slice**로 정의했다.
+- Financially meaningful legacy behavior를 item별로 `KEEP SEMANTICS / REIMPLEMENT`, `REDESIGN`, `DROP`, `DEFER`로 분류했다.
+- Same-row close execution을 compatibility slice에서는 보존하되 future canonical execution policy로 승인하지 않는다고 명시했다.
+- Machine-specific path, hidden global state, repeated DataFrame lookup, mandatory plotting/Excel side effect 등은 financial output과 분리해 redesign/drop 대상으로 기록했다.
+- `docs/migration/migration-map.md` / `.ko.md`를 생성했다.
+- `docs/backtest-assumptions.md` / `.ko.md`를 생성하여 compatibility slice의 financially material assumptions를 고정했다.
+- `docs/data-flow.md` / `.ko.md`의 stale Gate C-pending 상태를 Gate C/D complete, Gate E next로 동기화했다.
+
+### Result
+
+- VERIFIED: Gate D classification이 canonical EN/KO migration map에 기록되었다.
+- VERIFIED: first slice의 compatibility boundary는 full 2,087-row equity path, 250 BUY + 250 SELL, final cash/BTC, final equity `800356.55`, CAGR `0.2258095453047788`, MDD `-14.48%` 재현으로 정의되었다.
+- VERIFIED: same-row close execution, fixed `100000` notional, `0.0005` fee, cash/BTC accounting, row-level 2-decimal equity rounding, legacy CAGR/MDD는 compatibility slice에서 preserve한다.
+- VERIFIED: future canonical execution timing은 DEFER 상태다.
+- VERIFIED: machine-specific path 및 demonstrably unused legacy state는 DROP, core/reporting responsibility mixing과 implicit ambiguous input handling은 REDESIGN으로 분류되었다.
+- VERIFIED: Gate E acceptance evidence가 migration map에 정의되었다.
+
+### Decisions
+
+- First Gate E implementation is a **compatibility migration**, not a realism redesign.
+- No financially meaningful intentional legacy deviation is introduced in this Gate D decision.
+- Therefore `docs/migration/legacy-deviations.*` is not created yet.
+- Any future change away from same-row close or other preserved financial convention requires a new migration decision and, when materially incompatible, legacy-deviation documentation.
+
+### Validation
+
+- Gate D classification was checked against verified Gate B/C evidence.
+- EN/KO migration-map pair was created together and reviewed for the same classification/status claims.
+- EN/KO backtest-assumptions pair was created together and reviewed for the same numerical and financial assumptions.
+- Data-flow EN/KO pair was synchronized to the new project status.
+- No renewal code or financial output was changed in this task.
+
+### Documentation impact
+
+Created:
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/backtest-assumptions.md`
+- `docs/backtest-assumptions.ko.md`
+
+Updated:
+- `docs/data-flow.md`
+- `docs/data-flow.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- Legacy financial semantics for the first KFAC slice are planned to remain compatible.
+- Structural/API/side-effect behavior may intentionally differ where classified REDESIGN or DROP.
+- No implementation exists yet, so compatibility is not yet an implementation claim.
+
+### Risks / unknowns
+
+- Future canonical execution timing is unresolved.
+- Generalized execution/accounting architecture is intentionally not designed beyond this first use case.
+- Exact Gate E module paths/interfaces remain to be chosen from the smallest implementation that satisfies the acceptance evidence.
+- Data provenance/timezone/historical environment unknowns remain.
+
+### Next action
+
+Implement the minimal Gate E KFAC vertical slice and executable tests, then run full regression against the frozen Gate C baseline.
+
+### References
+
+- Docs: `docs/migration/migration-map.md`, `docs/migration/migration-map.ko.md`, `docs/backtest-assumptions.md`, `docs/backtest-assumptions.ko.md`, `docs/data-flow.md`, `docs/data-flow.ko.md`, `docs/validation.md`, `docs/validation.ko.md`
+- Gate D commits: `29124d76faf8d8ee900304f7d3dbf440f37b640f`, `f297c438b4ff23f51ff7d6307add1ba9f9e83f63`
+- Assumption commits: `51f390f9cde2040c59e57062678be28f5090a3f7`, `42e170a47f689aaa0de09a501c3f1cdc941f0857`
+- Data-flow sync commits: `924ebc09581061254200816457d621a621e1a205`, `c5cbebd4ed5c6dcc5dc53e4627309aaac69496a8`
