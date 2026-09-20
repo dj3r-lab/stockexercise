@@ -16,7 +16,7 @@
 - **Third target:** inverse ETF cell 1은 validated 301-row compatibility regression과 함께 Gate G까지 완료되었다.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0은 validated 4,717-row source-derived regression과 함께 Gate G까지 완료되었다.
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0은 Gate G까지 완료되었으며 complete current-main validation은 `50 passed in 1.07s`, Ruff `All checks passed!`로 통과했다.
-- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2의 KODEX 반도체 ETF full-period `k=0.2` path Gate B/C/D/E implementation까지 완료했으며 Gate F complete-repository validation은 pending이다.
+- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2의 KODEX 반도체 ETF full-period `k=0.2` path는 Gate G까지 완료되었으며 complete current-main validation은 `61 passed in 1.07s`, Ruff `All checks passed!`로 통과했다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -1616,3 +1616,18 @@ Gate E에는 focused core test, CSV adapter test, full 4,181-row regression test
 
 Complete repository pytest/Ruff는 아직 통과했다고 주장하지 않는다. Gate F는
 pending이다.
+
+
+### 22.11 Gate F/G validation 종료
+
+사용자 local complete current `main` validation:
+
+```text
+.............................................................                                                    [100%]
+61 passed in 1.07s
+All checks passed!
+```
+
+Committed 4,181-row ETF full regression이 이 suite에 포함된다. Gate F를
+validated로 종료하고 여섯 번째 slice를 Gate G까지 완료 처리한다. Tolerance
+완화, fixture 수정, financial-semantic 변경은 필요하지 않았다.
