@@ -282,7 +282,7 @@ A candidate file with matching column family and date coverage exists at
 
 Gate B established zero date mismatches across the 400-row dependency window and documented the selected cell's exact state transitions. Gate C then froze deterministic fixtures under `tests/fixtures/inverse_etf/` and reproduced all 301 stored daily states with zero mismatches, including final `POCKET=5,501,100` and `OUTPUTRATE=10.022%`.
 
-Current status: **Gate E implemented; Gate F validation pending**.
+Current status: **Gate F complete; Gate G documentation/handoff pending**.
 
 The migration classification is recorded below.
 
@@ -384,3 +384,27 @@ The implementation follows the Gate D boundary: dead small-index moving averages
 Isolated unit tests passed with `8 passed in 0.07s`; compileall passed; and an independent fixture-state comparison produced 301/301 exact matches.
 
 The complete current-main pytest/Ruff suite has not yet been executed, so **Gate F remains pending**.
+
+### 11.8 Gate F validation status
+
+**Gate F is complete for the inverse ETF compatibility slice.**
+
+Final user-local checks on current main:
+
+```text
+26 passed in 0.24s
+All checks passed!
+```
+
+This confirms the new inverse-ETF full regression together with the existing KFAC and volatility-breakout regression suites and a clean Ruff quality gate.
+
+Validated compatibility boundary:
+
+- 301 daily states;
+- BUY 88 / SELL 44 / HOLD 169;
+- final cash `1,650`;
+- final stock `1,010`;
+- final POCKET `5,501,100`;
+- final OUTPUTRATE `10.022%`.
+
+The next stage is Gate G documentation and handoff. Deferred corrected-strategy semantics remain deferred and are not changed by this validation.
