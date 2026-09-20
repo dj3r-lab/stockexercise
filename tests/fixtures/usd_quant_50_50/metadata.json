@@ -56,7 +56,8 @@
         "Date",
         "Open",
         "Close"
-      ]
+      ],
+      "git_blob_sha": "69a6850eb89723eceac20e3656b1a2a26a4be87d"
     },
     "quant_input": {
       "path": "tests/fixtures/usd_quant_50_50/quant_input.csv",
@@ -65,7 +66,8 @@
       "columns": [
         "Date",
         "TotalAsset"
-      ]
+      ],
+      "git_blob_sha": "89784b81f71556fa75976b5b75c0326b300d5903"
     },
     "expected_states": {
       "path": "tests/fixtures/usd_quant_50_50/expected_states.csv",
@@ -82,7 +84,8 @@
         "Asset",
         "RunningPeak",
         "WorstMDDPercent"
-      ]
+      ],
+      "git_blob_sha": "6c117d911df6920e4aeb8d28df7a9fb784dde18d"
     }
   },
   "config": {
