@@ -55,10 +55,12 @@ non-negative FX accounting과 canonical calendar CAGR는 의도적으로 deferre
 
 여섯 번째 migration target은
 **`stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb` code cell 2**의
-full-period **KODEX 반도체 ETF / `k=0.2`** path다. Gate B/C를 완료했다.
-`tests/fixtures/etf_volatility_breakout/`에 normalized 4,181-row OHLC input,
-full row-level source state, exact source/output identity, checksum을 고정했다.
-다음 단계는 Gate D migration classification이다.
+full-period **KODEX 반도체 ETF / `k=0.2`** path다. Gate B/C/D를 완료했다.
+Gate D에서 Gate E용 별도 named ETF compatibility core를 승인했으며 이미 shared인
+CAGR/MDD metric만 재사용한다. ETF tick rounding, whole-share sizing,
+mixed Decimal/float truncation, next-open liquidation, same-row re-entry,
+`open == high` two-tick penalty는 slice-specific compatibility semantics로
+유지한다.
 
 ## 목표
 
