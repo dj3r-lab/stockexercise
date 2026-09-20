@@ -15,7 +15,7 @@
 - **Second target:** BTC volatility-breakout `BTC ver` compatibility path는 Gate G까지 완료되었다.
 - **Third target:** inverse ETF cell 1은 validated 301-row compatibility regression과 함께 Gate G까지 완료되었다.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0은 validated 4,717-row source-derived regression과 함께 Gate G까지 완료되었다.
-- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0의 Gate B as-is trace를 완료했으며 다음 단계는 Gate C source-derived baseline capture다.
+- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0의 Gate B/C/D를 완료했으며 다음 단계는 narrow `usd_quant_50_50` Gate E compatibility implementation이다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
