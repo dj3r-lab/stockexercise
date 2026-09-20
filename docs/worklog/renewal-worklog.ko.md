@@ -1,42 +1,42 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 13:49 KST  
-Active gate: Gate F — Validation and regression  
-Active target: first legacy-compatible KFAC vertical slice implemented from `stockexercise-legacy/KFAC/백테스트.py`  
-Overall status: implemented — full regression not yet validated
+Last updated: 2026-09-20 14:03 KST  
+Active gate: Gate G — Documentation and handoff  
+Active target: first legacy-compatible KFAC vertical slice  
+Overall status: validated — Gate F complete
 
 Last completed:
 - VERIFIED: Gate A high-level legacy inventory is sufficient to proceed target-by-target.
 - VERIFIED: Gate B as-is KFAC data flow was traced and documented.
 - VERIFIED: Gate C input and full-period legacy output baseline were captured and matched row-for-row across all 2,087 rows.
 - VERIFIED: Gate D migration classification and financially material compatibility assumptions are documented.
-- VERIFIED: Gate E KFAC implementation now exists in `src/stockexercise/kfac.py` and `src/stockexercise/kfac_csv.py`.
-- VERIFIED: deterministic KFAC regression fixtures and executable tests exist under `tests/fixtures/kfac/` and `tests/test_kfac*.py`.
-- VERIFIED: fixture-independent unit tests passed: 6 passed in 0.04s.
-- VERIFIED: Python compile/import check passed for the new implementation/tests.
-- NOT YET VERIFIED: full 2,087-row renewal-vs-reference pytest regression has not been executed in the current sandbox.
+- VERIFIED: Gate E KFAC implementation exists in `src/stockexercise/kfac.py` and `src/stockexercise/kfac_csv.py`.
+- VERIFIED: deterministic regression fixtures and executable tests exist under `tests/fixtures/kfac/` and `tests/test_kfac*.py`.
+- VERIFIED: Gate E fixture-independent unit tests passed.
+- VERIFIED: On 2026-09-20 KST the user executed the complete local pytest suite and reported `8 passed in 0.55s`.
+- VERIFIED: The repository test inventory contains exactly eight tests, including the 2,087-row / 500-trade full KFAC regression test.
+- VERIFIED: KFAC Gate F validation is complete against the frozen Gate C compatibility baseline.
 
 Current work:
-- PLANNED: execute the complete pytest suite in an environment where the private-repository fixture files are locally available, then classify any divergence or promote the implementation to validated.
+- PLANNED: finish KFAC documentation/handoff review, then select the next legacy migration target according to the operating standard.
 
 Blockers:
-- Current execution sandbox cannot directly materialize connector-fetched files from the connected private GitHub repository into its local filesystem.
-- This does not block the repository implementation; it blocks only execution of the committed full-regression test in this session.
+- None for the completed KFAC compatibility slice.
 
 Open questions:
-- Whether the full 2,087-row renewal regression passes without divergence.
-- Future canonical execution timing remains deferred; same-row close is compatibility-only.
+- The exact local Git commit SHA used for the user's successful pytest run was not separately provided.
+- Future canonical execution timing remains deferred; same-row close remains compatibility-only.
 - Future project-wide monetary precision/rounding policy remains deferred.
 - Original market-data provider, upstream timezone convention, and historical dependency versions remain unknown.
 
 Next action:
-- In a local clone of `dj3r-lab/stockexercise`, run `python -m pytest -q`; if it passes, record the exact result in `docs/validation.*` and promote the KFAC slice to Gate F validated. If it fails, identify the first divergent row/event before changing any baseline.
+- Perform Gate G handoff review for the KFAC slice and then choose the next migration target. Do not modify validated KFAC financial semantics unless a new migration decision and validation baseline explicitly authorize a deviation.
 
 Relevant evidence:
 - Code: `src/stockexercise/kfac.py`, `src/stockexercise/kfac_csv.py`.
-- Tests: `tests/test_kfac.py`, `tests/test_kfac_csv.py`, `tests/test_kfac_regression.py`; fixtures under `tests/fixtures/kfac/`.
+- Tests: `tests/test_smoke.py`, `tests/test_kfac.py`, `tests/test_kfac_csv.py`, `tests/test_kfac_regression.py`.
+- Fixtures: `tests/fixtures/kfac/input.csv`, `expected_equity.csv`, `expected_trades.csv`, `metadata.json`.
 - Documentation: `docs/architecture.*`, `docs/data-flow.*`, `docs/backtest-assumptions.*`, `docs/validation.*`, `docs/migration/migration-map.*`.
-- Git: Gate E implementation begins after base `4b98fd8f137750d8c731dc9ec5ebb16a76fbb69a`; latest documented implementation/validation state before this work-log update is `8bb0aa0f7d5affc6ec75bb25bd971aa8863abb28`.
 ---
 
 # Chronological Work Log
@@ -542,3 +542,127 @@ Run the complete pytest suite from a local clone. On failure, localize the first
 - Fixtures: `tests/fixtures/kfac/input.csv`, `expected_equity.csv`, `expected_trades.csv`, `metadata.json`
 - Docs: `docs/architecture.*`, `docs/data-flow.*`, `docs/backtest-assumptions.*`, `docs/migration/migration-map.*`, `docs/validation.*`
 - Git: base `4b98fd8f137750d8c731dc9ec5ebb16a76fbb69a`; implementation/test commits include `e7d02527cea0514eb7c8309a15d869ca0a9df81b`, `ce59ce17852b4103f9d6fd4851c6364bd35ac3f0`, `3ffbcf4f319c7cc569ac80794b579106a06410bb`, `218963545eb410914bfb198be0d21719a609d52b`; documentation state before this entry `8bb0aa0f7d5affc6ec75bb25bd971aa8863abb28`.
+
+
+## WL-20260920-06 — KFAC Gate F full regression validation
+
+**Time:** 2026-09-20 14:03 KST  
+**Status:** validated  
+**Gate:** Gate F — Validation and regression
+
+### Objective
+
+Gate E에서 구현한 first legacy-compatible KFAC vertical slice를 complete local pytest suite로 검증하고, frozen Gate C baseline에 대한 compatibility를 validated 상태로 승격한다.
+
+### Starting point
+
+- KFAC implementation과 regression fixture/test는 repository에 존재했다.
+- Fixture-independent unit test와 compile check는 이미 통과했다.
+- Full 2,087-row regression은 local fixture file이 필요한 관계로 현재 sandbox에서는 미실행 상태였다.
+- Work log 상태는 `implemented — full regression not yet validated`였다.
+
+### Scope inspected
+
+- `tests/test_smoke.py`
+- `tests/test_kfac.py`
+- `tests/test_kfac_csv.py`
+- `tests/test_kfac_regression.py`
+- `tests/fixtures/kfac/*`
+- `docs/validation.*`
+- `docs/migration/migration-map.*`
+- `docs/data-flow.*`
+- `docs/backtest-assumptions.*`
+
+### Work performed
+
+- 사용자가 local clone에서 complete pytest suite를 실행했다.
+- 사용자가 제공한 실제 출력:
+  ```text
+  ........                                                                 [100%]
+  8 passed in 0.55s
+  ```
+- Repository의 test inventory를 다시 확인하여 총 8개 test가 존재함을 검증했다.
+- 그 8개 중 `test_kfac_full_legacy_regression`이 포함됨을 확인했다.
+- Full regression test가 2,087-row equity path, 500 trade event, first BUY/SELL state, final cash/BTC/equity, CAGR, MDD를 검증한다는 점을 source에서 재확인했다.
+- Canonical EN/KO validation, migration map, data flow, backtest assumptions 문서를 Gate F validated 상태로 갱신했다.
+
+### Result
+
+- VERIFIED: complete pytest suite = `8 passed in 0.55s`.
+- VERIFIED: full KFAC legacy regression test가 suite에 포함됨.
+- VERIFIED: regression test는 2,087개 전체 row의 date/equity exact equality를 확인함.
+- VERIFIED: regression test는 500개 trade event의 date/side/price exact equality를 확인함.
+- VERIFIED: BUY 250 / SELL 250.
+- VERIFIED: final cash = `800356.5522959797`.
+- VERIFIED: final BTC = `0`.
+- VERIFIED: final equity = `800356.55`.
+- VERIFIED: CAGR = `0.2258095453047788` within `1e-12`.
+- VERIFIED: MDD = `-14.48`.
+- VERIFIED: first legacy-compatible KFAC renewal slice is validated against the frozen Gate C baseline.
+
+### Decisions
+
+- Gate F is complete for this KFAC slice.
+- No intentional financial deviation is recorded.
+- Same-row close execution remains preserved for compatibility only and is not promoted to the future canonical execution policy.
+- KFAC compatibility semantics are now a protected validated baseline; future changes require a new migration decision and regression evidence.
+
+### Validation
+
+User-provided complete-suite result:
+
+```text
+........                                                                 [100%]
+8 passed in 0.55s
+```
+
+Repository test inventory at review time:
+
+- package smoke: 1
+- KFAC core/unit: 4
+- KFAC CSV adapter: 2
+- KFAC full regression: 1
+- total: 8
+
+The exact local Git commit SHA used for the successful run was not separately provided, so no claim is made that the tested local SHA was independently captured.
+
+### Documentation impact
+
+Updated:
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/data-flow.md`
+- `docs/data-flow.ko.md`
+- `docs/backtest-assumptions.md`
+- `docs/backtest-assumptions.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- Financial compatibility: validated for the frozen KFAC baseline.
+- Structural differences approved in Gate D remain intentional:
+  - normalized CSV input adapter;
+  - explicit duplicate/non-monotonic date rejection;
+  - dataclass result objects;
+  - no mandatory Excel/plot side effects;
+  - no global DataFrame lookup.
+- Future canonical execution timing remains outside this validated compatibility claim.
+
+### Risks / unknowns
+
+- Tested local Git SHA not separately captured.
+- Provider/timezone/historical environment unknowns remain.
+- Validation demonstrates compatibility with frozen legacy semantics, not live-trading realism.
+
+### Next action
+
+Complete Gate G handoff review for KFAC, then choose the next legacy migration target.
+
+### References
+
+- Tests: `tests/test_smoke.py`, `tests/test_kfac.py`, `tests/test_kfac_csv.py`, `tests/test_kfac_regression.py`
+- Fixtures: `tests/fixtures/kfac/*`
+- Docs: `docs/validation.*`, `docs/migration/migration-map.*`, `docs/data-flow.*`, `docs/backtest-assumptions.*`
+- Gate F documentation commits: `3aec8e165ef66c72a6f90398553df23b52e6b524`, `f2c964293a61c65f27262feb490756f21258c494`, `cdad1291f51c94870df21bfb4b524767b054727f`, `048ec731ddb056a17e678d83a724389860060fdc`, `e57191a0c9bcdcce250c085a19e254f17b47e1bb`, `8701e67698539836d721c8c1c1ce99b18ee802d5`, `9fc69a436bd1917b002c698987a75af51f5af152`, `f4b5da287fb774aaeefa9f44e8fe5a2bbbbc832e`
