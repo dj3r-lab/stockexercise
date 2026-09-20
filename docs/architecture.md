@@ -1,5 +1,7 @@
 # Architecture
 
+[한국어 버전](architecture.ko.md)
+
 ## Guiding rule
 
 The reusable backtest/research core must not depend on notebooks, Selenium,
@@ -23,6 +25,54 @@ metrics
 ```
 
 Broker and notification integrations will be optional boundary adapters.
+
+## Current implemented slice — KFAC
+
+The first renewal implementation is intentionally smaller than the full planned
+layer structure. It implements only the boundaries justified by the migrated
+KFAC use case:
+
+```text
+CSV fixture / normalized research input
+    ↓
+stockexercise.kfac_csv.load_kfac_csv
+    ↓
+list[KFACPrice]
+    ↓
+stockexercise.kfac.run_kfac_backtest
+    ↓
+KFACResult
+    ├─ rows: per-row SMA/action/cash/BTC/equity state
+    ├─ trades: BUY/SELL execution events
+    └─ summary: final cash/BTC, CAGR, MDD
+```
+
+Responsibilities:
+
+- `src/stockexercise/kfac_csv.py` is an I/O boundary. It parses only the
+  normalized `Date` and `close` fields required by this compatibility slice.
+- `src/stockexercise/kfac.py` contains the deterministic compatibility
+  calculation: explicit configuration, SMA/warm-up, signal state transition,
+  same-close execution, fee/accounting behavior, row equity, CAGR, and MDD.
+- The calculation core has no filesystem-path assumption, pandas dependency,
+  plotting side effect, Excel write, broker integration, or network dependency.
+- Regression fixtures live under `tests/fixtures/kfac/` and are not runtime
+  package data.
+
+This slice does not yet justify shared generic strategy, execution, portfolio,
+or metrics frameworks. Those abstractions remain deferred until another
+concrete use case demonstrates a reusable boundary.
+
+## Compatibility boundary
+
+The KFAC core deliberately preserves the financial semantics approved in
+`docs/migration/migration-map.md` and
+`docs/backtest-assumptions.md`. In particular, same-row close execution is a
+compatibility rule, not the approved future canonical execution model.
+
+The normalized input boundary intentionally differs from the legacy Excel
+script: duplicate or non-monotonic dates are rejected rather than silently
+resolved through repeated first-match DataFrame lookup.
 
 ## Migration principle
 
