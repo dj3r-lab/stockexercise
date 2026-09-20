@@ -926,3 +926,132 @@ The next selected target is code cell 0 of
 `실험용/달러+퀀트 백테스트_코드만.ipynb`, a deterministic fixed-50:50
 quant/USD monthly-rebalancing path. No validation or compatibility claim is made
 for that fifth target yet.
+
+
+## 19. USD/quant 50:50 Gate C source-derived baseline
+
+### 19.1 Reference identity
+
+This baseline is **source-derived**, not notebook-output-derived.
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`;
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- selected cell: index 0;
+- recorded notebook Python version: `3.7.11`;
+- stored notebook outputs: none;
+- FX source: `실험용/원달러환율.csv`, blob
+  `6c036dc264b5cb1f65f0885c9fffc861a2afed73`;
+- quant-account source: `실험용/2500거래내역.csv`, blob
+  `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+
+The historical pandas version is not recorded, so this baseline does not claim
+historical environment reconstruction.
+
+### 19.2 Frozen fixtures
+
+Created under `tests/fixtures/usd_quant_50_50/`:
+
+| Fixture | Rows | Git blob SHA | SHA-256 |
+|---|---:|---|---|
+| `fx_input.csv` | 4,117 | `69a6850eb89723eceac20e3656b1a2a26a4be87d` | `eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4` |
+| `quant_input.csv` | 3,897 | `89784b81f71556fa75976b5b75c0326b300d5903` | `9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5` |
+| `expected_states.csv` | 3,897 | `6c117d911df6920e4aeb8d28df7a9fb784dde18d` | `c27f0d761aeb0be39a4c7988063881ea74d49c6c5fa379969381ea023ccee0c3` |
+| `metadata.json` | — | `e9456cba430b8aca71a6b5277805a1af8789732a` | provenance/config/expected summary |
+
+The normalized FX fixture keeps only `Date`, `Open`, and `Close`, the fields
+consumed by selected cell 0. The normalized quant fixture keeps only `Date` and
+`TotalAsset`. The archived `남은 현금` field is not included because Gate B
+proved that the cell only assigns it to `TDC` and never consumes it.
+
+The FX fixture intentionally retains all 4,117 source rows, including 220 dates
+that are not quant-account dates. The state path remains driven by the 3,897
+quant-account dates, preserving the source alignment behavior without
+interpolation or forward-fill.
+
+### 19.3 Frozen state contract
+
+`expected_states.csv` freezes one row per quant-account date with:
+
+- `Date`;
+- `Event`;
+- `USDTradeQty`;
+- quant sleeve `SMA`;
+- FX sleeve `DMA`;
+- residual KRW `ResidualKRW`;
+- integer USD holdings `USDHoldings`;
+- total `Asset`;
+- `RunningPeak`;
+- `WorstMDDPercent`.
+
+Frozen event counts:
+
+- `INIT`: **1**;
+- `FX_INIT_BUY`: **1**;
+- `REBAL_BUY_USD`: **123**;
+- `REBAL_SELL_USD`: **66**;
+- `HOLD`: **3,706**;
+- total month-transition rebalances: **189**.
+
+### 19.4 Frozen expected summary
+
+Final state on 2022-10-07:
+
+```text
+SMA             = 436,851,266 KRW
+DMA             = 428,638,384 KRW
+Residual KRW    = -224,341.87842994693
+USD holdings    = 302,974
+Asset           = 865,489,650 KRW
+Running peak    = 879,502,375 KRW
+Running peak day= 2022-08-26
+Legacy MDD      = -6.35%
+Legacy CAGR     ≈ 0.19831727297872437
+```
+
+The first negative residual-KRW state occurs on 2008-12-01 at approximately
+`-1,842.1806999965484` KRW. The frozen path contains **2,188** rows with
+negative residual KRW.
+
+The `-6.35%` worst running-peak drawdown is first reached on 2008-10-14.
+
+### 19.5 Reproducibility and comparison boundary
+
+The fixture files were regenerated from the exact archived blobs and literal
+selected-cell state transition, then re-read from committed `main`. Re-read
+row counts and SHA-256 values matched the generation values exactly.
+
+Integer/event fields can be compared exactly. `ResidualKRW`, and the
+2007-01-03 pre-truncation `DMA`/total asset values, contain source binary64
+floating-point values. A future executable regression should therefore use
+exact comparison for event/integer fields and an explicitly justified tight
+tolerance for floating fields rather than silently converting the source path to
+decimal or exact-rational accounting.
+
+No random seed is required because the selected cell is deterministic.
+
+### 19.6 Interpretation boundary
+
+This baseline freezes characterization evidence; it does not approve migration
+semantics.
+
+In particular:
+
+- negative residual KRW is frozen as observed behavior, not approved as correct;
+- source integer truncation is frozen, not yet classified for compatibility;
+- exact month-transition/rebalance timing remains a Gate D decision;
+- source CAGR reporting with hard-coded `15.76` remains a Gate D decision;
+- no generic portfolio, execution, FX-accounting, or rebalancing abstraction is
+  justified by this single portfolio case.
+
+### 19.7 Gate C conclusion
+
+**Gate C is complete for fixed 50:50 quant/USD monthly-rebalancing cell 0.**
+
+The deterministic source-derived characterization baseline is now frozen with
+stable source identities, normalized inputs, fixture Git blob identities,
+SHA-256 checksums, a full 3,897-row expected state path, and expected summary
+metrics.
+
+No historical notebook-output reproduction is claimed because selected cell 0
+has no stored output. The next stage is Gate D migration classification.
