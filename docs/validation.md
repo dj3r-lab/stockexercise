@@ -1060,4 +1060,6 @@ SHA-256 checksums, a full 3,897-row expected state path, and expected summary
 metrics.
 
 No historical notebook-output reproduction is claimed because selected cell 0
-has no stored output. The next stage is Gate D migration classification.
+has no stored output. Gate D has subsequently completed the migration
+classification; the approved decisions are owned by
+`docs/migration/migration-map.md` and the next active stage is Gate E.
