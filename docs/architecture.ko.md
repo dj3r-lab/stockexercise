@@ -310,3 +310,16 @@ Gate E implementation:
 
 Complete current-main pytest와 Ruff는 Gate F 작업으로 남아 있다. 현재 sandbox에는
 private repository 전체 checkout이 없고 Ruff도 설치되어 있지 않다.
+
+
+여섯 번째 slice Gate F/G 종료:
+
+- 사용자 local complete current-main pytest: `61 passed in 1.07s`;
+- Ruff: `All checks passed!`;
+- committed 4,181-row ETF full regression이 passing suite에 포함됨;
+- tolerance 완화나 financial-semantic 변경 없이 통과;
+- 따라서 여섯 번째 slice는 Gate G까지 완료.
+
+이 validation 결과는 Gate D architecture boundary를 다시 확인한다. ETF
+compatibility core는 BTC execution/accounting state machine과 분리된 상태를
+유지하고, shared metric layer만 cross-slice abstraction으로 유지한다.
