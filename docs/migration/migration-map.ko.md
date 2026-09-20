@@ -917,3 +917,37 @@ KODEX 반도체 ETF full-period `k=0.2` path의 Gate B를 완료했다.
 Gate C에서는 normalized OHLC input과 row-level source state를 동결하고 archived
 4,181-row workbook을 historical-output evidence로 함께 보존한다. Migration
 classification은 아직 하지 않는다.
+
+
+### Gate C 결과 — 여섯 번째 target
+
+Gate C baseline capture를 완료했다.
+
+Frozen fixture:
+
+```text
+tests/fixtures/etf_volatility_breakout/input.csv
+tests/fixtures/etf_volatility_breakout/expected_states.csv
+tests/fixtures/etf_volatility_breakout/metadata.json
+```
+
+Normalized 4,181-row OHLC input과 full row-level characterization state를
+baseline으로 고정하고 exact archived input/output Git blob identity를 provenance로
+보존했다.
+
+핵심 verified result:
+
+- literal cell-2 replay vs archived Asset: 4,181 / 4,181, mismatch 0;
+- commit 후 input/state fixture checksum 재검증;
+- entry 2,559;
+- held-position exit 2,558;
+- same-row exit/re-entry 1,579;
+- `open == high` penalty exit 493;
+- final cash 25,599 KRW;
+- final holdings 61,095;
+- final Asset 1,808,437,599 KRW;
+- CAGR 0.6907810985258158;
+- MDD -19.53%.
+
+Gate C에서는 KEEP/REDESIGN/DROP/DEFER classification을 하지 않는다.
+다음 단계는 Gate D다.
