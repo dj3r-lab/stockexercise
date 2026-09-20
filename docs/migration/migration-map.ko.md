@@ -951,3 +951,91 @@ baseline으로 고정하고 exact archived input/output Git blob identity를 pro
 
 Gate C에서는 KEEP/REDESIGN/DROP/DEFER classification을 하지 않는다.
 다음 단계는 Gate D다.
+
+
+### Gate D classification — 여섯 번째 target
+
+여섯 번째 target은 **별도 ETF legacy-compatibility slice**로 migration한다.
+기존 BTC volatility-breakout core를 generic execution engine으로 확장하지 않는다.
+
+| Legacy behavior / component | Decision | Renewal treatment | Compatibility / evidence |
+|---|---|---|---|
+| Machine-specific Excel path, pandas notebook I/O, prompt/input execution, plotting, Excel persistence | **REDESIGN / DROP** | normalized CSV adapter + pure core + structured result; core에는 prompt/plot/write side effect 없음 | 구조적 차이만 허용; Gate C가 consumed input/state를 고정 |
+| Unnamed Excel index 및 unused Volume | **DROP** | normalized runtime contract에서 제외 | selected cell state transition이 사용하지 않음 |
+| Initial cash 250,000 KRW | **KEEP SEMANTICS / REIMPLEMENT** | explicit compatibility config | 모든 state에 material |
+| ETF mode fee `F=0.000042087`, sell tax `FS=0` | **KEEP SEMANTICS / REIMPLEMENT** | explicit config default | 4,181-row baseline에 material |
+| Two-row warm-up | **KEEP SEMANTICS / REIMPLEMENT** | first two INIT row 보존 | frozen state contract INIT x2 |
+| Previous-row `high-low`, `k=0.2`, current-open target calculation | **KEEP SEMANTICS / REIMPLEMENT** | slice-local target function | BTC와 conceptual family는 같지만 formula가 trivial하고 price-grid responsibility가 달라 shared runtime helper extraction은 **DEFER** |
+| ETF `AP`: source price band 전체에서 5-KRW tick | **KEEP SEMANTICS / REIMPLEMENT** | slice-local ETF price-grid helper | target 및 exit penalty에 financially material |
+| Legacy target grid rounding | **KEEP SEMANTICS / REIMPLEMENT** | source floor/truncation order 보존 | entry decision에 material |
+| Fee/int truncation 전 entry basis `goal + 3 ticks` | **KEEP SEMANTICS / REIMPLEMENT** | +15 KRW compatibility offset 보존 | sizing/cash에 material |
+| Strict trigger `current_high > goal` | **KEEP SEMANTICS / REIMPLEMENT** | strict inequality 보존 | frozen entry 2,559회 |
+| `current_open != 0`, `previous_open != 0` guard | **KEEP SEMANTICS / REIMPLEMENT** | representative fixture에는 zero OHLC가 없지만 compatibility core에서 보존 | source branch semantics; BTC positive-price contract는 재사용하지 않음 |
+| Whole-share sizing | **KEEP SEMANTICS / REIMPLEMENT** | integer ETF holdings | entry state 전체에 material |
+| Decimal-based fee-adjusted entry/sizing + Python `int` truncation | **KEEP SEMANTICS / REIMPLEMENT** | observed Decimal(float) behavior와 operation order 보존 | numerical baseline에 material |
+| Same-row re-entry 전에 next-row open liquidation | **KEEP SEMANTICS / REIMPLEMENT** | event order 보존 | actual exit 2,558, exit/re-entry 1,579 |
+| Normal liquidation at open less fee | **KEEP SEMANTICS / REIMPLEMENT** | source arithmetic 보존 | cash path에 material |
+| `open == high` liquidation basis `open - 2 ticks` (10 KRW) | Compatibility에서 **KEEP SEMANTICS / REIMPLEMENT** | named compatibility slice에서 literal 보존 | frozen penalty exit 493회; intended corrected rule 미입증 |
+| Corrected/canonical `open == high` liquidation model | **DEFER** | 별도 corrected path + 새 baseline | financial result를 의도적으로 변경 |
+| End-of-row current-close mark | **KEEP SEMANTICS / REIMPLEMENT** | source state timing 보존 | row Asset에 material |
+| Final open position forced liquidation 없음 | **KEEP SEMANTICS / REIMPLEMENT** | final holdings/cash mark 보존 | final holdings 61,095 고정 |
+| Running-peak MDD | **KEEP SEMANTICS / REUSE SHARED** | full regression에서 `-19.53%` 확인 후 `stockexercise.metrics.running_peak_mdd` 재사용 | 여러 validated slice에서 이미 shared |
+| Days/365 CAGR | **KEEP SEMANTICS / REUSE SHARED** | `stockexercise.metrics.calendar_cagr` 재사용 | 동일 date convention 구현 |
+| Buy-and-hold close CAGR | **KEEP SEMANTICS / REIMPLEMENT SUMMARY** | result summary로만 노출; generic benchmark engine은 만들지 않음 | source가 BnH comparison을 생성하나 persist하지 않음 |
+| Historical output의 모든 row에 CAGR/MDD scalar broadcast | **DROP** | scalar summary 한 번만 반환 | persistence artifact |
+| BTC와 generic OHLC bar class 공유 | **DEFER** | 현재는 ETF-specific bar/adapter | zero-open source guard가 기존 BTC positive-price runtime contract와 충돌 |
+| Generic volatility-breakout signal framework | **DEFER** | target logic local 유지 | 반복 conceptual pattern은 있지만 독립 책임을 제거할 정도의 extraction 근거 부족 |
+| Generic execution/accounting engine | **DEFER** | 별도 ETF compatibility core | BTC/ETF sizing, price grid, fee/precision, liquidation penalty, state type이 다름 |
+
+이번 Gate D에서도 **KEEP WITH FIX**는 사용하지 않는다. `open == high` penalty는
+이상해 보이지만 Gate B/C evidence만으로 verified defect 또는 intended corrected
+rule이라고 볼 수 없다.
+
+### Gate E implementation direction — 여섯 번째 target
+
+가장 작은 coherent Gate E slice:
+
+1. `src/stockexercise/etf_volatility_breakout.py`에 ETF-specific bar, config,
+   row-state, event/result model 추가;
+2. `src/stockexercise/etf_volatility_breakout_csv.py`에 normalized
+   `Date/Open/High/Low/Close` adapter 추가;
+3. Core를 pandas, Excel, prompt, plotting, filesystem assumption과 분리;
+4. strictly increasing unique date 및 integer OHLC를 검증하되 source-compatible
+   zero-open guard를 허용하여 BTC core의 strictly-positive price contract를
+   강제하지 않음;
+5. two-row warm-up, previous-row range, strict trigger, 5-KRW target grid,
+   +3-tick entry basis, whole-share sizing, fee/truncation order, next-open
+   liquidation, same-row re-entry, `open == high` two-tick penalty, close mark,
+   final open position을 보존;
+6. Gate C에서 material로 확인된 mixed Decimal/float/int operation order를 보존;
+7. shared metric에서는 `calendar_cagr`, `running_peak_mdd`만 재사용;
+8. Buy-and-hold CAGR는 ETF result summary로 노출하고 generic benchmark subsystem은
+   만들지 않음;
+9. target-grid boundary, strict trigger equality, +3-tick entry basis,
+   whole-share sizing, normal liquidation, `open == high` penalty,
+   exit/re-entry ordering, final open position, zero-open guard,
+   invalid/non-monotonic input focused test 추가;
+10. required field/parsing/duplicate/non-monotonic date/representative zero-open을
+    위한 CSV adapter test 추가;
+11. `tests/fixtures/etf_volatility_breakout/expected_states.csv` 전체
+    4,181-row regression 추가;
+12. Date/Event/Goal/EntryPriceBasis/ExitPriceBasis/TradeQty/Cash/Holdings/Asset/
+    RunningPeak/WorstMDDPercent는 frozen path가 row-level integer-valued이므로
+    **exact 비교**;
+13. event count, penalty-exit count, final cash/holdings/Asset, MDD exact;
+    CAGR는 tight floating tolerance;
+14. Renewal Asset이 archived historical output 4,181 row와도 전부 일치하는지 검증;
+15. complete repository pytest와 Ruff 실행.
+
+Intentional difference는 structure/I/O/validation에만 제한한다. Normalized UTF-8
+CSV, typed model, explicit config, structured result, interactive prompt 제거,
+plot/persistence side effect 제거, explicit input validation은 허용하되 frozen
+financial state path를 바꾸면 안 된다.
+
+### Gate D 결론 — 여섯 번째 target
+
+**KODEX 반도체 ETF full-period `k=0.2`, notebook cell 2의 Gate D를 완료했다.**
+
+Gate E boundary는 shared metric만 재사용하는 별도 ETF compatibility core다.
+Generic volatility-breakout execution engine, OHLC model, signal framework는
+승인하지 않는다. Corrected `open == high` execution은 deferred다.
