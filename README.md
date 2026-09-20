@@ -42,11 +42,13 @@ boundary remains the metrics layer, especially running-peak MDD and approved
 calendar CAGR usage. Execution, portfolio accounting, multi-series alignment,
 and monetary precision remain strategy-specific.
 
-The next selected migration target is **code cell 0 of
-`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`**. It is a
-deterministic fixed-50:50 quant/USD monthly-rebalancing path using archived
-`원달러환율.csv` and `2500거래내역.csv`. It is selected for Gate B only;
-no compatibility or baseline claim has yet been made.
+The fifth selected migration target is **code cell 0 of
+`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`**. Its Gate B
+as-is trace is complete for the deterministic fixed-50:50 quant/USD
+monthly-rebalancing path using archived `원달러환율.csv` and
+`2500거래내역.csv`. No compatibility claim has been made; Gate C
+source-derived baseline capture is next because the selected cell has no stored
+notebook output.
 
 ## Goals
 
