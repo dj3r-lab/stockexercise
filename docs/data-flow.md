@@ -15,7 +15,7 @@ Current status:
 - **Second target:** BTC volatility-breakout `BTC ver` compatibility path is complete through Gate G.
 - **Third target:** inverse ETF cell 1 is complete through Gate G with a validated 301-row compatibility regression.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0 is complete through Gate G with a validated 4,717-row source-derived regression.
-- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 Gates B/C/D are complete; Gate E narrow `usd_quant_50_50` compatibility implementation is next.
+- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 Gates B/C/D/E are complete through implementation; Gate F complete-repository validation is pending.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -1275,3 +1275,43 @@ Verified observations are sufficient to proceed to Gate C:
 This is the first deeply inspected allocation/rebalancing portfolio case.
 It does not by itself justify a project-wide portfolio, execution, FX-accounting,
 or rebalancing abstraction.
+
+
+## 21. Renewal fifth-slice flow — USD/quant 50:50 compatibility
+
+Gate E implements the Gate-D-approved boundary:
+
+```text
+fx_input.csv
+    ↓ load_fx_rates_csv
+list[FXRateRow] ─────────────────┐
+                                ├─ run_usd_quant_50_50
+quant_input.csv                  │
+    ↓ load_quant_equity_csv      │
+list[QuantEquityRow] ────────────┘
+                                ↓
+                    USDQuant5050Result
+                        ├─ 3,897 row states
+                        ├─ legacy_cagr
+                        └─ shared running_peak_mdd
+```
+
+The core validates input ordering/uniqueness, exact compatibility initialization
+dates, positive finite numeric inputs, and complete quant-date-to-FX coverage.
+Extra FX dates remain permitted and unused by the quant-driven state loop.
+
+Parsed `date` year/month transitions replace the source string/month-list
+mechanism while retaining the frozen first-quant-row-of-new-month semantics.
+The implementation intentionally preserves binary64 arithmetic, integer USD,
+source `int`/`ceil` operation order, negative residual KRW, and legacy
+`15.76`-year CAGR reporting. Dead `TDC` state and notebook print side effects
+are absent.
+
+Gate E local evidence:
+
+- focused core/CSV tests: `12 passed in 0.04s`;
+- Python syntax compile: passed;
+- new-file line-length scan: no lines above 100;
+- independent committed-fixture replay: 3,897/3,897 state mismatch 0.
+
+Complete repository pytest/Ruff is not claimed here; Gate F remains pending.
