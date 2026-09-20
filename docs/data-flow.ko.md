@@ -948,4 +948,4 @@ Compatibility core는 selected cell의 비정상적인 `PMA100` arithmetic, curr
 
 Adapter는 reverse-chronological fixture input을 받을 수 있지만 core에는 strictly increasing unique-date sequence를 전달한다. 따라서 implicit same-row coupling을 제거하면서 frozen Gate C baseline은 변경하지 않는다.
 
-Gate E implementation은 완료되었다. Gate F에서는 current main 전체 repository를 실행하여 새 301-row inverse regression과 기존 KFAC/volatility-breakout regression 및 Ruff를 함께 확인해야 한다.
+Gate E implementation과 Gate F validation은 완료되었다. 사용자가 current main에서 전체 suite를 실행하여 pytest 26개가 모두 통과했고, 새 301-row inverse regression과 기존 KFAC/volatility-breakout regression이 함께 검증되었으며 Ruff도 `All checks passed!`를 출력했다.
