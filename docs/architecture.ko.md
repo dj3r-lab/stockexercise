@@ -183,6 +183,14 @@ Gate F에서 repository test **37개**와 Ruff가 모두 통과했다. Shared
 `running_peak_mdd` 호출도 full regression 안에서 frozen `-38.78%` target을
 재현했다. 네 번째 slice는 Gate G까지 완료되었다.
 
-다음 evidence target은 `달러+퀀트 백테스트_코드만.ipynb` cell 0의 deterministic
-fixed-50:50 quant/USD monthly-rebalancing path다. 더 넓은 portfolio abstraction을
-검토하기 전에 portfolio-rebalancing과 FX-account boundary를 검증하는 것이 목적이다.
+다섯 번째 evidence target은 `달러+퀀트 백테스트_코드만.ipynb` cell 0의
+deterministic fixed-50:50 quant/USD monthly-rebalancing path이며 Gate B를
+완료했다. 이 target은 첫 번째 deep-inspected portfolio-rebalancing/FX-account
+use case다. Exogenous quant-equity sleeve 하나, integer-USD + residual-KRW
+sleeve 하나, month-transition rebalance, FX fee를 포함한다.
+
+이 단일 use case만으로 project-wide portfolio, execution, FX-accounting,
+rebalancing abstraction을 정당화할 수 없다. Gate C에서 먼저 source-derived
+characterization baseline을 동결해야 한다. 두 번째 materially distinct portfolio
+case가 behavior-identical shared responsibility를 입증하기 전까지 implementation은
+narrow scope로 유지한다.
