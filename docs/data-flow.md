@@ -209,7 +209,7 @@ Observed legacy semantics use the same row's `close` for:
 
 There is no execution delay, next-bar convention, bid/ask model, order-book model, or volume constraint in the inspected script.
 
-This same-close signal/execution convention is recorded as legacy behavior. Whether it should be preserved or intentionally changed is a later Gate D decision.
+This same-close signal/execution convention is legacy behavior. Gate D preserved it for the first compatibility slice; future canonical execution timing remains a separate deferred decision.
 
 ## 6. Fees, slippage, leverage, and financing
 
@@ -315,7 +315,7 @@ Gate C resolved the stored workbook schema, row continuity, duplicate/missing ch
 
 ## 11. Renewal current flow
 
-**Current status: Gate E implemented; Gate F full regression pending.**
+**Current status: Gate E implementation and Gate F full regression validation complete.**
 
 ```text
 tests/fixtures/kfac/input.csv
