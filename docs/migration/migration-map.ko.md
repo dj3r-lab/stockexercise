@@ -673,3 +673,41 @@ characterization baseline을 동결해야 하며 historical notebook output
 reproduction을 주장해서는 안 된다. 또한 이 사례는 첫 번째 deep-inspected
 portfolio-rebalancing case 하나뿐이므로 generic portfolio/execution/FX-accounting
 abstraction을 승인하지 않는다.
+
+
+### Gate C 결과
+
+다섯 번째 target의 Gate C를 완료했다.
+
+Frozen baseline:
+
+- `tests/fixtures/usd_quant_50_50/fx_input.csv` — normalized 4,117-row FX
+  date/open/close fixture;
+- `tests/fixtures/usd_quant_50_50/quant_input.csv` — normalized 3,897-row
+  quant date/total-asset fixture;
+- `tests/fixtures/usd_quant_50_50/expected_states.csv` — 전체 3,897-row
+  source-derived state characterization;
+- `tests/fixtures/usd_quant_50_50/metadata.json` — provenance, fixture blob
+  identity, SHA-256 checksum, config, comparison contract, expected summary.
+
+Frozen final characterization:
+
+```text
+SMA             = 436,851,266 KRW
+DMA             = 428,638,384 KRW
+Residual KRW    = -224,341.87842994693
+USD holdings    = 302,974
+Asset           = 865,489,650 KRW
+Running peak    = 879,502,375 KRW
+Legacy MDD      = -6.35%
+Legacy CAGR     ≈ 0.19831727297872437
+```
+
+Event count는 `INIT=1`, `FX_INIT_BUY=1`, `REBAL_BUY_USD=123`,
+`REBAL_SELL_USD=66`, `HOLD=3706`이다. State path에는 negative
+residual-KRW row가 2,188개 있다.
+
+Notebook cell에 stored output이 없으므로 baseline은 source-derived다.
+Migration classification을 의미하지 않는다. Gate D에서 negative residual KRW,
+source integer truncation, rebalance timing/accounting, hard-coded source CAGR,
+future portfolio abstraction scope를 결정해야 한다.
