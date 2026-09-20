@@ -217,3 +217,96 @@ Reusable core는 다음을 재현할 필요가 없다.
 Normalized input boundary에서는 duplicate 또는 non-monotonic date를 명시적으로 reject한다. 이는 verified baseline의 financial result에는 영향을 주지 않는 Gate D REDESIGN 항목이다.
 
 전체 local pytest suite가 `8 passed in 0.55s`로 통과했으며 full 2,087-row / 500-trade regression이 포함된다. 따라서 이 문서의 compatibility assumption은 첫 KFAC slice에 대해 validated 상태다.
+
+
+## 14. BTC 변동성 돌파 compatibility assumption
+
+상태:
+
+- Gate B as-is trace: 완료;
+- Gate C baseline: `k=0.2` 기준 검증 완료;
+- Gate D migration decision: 완료;
+- Gate E implementation: 아직 시작하지 않음.
+
+이 target의 첫 renewal slice는 명시적인 **legacy-compatibility slice**다. 아래 가정이 future canonical execution 또는 venue rule로 자동 승인되는 것은 아니다.
+
+### 14.1 Input
+
+Compatibility slice는 strictly increasing unique date를 가진 normalized positive integer-KRW OHLC row를 사용한다.
+
+Frozen regression configuration:
+
+- initial cash = `250000`;
+- fee = `0.0005`;
+- `k = 0.2`;
+- date 2017-09-25 ~ 2023-06-12.
+
+### 14.2 Warm-up 및 signal
+
+첫 두 row는 cash-only로 유지한다.
+
+Row 2부터:
+
+```text
+target_raw = current_open + k * (previous_high - previous_low)
+target = legacy Goal()의 downward grid truncation
+entry iff current_high > target
+```
+
+Compatibility를 위해 strict inequality를 보존한다.
+
+### 14.3 Legacy price 및 quantity rule
+
+Compatibility slice는 다음을 보존한다.
+
+- `AP()` legacy price-step table;
+- `Goal()` downward truncation;
+- `5000 / price` 기반 `MinimumOrder(current_open)` quantity-step rule.
+
+이들은 historical rule이다. 별도 검증 없이 current exchange rule로 설명하면 안 된다.
+
+### 14.4 Execution 및 holding period
+
+Previous row에서 BTC를 carry했다면 current-day breakout을 평가하기 전에 current open에서 sell fee를 반영해 먼저 청산한다.
+
+Same-day re-entry는 허용한다.
+
+Breakout condition이 true이면 legacy target-cost 및 quantity-step convention으로 진입하고 current close로 mark한다.
+
+Ordinary holding interval은 entry-day target crossing부터 next-row open liquidation까지다.
+
+Final row는 forced liquidation하지 않는다. Verified baseline은 BTC `0.0285` open position으로 종료한다.
+
+### 14.5 Numerical compatibility
+
+다음 source semantics는 baseline-sensitive하므로 compatibility implementation에서 보존해야 한다.
+
+- `LGoal = int((1 + Decimal(F)) * goal)`;
+- legacy quantity step으로 BTC quantity floor;
+- `Decimal(Lbudget) * Decimal(LGoal)` 이후 integer cash truncation;
+- integer sell-proceeds truncation.
+
+Gate C에서 ordinary floating-point multiplication으로 대체하면 장기 경로에서 integer-KRW divergence가 생길 수 있음을 확인했다.
+
+Implementation은 이를 더 명확한 helper로 encapsulate할 수 있지만 verified baseline은 재현해야 한다.
+
+### 14.6 Equity 및 metrics
+
+Volatility-breakout equity는 metric 계산 전에 2-decimal round하지 않는다.
+
+Shared CAGR/running-peak drawdown function을 사용하려면 기존 KFAC behavior와 volatility-breakout baseline을 모두 보존해야 한다.
+
+Shared metric은 각 strategy가 이미 만든 equity path를 받아야 하며 shared equity-rounding policy를 강제하면 안 된다.
+
+### 14.7 Deferred policy
+
+다음은 명시적으로 deferred 상태다.
+
+- future canonical intraday fill/execution model;
+- future canonical exchange tick-size policy;
+- future canonical minimum-order/quantity-precision policy;
+- project-wide monetary precision/rounding policy;
+- generic shared execution/accounting engine;
+- optional benchmark/reporting layer.
+
+이 deferred item은 compatibility implementation을 막지 않는다.
