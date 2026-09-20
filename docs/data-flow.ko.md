@@ -315,9 +315,9 @@ Renewal package에는 아직 migrated KFAC strategy, data adapter, execution mod
 
 이 단계에서는 renewal repository가 legacy behavior와 compatible하다는 주장을 하지 않는다.
 
-## 12. Planned target direction
+## 12. 첫 KFAC slice의 승인된 migration direction
 
-현재 architecture 문서에는 다음 planned dependency direction이 기록되어 있다.
+현재 architecture 문서는 다음 dependency direction을 기록한다.
 
 ```text
 data adapters
@@ -333,19 +333,14 @@ execution + portfolio accounting
 metrics
 ```
 
-KFAC target에 대해서 이는 **planned decomposition direction**일 뿐이다. 구체적인 module name, data contract, execution convention, compatibility decision은 아직 승인되지 않았으며 Gate B/C evidence에서 도출해야 한다.
+첫 KFAC slice에 대해 Gate D는 이 방향의 legacy-compatible reimplementation을 승인한다. Exact module/file name은 Gate E implementation detail로 남지만 compatibility rule은 `docs/migration/migration-map.ko.md`, financially material assumption은 `docs/backtest-assumptions.ko.md`에 고정한다.
 
-## 13. 다음 validation boundary
+특히 compatibility slice에서는 same-row close signal/execution, fixed trade notional, legacy fee handling, row-level equity rounding, accounting, CAGR, MDD semantics를 보존한다. 이는 verified baseline을 보존하기 위한 것이며 same-close execution을 프로젝트의 future canonical execution policy로 승인한다는 의미는 아니다.
 
-이 첫 migration target의 다음 단계는 Gate C baseline capture다. Legacy input의 stable copy/fixture를 기준으로 다음을 검증하는 baseline이 유용하다.
+## 13. 다음 implementation boundary
 
-- filtered date와 row count;
-- warm-up 및 대표적인 signal 변화 구간의 5-row SMA;
-- buy/sell event date와 price;
-- 대표 trade 이후 cash와 BTC state;
-- equity path;
-- final CAGR와 MDD;
-- final position state;
-- persisted Excel output value.
+Gate C와 첫 migration target의 Gate D는 완료되었다.
 
-기존 legacy output workbook은 reference 후보지만, input, environment, parameter, output value가 reproducibly 연결되기 전에는 compatibility를 주장하면 안 된다.
+다음 단계는 Gate E다. 구현은 verified reference와 비교할 수 있는 가장 작은 coherent vertical slice여야 한다. Acceptance evidence는 `docs/migration/migration-map.ko.md`에 정의되어 있으며 representative intermediate check와 full 2,087-row equity regression을 포함한다.
+
+Future canonical execution-timing convention은 계속 deferred 상태다.
