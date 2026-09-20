@@ -925,3 +925,36 @@ Verified evidence:
 Gate C should freeze normalized OHLC input plus row-level source state and retain
 the archived 4,181-row workbook as historical-output evidence. No migration
 classification is made yet.
+
+
+### Gate C result — sixth target
+
+Gate C baseline capture is complete.
+
+Frozen fixtures:
+
+```text
+tests/fixtures/etf_volatility_breakout/input.csv
+tests/fixtures/etf_volatility_breakout/expected_states.csv
+tests/fixtures/etf_volatility_breakout/metadata.json
+```
+
+The baseline freezes normalized 4,181-row OHLC input and full row-level
+characterization state, while retaining the exact archived input/output Git blob
+identities as provenance.
+
+Key verified results:
+
+- literal cell-2 replay vs archived Asset: 4,181 / 4,181, mismatch 0;
+- input/state fixture checksums reverified after commit;
+- entries 2,559;
+- held-position exits 2,558;
+- same-row exit/re-entry 1,579;
+- `open == high` penalty exits 493;
+- final cash 25,599 KRW;
+- final holdings 61,095;
+- final Asset 1,808,437,599 KRW;
+- CAGR 0.6907810985258158;
+- MDD -19.53%.
+
+No KEEP/REDESIGN/DROP/DEFER classification is made by Gate C. Gate D is next.
