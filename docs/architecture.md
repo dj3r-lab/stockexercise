@@ -85,3 +85,15 @@ Do not mechanically move legacy files. For each migrated component:
 5. implement the renewed module;
 6. compare renewed output with the frozen legacy reference;
 7. document deliberate behavior changes.
+
+
+## Planned shared boundary after second migration target
+
+BTC volatility breakout is the second concrete migration target. Gate B/C/D evidence now justifies one shared abstraction that was not justified after KFAC alone:
+
+- extract the calendar-day CAGR calculation into a shared metrics function;
+- extract the running-peak drawdown calculation into a shared metrics function.
+
+The shared metric layer must consume strategy-produced equity values and must **not** impose one portfolio precision policy on all strategies. KFAC rounds row equity to two decimals before drawdown tracking; volatility breakout preserves its own unrounded equity path. That strategy-specific equity production remains outside the shared metric boundary.
+
+Execution and portfolio accounting remain strategy-specific for the second slice. KFAC and volatility breakout differ materially in holding period, sizing, execution price, quantity precision, integer truncation, and ending-position semantics, so a generic execution/accounting engine is still deferred.
