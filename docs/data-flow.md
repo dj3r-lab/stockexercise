@@ -12,7 +12,7 @@ Current status:
 - **Renewal / current:** the first legacy-compatible KFAC slice is implemented in `src/stockexercise/kfac.py` and `src/stockexercise/kfac_csv.py`.
 - **Migration decision:** Gate D classification is recorded in `docs/migration/migration-map.md`; financially meaningful assumptions are recorded in `docs/backtest-assumptions.md`.
 - **Validation:** KFAC Gate F complete. The complete local pytest suite passed (`8 passed in 0.55s`), including the 2,087-row / 500-trade full regression.
-- **Second target:** Gate B/C/D and Gate E implementation are complete for the BTC volatility-breakout `BTC ver` compatibility path; Gate F full regression validation is next.
+- **Second target:** Gate B/C/D/E/F are complete for the BTC volatility-breakout `BTC ver` compatibility path; Gate G documentation/handoff is next.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -880,4 +880,4 @@ The implementation uses positive integer-KRW OHLC rows and rejects duplicate/non
 
 Shared `calendar_cagr` and `running_peak_mdd` live in `stockexercise.metrics`. KFAC was minimally refactored to use those same functions while keeping its strategy-specific equity construction.
 
-Gate F remains pending until the complete repository pytest suite is run against both KFAC and volatility-breakout regression fixtures.
+Gate F is complete. The final local checks passed with all 17 pytest tests green and Ruff reporting `All checks passed!`, covering both KFAC and volatility-breakout regression fixtures.
