@@ -13,6 +13,7 @@
 - **Migration decision:** Gate D classification은 `docs/migration/migration-map.ko.md`, financially meaningful assumption은 `docs/backtest-assumptions.ko.md`에 기록되어 있다.
 - **Validation:** KFAC Gate F 완료. 전체 local pytest suite가 통과했으며 (`8 passed in 0.55s`), 2,087-row / 500-trade full regression도 포함된다.
 - **Second target:** BTC volatility-breakout `BTC ver` compatibility path는 Gate G까지 완료되었다.
+- **Third target:** `실험용/인버스 백테스트.ipynb` code cell 1을 Gate B target으로 선정했으며, 4개 input의 exact provenance/alignment 확인이 첫 unresolved boundary다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
