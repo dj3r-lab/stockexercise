@@ -16,7 +16,7 @@
 - **Third target:** inverse ETF cell 1은 validated 301-row compatibility regression과 함께 Gate G까지 완료되었다.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0은 validated 4,717-row source-derived regression과 함께 Gate G까지 완료되었다.
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0은 Gate G까지 완료되었으며 complete current-main validation은 `50 passed in 1.07s`, Ruff `All checks passed!`로 통과했다.
-- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 1의 representative KODEX 반도체 ETF `k=0.2` path를 Gate B 대상으로 선정했으며 새 baseline/compatibility claim은 아직 없다.
+- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2의 KODEX 반도체 ETF full-period `k=0.2` path Gate B를 완료했으며 다음 단계는 Gate C baseline capture다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -1325,3 +1325,185 @@ Complete suite에는 fifth-slice focused test, CSV adapter test, 3,897-row
 regression test가 포함된다. Gate F를 validated로 종료하고 다섯 번째 slice를
 Gate G까지 완료 처리한다. Validation으로 추가 compatibility/architecture
 변경은 발생하지 않았다.
+
+
+## 22. Legacy as-is flow — KODEX 반도체 ETF volatility breakout
+
+### 22.1 수정된 evidence boundary
+
+Gate B에서 초기 target selection을 수정했다. Archived full-period output을
+정확히 재현하는 executable evidence는 `변동성 돌파.ipynb`의 **code cell 2**이며
+cell 1이 아니다.
+
+Stable evidence:
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook blob: `d900c1016b9b62ab6590aacf6b336b20d77db36c`;
+- selected cell: **2** ("test ver");
+- input: `KODEX 반도체_20230525.xlsx`, blob
+  `2ecd0b60ab282bf0f26f03d39154af32a516ec3d`;
+- archived output: `KODEX 반도체_Asset_20060627-20230525_k=0.2.xlsx`,
+  blob `e05d0fe7c39ba17cd1e27dcc176ac51db3d9b9e7`;
+- representative parameter: `ETF='네'`, `k=0.2`, full input date range.
+
+Cell 1은 ETF run을 시작했지만 stored execution이 `KeyboardInterrupt`로 끝난다.
+Cell 2는 2022+ shorter range의 successful ETF execution을 저장하고 있으며,
+더 중요하게 literal full-period semantics가 archived full-period workbook을
+정확히 재현한다.
+
+### 22.2 Input contract
+
+Input workbook은 2006-06-27~2023-05-25의 4,181 data row다.
+
+Columns:
+
+```text
+Unnamed index / Date / Open / High / Low / Close / Volume
+```
+
+검증:
+
+- date strictly increasing;
+- duplicate date 0;
+- Date/Open/High/Low/Close/Volume missing 0;
+- Open/High/Low/Close zero 0.
+
+Selected path는 Date/Open/High/Low/Close를 소비하고 Volume은 사용하지 않는다.
+
+### 22.3 Configuration 및 price-step rule
+
+Representative run:
+
+```text
+initial capital = 250,000 KRW
+ETF = '네'
+k = 0.2
+F = 0.0000420870
+FS = 0
+```
+
+ETF mode에서 `AP(price)`는 모든 price band에서 **5 KRW tick**을 반환한다.
+Anchor는 legacy price band마다 달라지지만 tick size는 5 KRW다.
+
+첫 두 row 이후 각 row에서:
+
+```text
+delta = k * (previous_high - previous_low)
+goal  = current_open + delta를 legacy 5-KRW grid 아래쪽으로 정렬
+goaln = goal + 3 ticks = goal + 15 KRW
+```
+
+Entry trigger:
+
+```text
+current_high > goal
+and current_open != 0
+and previous_open != 0
+```
+
+Legacy entry:
+
+```text
+LGoal = int((1 + Decimal(F)) * goaln)
+quantity = int(Decimal(budget) / Decimal(LGoal))
+cash = budget - int(Decimal(quantity) * Decimal(LGoal))
+equity = cash + quantity * current_close
+```
+
+### 22.4 Next-row liquidation
+
+Carried long position은 다음 eligible row에서 새 entry 판단 전에 청산된다.
+
+일반 branch:
+
+```text
+budget = cash + int(quantity * current_open * (1 - F - FS))
+```
+
+`current_open == current_high`이면 source는 two-tick penalty를 사용한다.
+
+```text
+exit_price_basis = current_open - 10 KRW
+budget = cash + int(quantity * exit_price_basis * (1 - F - FS))
+```
+
+이후 position을 0으로 만들고 같은 row에서 다시 진입할 수 있다.
+
+Full representative path:
+
+- entry **2,559회**;
+- 실제 held-position next-row exit **2,558회**;
+- exit 후 same-row re-entry **1,579회**;
+- held-position exit 중 `open == high` two-tick penalty **493회**;
+- final row open position **61,095 shares**.
+
+First entry:
+
+```text
+date = 2006-07-04
+goal = 8,430
+legacy entry price = 8,445
+quantity = 29
+cash = 5,095
+close = 8,366
+equity = 247,709
+```
+
+첫 next-row exit는 2006-07-05다.
+
+### 22.5 Metric, comparison series, persistence
+
+End-of-row equity를 `Asset`에 append하고 running peak/worst drawdown을
+계산한다.
+
+Buy-and-hold comparison도 별도로 생성한다. 이 input의 close-only calendar-span
+buy-and-hold CAGR는 약 `0.07987347937894729`이다.
+
+Source period:
+
+```text
+Period = elapsed days / 365
+       = 16.92054794520548
+```
+
+Strategy report:
+
+```text
+final Asset = 1,808,437,599 KRW
+CAGR = 0.6907810985258158
+MDD = -19.53%
+```
+
+Final source state는 final close 29,600 KRW 기준 ETF 61,095 shares와
+cash 25,599 KRW다.
+
+Persistence:
+
+- `AssetDF`: Date / Asset + 모든 row에 broadcast된 scalar CAGR/MDD;
+- archived full-period output은 exact 4,181 row;
+- `BnHAssetDF`를 생성하고 strategy/BnH를 plot;
+- shown cell은 `AssetDF`만 Excel로 저장하며 `BnHAssetDF`는 저장하지 않음.
+
+### 22.6 Archived-output replay
+
+Exact archived input에 literal cell-2 ETF semantics를 replay했다.
+
+```text
+input rows              4,181
+archived output rows    4,181
+Asset mismatches            0
+final Asset       1,808,437,599
+CAGR              0.6907810985258158
+MDD              -19.53%
+```
+
+Inspected cell/input/output 사이에 강한 executable relation을 확인했다.
+Stored artifact를 넘어선 historical provenance까지 별도로 주장하지 않는다.
+
+### 22.7 Gate B 결론
+
+**KODEX 반도체 ETF full-period `k=0.2` cell 2 path의 Gate B를 완료했다.**
+
+Gate C에서는 normalized OHLC input과 row-level source state를 동결하고 archived
+4,181-row output도 historical reference로 보존해야 한다. Migration
+classification이나 shared volatility-breakout abstraction 결정은 아직 하지 않는다.
