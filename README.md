@@ -57,10 +57,10 @@ deferred. No generic portfolio/rebalancing engine has been introduced.
 
 The sixth migration target is **code cell 2 of
 `stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb`**, using the
-full-period **KODEX 반도체 ETF / `k=0.2`** path. Gate B is complete: the exact
-4,181-row input and archived output align date-for-date, and literal cell-2 ETF
-semantics reproduce all 4,181 archived Asset values with zero mismatches.
-Gate C baseline capture is next.
+full-period **KODEX 반도체 ETF / `k=0.2`** path. Gates B and C are complete.
+`tests/fixtures/etf_volatility_breakout/` freezes the normalized 4,181-row
+OHLC input, full row-level source state, exact source/output identities, and
+checksums. Gate D migration classification is next.
 
 ## Goals
 
