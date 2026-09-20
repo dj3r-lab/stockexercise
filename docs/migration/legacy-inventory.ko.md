@@ -53,12 +53,12 @@ GitHub snapshot은 이 작업공간의 sanitized subset이다. 로컬 조사 결
 | Legacy 경로 / family | 확인된 역할 | 관찰된 dependency / 가정 | 상태 |
 |---|---|---|---|
 | `KFAC/백테스트.py` | Excel의 BTC OHLC 데이터를 읽고, 5일 SMA를 계산하고, 매수/매도 판단을 생성하며, 거래 수수료를 적용하고, cash/BTC/equity를 추적하고, CAGR/MDD를 계산하고, 결과를 plotting한 뒤 Excel로 저장함. | `numpy`, `pandas`, `matplotlib`, pandas를 통한 Excel I/O(`openpyxl`), hard-coded local working directory. | `inspected` |
-| `KFAC/*.xlsx` | `KFAC/백테스트.py`와 연결된 BTC 입력 데이터 및 backtest output artifact. | 정확한 provenance와 schema는 아직 미문서화. | file structure 수준 `inspected` |
+| `KFAC/*.xlsx` | `KFAC/백테스트.py`와 연결된 BTC 입력 데이터 및 backtest output artifact. | Gate C에서 exact input/output blob identity, input schema, date integrity, full-period output reproducibility를 문서화함. | `baseline captured` |
 | `실험용/DownloadingKOSPIList.py` | Selenium으로 KRX 상장법인 table을 다운로드하고, 다운로드한 table을 Excel로 변환한 뒤 후속 처리용 KOSPI identifier를 준비함. | `pandas`, `selenium`, `BeautifulSoup`, `requests`, local ChromeDriver, hard-coded machine-specific filesystem path. | `inspected` |
 | `실험용/Values.py` | 기업 재무제표 데이터를 scraping하고, 성장률 및 valuation/factor 관련 값을 계산하며, 기업별 field를 누적함. | `pandas`, `selenium`, `BeautifulSoup`, `requests`, HTML parser dependency, browser automation, global/intermediate state. | `inspected` |
 | `stock program_ver*.ipynb` | 여러 버전으로 존재하는 초기 KOSPI/KOSDAQ research/data-processing notebook family. | Notebook output이 크며 버전별 정확한 역할은 서로 다를 수 있음. | 개별 파일 `not inspected` |
 | `실험용/stock program_ver_naver*.ipynb` | 국내주식 data/fundamental processing과 관련된 후속 notebook family. | 여러 KOSPI/KOSDAQ variant와 version이 존재. | 개별 파일 `not inspected` |
-| `실험용/변동성돌파/` | ETF/BTC dataset, backtest output, notebook, GUI/broker experiment, backup material을 포함한 변동성 돌파 연구 영역. | code, notebook, spreadsheet, generated output, external-data assumption이 혼재. | directory 수준 `inspected` |
+| `실험용/변동성돌파/` | ETF/BTC dataset, backtest output, notebook, GUI/broker experiment, backup material을 포함한 변동성 돌파 연구 영역. `변동성 돌파.ipynb`의 BTC backtest cell은 다음 Gate B target으로 preliminarily inspected됨. | code, notebook, spreadsheet, generated output, external-data assumption이 혼재. BTC path는 KFAC과 동일한 verified BTC input blob을 참조하며 `k=0.2`, `k=0.5` stored output artifact가 존재함. | `inspected` |
 | `실험용/달러+퀀트 백테스트_코드만.ipynb` 및 관련 파일 | USD/quant backtest experiment family. | 정확한 model 및 execution assumption은 아직 추적하지 않음. | `not inspected` |
 | `실험용/양방향백테스트_코드만.ipynb` | 양방향 backtest experiment. | 정확한 semantics는 아직 추적하지 않음. | `not inspected` |
 | `실험용/인버스 백테스트.ipynb` | inverse-product backtest experiment. | 정확한 semantics는 아직 추적하지 않음. | `not inspected` |
