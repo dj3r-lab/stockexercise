@@ -1,38 +1,33 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 19:05 KST  
+Last updated: 2026-09-20 19:09 KST  
 Active gate: Gate F — Validation and regression  
 Active target: bidirectional leverage/inverse breakout compatibility slice  
-Overall status: in progress — first three slices complete through Gate G; fourth target Gate B/C/D/E complete, Gate F remediation in progress
+Overall status: in progress — pytest green; Ruff import-order remediation applied; final rerun pending
 
 Last completed:
-- VERIFIED: bidirectional Gate B/C/D complete and Gate E implemented.
-- USER-VALIDATED: first full pytest run produced `1 failed, 36 passed in 0.53s`.
-- DIAGNOSED: the only failure was a focused unit-test fixture assumption, not the production core or 4,717-row regression.
-- VERIFIED: 2018-05-30 is the first Decimal quantity divergence but residual cash there is `+21`, not negative.
-- VERIFIED: the first frozen negative-cash event is 2018-06-29 with budget `425291690683977096552347861009`, entry price `2006`, shares `212009815894305631382027847`, cash `-91`.
-- IMPLEMENTED: `test_precision_rounding_can_produce_negative_cash` corrected to use the real first negative-cash event.
-- VERIFIED: production code and Gate C fixtures were not modified.
-- NOT YET VERIFIED: rerun of complete current-main pytest after the focused-test correction.
-- NOT YET VERIFIED: current-main Ruff result.
+- USER-VALIDATED: corrected current main pytest passed `37 passed in 0.44s`.
+- USER-VALIDATED: Ruff reported exactly two I001 import-formatting findings.
+- VERIFIED: both Ruff findings are non-functional formatting issues only.
+- IMPLEMENTED: reordered Decimal imports in `src/stockexercise/bidirectional_breakout.py`.
+- IMPLEMENTED: removed the extra blank line after the import block in `tests/test_bidirectional_breakout_csv.py`.
+- VERIFIED: no production logic, Gate C fixture, or regression expectation changed.
 
 Current work:
-- PLANNED: rerun full pytest and then Ruff on the corrected current main.
+- PLANNED: rerun current-main pytest and Ruff after import-only remediation.
 
 Blockers:
 - None.
 
 Open questions:
-- Whether corrected current main passes all 37 tests.
-- Whether Ruff reports zero errors.
+- Whether the remediated current main passes all 37 tests and Ruff with zero findings.
 
 Next action:
-- Gate F: pull latest main, run `python -m pytest -q`; if green, run `python -m ruff check .`.
+- Gate F: pull latest main, run `python -m pytest -q` and `python -m ruff check .`; if both are green, close Gate F.
 
 Relevant evidence:
-- Failed run: `1 failed, 36 passed in 0.53s`.
-- Test-fix commit: `a7ad4ac6dd807371b947fd0aa2e7226c4474924b`.
-- Validation note: `docs/validation.md` / `.ko.md`, section 18.4.
+- Pre-remediation pytest: `37 passed in 0.44s`.
+- Pre-remediation Ruff: 2 × I001.
 ---
 
 # Chronological Work Log
@@ -2130,3 +2125,40 @@ No production code or Gate C fixture changed.
 ### Next action
 
 Pull latest main and rerun full pytest, then Ruff.
+
+## WL-20260920-25 — Bidirectional Gate F Ruff import remediation
+
+**Time:** 2026-09-20 19:09 KST  
+**Status:** implemented  
+**Gate:** Gate F — Validation and regression  
+
+### Trigger
+
+User-local validation:
+
+```text
+37 passed in 0.44s
+```
+
+Ruff reported exactly two I001 import-formatting findings.
+
+### Diagnosis
+
+Both findings are style-only:
+- Decimal import ordering;
+- one extra blank line after the CSV-test import block.
+
+No financial logic, fixture, or regression behavior is implicated.
+
+### Change
+
+- sorted Decimal imports in `src/stockexercise/bidirectional_breakout.py`;
+- removed extra post-import blank line in `tests/test_bidirectional_breakout_csv.py`.
+
+### Compatibility impact
+
+None. Production semantics and Gate C baseline remain unchanged.
+
+### Next action
+
+Pull latest main and rerun full pytest + Ruff.
