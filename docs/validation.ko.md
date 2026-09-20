@@ -443,3 +443,41 @@ PASS
 - Gate F: **full repository regression pending**.
 
 Gate F에서는 shared metric 추출 후에도 KFAC frozen baseline이 유지되는지, 그리고 volatility breakout이 Gate C tolerance 내에서 2,087개 expected equity row와 entry/liquidation/final-state assertion을 모두 만족하는지 확인해야 한다.
+
+### 14.3 사용자 local Gate F pre-validation 및 Ruff cleanup
+
+2026-09-20 KST, Ruff-only cleanup commit 적용 전 사용자가 repository 전체 suite를 실행하고 다음 결과를 제공했다.
+
+```text
+.................                                                                                                [100%]
+17 passed in 0.22s
+```
+
+이 run에는 두 full regression test가 모두 포함되므로 cleanup 이전 Gate E implementation state에 대해 KFAC와 volatility-breakout financial baseline이 검증되었다.
+
+이후 사용자가:
+
+```text
+python -m ruff check .
+```
+
+를 실행했고 financial semantics와 무관한 style violation 5개가 발견되었다.
+
+- `UP035` 3건: `Sequence`를 `typing`이 아니라 `collections.abc`에서 import;
+- `B008` 2건: function default argument에서 config dataclass instance 생성 금지.
+
+수정 내용:
+
+- `Sequence` import를 `collections.abc`로 이동;
+- config default를 `None`으로 바꾸고 function 내부에서 immutable default config 생성.
+
+Strategy formula, fee, signal, execution, sizing, equity, CAGR, MDD logic은 변경하지 않았다.
+
+이 cleanup commit은 성공한 17-test run **이후** 적용되었으므로 Gate F를 최종 종료하려면 다음을 한 번 더 local에서 실행해야 한다.
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+Acceptance condition: 17개 test 전부 통과 및 Ruff error 0건.
