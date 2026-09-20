@@ -10,14 +10,15 @@
 Legacy code, data, research note는 역사적 근거로 취급하며 behavior, assumption,
 reference output을 이해한 뒤에만 migration한다.
 
-첫 end-to-end migration target인 KFAC BTC backtest는 Gate F까지 완료되었다.
+첫 end-to-end migration target인 KFAC BTC backtest는 Gate G까지 완료되었다.
 
 - legacy behavior 추적 및 문서화 완료;
 - frozen input/reference output 확보;
 - migration decision 및 financial assumption 기록;
 - legacy-compatible renewal implementation 추가;
 - 전체 local pytest suite `8 passed in 0.55s`;
-- suite에는 full 2,087-row / 500-trade regression 포함.
+- suite에는 full 2,087-row / 500-trade regression 포함;
+- canonical documentation 및 handoff review 완료.
 
 다음 migration target으로
 `stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb`의 BTC volatility-breakout
