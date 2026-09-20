@@ -483,3 +483,35 @@ python -m ruff check .
 ```
 
 Expected acceptance condition: all 17 tests pass and Ruff reports no errors.
+
+### 14.4 Final Gate F validation
+
+After pulling the Ruff-cleanup changes, the user reran the required local checks and reported:
+
+```text
+17 passed
+All checks passed!
+```
+
+Therefore the current Gate F acceptance conditions are satisfied:
+
+- all 17 pytest tests pass;
+- both KFAC and volatility-breakout full regression tests pass;
+- the shared-metric extraction preserves the validated KFAC baseline;
+- the volatility-breakout implementation reproduces the verified `k=0.2` baseline;
+- Ruff reports zero errors.
+
+The exact local Git commit SHA was not included in the user-provided command output, so this document does not claim that the tested SHA was independently captured.
+
+### 14.5 Gate F conclusion
+
+**Gate F is complete for the BTC volatility-breakout compatibility slice and the associated KFAC shared-metric regression.**
+
+Current validation state:
+
+- KFAC financial compatibility: validated;
+- BTC volatility-breakout `k=0.2` compatibility: validated;
+- shared CAGR/MDD extraction: validated against both migrated strategies;
+- lint quality gate: passed.
+
+No intentional financial deviation was introduced. Deferred execution-realism, venue-rule, and project-wide precision policies remain outside this compatibility validation.
