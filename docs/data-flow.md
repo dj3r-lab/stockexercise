@@ -918,3 +918,30 @@ Daily equity is `POCKET = CASH + STOCK * inverse_close`. Final 2022-09-30 state 
 ### 16.6 Gate B conclusion
 
 **Gate B is complete for inverse ETF backtest cell 1.** Suspicious semantics remain Gate D questions rather than silently corrected behavior. Gate C baseline evidence is frozen under `tests/fixtures/inverse_etf/`.
+
+## 17. Renewal current flow — inverse ETF compatibility
+
+Current implementation:
+
+```text
+tests/fixtures/inverse_etf/input.csv
+    ↓
+stockexercise.inverse_etf_csv.load_inverse_etf_csv
+    ↓ normalize reverse chronology to strictly increasing unique dates
+list[InverseETFBar]
+    ↓
+stockexercise.inverse_etf.run_inverse_etf_backtest
+    ↓
+InverseETFResult
+    ├─ 301 row states
+    ├─ final cash / stock / equity
+    └─ output_rate_percent
+```
+
+The normalized input boundary retains only the fields used by active financial logic: date, inverse open/close, and KOSPI open/close. Dead KOSPI/KOSDAQ Small moving-average calculations, inactive stop-loss code, and notebook presentation are not carried into the core.
+
+The compatibility core explicitly preserves the selected cell's anomalous `PMA100` arithmetic, current-day-close-dependent BUY formula, whole-share sizing, +/- KRW 5/10 inverse-open execution adjustments, exact legacy counter transitions, no explicit transaction fee, and final open-position mark-to-market.
+
+The adapter accepts reverse-chronological fixture input but returns a strictly increasing unique-date sequence. This removes implicit same-row coupling without changing the frozen Gate C baseline.
+
+Gate E implementation is complete. Gate F still requires a full repository run of the current main branch, including the new 301-row inverse regression plus the existing KFAC and volatility-breakout regressions and Ruff.
