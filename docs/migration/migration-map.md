@@ -958,3 +958,95 @@ Key verified results:
 - MDD -19.53%.
 
 No KEEP/REDESIGN/DROP/DEFER classification is made by Gate C. Gate D is next.
+
+
+### Gate D classification — sixth target
+
+The sixth target is migrated as a **separate ETF legacy-compatibility slice**.
+The existing BTC volatility-breakout core is not generalized into an execution
+engine.
+
+| Legacy behavior / component | Decision | Renewal treatment | Compatibility / evidence |
+|---|---|---|---|
+| Machine-specific Excel path, pandas notebook I/O, prompt/input-driven execution, plotting, Excel persistence | **REDESIGN / DROP** | Use normalized CSV adapter + pure core + structured result; no prompt/plot/write side effects in core | Structural only; Gate C freezes the consumed input/state |
+| Unnamed Excel index and unused Volume | **DROP** | Do not expose in normalized runtime contract | Not consumed by selected cell state transition |
+| Initial cash 250,000 KRW | **KEEP SEMANTICS / REIMPLEMENT** | Explicit compatibility config | Material to every state |
+| ETF mode fee `F=0.000042087`, sell tax `FS=0` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit config defaults | Material to 4,181-row baseline |
+| Two-row warm-up | **KEEP SEMANTICS / REIMPLEMENT** | Preserve first two INIT rows | Frozen state contract starts with INIT x2 |
+| Previous-row `high-low`, `k=0.2`, current-open target calculation | **KEEP SEMANTICS / REIMPLEMENT** | Slice-local target function | Same conceptual breakout family as BTC, but extraction into shared runtime helper is **DEFERRED** because the formula is trivial and price-grid responsibility differs |
+| ETF `AP` behavior: 5-KRW tick across source price bands | **KEEP SEMANTICS / REIMPLEMENT** | Slice-local ETF price-grid helper | Financially material to target and exit penalty |
+| Target rounding to legacy grid | **KEEP SEMANTICS / REIMPLEMENT** | Preserve source floor/truncation order | Material to all entry decisions |
+| Entry price basis `goal + 3 ticks` before fee/int truncation | **KEEP SEMANTICS / REIMPLEMENT** | Preserve +15 KRW compatibility offset | Material to sizing and cash |
+| Strict trigger `current_high > goal` | **KEEP SEMANTICS / REIMPLEMENT** | Preserve strict inequality | Frozen entries 2,559 |
+| Guards `current_open != 0` and `previous_open != 0` | **KEEP SEMANTICS / REIMPLEMENT** | Preserve in compatibility core even though representative fixture has no zero OHLC rows | Source branch semantics; existing BTC validation contract is intentionally not reused |
+| Whole-share sizing | **KEEP SEMANTICS / REIMPLEMENT** | Integer ETF holdings | Material to all entry states |
+| Decimal-based fee-adjusted entry/sizing expressions + Python `int` truncation | **KEEP SEMANTICS / REIMPLEMENT** | Preserve source operation ordering and Decimal(float) behavior where observed | Numerical behavior is baseline material |
+| Next-row open liquidation before same-row re-entry | **KEEP SEMANTICS / REIMPLEMENT** | Preserve event order | 2,558 actual exits; 1,579 exit/re-entry rows |
+| Normal liquidation at open less fee | **KEEP SEMANTICS / REIMPLEMENT** | Preserve source arithmetic | Material to cash path |
+| `open == high` liquidation basis `open - 2 ticks` (10 KRW) | **KEEP SEMANTICS / REIMPLEMENT** for compatibility | Preserve literally in named compatibility slice | 493 frozen held-position penalty exits; intended corrected rule is not proven |
+| Corrected/canonical liquidation model for `open == high` | **DEFER** | Separate future corrected path with a new baseline | Would intentionally change financial results |
+| End-of-row mark at current close | **KEEP SEMANTICS / REIMPLEMENT** | Preserve source state timing | Material to row Asset |
+| No forced liquidation of final open position | **KEEP SEMANTICS / REIMPLEMENT** | Preserve final holdings/cash mark | Final holdings 61,095 are frozen |
+| Running-peak MDD | **KEEP SEMANTICS / REUSE SHARED** | Reuse `stockexercise.metrics.running_peak_mdd` after full regression confirms `-19.53%` | Already shared across multiple validated slices |
+| Days/365 CAGR | **KEEP SEMANTICS / REUSE SHARED** | Reuse `stockexercise.metrics.calendar_cagr` | Function implements the same date convention |
+| Buy-and-hold close CAGR | **KEEP SEMANTICS / REIMPLEMENT SUMMARY** | Expose comparison summary only; do not create a generic benchmark engine | Source produces BnH comparison but does not persist it |
+| Broadcast CAGR/MDD columns in every historical output row | **DROP** | Return scalar summary once | Persistence artifact, not financial state |
+| Generic OHLC bar class shared with BTC | **DEFER** | ETF-specific bar/adapter for now | Zero-open source guards conflict with existing BTC positive-price runtime contract |
+| Generic volatility-breakout signal framework | **DEFER** | Keep target logic local | Repeated conceptual pattern exists, but extraction does not yet remove a coherent independent responsibility |
+| Generic execution/accounting engine | **DEFER** | Separate ETF compatibility core | BTC and ETF differ in sizing, price grid, fee/precision, liquidation penalty, and state types |
+
+No **KEEP WITH FIX** decision is made. The `open == high` penalty is unusual,
+but Gate B/C do not establish a verified defect or an intended corrected rule.
+
+### Gate E implementation direction — sixth target
+
+The smallest coherent Gate E slice should:
+
+1. add `src/stockexercise/etf_volatility_breakout.py` with ETF-specific bar,
+   config, row-state, event/result models;
+2. add `src/stockexercise/etf_volatility_breakout_csv.py` for normalized
+   `Date/Open/High/Low/Close` input;
+3. keep the core pure and independent of pandas, Excel, prompts, plotting, and
+   filesystem assumptions;
+4. validate strictly increasing unique dates and integer OHLC values while
+   preserving source-compatible zero-open guard capability instead of forcing
+   the BTC core's strictly-positive price contract;
+5. preserve the two-row warm-up, previous-row range, strict trigger, 5-KRW
+   target grid, +3-tick entry basis, whole-share sizing, fee/truncation order,
+   next-open liquidation, same-row re-entry, `open == high` two-tick penalty,
+   close mark, and final open position;
+6. preserve mixed Decimal/float/int operation ordering exactly where Gate C
+   proves it is material;
+7. reuse only `calendar_cagr` and `running_peak_mdd` from shared metrics;
+8. expose buy-and-hold CAGR as an ETF result summary without adding a generic
+   benchmark subsystem;
+9. add focused tests for target-grid boundaries, strict trigger equality,
+   +3-tick entry basis, whole-share sizing, normal liquidation,
+   `open == high` penalty liquidation, exit/re-entry ordering, final open
+   position, zero-open guard, and invalid/non-monotonic input;
+10. add CSV adapter tests for required fields, parsing, duplicate/non-monotonic
+    dates, and representative zero-open support;
+11. add a full 4,181-row regression against
+    `tests/fixtures/etf_volatility_breakout/expected_states.csv`;
+12. compare Date/Event/Goal/EntryPriceBasis/ExitPriceBasis/TradeQty/Cash/Holdings/
+    Asset/RunningPeak/WorstMDDPercent **exactly** because the frozen path is
+    integer-valued at row level;
+13. require exact event counts, penalty-exit count, final cash/holdings/Asset,
+    and MDD; compare CAGR values with tight floating tolerance;
+14. verify that renewal Asset also matches the archived historical output for all
+    4,181 rows;
+15. run the complete repository pytest suite and Ruff.
+
+Allowed intentional differences are limited to structure/I/O/validation:
+normalized UTF-8 CSV, typed models, explicit configuration, structured result,
+no interactive prompt, no plotting/persistence side effects, and explicit input
+validation. These must not change the frozen financial state path.
+
+### Gate D conclusion — sixth target
+
+**Gate D is complete for KODEX semiconductor ETF full-period `k=0.2`,
+notebook cell 2.**
+
+The Gate E boundary is a separate ETF compatibility core with shared metrics
+only. No generic volatility-breakout execution engine, OHLC model, or signal
+framework is approved. Corrected `open == high` execution remains deferred.
