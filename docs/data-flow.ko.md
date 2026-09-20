@@ -15,7 +15,7 @@
 - **Second target:** BTC volatility-breakout `BTC ver` compatibility path는 Gate G까지 완료되었다.
 - **Third target:** inverse ETF cell 1은 validated 301-row compatibility regression과 함께 Gate G까지 완료되었다.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0은 validated 4,717-row source-derived regression과 함께 Gate G까지 완료되었다.
-- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0의 Gate B/C/D/E implementation까지 완료했으며 Gate F complete-repository validation은 pending이다.
+- **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0은 Gate G까지 완료되었으며 complete current-main validation은 `50 passed in 1.07s`, Ruff `All checks passed!`로 통과했다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -1309,3 +1309,18 @@ Gate E local evidence:
 - committed fixture 독립 replay: 3,897/3,897 state mismatch 0.
 
 Complete repository pytest/Ruff를 통과했다고 주장하지 않는다. Gate F는 pending이다.
+
+
+### 21.1 Gate F/G validation 종료
+
+사용자 local complete current `main` validation:
+
+```text
+50 passed in 1.07s
+All checks passed!
+```
+
+Complete suite에는 fifth-slice focused test, CSV adapter test, 3,897-row
+regression test가 포함된다. Gate F를 validated로 종료하고 다섯 번째 slice를
+Gate G까지 완료 처리한다. Validation으로 추가 compatibility/architecture
+변경은 발생하지 않았다.
