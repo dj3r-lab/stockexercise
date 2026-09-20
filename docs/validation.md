@@ -1021,6 +1021,12 @@ The fixture files were regenerated from the exact archived blobs and literal
 selected-cell state transition, then re-read from committed `main`. Re-read
 row counts and SHA-256 values matched the generation values exactly.
 
+As an additional frozen-state check, the committed normalized FX/quant fixtures
+were read back independently and the selected-cell transition was replayed
+across all 3,897 quant rows. All 3,897 committed `expected_states.csv` rows
+matched with **0 mismatches**, including event counts, 2,188 negative
+residual-KRW rows, final state, running peak, and MDD.
+
 Integer/event fields can be compared exactly. `ResidualKRW`, and the
 2007-01-03 pre-truncation `DMA`/total asset values, contain source binary64
 floating-point values. A future executable regression should therefore use
