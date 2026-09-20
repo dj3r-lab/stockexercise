@@ -1114,3 +1114,28 @@ python -m ruff check .
 
 새 3,897-row regression을 포함하여 두 command가 함께 통과하기 전까지 Gate F는
 pending으로 유지한다.
+
+
+## 21. USD/quant 50:50 Gate F complete-repository validation
+
+사용자가 complete current `main`에서 Gate E implementation 이후 local
+validation을 실행했고 다음 결과를 제공했다.
+
+```text
+..................................................                                                               [100%]
+50 passed in 1.07s
+All checks passed!
+```
+
+해석:
+
+- complete pytest suite: **PASS**;
+- total test: **50**;
+- Ruff: **PASS**;
+- committed fifth-slice 3,897-row regression이 passing repository suite에 포함됨;
+- tolerance 완화나 production semantics 변경 없이 통과.
+
+**Gate F를 validated로 종료한다.**
+
+Gate E implementation, Gate C baseline, Gate D migration decision, canonical
+documentation이 동기화되어 있으므로 다섯 번째 slice도 **Gate G까지 완료**한다.
