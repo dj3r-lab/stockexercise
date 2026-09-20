@@ -386,3 +386,62 @@ The sub-nanowon `Asset` maximum difference comes from reproducing the Python num
 The stored `k=0.2` workbook is promoted from candidate artifact to the verified regression reference for the inspected source semantics and exact input.
 
 Remaining interpretation questions — including whether the first-two-row skip, tick/quantity rules, integer truncations, strict `high > goal`, benchmark mismatch, and final open position should be preserved — belong to Gate D. No migration classification is made by this validation result.
+
+## 14. BTC volatility-breakout Gate E implementation checks
+
+Gate E implementation now exists in:
+
+- `src/stockexercise/volatility_breakout.py`;
+- `src/stockexercise/volatility_breakout_csv.py`;
+- `src/stockexercise/metrics.py`;
+- minimally refactored `src/stockexercise/kfac.py`.
+
+Deterministic regression fixtures exist under `tests/fixtures/volatility_breakout/` and are tied to the verified Gate C input/output identities.
+
+### 14.1 Checks actually executed
+
+An isolated local test workspace containing the new shared metrics, volatility-breakout implementation, KFAC shared-metric refactor, and fixture-independent unit/adapter tests was executed:
+
+```text
+14 passed in 0.06s
+```
+
+The covered behavior includes:
+
+- shared calendar CAGR;
+- shared running-peak MDD;
+- KFAC warm-up/accounting/metric behavior after shared-metric extraction;
+- volatility-breakout AP price-step boundaries;
+- MinimumOrder quantity-step boundaries;
+- first Gate C entry target and `LGoal=4345171` Decimal(float) behavior;
+- first entry BTC/cash/equity state;
+- next-row liquidation state;
+- two-row warm-up;
+- strict `high > target` behavior;
+- invalid/non-monotonic OHLC rejection;
+- CSV schema and integer-OHLC validation.
+
+Python bytecode compilation also passed:
+
+```text
+python -m compileall -q src tests
+PASS
+```
+
+`ruff` was not run in the current sandbox because the executable is not installed there.
+
+### 14.2 Full regression not yet executed
+
+The repository now contains 17 pytest tests in total, including both full regression tests:
+
+- `test_kfac_full_legacy_regression`;
+- `test_volatility_breakout_full_legacy_regression`.
+
+The complete repository suite has **not** yet been executed after this Gate E change in the current environment because private-repository fixture files cannot be materialized into the sandbox filesystem through the current connector boundary.
+
+Therefore current status is:
+
+- Gate E: **implemented**;
+- Gate F: **pending full repository regression**.
+
+Gate F must verify that KFAC still matches its frozen baseline after shared-metric extraction and that volatility breakout matches all 2,087 expected equity rows within the Gate C tolerance plus the recorded entry/liquidation/final-state assertions.
