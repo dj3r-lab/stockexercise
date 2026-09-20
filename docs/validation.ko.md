@@ -922,3 +922,130 @@ All checks passed!
 다음 target은 `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0의
 deterministic fixed-50:50 quant/USD monthly-rebalancing path다. 다섯 번째
 target에 대한 validation/compatibility claim은 아직 없다.
+
+
+## 19. USD/quant 50:50 Gate C source-derived baseline
+
+### 19.1 Reference identity
+
+이번 baseline은 **source-derived**이며 notebook-output-derived가 아니다.
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`;
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- selected cell: index 0;
+- notebook에 기록된 Python version: `3.7.11`;
+- stored notebook output: 없음;
+- FX source: `실험용/원달러환율.csv`, blob
+  `6c036dc264b5cb1f65f0885c9fffc861a2afed73`;
+- quant-account source: `실험용/2500거래내역.csv`, blob
+  `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+
+Historical pandas version은 기록되어 있지 않으므로 historical environment를
+재구성했다고 주장하지 않는다.
+
+### 19.2 Frozen fixture
+
+`tests/fixtures/usd_quant_50_50/` 아래에 생성했다.
+
+| Fixture | Rows | Git blob SHA | SHA-256 |
+|---|---:|---|---|
+| `fx_input.csv` | 4,117 | `69a6850eb89723eceac20e3656b1a2a26a4be87d` | `eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4` |
+| `quant_input.csv` | 3,897 | `89784b81f71556fa75976b5b75c0326b300d5903` | `9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5` |
+| `expected_states.csv` | 3,897 | `6c117d911df6920e4aeb8d28df7a9fb784dde18d` | `c27f0d761aeb0be39a4c7988063881ea74d49c6c5fa379969381ea023ccee0c3` |
+| `metadata.json` | — | `e9456cba430b8aca71a6b5277805a1af8789732a` | provenance/config/expected summary |
+
+Normalized FX fixture는 selected cell 0이 실제 소비하는 `Date`, `Open`,
+`Close`만 보존한다. Normalized quant fixture는 `Date`, `TotalAsset`만
+보존한다. Archived `남은 현금`은 Gate B에서 `TDC`에 할당된 뒤 실제로
+사용되지 않음이 확인되었으므로 포함하지 않는다.
+
+FX fixture는 quant-account date가 아닌 220 date를 포함한 source 4,117 row
+전체를 의도적으로 보존한다. State path는 source와 동일하게 quant-account
+3,897 date가 drive하며 interpolation/forward-fill은 하지 않는다.
+
+### 19.3 Frozen state contract
+
+`expected_states.csv`는 quant-account date마다 다음 state를 한 row로 고정한다.
+
+- `Date`;
+- `Event`;
+- `USDTradeQty`;
+- quant sleeve `SMA`;
+- FX sleeve `DMA`;
+- residual KRW `ResidualKRW`;
+- integer USD holding `USDHoldings`;
+- total `Asset`;
+- `RunningPeak`;
+- `WorstMDDPercent`.
+
+Frozen event count:
+
+- `INIT`: **1**;
+- `FX_INIT_BUY`: **1**;
+- `REBAL_BUY_USD`: **123**;
+- `REBAL_SELL_USD`: **66**;
+- `HOLD`: **3,706**;
+- total month-transition rebalance: **189**.
+
+### 19.4 Frozen expected summary
+
+2022-10-07 final state:
+
+```text
+SMA              = 436,851,266 KRW
+DMA              = 428,638,384 KRW
+Residual KRW     = -224,341.87842994693
+USD holdings     = 302,974
+Asset            = 865,489,650 KRW
+Running peak     = 879,502,375 KRW
+Running peak day = 2022-08-26
+Legacy MDD       = -6.35%
+Legacy CAGR      ≈ 0.19831727297872437
+```
+
+최초 negative residual-KRW state는 2008-12-01이며 약
+`-1,842.1806999965484` KRW다. Frozen path에는 negative residual KRW row가
+**2,188개** 있다.
+
+Worst running-peak drawdown `-6.35%`는 2008-10-14에 처음 도달한다.
+
+### 19.5 Reproducibility 및 comparison boundary
+
+Exact archived blob과 literal selected-cell state transition에서 fixture를
+재생성한 뒤 committed `main`에서 다시 읽었다. Re-read row count와 SHA-256은
+생성 시 값과 모두 정확히 일치했다.
+
+Event/integer field는 exact comparison이 가능하다. `ResidualKRW`와
+2007-01-03의 pre-truncation `DMA`/total asset에는 source binary64
+floating-point value가 포함된다. 따라서 future executable regression은
+event/integer field를 exact 비교하고 floating field는 명시적으로 정당화한
+tight tolerance를 사용해야 한다. Source path를 decimal 또는 exact-rational
+accounting으로 조용히 변경해서는 안 된다.
+
+Selected cell은 deterministic하므로 random seed는 필요하지 않다.
+
+### 19.6 Interpretation boundary
+
+이 baseline은 characterization evidence를 고정할 뿐 migration semantics를
+승인하지 않는다.
+
+특히:
+
+- negative residual KRW는 observed behavior로 고정하지만 correct로 승인하지 않음;
+- source integer truncation도 고정하지만 compatibility classification은 아직 없음;
+- exact month-transition/rebalance timing은 Gate D 판단 대상;
+- hard-coded `15.76` source CAGR reporting도 Gate D 판단 대상;
+- 이 단일 portfolio 사례만으로 generic portfolio, execution, FX-accounting,
+  rebalancing abstraction을 정당화하지 않음.
+
+### 19.7 Gate C 결론
+
+**Fixed 50:50 quant/USD monthly-rebalancing cell 0의 Gate C는 완료되었다.**
+
+Stable source identity, normalized input, fixture Git blob identity, SHA-256,
+3,897-row 전체 expected state path, expected summary metric을 포함한
+deterministic source-derived characterization baseline을 고정했다.
+
+Selected cell 0에는 stored output이 없으므로 historical notebook output을
+재현했다고 주장하지 않는다. 다음 단계는 Gate D migration classification이다.
