@@ -93,9 +93,9 @@ The most material deferred decision is the **future canonical execution-timing c
 
 Before any future strategy result is presented as a more realistic or live-oriented backtest, the project must separately decide and document the signal timestamp and executable price/timing convention. That later decision may require `docs/migration/legacy-deviations.md` / `.ko.md`, updated backtest assumptions, and a new validation baseline.
 
-## 7. Gate D / Gate E status
+## 7. Gate D / Gate E / Gate F status
 
-**Gate D decisions and the Gate E implementation are complete for the first legacy-compatible KFAC migration slice.**
+**Gate D decisions, Gate E implementation, and Gate F validation are complete for the first legacy-compatible KFAC migration slice.**
 
 Current renewal implementation:
 - `src/stockexercise/kfac.py`: compatibility backtest core;
@@ -103,4 +103,6 @@ Current renewal implementation:
 - `tests/fixtures/kfac/`: deterministic regression fixtures derived from the verified legacy input/output;
 - `tests/test_kfac*.py`: unit and full-regression tests.
 
-The Gate E implementation exists, but the full 2,087-row regression test has not yet been executed in the current execution environment. The next stage is Gate F — Validation and regression.
+The complete local pytest suite was reported as `8 passed in 0.55s`. The suite includes the full 2,087-row / 500-trade regression test, so the first KFAC slice is now validated against the frozen Gate C baseline.
+
+Future canonical execution timing remains deferred and is not changed by this compatibility validation.
