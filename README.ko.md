@@ -43,9 +43,11 @@ strategy-specific이다.
 다섯 번째 migration target은
 **`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`의 code cell 0**이다.
 Archived `원달러환율.csv`와 `2500거래내역.csv`를 사용하는 deterministic
-fixed-50:50 quant/USD monthly-rebalancing path의 Gate B as-is trace를 완료했다.
-Compatibility claim은 아직 없으며 selected cell에 stored notebook output이
-없으므로 다음 단계는 Gate C source-derived baseline capture다.
+fixed-50:50 quant/USD monthly-rebalancing path의 Gate B와 Gate C를 완료했다.
+`tests/fixtures/usd_quant_50_50/`에 3,897-row source-derived characterization
+baseline을 고정했다. Selected cell에는 stored notebook output이 없으므로 이
+baseline은 historical-output-derived가 아니라 명시적으로 source-derived다.
+다음 단계는 Gate D migration classification이다.
 
 ## 목표
 
