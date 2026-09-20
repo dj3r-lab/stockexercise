@@ -42,11 +42,12 @@ strategy-specific이다.
 
 다섯 번째 migration target은
 **`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`의 code cell 0**이다.
-Gate B/C/D를 완료했다. `tests/fixtures/usd_quant_50_50/`에 3,897-row
-source-derived baseline을 고정했고, Gate D에서 Gate E용 narrow
-`usd_quant_50_50` compatibility core를 승인했다. Financially suspicious source
-accounting은 compatibility에서만 보존하고 corrected accounting은 deferred로
-남긴다. Generic portfolio/rebalancing engine은 승인하지 않았다.
+Gate B-D를 완료했고 Gate E를 narrow `usd_quant_50_50` compatibility core,
+normalized CSV adapter, test로 구현했다. 3,897-row source-derived baseline은
+`tests/fixtures/usd_quant_50_50/`에 그대로 고정되어 있다. Focused
+implementation test는 local에서 통과했고 frozen state path 독립 replay도
+mismatch 0건이다. Complete repository pytest/Ruff validation은 Gate F에서
+아직 pending이다.
 
 ## 목표
 
@@ -78,7 +79,8 @@ normalized strategy input
     ├─ KFAC Date/close CSV ─────────────→ stockexercise.kfac
     ├─ volatility-breakout OHLC CSV ───→ stockexercise.volatility_breakout
     ├─ inverse-ETF aligned CSV ─────────→ stockexercise.inverse_etf
-    └─ bidirectional aligned OHLC CSV ──→ stockexercise.bidirectional_breakout
+    ├─ bidirectional aligned OHLC CSV ──→ stockexercise.bidirectional_breakout
+    └─ USD/quant normalized CSV pair ───→ stockexercise.usd_quant_50_50
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
