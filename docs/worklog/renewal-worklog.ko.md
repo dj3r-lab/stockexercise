@@ -1,33 +1,37 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 19:09 KST  
-Active gate: Gate F — Validation and regression  
+Last updated: 2026-09-20 19:12 KST  
+Active gate: Gate G — Documentation and handoff  
 Active target: bidirectional leverage/inverse breakout compatibility slice  
-Overall status: in progress — pytest green; Ruff import-order remediation applied; final rerun pending
+Overall status: in progress — first three slices complete through Gate G; fourth target Gate F complete
 
 Last completed:
-- USER-VALIDATED: corrected current main pytest passed `37 passed in 0.44s`.
-- USER-VALIDATED: Ruff reported exactly two I001 import-formatting findings.
-- VERIFIED: both Ruff findings are non-functional formatting issues only.
-- IMPLEMENTED: reordered Decimal imports in `src/stockexercise/bidirectional_breakout.py`.
-- IMPLEMENTED: removed the extra blank line after the import block in `tests/test_bidirectional_breakout_csv.py`.
-- VERIFIED: no production logic, Gate C fixture, or regression expectation changed.
+- USER-VALIDATED: final current-main pytest passed `37 passed in 0.43s`.
+- USER-VALIDATED: final current-main Ruff reported `All checks passed!`.
+- VERIFIED: bidirectional 4,717-row full regression passes together with all prior migration regressions.
+- VERIFIED: Gate F complete.
+- VERIFIED: Gate F remediation changed no production financial logic or Gate C fixture.
+- VERIFIED: fourth-slice validated compatibility includes Decimal precision 28, 431 negative-cash events, 48 LONG-priority simultaneous triggers, final source-derived state, legacy MDD, and legacy CAGR reporting.
 
 Current work:
-- PLANNED: rerun current-main pytest and Ruff after import-only remediation.
+- PLANNED: reconcile canonical project status for the completed fourth slice and prepare handoff/next-target selection.
 
 Blockers:
 - None.
 
 Open questions:
-- Whether the remediated current main passes all 37 tests and Ruff with zero findings.
+- Exact local tested Git SHA was not included in the command output.
+- Corrected/live-oriented semantics remain deferred by Gate D.
+- Next incremental legacy migration target has not yet been selected.
 
 Next action:
-- Gate F: pull latest main, run `python -m pytest -q` and `python -m ruff check .`; if both are green, close Gate F.
+- Gate G: reconcile README/architecture/data-flow/validation/migration/assumptions for the completed bidirectional slice, then select the next incremental legacy target.
 
 Relevant evidence:
-- Pre-remediation pytest: `37 passed in 0.44s`.
-- Pre-remediation Ruff: 2 × I001.
+- Final pytest: `37 passed in 0.43s`.
+- Final Ruff: `All checks passed!`.
+- Gate C fixtures: `tests/fixtures/bidirectional_breakout/`.
+- Gate F validation: `docs/validation.md` / `.ko.md`, section 18.
 ---
 
 # Chronological Work Log
@@ -2162,3 +2166,62 @@ None. Production semantics and Gate C baseline remain unchanged.
 ### Next action
 
 Pull latest main and rerun full pytest + Ruff.
+
+## WL-20260920-26 — Bidirectional Gate F final validation
+
+**Time:** 2026-09-20 19:12 KST  
+**Status:** validated  
+**Gate:** Gate F — Validation and regression  
+
+### Objective
+
+Ruff remediation 이후 current main 전체 pytest와 Ruff를 다시 실행하여 네 번째
+bidirectional compatibility slice를 최종 검증한다.
+
+### Validation
+
+사용자 local 실행 결과:
+
+```text
+python -m pytest -q
+..................................... [100%]
+37 passed in 0.43s
+```
+
+```text
+python -m ruff check .
+All checks passed!
+```
+
+### Result
+
+- VERIFIED: pytest 37개 전부 통과.
+- VERIFIED: bidirectional 4,717-row full regression 통과.
+- VERIFIED: 기존 KFAC / BTC volatility-breakout / inverse ETF / shared metric
+  regression green 유지.
+- VERIFIED: Ruff finding 0건.
+- VERIFIED: Gate F complete.
+
+### Compatibility
+
+Gate F remediation 중 production financial logic과 Gate C fixture는 변경하지 않았다.
+Focused negative-cash example과 import formatting만 수정했다.
+
+### Caveat
+
+사용자 output에는 exact local tested Git commit SHA가 포함되어 있지 않으므로
+tested SHA를 independently captured했다고 기록하지 않는다.
+
+### Documentation impact
+
+Updated:
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Next action
+
+Gate G: completed bidirectional slice의 canonical documentation/handoff를 정리하고
+다음 incremental legacy target을 선정한다.

@@ -868,3 +868,40 @@ Production code와 Gate C baseline은 변경하지 않았다.
 
 수정 commit을 pull한 뒤 pytest를 다시 실행하고 Ruff까지 통과하기 전에는
 Gate F를 완료로 보지 않는다.
+
+### 18.5 최종 Gate F validation
+
+Ruff remediation commit을 pull한 뒤 사용자가 current main 전체 quality gate를
+다시 실행했다.
+
+```text
+..................................... [100%]
+37 passed in 0.43s
+```
+
+```text
+All checks passed!
+```
+
+따라서 네 번째 slice의 Gate F acceptance condition을 충족했다.
+
+- pytest 37개 전부 함께 통과;
+- bidirectional 4,717-row source-derived full regression 통과;
+- 기존 KFAC, BTC volatility-breakout, inverse ETF, shared metric regression
+  모두 green 유지;
+- Decimal precision-28 compatibility, negative cash 431건,
+  simultaneous-trigger priority, final state, legacy MDD, legacy CAGR assertion
+  모두 suite 안에서 통과;
+- Ruff finding 0건.
+
+사용자가 제공한 command output에는 exact local tested Git SHA가 포함되어 있지
+않으므로 tested revision을 independently captured했다고 주장하지 않는다.
+
+### 18.6 Gate F 결론
+
+**양방향 leverage/inverse breakout cell 0의 Gate F는 완료되었다.**
+
+Gate F remediation 중 production logic이나 Gate C fixture는 변경하지 않았다.
+수정된 것은 잘못 선택한 focused-test example과 Ruff import formatting뿐이다.
+
+다음 단계는 Gate G documentation and handoff다.

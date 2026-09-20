@@ -449,7 +449,7 @@ Verified:
 - source-derived final cash 219, final equity `1,909,413,410,451,378,878,265,850,045,489,249,784`;
 - hard-coded CAGR exponent `2.01`이 active 2004-2023 input과 불일치.
 
-**현재 상태: Gate E implemented; Gate F validation pending.**
+**현재 상태: Gate F 완료; Gate G documentation/handoff pending.**
 
 Selected cell에는 stored output이 없으므로 Gate C frozen reference는 notebook-output-derived가 아니라 source-derived라고 명시해야 한다.
 
@@ -579,3 +579,23 @@ Implementation은 precision 28 / ROUND_HALF_EVEN explicit local Decimal context�
 multi-series alignment, monetary-precision engine은 도입하지 않았다.
 
 Current-main pytest와 Ruff를 실행하기 전까지 Gate F는 pending이다.
+
+### 13.8 Gate F validation 상태
+
+**양방향 breakout cell 0의 Gate F는 완료되었다.**
+
+사용자 local 최종 check:
+
+```text
+37 passed in 0.43s
+All checks passed!
+```
+
+새 4,717-row bidirectional source-derived regression과 기존 모든 migration
+regression이 함께 통과했고 Ruff quality gate도 clean함을 확인했다.
+
+Remediation 과정에서 production compatibility semantics는 변경하지 않았다.
+잘못 선택한 negative-cash focused-test example을 교체했고 Ruff I001
+import-formatting 두 건만 수정했다.
+
+다음 단계는 Gate G documentation and handoff다.

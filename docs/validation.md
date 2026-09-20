@@ -870,3 +870,41 @@ Production code and the Gate C baseline were not changed.
 
 Gate F remains pending until pytest is rerun after pulling this test correction,
 followed by Ruff.
+
+### 18.5 Final Gate F validation
+
+After pulling the Ruff-remediation commits, the user reran the complete
+current-main quality gates:
+
+```text
+..................................... [100%]
+37 passed in 0.43s
+```
+
+```text
+All checks passed!
+```
+
+Therefore the fourth-slice Gate F acceptance conditions are satisfied:
+
+- all 37 pytest tests pass together;
+- the full 4,717-row bidirectional source-derived regression passes;
+- the previously validated KFAC, BTC volatility-breakout, inverse-ETF, and
+  shared-metric regressions remain green;
+- the Decimal precision-28 compatibility path, 431 negative-cash events,
+  simultaneous-trigger priority, final state, legacy MDD, and legacy CAGR
+  assertions all pass inside the suite;
+- Ruff reports zero findings.
+
+The exact local tested Git SHA was not included in the command output, so this
+document does not claim that the local tested revision was independently
+captured.
+
+### 18.6 Gate F conclusion
+
+**Gate F is complete for bidirectional leverage/inverse breakout cell 0.**
+
+No production logic or Gate C fixture changed during Gate F remediation; only
+the incorrect focused-test example and Ruff import formatting were corrected.
+
+The next stage is Gate G documentation and handoff.

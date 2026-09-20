@@ -450,7 +450,7 @@ Verified:
 - source-derived final cash 219 and final equity `1,909,413,410,451,378,878,265,850,045,489,249,784`;
 - hard-coded CAGR exponent `2.01` is inconsistent with the active 2004-2023 input.
 
-**Current status: Gate E implemented; Gate F validation pending.**
+**Current status: Gate F complete; Gate G documentation/handoff pending.**
 
 The selected cell has no stored output, so Gate C must label its frozen reference as source-derived rather than notebook-output-derived.
 
@@ -581,3 +581,23 @@ execution/accounting, multi-series alignment, or monetary-precision engine was
 introduced.
 
 Gate F remains pending until current-main pytest and Ruff are run.
+
+### 13.8 Gate F validation status
+
+**Gate F is complete for bidirectional breakout cell 0.**
+
+Final user-local checks:
+
+```text
+37 passed in 0.43s
+All checks passed!
+```
+
+This validates the new 4,717-row bidirectional source-derived regression
+together with all earlier migration regressions and a clean Ruff quality gate.
+
+No production compatibility semantics changed during remediation. The focused
+negative-cash unit example was corrected, and two Ruff I001 import-formatting
+findings were fixed.
+
+The next stage is Gate G documentation and handoff.
