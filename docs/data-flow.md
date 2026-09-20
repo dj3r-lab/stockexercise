@@ -16,7 +16,7 @@ Current status:
 - **Third target:** inverse ETF cell 1 is complete through Gate G with a validated 301-row compatibility regression.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0 is complete through Gate G with a validated 4,717-row source-derived regression.
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 is complete through Gate G; complete current-main validation passed `50 passed in 1.07s` and Ruff `All checks passed!`.
-- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2`, has completed Gates B/C/D/E implementation; Gate F complete-repository validation is pending.
+- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2`, is complete through Gate G; complete current-main validation passed `61 passed in 1.07s` and Ruff `All checks passed!`.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -1630,3 +1630,18 @@ Available-sandbox checks:
 - committed source/test blob SHAs exactly match the locally validated files.
 
 Complete repository pytest/Ruff is not yet claimed; Gate F remains pending.
+
+
+### 22.11 Gate F/G validation closure
+
+User local validation on complete current `main`:
+
+```text
+.............................................................                                                    [100%]
+61 passed in 1.07s
+All checks passed!
+```
+
+This suite includes the committed 4,181-row ETF full regression. Gate F is
+validated and the sixth slice is complete through Gate G. No tolerance
+relaxation, fixture modification, or financial-semantic change was required.
