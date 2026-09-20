@@ -189,7 +189,7 @@ Stable identity:
 
 현재 renewal implementation은 `src/stockexercise/kfac.py`, `src/stockexercise/kfac_csv.py`에 존재한다. Gate D에서 승인한 same-row close execution, fee, fixed notional, accounting, rounding, CAGR/MDD semantics를 구현했다.
 
-다만 full renewal-vs-reference regression은 아직 실행되지 않았으므로 renewal compatibility를 validated 상태로 승격하지 않는다.
+Full renewal-vs-reference regression까지 통과했으므로 renewal compatibility는 frozen Gate C baseline에 대해 validated 상태다.
 
 ## 12. Renewal implementation 및 Gate F 검증
 
