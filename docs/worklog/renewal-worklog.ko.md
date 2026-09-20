@@ -1,43 +1,41 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 15:00 KST  
-Active gate: Gate D — Migration decision  
-Active target: BTC volatility-breakout backtest path in `stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb` at `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: Gate C complete — verified `k=0.2` baseline captured
+Last updated: 2026-09-20 15:20 KST  
+Active gate: Gate E — Small implementation slice  
+Active target: BTC volatility-breakout compatibility slice (`k=0.2`)  
+Overall status: planned — Gate D complete, implementation not started
 
 Last completed:
 - VERIFIED: KFAC migration slice completed through Gate G.
-- VERIFIED: BTC volatility-breakout Gate B as-is flow completed.
-- VERIFIED: Gate C reproduced the exact `k=0.2` legacy behavior against the verified BTC input.
-- VERIFIED: candidate output `KRW-BTC_20230613_Asset_20170925-20230612_k=0.2.xlsx` was promoted to verified regression reference.
-- VERIFIED: all 2,087 stored rows match under documented tolerances.
-- VERIFIED: final Asset = `971838.5`, CAGR = `0.2681637426495731`, MDD = `-66.79`.
-- VERIFIED: full-period execution count is 1,491 entries and 1,490 next-row liquidations; final BTC position remains open at `0.0285`.
-- VERIFIED: numerical reproduction requires exact Python `Decimal(float)` semantics for the financially material integer truncation path.
+- VERIFIED: BTC volatility-breakout Gate B as-is trace completed.
+- VERIFIED: BTC volatility-breakout Gate C baseline captured and stored `k=0.2` workbook promoted to verified regression reference.
+- VERIFIED: BTC volatility-breakout Gate D migration classification completed in `docs/migration/migration-map.*`.
+- VERIFIED: volatility-breakout compatibility assumptions recorded in `docs/backtest-assumptions.*`.
+- VERIFIED: second-target evidence now justifies shared CAGR and drawdown metrics, but not shared execution/accounting.
+- VERIFIED: future canonical execution, tick-size, minimum-order, and project-wide precision policies remain deferred.
 
 Current work:
-- PLANNED: classify volatility-breakout legacy behavior before implementing or reusing renewal abstractions.
+- PLANNED: implement the smallest legacy-compatible volatility-breakout vertical slice and extract only the shared CAGR/drawdown metric boundary while preserving KFAC regression behavior.
 
 Blockers:
 - None currently established.
 
 Open questions:
-- Whether first-two-row skip should be preserved or fixed.
-- Whether `AP()` tick table and `MinimumOrder()` quantity-step logic should be preserved, parameterized, or redesigned.
-- Whether strict `high > goal` should remain.
-- Whether Python `Decimal(float)` + integer truncation semantics should be preserved exactly or represented through a clearer compatibility helper.
-- Whether the plotted benchmark and separately printed close-to-close Buy-and-Hold CAGR should remain distinct.
-- Whether final open BTC position without forced liquidation should remain.
-- Whether KFAC accounting/metric components are genuinely reusable for this second target.
+- Future canonical intraday fill/execution model.
+- Future canonical exchange tick-size policy.
+- Future canonical minimum-order/quantity-precision policy.
+- Future project-wide monetary precision/rounding policy.
+- Optional benchmark/reporting design.
+- Whether a third concrete strategy later justifies shared execution/accounting abstractions.
 
 Next action:
-- Perform Gate D migration classification for BTC volatility breakout, item by item, using the verified `k=0.2` baseline before modifying any code.
+- Gate E: implement normalized OHLC/config/result types for volatility breakout, legacy AP/Goal/MinimumOrder and exact Decimal(float)-compatible truncation helpers, strategy-specific execution/accounting, shared CAGR/drawdown metrics, deterministic fixtures, and tests; then run both KFAC and volatility-breakout regressions.
 
 Relevant evidence:
 - Source: `stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb`, cell 11.
-- Input blob: `db2c9ff361f5e972e7d8b016deed028652c2a600`, SHA-256 `17069b227d7082601fa2f060ea1f2d10a92e0c41af1f205b967a130ebf6646f8`.
-- Verified output blob: `142dd587019eea8adf40818a94a70ff7d3b554bd`, SHA-256 `a95273c0b304d3817bfe783577fe26704fc1114a7967f9ba0fac0a37af731c6d`.
-- Canonical docs: `docs/data-flow.*`, `docs/validation.*`, `docs/migration/legacy-inventory.*`, `docs/migration/migration-map.*`.
+- Input blob: `db2c9ff361f5e972e7d8b016deed028652c2a600`.
+- Verified output blob: `142dd587019eea8adf40818a94a70ff7d3b554bd`.
+- Canonical docs: `docs/data-flow.*`, `docs/validation.*`, `docs/migration/migration-map.*`, `docs/backtest-assumptions.*`, `docs/architecture.*`.
 ---
 
 # Chronological Work Log
@@ -1002,3 +1000,105 @@ Gate D: classify each financially meaningful and structural behavior before any 
 - Input blob: `db2c9ff361f5e972e7d8b016deed028652c2a600`
 - Output blob: `142dd587019eea8adf40818a94a70ff7d3b554bd`
 - Validation commits: `238c148046dcf77ea874e4b12c7458594a2bc91a`, `272c711e65c07ab91d6521abfc8c014bf8f0bc4d`
+
+
+## WL-20260920-10 — BTC volatility-breakout Gate D migration classification
+
+**Time:** 2026-09-20 15:20 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision
+
+### Objective
+
+Verified `k=0.2` baseline을 바탕으로 BTC volatility-breakout legacy behavior를 compatibility slice에서 보존할 항목, redesign/drop할 구조, future policy로 defer할 항목으로 분류하고 두 번째 use case에서 실제로 정당화되는 shared abstraction 범위를 결정한다.
+
+### Starting point
+
+- Gate B/C는 완료되어 있었다.
+- Stored `k=0.2` output은 verified regression reference였다.
+- Legacy source는 AP/Goal/MinimumOrder, next-open liquidation, same-day re-entry, Decimal(float) truncation, benchmark mismatch, final open position 등 여러 material convention을 포함했다.
+- KFAC에서는 metric/execution/accounting을 아직 strategy-local하게 유지하고 있었다.
+
+### Scope inspected
+
+- `Stockexercise_Renewal_Operating_Standard_v1.3`
+- `Stockexercise Renewal Work Log Standard v1.0`
+- `docs/data-flow.*`
+- `docs/validation.*`
+- `docs/migration/migration-map.*`
+- `docs/backtest-assumptions.*`
+- `docs/architecture.*`
+- KFAC validated implementation and regression evidence
+- BTC volatility-breakout Gate B/C evidence
+
+### Work performed
+
+- Notebook prompt/Excel coupling, row-order ambiguity, OHLC coercion을 REDESIGN으로 분류했다.
+- Strategy-defining range/target/signal, start-of-day liquidation, same-day re-entry, fee, quantity sizing, open final position을 compatibility slice에서 KEEP SEMANTICS / REIMPLEMENT로 분류했다.
+- AP tick table과 MinimumOrder formula를 compatibility helper로 보존하되 future canonical venue rules는 DEFER했다.
+- Gate C에서 baseline-sensitive함이 확인된 Decimal(float) + integer truncation을 explicit compatibility numerical helper로 보존하도록 결정했다.
+- Zero-open fallback은 verified BTC baseline에 필요하지 않으므로 normalized input boundary fail-fast로 REDESIGN했다.
+- Numerically identical한 `open == high` zero-tick liquidation branch, `FS=0`, dead local state는 DROP했다.
+- Benchmark curve와 separately printed close-to-close benchmark CAGR는 서로 다른 개념임을 유지하되 first core slice에서는 reporting concern으로 DEFER했다.
+- KFAC와 volatility breakout에서 동일한 calendar-day CAGR 및 running-peak drawdown formula를 확인하여 shared metric extraction을 승인했다.
+- Execution/accounting은 두 전략의 material 차이 때문에 generic abstraction을 DEFER했다.
+- EN/KO migration map, backtest assumptions, architecture 문서를 갱신했다.
+
+### Result
+
+- VERIFIED: Gate D complete for the volatility-breakout `k=0.2` compatibility slice.
+- VERIFIED: first Gate E slice remains legacy-compatible, not a realism redesign.
+- VERIFIED: shared CAGR/drawdown metrics are now evidence-backed.
+- VERIFIED: shared execution/accounting engine is not evidence-backed and remains deferred.
+- VERIFIED: future canonical execution/tick/minimum-order/precision policies remain deferred and do not block implementation.
+- VERIFIED: optional benchmark/reporting output is not part of first core compatibility acceptance.
+
+### Decisions
+
+Primary compatibility classifications:
+- KEEP SEMANTICS / REIMPLEMENT: `k`, two-row warm-up, previous-range target, AP/Goal, strict `high > goal`, OHLC crossing fill assumption, next-open liquidation, same-day re-entry, 0.05% fee, MinimumOrder quantity steps, Decimal(float) truncations, strategy equity precision, final open position.
+- REDESIGN: config/input I/O, input validation, OHLC normalization, reporting/persistence boundary.
+- DROP: numerically redundant `open==high` liquidation branch, `FS=0`, dead local state.
+- DEFER: canonical execution realism, current venue tick/quantity rules, global precision policy, generic execution/accounting engine, optional benchmark/reporting.
+- EXTRACT SHARED: CAGR and running-peak drawdown metrics only.
+
+### Validation
+
+- Every migration classification was checked against Gate B source evidence and Gate C row-by-row baseline.
+- The Decimal(float) policy is retained specifically because Gate C demonstrated a measurable long-path divergence when simplified.
+- Shared metrics are based on two independently verified strategy paths, not speculative architecture.
+- No renewal implementation was changed during Gate D.
+
+### Documentation impact
+
+Updated:
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/backtest-assumptions.md`
+- `docs/backtest-assumptions.ko.md`
+- `docs/architecture.md`
+- `docs/architecture.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- No financial deviation is approved for the first volatility-breakout implementation slice.
+- Structural input/reporting changes are allowed where classified REDESIGN and must preserve the verified `k=0.2` financial baseline.
+- Shared metric extraction must keep the already validated KFAC regression unchanged.
+
+### Risks / unknowns
+
+- Legacy AP/MinimumOrder external venue interpretation remains unknown.
+- OHLC high-crossing execution may overstate realistic fill quality.
+- Future live-oriented/canonical execution policy is intentionally unresolved.
+- Generic execution/accounting abstraction may or may not become justified after additional strategies.
+
+### Next action
+
+Gate E: implement the volatility-breakout compatibility slice, shared metric extraction, fixtures, and tests; then run both KFAC and volatility-breakout regression suites.
+
+### References
+
+- Migration map commits: `921d5273c05e81b7f10a258ec5425956c4e971e5`, `02a8de92519115441337ca7ac6afe98b2da1ce81`
+- Assumption commits: `b866f9411a0ada6847dfdef2d89afc45c4f6603f`, `88fcad928ff4103b4f544d98a874e81c893c2ab8`
+- Architecture commits: `114f461d49eea19657618a2c346cadc2c30a9894`, `4e7c4a841485a34d96e9f804c765395b31620439`
