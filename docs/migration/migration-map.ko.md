@@ -449,7 +449,7 @@ Verified:
 - source-derived final cash 219, final equity `1,909,413,410,451,378,878,265,850,045,489,249,784`;
 - hard-coded CAGR exponent `2.01`이 active 2004-2023 input과 불일치.
 
-**현재 상태: Gate D 완료; Gate E implementation pending.**
+**현재 상태: Gate E implemented; Gate F validation pending.**
 
 Selected cell에는 stored output이 없으므로 Gate C frozen reference는 notebook-output-derived가 아니라 source-derived라고 명시해야 한다.
 
@@ -562,3 +562,20 @@ Project-wide Decimal/accounting precision abstraction도 도입하지 않는다.
 **양방향 leverage/inverse breakout cell 0의 Gate D는 완료되었다.**
 
 Gate E를 막는 사용자 decision은 없다. Suspicious financially material behavior는 explicit legacy-compatibility path에만 보존한다. Corrected inverse semantics, causal execution, non-negative accounting, correct calendar CAGR는 새 baseline이 필요한 future deviation으로 남긴다.
+
+### 13.7 Gate E implementation 상태
+
+**양방향 breakout cell 0의 Gate E implementation을 완료했다.**
+
+Implemented:
+- `src/stockexercise/bidirectional_breakout.py`;
+- `src/stockexercise/bidirectional_breakout_csv.py`;
+- focused core test;
+- CSV adapter test;
+- full 4,717-row source-derived regression.
+
+Implementation은 precision 28 / ROUND_HALF_EVEN explicit local Decimal context를
+사용하고 Gate D compatibility boundary를 따른다. Generic execution/accounting,
+multi-series alignment, monetary-precision engine은 도입하지 않았다.
+
+Current-main pytest와 Ruff를 실행하기 전까지 Gate F는 pending이다.
