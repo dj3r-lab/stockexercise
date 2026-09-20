@@ -1054,4 +1054,6 @@ Stable source identity, normalized input, fixture Git blob identity, SHA-256,
 deterministic source-derived characterization baseline을 고정했다.
 
 Selected cell 0에는 stored output이 없으므로 historical notebook output을
-재현했다고 주장하지 않는다. 다음 단계는 Gate D migration classification이다.
+재현했다고 주장하지 않는다. 이후 Gate D migration classification도 완료했으며
+승인된 decision의 canonical owner는 `docs/migration/migration-map.ko.md`다.
+현재 다음 active stage는 Gate E다.
