@@ -12,6 +12,8 @@ from datetime import date
 from math import isfinite
 from typing import Literal, Sequence
 
+from stockexercise.metrics import calendar_cagr, running_peak_mdd
+
 TradeSide = Literal["BUY", "SELL"]
 
 
@@ -127,16 +129,10 @@ def run_kfac_backtest(
     _validate_config(config)
     _validate_prices(prices)
 
-    period_years = (prices[-1].date - prices[0].date).days / 365
-    if period_years <= 0:
-        raise ValueError("price date range must span at least one day")
-
     sma_values = _rolling_sma(prices, config.sma_window)
 
     cash = config.initial_cash
     btc = 0.0
-    running_peak = 0.0
-    worst_mdd = 0.0
     row_results: list[KFACRowResult] = []
     trades: list[KFACTrade] = []
 
@@ -157,13 +153,6 @@ def run_kfac_backtest(
 
         equity = round(cash + btc * row.close, 2)
 
-        if equity >= running_peak:
-            running_peak = equity
-
-        drawdown = 100 * (equity - running_peak) / running_peak
-        if drawdown <= worst_mdd:
-            worst_mdd = round(drawdown, 2)
-
         row_results.append(
             KFACRowResult(
                 date=row.date,
@@ -176,14 +165,12 @@ def run_kfac_backtest(
             )
         )
 
-    final_equity = row_results[-1].equity
-    cagr = (final_equity / config.initial_cash) ** (1 / period_years) - 1
-
+    equities = [row.equity for row in row_results]
     return KFACResult(
         rows=tuple(row_results),
         trades=tuple(trades),
         final_cash=cash,
         final_btc=btc,
-        cagr=cagr,
-        mdd=worst_mdd,
+        cagr=calendar_cagr(config.initial_cash, equities[-1], prices[0].date, prices[-1].date),
+        mdd=running_peak_mdd(equities),
     )
