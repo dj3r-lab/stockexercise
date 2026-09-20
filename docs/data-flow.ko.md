@@ -16,7 +16,7 @@
 - **Third target:** inverse ETF cell 1은 validated 301-row compatibility regression과 함께 Gate G까지 완료되었다.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0은 validated 4,717-row source-derived regression과 함께 Gate G까지 완료되었다.
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0은 Gate G까지 완료되었으며 complete current-main validation은 `50 passed in 1.07s`, Ruff `All checks passed!`로 통과했다.
-- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2의 KODEX 반도체 ETF full-period `k=0.2` path Gate B를 완료했으며 다음 단계는 Gate C baseline capture다.
+- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2의 KODEX 반도체 ETF full-period `k=0.2` path Gate B/C를 완료했으며 다음 단계는 Gate D migration classification이다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -1507,3 +1507,49 @@ Stored artifact를 넘어선 historical provenance까지 별도로 주장하지 
 Gate C에서는 normalized OHLC input과 row-level source state를 동결하고 archived
 4,181-row output도 historical reference로 보존해야 한다. Migration
 classification이나 shared volatility-breakout abstraction 결정은 아직 하지 않는다.
+
+
+### 22.8 Gate C frozen baseline
+
+Gate C에서 여섯 번째 target evidence를 다음에 고정했다.
+
+```text
+tests/fixtures/etf_volatility_breakout/
+├── input.csv
+├── expected_states.csv
+└── metadata.json
+```
+
+`input.csv`는 4,181 row의 실제 consumed normalized field
+`Date/Open/High/Low/Close`를 담는다.
+
+`expected_states.csv`는 각 row마다 다음을 고정한다.
+
+- event;
+- rounded trigger goal;
+- entry price basis;
+- exit price basis;
+- trade quantity;
+- cash;
+- holdings;
+- Asset;
+- running peak;
+- row 시점 worst MDD.
+
+Stable fixture identity:
+
+```text
+input.csv
+Git blob: d4a6a56c19a94a22a38f7832feccb3b0c3864ef2
+SHA-256: 414f70752fa8e3d52ff440998ee12ccb0f61c7552961cfdd92fcdcbdf92da16c
+
+expected_states.csv
+Git blob: 9fd5d36b56eb4771174a990077bd5e8149bb44f6
+SHA-256: 1d6e500c7e792fafe5c44c8d7e9ef2cbd776cd00daaeb915caf7abf88ccef664
+```
+
+Current `main`에서 committed fixture를 다시 읽어 checksum, 4,181-row count,
+event count, final state가 captured metadata와 모두 일치함을 확인했다.
+
+이는 evidence capture일 뿐이다. 어떤 semantics를 preserve/redesign/share/defer할지
+Gate D decision은 아직 하지 않았다.
