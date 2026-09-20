@@ -225,7 +225,7 @@ Implemented:
 
 No generic execution/accounting engine was introduced.
 
-Gate F is pending. Full repository regression must confirm that shared-metric extraction did not change the already validated KFAC baseline and that the new volatility-breakout implementation reproduces the verified `k=0.2` baseline.
+Gate F is complete. The final repository validation passed all 17 pytest tests and Ruff, confirming both KFAC and volatility-breakout compatibility after shared-metric extraction.
 
 ### 9.6 Gate F validation status
 
@@ -251,3 +251,37 @@ Validated compatibility evidence includes:
 - shared CAGR/MDD functions accepted by both migrated strategy paths.
 
 The next stage is Gate G documentation and handoff. Deferred canonical execution/venue/precision decisions remain deferred.
+
+## 10. Third selected target — inverse ETF backtest cell 1
+
+The next Gate B target is **code cell 1 of
+`stockexercise-legacy/실험용/인버스 백테스트.ipynb`** at legacy revision
+`7574aea6b09207b9704261338c3da10071d9cc95`.
+
+Why this target:
+
+- it is a deterministic local-data backtest rather than a live web-scraping utility;
+- the notebook stores a candidate final result (`POCKET=5,501,100`,
+  `OUTPUTRATE=10.022%`);
+- it adds multi-series date alignment, inverse-ETF whole-share trading,
+  holding-duration state, moving-average filters, and explicit buy/sell price
+  adjustments without jumping immediately to the much larger USD+quant family;
+- it can test whether a third strategy justifies any further shared data/alignment
+  or portfolio boundary beyond the already-shared metrics.
+
+Initial source dependencies referenced by the cell:
+
+- `인버스 가격.csv` — blob `2df2fa794bb0ee34eb86d13ed203759c4561f1dc`;
+- `KOSPI Small Sized 내역.csv` — blob `6da3c27db2a871725691c1ae7eafa5f485379787`;
+- `KOSDAQ Small 내역.csv` — blob `7c78ac287b8cc8dec6719483d5397dd47a3cab53`;
+- source text references root-level `코스피지수 내역.csv`, but no file exists at that exact archived path.
+
+A candidate file with matching column family and date coverage exists at
+`코인전략/코스피지수 내역.csv` (blob
+`26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`), but it is **not yet accepted as
+the historical input**.
+
+Therefore the first Gate B task is to resolve exact input provenance/alignment
+before treating the notebook's stored final output as a reproducible baseline.
+
+No migration classification has been made for this third target.
