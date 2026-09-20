@@ -125,3 +125,86 @@ Future canonical execution timing은 계속 deferred 상태이며 이번 compati
   `142dd587019eea8adf40818a94a70ff7d3b554bd`.
 
 이 target의 Gate B와 Gate C는 완료되었다. `k=0.2` stored workbook은 `docs/validation.ko.md`에 기록된 verified regression reference로 승격되었다. 아직 `KEEP`, `REDESIGN`, `DROP` 등의 Gate D migration classification은 하지 않았다. `k=0.2` 선택은 계속 representative compatibility configuration일 뿐 전략 parameter 승인 또는 optimization 결과가 아니다.
+
+
+## 9. BTC 변동성 돌파 Gate D migration decision
+
+### 9.1 두 번째 slice의 결정 규칙
+
+두 번째 implementation slice도 우선 **legacy-compatible migration**으로 진행한다.
+
+Gate C에서 stored `k=0.2` output이 재현 가능하며, Python `Decimal(float)`와 integer truncation까지 numerical behavior에 영향을 준다는 것이 확인되었다. 따라서 더 깨끗하거나 현실적으로 보이는 대안이 있더라도 frozen baseline 재현에 필요한 financially material behavior는 compatibility path에서 먼저 보존한다.
+
+두 번째 concrete use case가 생겼으므로 이제 일부 reuse는 evidence에 근거해 결정할 수 있다.
+
+- **shared metric은 이제 정당화됨**: KFAC와 volatility breakout 모두 strategy 자체의 equity series가 만들어진 이후 동일한 calendar-day CAGR formula와 running-peak drawdown formula를 사용한다.
+- **shared execution/accounting은 아직 정당화되지 않음**: 두 target은 sizing, holding period, execution price, rounding, final-position semantics가 materially 다르다.
+
+### 9.2 Classification
+
+| Legacy component / behavior | Classification | Planned treatment | Compatibility / rationale | Status |
+|---|---|---|---|---|
+| Notebook parameter/input prompt 및 direct Excel loading | **REDESIGN** | Explicit config + normalized OHLC input adapter/fixture | I/O는 strategy semantics가 아님; frozen value는 그대로 재현 | planned |
+| Implicit row order / duplicate-date validation 없음 | **REDESIGN** | Strictly increasing unique-date input contract 명시 | Verified baseline은 stricter contract를 이미 만족 | planned |
+| 반복적인 OHLC `int(...)` conversion | **REDESIGN** | BTC OHLC를 input boundary에서 positive integer-KRW value로 normalize | Verified input은 integer-valued; calculation core의 hidden coercion 제거 | planned |
+| Initial cash `250000` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit configuration | Financially material baseline parameter | planned |
+| Breakout parameter `k`, representative baseline `0.2` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit strategy parameter; fixture는 `0.2` 사용 | `0.2`는 compatibility configuration이지 optimized recommendation이 아님 | planned |
+| 첫 두 row는 cash 유지, row 2에서 첫 trading/benchmark initialization | compatibility slice에서 **KEEP SEMANTICS / REIMPLEMENT** | Explicit warm-up rule | Baseline이 의존하며 source intent가 불명확하므로 임의로 1-row warm-up으로 수정하지 않음 | planned |
+| Previous-row range `k * (high[-1] - low[-1])` | **KEEP SEMANTICS / REIMPLEMENT** | Strategy signal calculation | Volatility-breakout defining feature | planned |
+| `AP()` price-band table | compatibility slice에서 **KEEP SEMANTICS / REIMPLEMENT** | Boundary test가 있는 explicit legacy price-step helper | BTC baseline은 1,000 KRW step 사용; 외부 exchange-rule 의미/version은 미검증 | planned |
+| Future canonical exchange tick-size policy | **DEFER** | 별도 market-microstructure policy | Legacy table을 외부 검증 없이 current exchange truth로 제시하지 않음 | deferred |
+| `Goal()`의 active price grid 아래 방향 절삭 | **KEEP SEMANTICS / REIMPLEMENT** | Pure target-price helper | Entry와 baseline에 직접 영향 | planned |
+| Strict entry condition `high > goal` | compatibility slice에서 **KEEP SEMANTICS / REIMPLEMENT** | Strict inequality 보존 | `>=` 변경은 trade를 바꿀 수 있고 intent를 안전하게 추론할 수 없음 | planned |
+| Daily OHLC crossing assumption: full-day high로 target fill 여부 판정 | compatibility slice에서 **KEEP SEMANTICS / REIMPLEMENT** | Explicit compatibility execution rule | Frozen result에 필요; realistic intraday execution 주장 아님 | planned |
+| Future canonical intraday/execution-fill model | **DEFER** | 별도 execution-policy decision | OHLC만으로 queue/path/fill realism을 확립할 수 없음 | deferred |
+| Carry BTC를 current open에서 0.05% sell fee 반영해 start-of-day liquidation | **KEEP SEMANTICS / REIMPLEMENT** | Strategy-specific execution/accounting | Overnight holding interval과 baseline PnL 정의 | planned |
+| Start-of-day liquidation 후 same-day re-entry | **KEEP SEMANTICS / REIMPLEMENT** | Strategy-specific state transition | Baseline에 존재 | planned |
+| `current_open == current_high`에서 `0 * tick`을 쓰는 special liquidation branch | **DROP** | Ordinary liquidation price 사용 | Inspected source에서 numerically identical하므로 compatibility 영향 없음 | dropped |
+| Zero-open / previous-zero-open fallback branch | **REDESIGN** | Normalized BTC input boundary에서 non-positive required OHLC reject | Frozen BTC input에 zero OHLC 없음; unreachable ambiguity 보존보다 fail-fast가 안전 | planned |
+| Fee `F = 0.0005` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit cost configuration | Material하고 reproducible | planned |
+| Additional sell-cost variable `FS = 0` | **DROP** | 별도 compatibility parameter 없음 | 항상 0으로 영향 없음; future slippage/impact는 명시적 model로 처리 | dropped |
+| `5000 / price` 기반 `MinimumOrder(current_open)` quantity-step formula | compatibility slice에서 **KEEP SEMANTICS / REIMPLEMENT** | Branch test가 있는 explicit legacy quantity-step helper | Position sizing에 material; 외부 의미는 미확인 | planned |
+| Future canonical minimum-order / quantity-precision rule | **DEFER** | 별도 venue-rule policy | Legacy formula는 historical behavior evidence이지 verified current venue policy가 아님 | deferred |
+| Fee-adjusted integer `LGoal = int((1 + Decimal(F)) * goal)` | **KEEP SEMANTICS / REIMPLEMENT** | Exact float-to-Decimal truncation을 보존하는 encapsulated legacy-compatibility helper | Gate C에서 ordinary float arithmetic은 장기 integer KRW divergence를 생성함 | planned |
+| `MinimumOrder` step으로 BTC quantity floor 및 residual-cash 계산 | **KEEP SEMANTICS / REIMPLEMENT** | Strategy-specific sizing/accounting | Material하고 baseline-sensitive | planned |
+| `Decimal(Lbudget) * Decimal(LGoal)` 이후 integer cash truncation | **KEEP SEMANTICS / REIMPLEMENT** | 동일 explicit compatibility numerical policy/helper | Row-by-row reproduction에 필요 | planned |
+| Future project-wide monetary precision / rounding model | **DEFER** | 별도 numerical/accounting policy | KFAC와 volatility breakout이 이미 서로 다른 precision path를 보임 | deferred |
+| Spread, slippage, impact, financing, borrow, shorting, leverage 없음 | compatibility slice에서 **KEEP SEMANTICS / REIMPLEMENT** | Explicit limitation | Regression에 필요하며 realism 주장 아님 | planned |
+| Equity = residual cash + BTC를 same-row close로 mark, KFAC식 2-decimal rounding 없음 | **KEEP SEMANTICS / REIMPLEMENT** | Strategy-specific portfolio state | Baseline이 unrounded equity path에 의존 | planned |
+| Final open BTC position, forced final liquidation/hypothetical exit fee 없음 | compatibility slice에서 **KEEP SEMANTICS / REIMPLEMENT** | Open ending state 보존 | Baseline은 0.0285 BTC open 상태로 종료 | planned |
+| KFAC와 동일한 calendar-day CAGR formula | **REDESIGN — EXTRACT SHARED** | Final/initial equity와 date를 받는 shared metrics function | 두 번째 독립 target에서 동일 formula 확인 | planned |
+| KFAC와 동일한 running-peak drawdown formula | **REDESIGN — EXTRACT SHARED** | Strategy가 만든 equity series를 입력받고 reported worst drawdown을 2-decimal로 round하는 shared metric | Common formula는 재사용 가능하지만 각 strategy equity precision은 별도 유지 | planned |
+| KFAC와 volatility breakout을 아우르는 generic shared execution/accounting engine | **DEFER** | 두 번째 slice에서도 strategy-specific 유지 | 두 target의 차이가 material하여 안전한 generic engine 근거가 아직 없음 | deferred |
+| Plot에 사용하는 Buy-and-Hold account curve | **REDESIGN** | Strategy core 밖 optional, 명시적 이름의 benchmark/reporting helper | 분석용 output이지만 persisted regression reference는 아님 | first Gate E slice에서는 deferred |
+| 별도로 print하는 close-to-close Buy-and-Hold CAGR | **REDESIGN** | 유지한다면 account-curve benchmark와 다른 명시적 이름 사용 | Legacy source의 benchmark 정의 두 개를 조용히 합치면 안 됨 | first Gate E slice에서는 deferred |
+| Mandatory plotting, Malgun Gothic, console print, Excel write | **REDESIGN** | Optional presentation/reporting boundary | Core는 headless 실행 가능해야 함 | planned |
+| `MonthList`, `date`, `Ibudget`, unused import 등 dead state | **DROP** | 없음 | Active financial effect 없음 | dropped |
+
+### 9.3 Gate E/F compatibility boundary
+
+첫 volatility-breakout renewal slice는 frozen `k=0.2` fixture에서 다음을 재현하면 compatible하다.
+
+- 2,087개 date와 strategy equity를 Gate C tolerance 내 재현;
+- entry event 1,491개;
+- next-row liquidation event 1,490개;
+- representative target, `LGoal`, quantity-step, cash, BTC, equity state;
+- final cash `1157`;
+- final BTC `0.0285`;
+- final equity `971838.5`;
+- CAGR `0.2681637426495731`;
+- MDD `-66.79`.
+
+Optional benchmark curve/console reporting은 첫 core compatibility slice의 필수 기준이 아니다.
+
+### 9.4 Gate E implementation direction
+
+가장 작은 coherent implementation은:
+
+1. volatility-breakout 전용 normalized OHLC/config/result path 추가;
+2. legacy target/tick/quantity/numerical helper를 explicit하게 구현;
+3. execution 및 portfolio accounting은 strategy-specific으로 유지;
+4. 이제 evidence가 확보된 shared CAGR/drawdown metric만 KFAC에서 추출하되 KFAC result는 변경하지 않음;
+5. verified Gate C reference에 연결된 deterministic volatility-breakout fixture/test 추가;
+6. shared metric extraction 후 KFAC와 volatility-breakout regression suite를 모두 실행.
+
+**BTC volatility-breakout `k=0.2` compatibility slice의 Gate D는 완료되었다.**
