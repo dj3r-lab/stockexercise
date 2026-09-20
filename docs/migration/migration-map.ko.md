@@ -796,3 +796,24 @@ Gate E acceptance boundary를 명시했다. Suspicious accounting은 named
 compatibility slice 안에서만 보존하며 corrected non-negative accounting과
 canonical calendar CAGR는 별도 intentional-deviation evidence가 필요한
 deferred 상태다. Generic portfolio/rebalancing engine은 승인하지 않는다.
+
+
+### Gate E implementation 상태 — 다섯 번째 target
+
+**Fixed 50:50 quant/USD cell 0의 Gate E implementation을 완료했다.**
+
+Commit `a6f87549d47f94ca2186a27c08c20b8a95e33848`에 approved narrow
+compatibility slice를 추가했다.
+
+- `src/stockexercise/usd_quant_50_50.py`;
+- `src/stockexercise/usd_quant_50_50_csv.py`;
+- focused core/CSV test;
+- full 3,897-row source-derived regression test.
+
+Gate D financial compatibility semantics를 보존하고 generic
+portfolio/rebalancing/accounting engine은 도입하지 않았다.
+
+현재 sandbox에서 focused test `12 passed in 0.04s`, syntax, line-length check,
+committed fixture 3,897-state 독립 replay mismatch 0건을 확인했다. Complete
+repository pytest/Ruff는 이 환경에서 아직 실행하지 못했으므로 Gate F는
+pending이다.
