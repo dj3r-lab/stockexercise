@@ -1307,3 +1307,88 @@ Fixture 생성 후 current `main`에서 다시 읽어 검증했다.
 
 이는 baseline/evidence claim이며 renewal implementation compatibility claim이
 아니다. Gate D migration classification은 pending이다.
+
+
+## 23. ETF volatility-breakout Gate E implementation check
+
+Implemented:
+
+- `src/stockexercise/etf_volatility_breakout.py`;
+- `src/stockexercise/etf_volatility_breakout_csv.py`;
+- `tests/test_etf_volatility_breakout.py`;
+- `tests/test_etf_volatility_breakout_csv.py`;
+- `tests/test_etf_volatility_breakout_regression.py`.
+
+Implementation commit:
+
+```text
+1ee6e1e39dd8abfdc23372556f7bdab8b47482cc
+feat: implement ETF volatility breakout compatibility
+```
+
+### 23.1 현재 sandbox focused validation
+
+```text
+10 passed in 0.10s
+```
+
+추가 check:
+
+- 새 production module과 regression test `py_compile` 통과;
+- repository Ruff line-length limit 100을 넘는 새 Python line 없음;
+- committed implementation/test Git blob SHA 5개가 local validated source와
+  정확히 일치.
+
+Focused coverage:
+
+- ETF 5-KRW grid boundary;
+- first frozen KODEX entry state;
+- non-zero fee-adjusted Decimal entry-price behavior;
+- strict trigger equality;
+- whole-share sizing;
+- ordinary exit/re-entry;
+- `open == high` two-tick penalty;
+- zero-open position preservation;
+- final open-position behavior;
+- invalid config/non-monotonic input;
+- CSV required field/parsing/date ordering/zero-open support.
+
+### 23.2 Full regression test 추가
+
+`tests/test_etf_volatility_breakout_regression.py`는 Gate C 4,181-row state
+fixture의 모든 field를 renewed core와 exact 비교한다.
+
+```text
+Date
+Event
+Goal
+EntryPriceBasis
+ExitPriceBasis
+TradeQty
+Cash
+Holdings
+Asset
+RunningPeak
+WorstMDDPercent
+```
+
+또한 frozen event count, penalty exit 493건, final cash/holdings/Asset/running
+peak/MDD, legacy CAGR, buy-and-hold CAGR를 검증한다.
+
+### 23.3 Complete-suite boundary
+
+현재 sandbox에서는 complete current repository pytest suite와 Ruff를
+**실행하지 못했다**.
+
+이유:
+
+- private repository 전체 checkout이 sandbox에 없음;
+- 현재 Python environment에 Ruff가 설치되어 있지 않음.
+
+따라서 현재 상태는 **Gate E implemented**이며 Gate F validated가 아니다.
+Complete current-main checkout에서 필요한 Gate F command:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
