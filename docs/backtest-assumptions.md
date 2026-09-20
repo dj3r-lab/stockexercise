@@ -226,7 +226,8 @@ Status:
 - Gate B as-is trace: complete;
 - Gate C baseline: verified for `k=0.2`;
 - Gate D migration decision: complete;
-- Gate E implementation: **implemented — Gate F full regression pending**.
+- Gate E implementation: implemented;
+- Gate F validation: **complete — 17 pytest tests passed and Ruff passed**.
 
 The first renewal slice for this target is explicitly a **legacy-compatibility slice**. These assumptions are not automatically the future canonical execution or venue rules.
 
