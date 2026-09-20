@@ -250,3 +250,137 @@ PASS
 Renewal implementation은 frozen Gate C compatibility baseline에 대해 validated 상태다. 이번 slice에는 intentional financial deviation이 도입되지 않았다.
 
 이 검증은 기존 limitation을 바꾸지 않는다. Same-row close execution은 계속 compatibility-only이며, future canonical execution timing은 deferred 상태다.
+
+
+## 13. BTC 변동성 돌파 Gate C baseline
+
+### 13.1 범위
+
+두 번째 migration target:
+
+- source: `stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb`;
+- source cell: `BTC ver`로 표시된 code cell index 11;
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- representative configuration:
+  - `filename1 = KRW-BTC_20230613`
+  - `DateFrom = 20170925`
+  - `DateTo = 20230612`
+  - `k = 0.2`.
+
+Gate B behavior는 `docs/data-flow.ko.md`에 기록되어 있다.
+
+### 13.2 검증된 input identity
+
+변동성 돌파 target은 KFAC에서 이미 검증한 것과 동일한 BTC workbook blob을 사용한다.
+
+`실험용/변동성돌파/KRW-BTC_20230613.xlsx`
+
+| 항목 | 검증된 값 |
+|---|---|
+| Git blob SHA | `db2c9ff361f5e972e7d8b016deed028652c2a600` |
+| File size | 162,265 bytes |
+| SHA-256 | `17069b227d7082601fa2f060ea1f2d10a92e0c41af1f205b967a130ebf6646f8` |
+| Used range | `A1:G2088` |
+| Data rows | 2,087 |
+
+Git blob이 동일하므로 schema/date-integrity evidence는 이미 검증된 KFAC input과 공유한다.
+
+### 13.3 검증된 reference output identity
+
+저장된 full-period output:
+
+`실험용/변동성돌파/KRW-BTC_20230613_Asset_20170925-20230612_k=0.2.xlsx`
+
+| 항목 | 검증된 값 |
+|---|---|
+| Git blob SHA | `142dd587019eea8adf40818a94a70ff7d3b554bd` |
+| File size | 71,034 bytes |
+| SHA-256 | `a95273c0b304d3817bfe783577fe26704fc1114a7967f9ba0fac0a37af731c6d` |
+| Workbook sheet | `Sheet1` |
+| Used range | `A1:E2088` |
+| Data rows | 2,087 |
+| Stored columns | pandas index, `Date`, `Asset`, `CAGR`, `MDD` |
+| Worksheet formulas | 0 |
+
+다섯 stored column 모두 전체 data row에서 값이 존재한다.
+
+### 13.4 Numerical reproduction method
+
+Source는 financially material한 위치에서 Python `Decimal(float)` 이후 `int(...)`를 사용한다.
+
+일반 IEEE-754 multiplication으로 수행한 첫 재현은 date/index/MDD는 일치했지만 2019-02-12부터 integer cash가 1원 차이 나기 시작했다. 이를 legacy divergence로 판정하지 않았다.
+
+최종 재현에서는 다음 truncation operation에서 Python float가 `Decimal(float)`로 전달하는 exact binary value를 명시적으로 모델링했다.
+
+- `int((1 + Decimal(F)) * goaln)`;
+- `int(Decimal(Lbudget) * Decimal(LGoal))`.
+
+이렇게 approximation artifact를 제거한 뒤 아래 tolerance 기준으로 stored legacy output을 재현했다.
+
+### 13.5 대표 state transition
+
+첫 entry, 2017-09-27:
+
+| Field | Value |
+|---|---:|
+| current open | 4,322,000 |
+| current high | 4,677,000 |
+| previous high | 4,418,000 |
+| previous low | 4,311,000 |
+| target | 4,343,000 |
+| fee-adjusted integer `LGoal` | 4,345,171 |
+| quantity step | 0.001 BTC |
+| entry 전 available cash | 250,000 |
+| entry 후 BTC | 0.057 |
+| residual cash | 2,326 |
+| close-marked equity | 267,775 |
+
+2017-09-28에는 carry한 0.057 BTC를 current open에서 먼저 청산한 뒤 다음 entry logic을 실행한다. 이때 available cash는 267,642다.
+
+전체 기간 observed execution count:
+
+- entry event: **1,491**;
+- next-row liquidation event: **1,490**;
+- final position: **open**;
+- final BTC: `0.0285`.
+
+마지막 row인 2023-06-12에도 다시 entry가 발생하고 same-row close로 mark한다. Final forced liquidation 또는 hypothetical final sell fee는 없다.
+
+### 13.6 최종 재현 값
+
+| Metric | Reproduced | Stored workbook |
+|---|---:|---:|
+| Final cash | 1,157 | 별도 저장되지 않음 |
+| Final BTC | 0.0285 | 별도 저장되지 않음 |
+| Final equity / Asset | 971,838.5 | 971,838.5 |
+| CAGR | 0.2681637426495731 | 0.2681637426495731 |
+| MDD | -66.79% | -66.79% |
+
+Worst drawdown은 이후 numerical-sensitivity 구간보다 앞선 2018-12-16에 처음 도달한다.
+
+Source는 별도의 close-to-close Buy-and-Hold CAGR도 console에 출력하지만, 이 benchmark는 persisted `AssetDF` reference에 포함되지 않으므로 이번 Gate C compatibility criterion에는 포함하지 않는다.
+
+### 13.7 Row-by-row 비교
+
+저장된 2,087개 row 전체를 reproduced legacy behavior와 비교했다.
+
+결과:
+
+- pandas index mismatch: **0**
+- `Date` mismatch: **0**
+- absolute tolerance `1e-9` 기준 `Asset` mismatch: **0**
+- maximum absolute `Asset` difference: `4.656612873077393e-10`
+- absolute tolerance `1e-12` 기준 `CAGR` mismatch: **0**
+- absolute tolerance `1e-12` 기준 `MDD` mismatch: **0**
+
+Documented tolerance 기준 first divergence는 존재하지 않는다.
+
+Sub-nanowon 수준의 `Asset` maximum difference는 original Python runtime 밖에서 Python numerical path를 재현하면서 생기는 차이다. Source의 integer cash truncation보다 여러 자릿수 작으며 stored economic state를 바꾸지 않는다.
+
+### 13.8 Gate C 결론
+
+**BTC volatility-breakout `k=0.2` target의 Gate C는 완료되었다.**
+
+Stored `k=0.2` workbook은 candidate artifact에서 inspected source semantics와 exact input에 대한 verified regression reference로 승격된다.
+
+First-two-row skip, tick/quantity rule, integer truncation, strict `high > goal`, benchmark mismatch, final open position 등을 보존할지는 Gate D에서 결정한다. 이번 validation result 자체는 migration classification을 하지 않는다.
