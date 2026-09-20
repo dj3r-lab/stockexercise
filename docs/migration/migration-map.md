@@ -801,3 +801,24 @@ preserved only inside the named compatibility slice; corrected non-negative
 accounting and canonical calendar CAGR remain deferred and would require their
 own intentional-deviation evidence. No generic portfolio/rebalancing engine is
 approved.
+
+
+### Gate E implementation status — fifth target
+
+**Gate E is implemented for fixed 50:50 quant/USD cell 0.**
+
+Commit `a6f87549d47f94ca2186a27c08c20b8a95e33848` adds the approved narrow
+compatibility slice:
+
+- `src/stockexercise/usd_quant_50_50.py`;
+- `src/stockexercise/usd_quant_50_50_csv.py`;
+- focused core and CSV tests;
+- full 3,897-row source-derived regression test.
+
+The implementation preserves the Gate D financial compatibility semantics and
+does not introduce a generic portfolio/rebalancing/accounting engine.
+
+Available-sandbox checks passed focused tests (`12 passed in 0.04s`), syntax,
+line-length inspection, and an independent 3,897-state committed-fixture replay
+with zero mismatches. Complete repository pytest/Ruff has not yet been run in
+this environment, so Gate F remains pending.
