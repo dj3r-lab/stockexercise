@@ -12,7 +12,7 @@ Current status:
 - **Renewal / current:** the first legacy-compatible KFAC slice is implemented in `src/stockexercise/kfac.py` and `src/stockexercise/kfac_csv.py`.
 - **Migration decision:** Gate D classification is recorded in `docs/migration/migration-map.md`; financially meaningful assumptions are recorded in `docs/backtest-assumptions.md`.
 - **Validation:** KFAC Gate F complete. The complete local pytest suite passed (`8 passed in 0.55s`), including the 2,087-row / 500-trade full regression.
-- **Second target:** Gate B/C/D/E/F are complete for the BTC volatility-breakout `BTC ver` compatibility path; Gate G documentation/handoff is next.
+- **Second target:** BTC volatility-breakout `BTC ver` compatibility path is complete through Gate G.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -816,7 +816,7 @@ For the representative configuration this implies:
 KRW-BTC_20230613_Asset_20170925-20230612_k=0.2.xlsx
 ```
 
-which exists in the legacy directory as a candidate Gate C artifact.
+which was later verified in Gate C and is now the frozen regression reference.
 
 The cell also:
 
@@ -857,7 +857,7 @@ The following remain unresolved:
 
 **Gate B is complete for the selected BTC volatility-breakout path.**
 
-The next stage is Gate C baseline capture. Gate C should reproduce the exact `k=0.2` source behavior against the verified input and compare every stored output row against the candidate workbook before any migration or shared-abstraction decision is made.
+Historical Gate-B note: at that point the next stage was Gate C. Gate C/D/E/F/G are now complete for this target; see the later validation/migration sections for the resolved baseline and implementation status.
 
 ## 15. Renewal current flow — BTC volatility breakout
 
