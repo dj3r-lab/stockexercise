@@ -11,7 +11,7 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-Five legacy-compatible migration slices are now complete through Gate G:
+Six legacy-compatible migration slices are now complete through Gate G:
 
 1. **KFAC BTC backtest**
    - full 2,087-row equity regression;
@@ -34,15 +34,21 @@ Five legacy-compatible migration slices are now complete through Gate G:
    - USD-buy 123 / USD-sell 66 / HOLD 3,706;
    - 2,188 negative residual-KRW rows preserved only for compatibility;
    - final Asset 865,489,650 KRW and MDD -6.35%.
+6. **KODEX semiconductor ETF volatility breakout (`k=0.2`)**
+   - full 4,181-row exact state regression;
+   - entries 2,559 / held-position exits 2,558;
+   - same-row exit/re-entry 1,579;
+   - `open == high` two-tick penalty exits 493;
+   - final Asset 1,808,437,599 KRW and MDD -19.53%.
 
 The current repository validation result is:
 
 ```text
-50 passed in 1.07s
+61 passed in 1.07s
 All checks passed!
 ```
 
-Across the five completed slices, the repeatedly evidenced shared calculation
+Across the six completed slices, the repeatedly evidenced shared calculation
 boundary remains the metrics layer, especially running-peak MDD and approved
 calendar CAGR usage. Execution, portfolio accounting, multi-series alignment,
 and monetary precision remain strategy-specific.
@@ -51,16 +57,17 @@ The fifth migration target, **code cell 0 of
 `stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`**, is complete
 through Gate G. The narrow `usd_quant_50_50` compatibility core reproduces the
 frozen 3,897-row source-derived path, and the complete repository validation now
-passes with `50 passed in 1.07s` and Ruff `All checks passed!`. Corrected
+passes with `61 passed in 1.07s` and Ruff `All checks passed!`. Corrected
 non-negative FX accounting and canonical calendar CAGR remain intentionally
 deferred. No generic portfolio/rebalancing engine has been introduced.
 
-The sixth migration target is **code cell 2 of
-`stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb`**, using the
-full-period **KODEX 반도체 ETF / `k=0.2`** path. Gates B/C/D are complete and
-Gate E is implemented in a separate named ETF compatibility core plus normalized
-CSV adapter and tests. Focused implementation tests pass locally; complete
-repository pytest/Ruff validation remains pending for Gate F.
+The sixth migration target, **code cell 2 of
+`stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb`**, is complete
+through Gate G. The separate `etf_volatility_breakout` compatibility core
+reproduces the frozen 4,181-row state path, and complete current-main validation
+passes with `61 passed in 1.07s` and Ruff `All checks passed!`. Corrected
+`open == high` execution and broader volatility-breakout execution/accounting
+abstractions remain intentionally deferred.
 
 ## Goals
 
@@ -125,7 +132,7 @@ python -m ruff check .
 Latest completed validation:
 
 ```text
-50 passed in 1.07s
+61 passed in 1.07s
 All checks passed!
 ```
 
