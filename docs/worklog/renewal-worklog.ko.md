@@ -1,46 +1,49 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 20:27 KST  
-Active gate: Gate E — Small implementation slice  
+Last updated: 2026-09-20 20:45 KST  
+Active gate: Gate F — Validation and regression  
 Active target: `stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 at `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: in progress — four compatibility slices complete through Gate G; fifth target Gates B/C/D complete, Gate E implementation pending
+Overall status: implemented — fifth target Gate E committed; complete repository pytest/Ruff validation pending
 
 Last completed:
-- VERIFIED: fifth-target Gate D migration classification is complete.
-- VERIFIED: compatibility slice name/boundary is narrow `usd_quant_50_50`; no generic portfolio/rebalancing engine is approved.
-- VERIFIED: machine-specific paths, notebook pandas raw loading, CP949/thousands handling, brittle date-string month parsing, dead `TDC`, and print/notebook side effects are structural behavior to REDESIGN/DROP rather than preserve.
-- VERIFIED: initial KRW 50,000,000, nominal 50:50 split, 2007-01-02/03 initialization boundary, quant-driven exact-date FX alignment, first-quant-row monthly rebalance, quant-sleeve rescaling, FX buy/sell formulas, integer USD, binary64 residual KRW, integer truncation, and current-close FX marking are KEEP SEMANTICS / REIMPLEMENT for compatibility.
-- VERIFIED: USD-sell accounting including negative residual KRW is preserved only in the named compatibility path because no intended corrected rule is proven.
-- VERIFIED: corrected/non-negative FX accounting is DEFERRED and requires a separate intentional-deviation baseline.
-- VERIFIED: hard-coded `15.76` CAGR is preserved only as explicit `legacy_cagr`; canonical calendar CAGR is DEFERRED.
-- VERIFIED: shared `running_peak_mdd` may be reused only after the full 3,897-row regression reproduces frozen `-6.35%`.
-- VERIFIED: no KEEP WITH FIX classification was made.
-- VERIFIED: Gate E acceptance contract is defined, including full 3,897-row regression and floating-field tolerance `pytest.approx(rel=0, abs=1e-8)`.
-- VERIFIED: README, architecture, backtest assumptions, migration map, legacy inventory EN/KO pairs were reconciled to Gate D complete.
-- VERIFIED: data-flow and validation EN/KO handoff wording was also reconciled so no stale Gate-C-next status remains.
+- VERIFIED: Gate E implementation commit `a6f87549d47f94ca2186a27c08c20b8a95e33848` is on `main`.
+- VERIFIED: `src/stockexercise/usd_quant_50_50.py` implements the narrow Gate-D-approved compatibility core.
+- VERIFIED: `src/stockexercise/usd_quant_50_50_csv.py` implements separate normalized FX and quant CSV adapters.
+- VERIFIED: focused core tests, CSV adapter tests, and a full 3,897-row regression test are committed.
+- VERIFIED: local focused implementation tests passed `12 passed in 0.04s`.
+- VERIFIED: new production/test files passed Python syntax compilation.
+- VERIFIED: new-file line-length scan found no lines above the repository Ruff limit of 100.
+- VERIFIED: committed implementation/test blob SHAs match the locally validated source.
+- VERIFIED: committed Gate C normalized inputs replayed with the date-aware Gate E semantics match all 3,897 frozen states with mismatch 0.
+- VERIFIED: replay preserved USD-buy 123 / USD-sell 66 / negative residual 2,188 rows / final Asset 865,489,650 / running peak 879,502,375 / MDD -6.35%.
+- VERIFIED: canonical README, architecture, data-flow, validation, migration map, and legacy inventory EN/KO records were updated to Gate E implemented / Gate F pending.
+- VERIFIED: no generic portfolio/rebalancing/accounting abstraction was introduced.
 
 Current work:
-- PLANNED: implement the narrow `usd_quant_50_50` compatibility core, CSV adapters, focused tests, and 3,897-row full regression.
+- BLOCKED in this sandbox: run the complete current-main pytest suite and Ruff for Gate F.
 
 Blockers:
-- None.
+- Current execution sandbox does not contain a complete checkout of the private repository.
+- Ruff is not installed in the sandbox.
+- Network access is disabled; attempted `python -m pip install ruff -q` failed because package index name resolution/network access is unavailable.
 
 Open questions:
-- Exact internal dataclass field names may be refined during Gate E as long as the approved financial/data contract remains unchanged.
-- Whether row-level running peak/worst MDD should be produced directly by the core or derived in the result assembly; regression localization requires the frozen row values either way.
-- Whether the initially proposed `abs=1e-8` tolerance is sufficient under Python 3.12 for every floating fixture field; it must not be loosened without first localizing a reproducible divergence.
-- Corrected non-negative accounting and canonical calendar CAGR remain intentionally out of scope for Gate E.
-- A second materially distinct portfolio case is still required before any shared portfolio/rebalancing abstraction review.
+- Whether complete current-main pytest including the committed 3,897-row Python regression passes together with the prior 37 tests.
+- Whether Ruff reports any import/style findings not covered by syntax and line-length checks.
+- Floating tolerance `pytest.approx(rel=0, abs=1e-8)` has not needed relaxation in the independent baseline replay and must not be loosened without a localized reproducible divergence.
+- Corrected non-negative accounting and canonical calendar CAGR remain intentionally deferred.
+- A second materially distinct portfolio case is still required before shared portfolio/rebalancing abstraction review.
 
 Next action:
-- Gate E: add `src/stockexercise/usd_quant_50_50.py`, `src/stockexercise/usd_quant_50_50_csv.py`, focused tests, CSV adapter tests, and a full 3,897-row regression against `tests/fixtures/usd_quant_50_50/expected_states.csv`, then run the complete pytest suite and Ruff.
+- On a complete current-main checkout, run `python -m pytest -q` and `python -m ruff check .`; if both pass, record exact outputs and close Gate F. If either fails, localize the first failure before changing production semantics or tolerance.
 
 Relevant evidence:
-- Gate C fixtures: `tests/fixtures/usd_quant_50_50/`.
-- Gate D decision: `docs/migration/migration-map.md` / `.ko.md`, fifth-target Gate D classification.
-- Approved assumptions: `docs/backtest-assumptions.md` / `.ko.md`, section 18.
-- Architecture boundary: `docs/architecture.md` / `.ko.md`, planned fifth slice.
-- Latest previously executed repository quality gate remains `37 passed in 0.43s`, Ruff `All checks passed!`; Gate D changed documentation/classification only.
+- Implementation commit: `a6f87549d47f94ca2186a27c08c20b8a95e33848`.
+- Code: `src/stockexercise/usd_quant_50_50.py`, `src/stockexercise/usd_quant_50_50_csv.py`.
+- Tests: `tests/test_usd_quant_50_50.py`, `tests/test_usd_quant_50_50_csv.py`, `tests/test_usd_quant_50_50_regression.py`.
+- Baseline: `tests/fixtures/usd_quant_50_50/`.
+- Validation record: `docs/validation.md` / `.ko.md`, section 20.
+- Latest previously complete repository quality gate before this slice remains `37 passed in 0.43s`, Ruff `All checks passed!`; it does not include the fifth-slice tests.
 
 ---
 
@@ -2771,3 +2774,193 @@ focused/full-regression tests를 추가한 뒤 complete pytest suite와 Ruff를 
 - Assumptions: `docs/backtest-assumptions.*`, section 18
 - Architecture: `docs/architecture.*`
 - Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
+
+
+## WL-20260920-31 — USD quant Gate E implementation
+
+**Time:** 2026-09-20 20:45 KST  
+**Status:** implemented  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Gate D에서 승인한 narrow `usd_quant_50_50` compatibility boundary를 production
+module, normalized CSV adapter, focused test, full 3,897-row regression test로
+구현하고 가능한 범위에서 validation을 수행한다.
+
+### Starting point
+
+- Gates B/C/D 완료.
+- Gate C fixture에 4,117 FX rows, 3,897 quant rows, 3,897 expected states가
+  고정되어 있었다.
+- Gate D에서 financial compatibility semantics, date-aware month redesign,
+  negative residual KRW 보존, legacy CAGR, MDD reuse 조건, regression tolerance를
+  승인했다.
+- Production implementation은 아직 없었다.
+
+### Scope inspected
+
+- existing strategy-specific cores/adapters/tests;
+- `src/stockexercise/metrics.py`;
+- `pyproject.toml`;
+- `tests/fixtures/usd_quant_50_50/*`;
+- Gate D architecture/migration/assumption records;
+- repository tree at base commit `f0a3c5bc014bb3ec20bc2a90b4b6f8102119ab03`.
+
+### Work performed
+
+Implemented:
+
+- `src/stockexercise/usd_quant_50_50.py`
+  - typed FX/quant rows;
+  - compatibility config;
+  - structured row/result state;
+  - input/order/date/numeric validation;
+  - quant-driven exact-date FX alignment;
+  - parsed calendar month transition;
+  - source-compatible initial FX buy and monthly buy/sell formulas;
+  - binary64 residual KRW and negative residual compatibility;
+  - source integer truncation / `ceil`;
+  - explicit `legacy_cagr`;
+  - shared `running_peak_mdd` final metric.
+- `src/stockexercise/usd_quant_50_50_csv.py`
+  - UTF-8 normalized FX loader;
+  - UTF-8 normalized quant-equity loader;
+  - required-column and date-order validation.
+- `tests/test_usd_quant_50_50.py`
+  - frozen initialization;
+  - buy/sell month-transition branches;
+  - December→January date-aware transition;
+  - missing FX rejection;
+  - invalid initialization config;
+  - negative residual compatibility;
+  - non-finite quant value rejection.
+- `tests/test_usd_quant_50_50_csv.py`
+  - normalized loader checks;
+  - required-column rejection;
+  - duplicate-date rejection.
+- `tests/test_usd_quant_50_50_regression.py`
+  - full 3,897-row frozen-state comparison;
+  - event counts / rebalance count / negative residual count;
+  - final state / running peak / MDD / legacy CAGR.
+
+Implementation was committed atomically as:
+`a6f87549d47f94ca2186a27c08c20b8a95e33848`
+(`feat: implement USD quant compatibility slice`).
+
+### Result
+
+VERIFIED:
+
+- committed production/test file blob SHAs exactly match the locally validated
+  content;
+- no Gate C fixture bytes changed;
+- no legacy repository content changed;
+- no generic portfolio/rebalancing/accounting engine added;
+- structure/I/O changes remain within the Gate D-approved intentional difference.
+
+### Validation
+
+Executed locally in the available sandbox:
+
+```text
+PYTHONPATH=/mnt/data/stockexercise_gate_e/src python -m pytest -q \
+  /mnt/data/stockexercise_gate_e/tests/test_usd_quant_50_50.py \
+  /mnt/data/stockexercise_gate_e/tests/test_usd_quant_50_50_csv.py
+
+12 passed in 0.04s
+```
+
+Also executed:
+
+- `py_compile` on new production modules and regression test: PASS;
+- line-length scan against Ruff limit 100: PASS;
+- independent replay of committed normalized Gate C inputs using date-aware
+  month transitions: 3,897/3,897 expected state mismatch 0;
+- event/rebalance/negative-residual/final-state/MDD summary all matched frozen
+  Gate C evidence.
+
+Complete repository pytest/Ruff:
+
+```text
+NOT RUN
+```
+
+Reason:
+
+- complete private repository checkout is not mounted in the execution sandbox;
+- Ruff is not installed;
+- network is blocked;
+- attempted `python -m pip install ruff -q` failed due to package-index
+  name-resolution/network failure.
+
+Therefore Gate E is **implemented**, but Gate F is **not validated**.
+
+### Documentation impact
+
+Updated canonical records:
+
+- `README.md`
+- `README.ko.md`
+- `docs/architecture.md`
+- `docs/architecture.ko.md`
+- `docs/data-flow.md`
+- `docs/data-flow.ko.md`
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/migration/legacy-inventory.md`
+- `docs/migration/legacy-inventory.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+Preserved:
+
+- frozen initial state and first FX purchase;
+- quant-driven alignment;
+- first-quant-row month transition;
+- all source buy/sell formulas;
+- integer USD holdings;
+- binary64 residual KRW including negative values;
+- source truncation/order;
+- hard-coded-period legacy CAGR;
+- frozen running-peak MDD semantics.
+
+Intentional structural differences:
+
+- parsed `date` month detection instead of string slicing/MonthList;
+- normalized UTF-8 adapters instead of pandas/raw-path loading;
+- dead `TDC` omitted;
+- notebook print/presentation side effects omitted;
+- explicit validation added.
+
+### Risks / unknowns
+
+- Complete repository integration remains unverified until full pytest runs.
+- Ruff remains unverified in this environment.
+- Corrected FX cash accounting and canonical CAGR remain deferred.
+- No tolerance change is authorized without localized evidence.
+
+### Next action
+
+Complete current-main checkout에서:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+를 실행한다. 두 command가 모두 통과하면 exact output을 canonical validation과
+work log에 기록하고 Gate F를 종료한다.
+
+### References
+
+- Code: `src/stockexercise/usd_quant_50_50.py`,
+  `src/stockexercise/usd_quant_50_50_csv.py`
+- Tests: `tests/test_usd_quant_50_50*.py`
+- Fixture: `tests/fixtures/usd_quant_50_50/`
+- Docs: `docs/validation.*` section 20, `docs/migration/migration-map.*`
+- Git base: `f0a3c5bc014bb3ec20bc2a90b4b6f8102119ab03`
+- Git implementation: `a6f87549d47f94ca2186a27c08c20b8a95e33848`
