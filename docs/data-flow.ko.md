@@ -16,7 +16,7 @@
 - **Third target:** inverse ETF cell 1은 validated 301-row compatibility regression과 함께 Gate G까지 완료되었다.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0은 validated 4,717-row source-derived regression과 함께 Gate G까지 완료되었다.
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0은 Gate G까지 완료되었으며 complete current-main validation은 `50 passed in 1.07s`, Ruff `All checks passed!`로 통과했다.
-- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2의 KODEX 반도체 ETF full-period `k=0.2` path Gate B/C/D를 완료했으며 다음 단계는 Gate E implementation이다.
+- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2의 KODEX 반도체 ETF full-period `k=0.2` path Gate B/C/D/E implementation까지 완료했으며 Gate F complete-repository validation은 pending이다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -1575,3 +1575,44 @@ execution을 deferred로 둔다.
 
 Gate E acceptance는 exact 4,181-row Gate C state path와 frozen summary
 count/result다. Row-level integer tolerance 완화는 승인하지 않는다.
+
+
+### 22.10 Gate E implementation flow
+
+Gate D에서 승인한 별도 ETF compatibility boundary를 Gate E에서 구현했다.
+
+```text
+tests/fixtures/etf_volatility_breakout/input.csv
+    ↓ load_etf_volatility_breakout_csv
+list[ETFVolatilityBreakoutBar]
+    ↓
+run_etf_volatility_breakout
+    ↓
+ETFVolatilityBreakoutResult
+    ├─ 4,181 row states
+    ├─ shared calendar_cagr
+    ├─ shared running_peak_mdd
+    └─ buy-and-hold CAGR summary
+```
+
+Core는 ETF-specific target-grid rounding, whole-share sizing, source
+Decimal/float/int operation order, next-open liquidation, same-row re-entry,
+`open == high` two-tick penalty, close marking, final open position behavior를
+보존한다.
+
+Adapter는 normalized I/O를 strategy calculation과 분리하며 duplicate/non-monotonic
+date를 reject한다. 동시에 source-compatible zero-Open guard path를 위해 zero
+Open은 허용한다.
+
+Gate E에는 focused core test, CSV adapter test, full 4,181-row regression test를
+추가했다.
+
+현재 sandbox check:
+
+- focused core/CSV test: `10 passed in 0.10s`;
+- Python syntax compile: PASS;
+- 새 파일 line length <= 100: PASS;
+- committed source/test blob SHA가 local validated file과 정확히 일치.
+
+Complete repository pytest/Ruff는 아직 통과했다고 주장하지 않는다. Gate F는
+pending이다.
