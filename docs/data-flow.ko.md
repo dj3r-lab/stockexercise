@@ -12,7 +12,7 @@
 - **Renewal / current:** 첫 legacy-compatible KFAC slice가 `src/stockexercise/kfac.py`와 `src/stockexercise/kfac_csv.py`에 구현되어 있다.
 - **Migration decision:** Gate D classification은 `docs/migration/migration-map.ko.md`, financially meaningful assumption은 `docs/backtest-assumptions.ko.md`에 기록되어 있다.
 - **Validation:** KFAC Gate F 완료. 전체 local pytest suite가 통과했으며 (`8 passed in 0.55s`), 2,087-row / 500-trade full regression도 포함된다.
-- **Second target:** BTC volatility-breakout `BTC ver` path의 Gate B as-is trace 완료; Gate C baseline capture가 다음 단계다.
+- **Second target:** BTC volatility-breakout `BTC ver` path의 Gate B와 Gate C 완료; Gate D migration decision이 다음 단계다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
