@@ -808,3 +808,33 @@ The baseline intentionally freezes observed source behavior without endorsing it
 **Gate C is complete for bidirectional leverage/inverse breakout cell 0.**
 
 This is a deterministic source-derived characterization baseline. It does **not** claim to reproduce a historical stored notebook output because none exists. The next stage is Gate D migration classification.
+
+## 18. Bidirectional breakout Gate E implementation checks
+
+Implemented:
+- `src/stockexercise/bidirectional_breakout.py`;
+- `src/stockexercise/bidirectional_breakout_csv.py`;
+- `tests/test_bidirectional_breakout.py`;
+- `tests/test_bidirectional_breakout_csv.py`;
+- `tests/test_bidirectional_breakout_regression.py`.
+
+Focused tests cover negative inverse-range arithmetic, simultaneous-trigger LONG
+priority, Decimal precision-28 divergence, negative cash, entry-price semantics,
+current-day-low liquidation, active-row validation, and CSV schema/date handling.
+
+The full regression compares all 4,717 committed states against
+`expected_states.csv`.
+
+Post-commit static inspection found maximum new-file line length 92, with no
+line above the repository limit of 100.
+
+Gate F is still pending. Run on current main:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+Acceptance requires the prior 26 tests plus 11 new bidirectional tests to pass
+together, including exact reproduction of 4,717 states, 48 LONG-priority ties,
+431 negative-cash events, final state, MDD `-38.78%`, and legacy CAGR.
