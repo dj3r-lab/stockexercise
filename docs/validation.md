@@ -1063,3 +1063,63 @@ No historical notebook-output reproduction is claimed because selected cell 0
 has no stored output. Gate D has subsequently completed the migration
 classification; the approved decisions are owned by
 `docs/migration/migration-map.md` and the next active stage is Gate E.
+
+
+## 20. USD/quant 50:50 Gate E implementation checks
+
+Implemented:
+
+- `src/stockexercise/usd_quant_50_50.py`;
+- `src/stockexercise/usd_quant_50_50_csv.py`;
+- `tests/test_usd_quant_50_50.py`;
+- `tests/test_usd_quant_50_50_csv.py`;
+- `tests/test_usd_quant_50_50_regression.py`.
+
+The implementation follows the Gate D compatibility boundary: parsed calendar
+month changes replace brittle string parsing, while financial state arithmetic,
+quant-driven alignment, FX buy/sell formulas, binary64 residual KRW, negative
+residual rows, integer truncation, and explicit legacy CAGR are preserved.
+
+### 20.1 Validation executed in the available sandbox
+
+Focused implementation tests:
+
+```text
+12 passed in 0.04s
+```
+
+Additional checks:
+
+- new production/test files compile with `py_compile`;
+- line-length scan found no new lines above the repository Ruff limit of 100;
+- all five committed implementation/test blob SHAs match the locally validated
+  source;
+- the committed normalized Gate C inputs were independently replayed with the
+  date-aware implementation semantics and matched **3,897 / 3,897** frozen
+  expected states with **0 mismatches**;
+- replay counts remained USD-buy 123 / USD-sell 66 / negative residual rows
+  2,188, with final asset `865,489,650`, running peak `879,502,375`, and MDD
+  `-6.35%`.
+
+### 20.2 Complete-suite boundary
+
+The complete current repository pytest suite and Ruff were **not executed in
+this sandbox**.
+
+Reason:
+
+- the sandbox does not contain a complete checkout of the private repository;
+- the installed environment has pytest but not Ruff;
+- network access is disabled, and an attempted `pip install ruff` failed due to
+  name-resolution/network failure.
+
+Therefore this section establishes **Gate E implemented**, not Gate F validated.
+The required Gate F commands on a complete current-main checkout remain:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+Gate F must remain pending until both commands pass together on the repository
+including the new 3,897-row regression.
