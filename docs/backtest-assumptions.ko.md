@@ -226,7 +226,7 @@ Normalized input boundary에서는 duplicate 또는 non-monotonic date를 명시
 - Gate B as-is trace: 완료;
 - Gate C baseline: `k=0.2` 기준 검증 완료;
 - Gate D migration decision: 완료;
-- Gate E implementation: 아직 시작하지 않음.
+- Gate E implementation: **implemented — Gate F full regression pending**.
 
 이 target의 첫 renewal slice는 명시적인 **legacy-compatibility slice**다. 아래 가정이 future canonical execution 또는 venue rule로 자동 승인되는 것은 아니다.
 
