@@ -513,3 +513,88 @@ All checks passed!
 - lint quality gate: passed.
 
 Intentional financial deviation은 도입하지 않았다. Deferred 상태인 execution realism, venue rule, project-wide precision policy는 이번 compatibility validation 범위 밖이다.
+
+## 15. 인버스 ETF Gate C baseline capture
+
+### 15.1 Reference identity
+
+Legacy reference:
+- revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- source notebook: `실험용/인버스 백테스트.ipynb`;
+- notebook blob: `ede8eb5254d1026054d64c94becb3d3cd715b1b1`;
+- selected cell: index 1, stored execution count `13`;
+- notebook에 기록된 Python version: `3.7.11`.
+
+Exact historical pandas/numpy version은 기록되어 있지 않아 unknown으로 남긴다.
+
+### 15.2 Input identity 및 provenance
+
+Archived source identity:
+- `인버스 가격.csv`: blob `2df2fa794bb0ee34eb86d13ed203759c4561f1dc`, data row 2,317개;
+- `KOSPI Small Sized 내역.csv`: blob `6da3c27db2a871725691c1ae7eafa5f485379787`, 2,691 row;
+- `KOSDAQ Small 내역.csv`: blob `7c78ac287b8cc8dec6719483d5397dd47a3cab53`, 2,107 row;
+- content-match KOSPI file `코인전략/코스피지수 내역.csv`: blob `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`, 3,894 row.
+
+Source가 참조하는 exact root-level KOSPI path는 archive에서 사용할 수 없다. Archived candidate content는 stored daily state와 final result를 전부 재현하므로 이번 baseline input으로 인정하지만, original path/file identity까지 동일했다고 주장하지 않는다.
+
+네 series의 첫 400 row는 date mismatch가 0개이며 2022-09-30부터 2021-02-19까지를 포함한다. 따라서 301 trading row와 선택한 cell의 가장 긴 lookback을 모두 포괄한다.
+
+### 15.3 Frozen deterministic fixture
+
+`tests/fixtures/inverse_etf/` 아래에 생성:
+- `input.csv`: 선택한 cell에 필요한 field만 포함한 400 aligned reverse-chronological normalized row;
+- `expected_states.csv`: action, inverse open/close, cash, shares, equity, source-derived `HOLDINGLENGTH`를 포함한 301 chronological legacy state;
+- `metadata.json`: legacy revision, blob identity, provenance limitation, date alignment, configuration, expected summary value.
+
+Gate C에서는 production implementation이나 regression test를 추가하지 않는다. 이 fixture는 이후 Gate E implementation이 비교할 reference를 고정한다.
+
+### 15.4 Reproduction comparison
+
+Archived input으로 selected cell semantics를 독립적으로 재현했다.
+
+결과:
+- compared daily states: **301**;
+- date mismatch: **0**;
+- action mismatch: **0**;
+- inverse open/close mismatch: **0**;
+- cash mismatch: **0**;
+- stock mismatch: **0**;
+- POCKET mismatch: **0**.
+
+Action count:
+- BUY: **88**;
+- SELL: **44**;
+- HOLD: **169**.
+
+Final state:
+
+```text
+CASH       = 1,650
+STOCK      = 1,010
+POCKET     = 5,501,100
+OUTPUTRATE = 10.022%
+```
+
+Notebook stored result와 정확히 일치한다.
+
+### 15.5 Baseline interpretation boundary
+
+이 baseline은 향후 defect 또는 intentional redesign으로 분류될 수 있는 동작까지 포함하여 **observed behavior**를 동결한다.
+- nonstandard `PMA100` arithmetic;
+- BUY condition의 same-day KOSPI-close look-ahead;
+- date-key join이 아닌 row-index alignment;
+- nonstandard `HOLDINGLENGTH` state;
+- inverse open에 +/- KRW 5 또는 10 execution adjustment;
+- 선택한 cell에서 비활성인 stop loss;
+- explicit transaction fee 없음;
+- final open position을 inverse close로 mark.
+
+이 동작을 유지할지는 Gate C에서 결정하지 않는다.
+
+### 15.6 Gate C 결론
+
+**인버스 ETF backtest cell 1의 Gate C는 완료되었다.**
+
+문서화한 input-content provenance limitation 아래에서 notebook stored 301-row state sequence와 final `POCKET=5,501,100 / OUTPUTRATE=10.022%`를 frozen legacy baseline으로 승격한다.
+
+다음 단계는 Gate D migration classification이다.

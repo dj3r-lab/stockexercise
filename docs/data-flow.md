@@ -882,3 +882,39 @@ The implementation uses positive integer-KRW OHLC rows and rejects duplicate/non
 Shared `calendar_cagr` and `running_peak_mdd` live in `stockexercise.metrics`. KFAC was minimally refactored to use those same functions while keeping its strategy-specific equity construction.
 
 Gate F is complete. The final local checks passed with all 17 pytest tests green and Ruff reporting `All checks passed!`, covering both KFAC and volatility-breakout regression fixtures.
+
+## 16. Legacy as-is flow — inverse ETF backtest cell 1
+
+Source: legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`; notebook `실험용/인버스 백테스트.ipynb`, blob `ede8eb5254d1026054d64c94becb3d3cd715b1b1`; selected cell index 1, stored execution count `13`.
+
+### 16.1 Input and alignment behavior
+
+The cell reads four reverse-chronological CSV series and does not join them by date. Equal row indices are assumed to represent the same trading day. For the exact dependency window required by the selected run, rows 0 through 399 were compared across all four archived series: **400/400 normalized dates match**.
+
+The source references root-level `코스피지수 내역.csv`, absent from the archived root. Archived `코인전략/코스피지수 내역.csv` (blob `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`) reproduces all 301 stored daily notebook states and the final result exactly. Its **content is accepted as the Gate C reproducing KOSPI input**; original root-path/file identity remains unverified.
+
+### 16.2 Time direction and active window
+
+With `len(KOSDAQSmall)=2107`, the loop maps to `I=300, 299, ..., 0`, so execution proceeds forward in time from 2021-07-13 through 2022-09-30 for 301 rows.
+
+### 16.3 Signal calculations
+
+The cell computes 3/5/10-row close averages for KOSDAQ Small and KOSPI Small, but those values are not consumed by the selected cell's active conditions.
+
+`PMA100` is observed to use `sum(KOSPI close[I+1] ... close[I+99]) + KOSPI open[I] / 100`, not a conventional 100-observation average. This is verified legacy behavior pending Gate D classification.
+
+The BUY gap expression divides by current-day `KOSPI close[I]` while execution is modeled at current-day inverse open, creating same-day close look-ahead.
+
+### 16.4 Position and execution state
+
+Initial state is `CASH=5,000,000`, `STOCK=0`, `BUYPRICE=0`, `HOLDINGLENGTH=0`. BUY uses inverse open + KRW 5 below 5,000 or + KRW 10 otherwise, with whole-share quantity `int(CASH / price)`. SELL uses inverse open - KRW 5/-10 and fully liquidates. No transaction fee is modeled.
+
+`HOLDINGLENGTH` is not a pure position holding-period counter: it increments while flat and on failed BUY branches, and successful BUY does not reset it. The stop-loss block is commented out.
+
+### 16.5 Equity and stored result
+
+Daily equity is `POCKET = CASH + STOCK * inverse_close`. Final 2022-09-30 state retains an open position: `CASH=1,650`, `STOCK=1,010`, `POCKET=5,501,100`, `OUTPUTRATE=10.022%`.
+
+### 16.6 Gate B conclusion
+
+**Gate B is complete for inverse ETF backtest cell 1.** Suspicious semantics remain Gate D questions rather than silently corrected behavior. Gate C baseline evidence is frozen under `tests/fixtures/inverse_etf/`.

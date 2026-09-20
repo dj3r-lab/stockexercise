@@ -277,10 +277,10 @@ Cell이 참조하는 초기 source dependency:
 
 유사한 column/date coverage를 가진 candidate file
 `코인전략/코스피지수 내역.csv`
-(blob `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`)가 존재하지만,
-아직 historical input으로 인정하지 않는다.
+(blob `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`)가 존재한다. 현재는 notebook stored state 301개를 전부 정확히 재현한다는 근거로 **Gate C 재현용 KOSPI input content로 인정**한다. 다만 당시 root path의 실제 파일과 동일한 물리적 file identity였다는 provenance는 검증되지 않았다.
 
-따라서 첫 Gate B 작업은 notebook의 stored final output을 reproducible baseline으로
-취급하기 전에 exact input provenance/alignment를 해결하는 것이다.
+Gate B에서 400-row dependency window의 date mismatch가 0개임을 확인하고 selected cell의 exact state transition을 문서화했다. Gate C에서는 `tests/fixtures/inverse_etf/`에 deterministic fixture를 고정하고 notebook stored daily state 301개를 mismatch 0건으로 재현했으며 final `POCKET=5,501,100`, `OUTPUTRATE=10.022%`도 일치했다.
 
-이 세 번째 target에 대해서는 아직 migration classification을 하지 않았다.
+현재 상태: **baseline captured**.
+
+이 세 번째 target에 대해서는 아직 migration classification을 하지 않았다. 다음 단계는 Gate D다.

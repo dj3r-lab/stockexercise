@@ -1,45 +1,44 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 15:57 KST  
-Active gate: Gate B — As-is behavior and data flow  
+Last updated: 2026-09-20 17:23 KST  
+Active gate: Gate D — Migration decision  
 Active target: `stockexercise-legacy/실험용/인버스 백테스트.ipynb` code cell 1 at `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: in progress — third target selected, detailed trace pending
+Overall status: in progress — Gate B/C complete, migration classification pending
 
 Last completed:
 - VERIFIED: KFAC compatibility slice completed through Gate G.
 - VERIFIED: BTC volatility-breakout `k=0.2` compatibility slice completed through Gate G.
-- VERIFIED: final repository validation after Ruff cleanup passed: `17 passed`, `All checks passed!`.
-- VERIFIED: KFAC and volatility-breakout share only evidence-backed CAGR/MDD metrics; execution/accounting remains strategy-specific.
-- VERIFIED: README EN/KO, architecture EN/KO, data-flow EN/KO, migration map EN/KO, validation EN/KO, assumptions EN/KO were reconciled to the completed second-slice state.
-- VERIFIED: stale volatility-breakout pending/planned current-state wording was removed or superseded in canonical status sections.
-- VERIFIED: third target selected — inverse ETF backtest notebook code cell 1.
-- VERIFIED: notebook stores candidate final output `POCKET=5,501,100`, `OUTPUTRATE=10.022%`.
-- VERIFIED: three referenced root CSV identities are present; exact root `코스피지수 내역.csv` referenced by source is absent from the archived root.
-- VERIFIED: candidate `코인전략/코스피지수 내역.csv` exists but is not yet accepted as the historical input.
+- VERIFIED: inverse ETF cell 1 Gate B as-is flow completed.
+- VERIFIED: four-series dependency window rows 0..399 has 0 date mismatches.
+- VERIFIED: archived `코인전략/코스피지수 내역.csv` content reproduces all 301 notebook-stored daily states with 0 mismatches; original root-path identity remains unverified.
+- VERIFIED: inverse ETF Gate C baseline captured under `tests/fixtures/inverse_etf/`.
+- VERIFIED: final baseline state is `CASH=1,650`, `STOCK=1,010`, `POCKET=5,501,100`, `OUTPUTRATE=10.022%`.
 
 Current work:
-- PLANNED: trace code cell 1 end-to-end and resolve the exact four-series input provenance/alignment before treating the stored notebook output as a baseline.
+- PLANNED: classify each financially meaningful inverse-ETF legacy behavior for Gate D before implementation.
 
 Blockers:
-- No hard blocker yet, but KOSPI index input provenance is unresolved and must be resolved or explicitly marked unavailable before Gate C.
+- No hard blocker.
+- Original root-level `코스피지수 내역.csv` physical file/path provenance remains unavailable, but content-level reproducibility is sufficient for Gate C.
 
 Open questions:
-- Whether `코인전략/코스피지수 내역.csv` is the actual historical file loaded by cell 1.
-- Exact date-order/index alignment across inverse ETF, KOSPI Small, KOSDAQ Small, and KOSPI series.
-- Exact meaning of the cell's PMA100 indexing, holding-length transitions, price adjustments, and signal timing.
-- Whether notebook-stored final output is reproducible from archived inputs.
-- Whether a third strategy provides enough evidence for any shared data-alignment or portfolio boundary beyond metrics.
+- Whether PMA100 arithmetic should be preserved or classified as a verified defect.
+- Whether same-day KOSPI-close look-ahead should be preserved for compatibility or corrected.
+- Whether HOLDINGLENGTH should retain exact legacy counter semantics or be redesigned as actual holding duration.
+- Whether row-index alignment should remain a compatibility detail or be replaced by explicit date-key alignment.
+- Whether +/- KRW 5/10 execution adjustments represent intended slippage/tick semantics.
+- Whether a third strategy provides enough evidence for any additional shared abstraction beyond metrics.
 
 Next action:
-- Gate B: inspect all four input files and cell-1 state transitions line-by-line; establish or reject the candidate KOSPI input match before baseline reproduction.
+- Gate D: classify PMA100, look-ahead timing, HOLDINGLENGTH, row-index alignment, execution-price adjustment, and dead small-index MA calculations as KEEP SEMANTICS / KEEP WITH FIX / REDESIGN / DROP / DEFER, with compatibility impact and validation method.
 
 Relevant evidence:
-- Source notebook: `실험용/인버스 백테스트.ipynb`, blob `ede8eb5254d1026054d64c94becb3d3cd715b1b1`.
-- Candidate target: code cell 1.
-- Inverse ETF CSV: blob `2df2fa794bb0ee34eb86d13ed203759c4561f1dc`.
-- KOSPI Small CSV: blob `6da3c27db2a871725691c1ae7eafa5f485379787`.
-- KOSDAQ Small CSV: blob `7c78ac287b8cc8dec6719483d5397dd47a3cab53`.
-- Candidate KOSPI CSV: `코인전략/코스피지수 내역.csv`, blob `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`.
+- Source notebook blob: `ede8eb5254d1026054d64c94becb3d3cd715b1b1`.
+- Baseline fixture: `tests/fixtures/inverse_etf/input.csv`, `expected_states.csv`, `metadata.json`.
+- Inverse ETF CSV blob: `2df2fa794bb0ee34eb86d13ed203759c4561f1dc`.
+- KOSPI Small CSV blob: `6da3c27db2a871725691c1ae7eafa5f485379787`.
+- KOSDAQ Small CSV blob: `7c78ac287b8cc8dec6719483d5397dd47a3cab53`.
+- Content-matching KOSPI CSV blob: `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`.
 ---
 
 # Chronological Work Log
@@ -1478,3 +1477,105 @@ Gate B: inspect four input series and code cell 1 end-to-end, resolving exact pr
 - KOSPI Small blob: `6da3c27db2a871725691c1ae7eafa5f485379787`
 - KOSDAQ Small blob: `7c78ac287b8cc8dec6719483d5397dd47a3cab53`
 - Candidate KOSPI blob: `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`
+
+## WL-20260920-15 — Inverse ETF Gate B closure and Gate C baseline capture
+
+**Time:** 2026-09-20 17:23 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+세 번째 migration target인 inverse ETF notebook cell 1의 as-is flow를 닫고, 이후 migration decision과 implementation이 비교할 deterministic legacy baseline을 고정한다.
+
+### Starting point
+
+- Active target은 `실험용/인버스 백테스트.ipynb` code cell 1이었다.
+- Root-level `코스피지수 내역.csv`가 archived root에 없어 KOSPI provenance가 unresolved 상태였다.
+- Notebook의 candidate final output `POCKET=5,501,100`, `OUTPUTRATE=10.022%`는 아직 reproducible baseline으로 승격되지 않았다.
+
+### Scope inspected
+
+- legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`
+- selected inverse notebook cell
+- four referenced/candidate CSV series
+- existing KFAC/volatility-breakout fixture conventions
+- canonical data-flow, validation, migration-map documents
+
+### Work performed
+
+- Selected cell exact source와 stored stdout을 확인했다.
+- 네 CSV의 schema/order와 dependency-window date alignment를 확인했다.
+- row 0..399에서 네 series date mismatch가 0개임을 확인했다.
+- Archived KOSPI candidate content로 selected cell semantics를 독립 재현했다.
+- Notebook stored 301 daily state와 Date/Action/InverseOpen/InverseClose/Cash/Stock/Pocket를 row-by-row 비교했다.
+- 301개 row 모두 mismatch 0건임을 확인했다.
+- `tests/fixtures/inverse_etf/input.csv`, `expected_states.csv`, `metadata.json`을 생성했다.
+- Gate B observation과 Gate C evidence를 EN/KO canonical docs에 동기화했다.
+
+### Result
+
+- VERIFIED: Gate B complete for inverse ETF cell 1.
+- VERIFIED: Gate C baseline captured.
+- VERIFIED: 400-row dependency window date mismatches = 0.
+- VERIFIED: notebook stored daily-state comparison = 301 rows, 0 mismatches.
+- VERIFIED: action counts = BUY 88, SELL 44, HOLD 169.
+- VERIFIED: final state = CASH 1,650; STOCK 1,010; POCKET 5,501,100; OUTPUTRATE 10.022%.
+- VERIFIED: candidate KOSPI content reproduces the baseline exactly.
+- UNRESOLVED: candidate file의 historical root-level physical identity는 snapshot만으로 증명할 수 없다.
+
+### Decisions
+
+- Gate C에서는 KOSPI candidate의 **content**를 reproducing baseline input으로 인정한다.
+- Original root-path/file identity는 주장하지 않는다.
+- PMA100, look-ahead, HOLDINGLENGTH, alignment, execution semantics는 Gate D 전까지 migration classification하지 않는다.
+- Additional shared abstraction은 도입하지 않는다.
+
+### Validation
+
+- Four-series row 0..399 normalized date comparison: 400/400 aligned.
+- Independently reproduced daily state vs notebook stdout: 301/301 exact matches.
+- Final state exact match: `5,501,100`, `10.022%`.
+- Fixture row counts: input 400, expected state 301.
+- Production code change 없음; Gate C에서는 pytest/Ruff 실행 대상이 추가되지 않았다.
+
+### Documentation impact
+
+Updated:
+- `docs/data-flow.md`
+- `docs/data-flow.ko.md`
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+Created:
+- `tests/fixtures/inverse_etf/input.csv`
+- `tests/fixtures/inverse_etf/expected_states.csv`
+- `tests/fixtures/inverse_etf/metadata.json`
+
+### Compatibility
+
+- Renewal production code와 기존 KFAC/volatility-breakout fixture는 변경하지 않았다.
+- Gate C baseline은 suspicious legacy behavior까지 observed behavior로 동결하지만 유지 여부를 결정하지 않는다.
+- Project-wide execution/accounting/data-alignment abstraction claim은 하지 않는다.
+
+### Risks / unknowns
+
+- Original root KOSPI file path/identity provenance unavailable.
+- pandas/numpy historical versions unknown; notebook metadata records Python 3.7.11.
+- Gate D에서 suspicious semantics의 compatibility requirement 여부를 결정해야 한다.
+
+### Next action
+
+Gate D: PMA100 arithmetic, same-day close look-ahead, HOLDINGLENGTH, row-index alignment, +/- KRW 5/10 execution adjustment, unused small-index MA calculations을 classification하고 compatibility impact와 validation method를 기록한다.
+
+### References
+
+- Legacy notebook blob: `ede8eb5254d1026054d64c94becb3d3cd715b1b1`
+- Inverse price blob: `2df2fa794bb0ee34eb86d13ed203759c4561f1dc`
+- KOSPI Small blob: `6da3c27db2a871725691c1ae7eafa5f485379787`
+- KOSDAQ Small blob: `7c78ac287b8cc8dec6719483d5397dd47a3cab53`
+- KOSPI content-match blob: `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`
+- Fixtures: `tests/fixtures/inverse_etf/`

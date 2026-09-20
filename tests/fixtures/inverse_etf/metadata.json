@@ -1,0 +1,72 @@
+{
+  "legacy_revision": "7574aea6b09207b9704261338c3da10071d9cc95",
+  "source_notebook": "실험용/인버스 백테스트.ipynb",
+  "source_notebook_git_blob_sha": "ede8eb5254d1026054d64c94becb3d3cd715b1b1",
+  "source_cell": {
+    "index": 1,
+    "execution_count": 13
+  },
+  "recorded_python_version": "3.7.11",
+  "package_versions": {
+    "pandas": "unknown",
+    "numpy": "unknown"
+  },
+  "config": {
+    "initial_cash": 5000000,
+    "trading_row_count": 301,
+    "trading_date_from": "2021-07-13",
+    "trading_date_to": "2022-09-30",
+    "fixture_dependency_row_count": 400,
+    "fixture_order": "reverse chronological",
+    "stop_loss": "disabled in selected cell",
+    "transaction_fee": "none",
+    "final_position_marking": "inverse ETF close"
+  },
+  "input_sources": {
+    "inverse": {
+      "path": "인버스 가격.csv",
+      "git_blob_sha": "2df2fa794bb0ee34eb86d13ed203759c4561f1dc",
+      "full_row_count": 2317
+    },
+    "kospi_small": {
+      "path": "KOSPI Small Sized 내역.csv",
+      "git_blob_sha": "6da3c27db2a871725691c1ae7eafa5f485379787",
+      "full_row_count": 2691
+    },
+    "kosdaq_small": {
+      "path": "KOSDAQ Small 내역.csv",
+      "git_blob_sha": "7c78ac287b8cc8dec6719483d5397dd47a3cab53",
+      "full_row_count": 2107
+    },
+    "kospi_content_match": {
+      "source_code_path": "코스피지수 내역.csv",
+      "archived_candidate_path": "코인전략/코스피지수 내역.csv",
+      "git_blob_sha": "26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21",
+      "full_row_count": 3894,
+      "provenance_status": "content reproduces the stored notebook baseline exactly; original root-path identity is not verified"
+    }
+  },
+  "alignment_validation": {
+    "rows_checked": 400,
+    "date_mismatches": 0,
+    "date_from": "2021-02-19",
+    "date_to": "2022-09-30"
+  },
+  "expected": {
+    "daily_state_rows": 301,
+    "notebook_state_mismatches": 0,
+    "action_counts": {
+      "SELL": 44,
+      "HOLD": 169,
+      "BUY": 88
+    },
+    "final_cash": 1650,
+    "final_stock": 1010,
+    "final_equity": 5501100,
+    "output_rate_percent": 10.022
+  },
+  "derivation": {
+    "input.csv": "First 400 aligned rows of the four archived source series, normalized to fields required by the selected legacy cell.",
+    "expected_states.csv": "301 chronological daily states independently reproduced from selected-cell semantics and verified row-for-row against notebook-stored stdout; HoldingLength is source-derived because it is not printed."
+  }
+}

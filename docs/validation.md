@@ -515,3 +515,89 @@ Current validation state:
 - lint quality gate: passed.
 
 No intentional financial deviation was introduced. Deferred execution-realism, venue-rule, and project-wide precision policies remain outside this compatibility validation.
+
+## 15. Inverse ETF Gate C baseline capture
+
+### 15.1 Reference identity
+
+Legacy reference:
+- revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- source notebook: `실험용/인버스 백테스트.ipynb`;
+- notebook blob: `ede8eb5254d1026054d64c94becb3d3cd715b1b1`;
+- selected cell: index 1, stored execution count `13`;
+- notebook-recorded Python version: `3.7.11`.
+
+Exact historical pandas/numpy versions are not recorded and remain unknown.
+
+### 15.2 Input identities and provenance
+
+Archived source identities:
+- `인버스 가격.csv`: blob `2df2fa794bb0ee34eb86d13ed203759c4561f1dc`, 2,317 data rows;
+- `KOSPI Small Sized 내역.csv`: blob `6da3c27db2a871725691c1ae7eafa5f485379787`, 2,691 rows;
+- `KOSDAQ Small 내역.csv`: blob `7c78ac287b8cc8dec6719483d5397dd47a3cab53`, 2,107 rows;
+- content-matching KOSPI file `코인전략/코스피지수 내역.csv`: blob `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`, 3,894 rows.
+
+The exact root-level KOSPI path referenced by source is unavailable in the archive. The archived candidate's content is accepted for this baseline because it reproduces every stored daily state and the final result, but the original path/file identity is not claimed.
+
+The first 400 rows of all four series have zero date mismatches and cover 2022-09-30 back through 2021-02-19. They therefore cover all 301 trading rows and the longest selected-cell lookback.
+
+### 15.3 Frozen deterministic fixtures
+
+Created under `tests/fixtures/inverse_etf/`:
+
+- `input.csv`: 400 aligned, reverse-chronological normalized rows containing only fields required by the selected cell;
+- `expected_states.csv`: 301 chronological legacy states containing action, inverse open/close, cash, shares, equity, and source-derived `HOLDINGLENGTH`;
+- `metadata.json`: legacy revision, blob identities, provenance limitation, date alignment, configuration, and expected summary values.
+
+No production implementation or regression test is added in Gate C. These fixtures freeze the reference that a later Gate E implementation can test.
+
+### 15.4 Reproduction comparison
+
+The selected cell semantics were independently reproduced against the archived inputs.
+
+Results:
+- compared daily states: **301**;
+- date mismatches: **0**;
+- action mismatches: **0**;
+- inverse open/close mismatches: **0**;
+- cash mismatches: **0**;
+- stock mismatches: **0**;
+- POCKET mismatches: **0**.
+
+Action counts:
+- BUY: **88**;
+- SELL: **44**;
+- HOLD: **169**.
+
+Final state:
+
+```text
+CASH       = 1,650
+STOCK      = 1,010
+POCKET     = 5,501,100
+OUTPUTRATE = 10.022%
+```
+
+This exactly matches the notebook-stored result.
+
+### 15.5 Baseline interpretation boundary
+
+This baseline freezes **observed behavior**, including behavior that may later be classified as defective or intentionally redesigned:
+- nonstandard `PMA100` arithmetic;
+- same-day KOSPI-close look-ahead in the BUY condition;
+- row-index rather than date-key alignment;
+- nonstandard `HOLDINGLENGTH` state;
+- +/- KRW 5 or 10 inverse-open execution adjustment;
+- no active stop loss in the selected cell;
+- no explicit transaction fee;
+- final open position marked at inverse close.
+
+Gate C does not decide whether these semantics should be kept.
+
+### 15.6 Gate C conclusion
+
+**Gate C is complete for inverse ETF backtest cell 1.**
+
+The notebook-stored 301-row state sequence and final `POCKET=5,501,100 / OUTPUTRATE=10.022%` are promoted to the frozen legacy baseline under the documented input-content provenance limitation.
+
+The next stage is Gate D migration classification.

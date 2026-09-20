@@ -278,10 +278,10 @@ Initial source dependencies referenced by the cell:
 
 A candidate file with matching column family and date coverage exists at
 `코인전략/코스피지수 내역.csv` (blob
-`26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`), but it is **not yet accepted as
-the historical input**.
+`26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`). Its **content is now accepted as the Gate C reproducing KOSPI input** because it reproduces all 301 stored notebook states exactly. The original root-path/file identity remains unverified.
 
-Therefore the first Gate B task is to resolve exact input provenance/alignment
-before treating the notebook's stored final output as a reproducible baseline.
+Gate B established zero date mismatches across the 400-row dependency window and documented the selected cell's exact state transitions. Gate C then froze deterministic fixtures under `tests/fixtures/inverse_etf/` and reproduced all 301 stored daily states with zero mismatches, including final `POCKET=5,501,100` and `OUTPUTRATE=10.022%`.
 
-No migration classification has been made for this third target.
+Current status: **baseline captured**.
+
+No migration classification has yet been made for this third target. The next stage is Gate D.

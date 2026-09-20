@@ -886,3 +886,39 @@ Implementation은 positive integer-KRW OHLC row를 사용하고 duplicate/non-mo
 Shared `calendar_cagr`, `running_peak_mdd`는 `stockexercise.metrics`에 존재한다. KFAC도 strategy-specific equity 생성은 유지한 채 이 shared metric function을 사용하도록 최소 refactor했다.
 
 Gate F는 완료되었다. 최종 local check에서 pytest 17개 전부 통과했고 Ruff도 `All checks passed!`를 출력하여 KFAC와 volatility-breakout regression을 모두 검증했다.
+
+## 16. Legacy as-is flow — 인버스 ETF backtest cell 1
+
+Source: legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`; notebook `실험용/인버스 백테스트.ipynb`, blob `ede8eb5254d1026054d64c94becb3d3cd715b1b1`; 선택한 cell index 1, stored execution count `13`.
+
+### 16.1 Input 및 alignment behavior
+
+Cell은 reverse-chronological CSV 4개를 읽으며 date join을 수행하지 않고 동일 row index가 같은 거래일이라고 가정한다. 선택한 run의 최대 dependency window인 row 0~399를 비교한 결과 네 series의 normalized date가 **400/400 일치**했다.
+
+Source가 참조하는 root-level `코스피지수 내역.csv`는 archived root에 없다. Archived `코인전략/코스피지수 내역.csv` (blob `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`)는 notebook stored daily state 301개와 final result를 정확히 재현한다. 따라서 이 파일의 **content는 Gate C 재현용 KOSPI input으로 인정**하지만 original root-path/file identity는 검증되지 않았다.
+
+### 16.2 Time direction 및 active window
+
+`len(KOSDAQSmall)=2107`에서 loop는 `I=300, 299, ..., 0`으로 매핑되므로 실행은 2021-07-13부터 2022-09-30까지 301 row의 정방향 시간 순서다.
+
+### 16.3 Signal calculation
+
+KOSDAQ Small/KOSPI Small 3/5/10-row close average를 계산하지만 선택한 cell의 active condition에서는 사용하지 않는다.
+
+`PMA100`은 일반적 100일 평균이 아니라 `sum(KOSPI close[I+1] ... close[I+99]) + KOSPI open[I] / 100`을 계산한다. 이는 verified legacy behavior이며 Gate D classification 대상이다.
+
+BUY gap 식에는 current-day `KOSPI close[I]`가 들어가지만 execution은 current-day inverse open으로 모델링되어 same-day close look-ahead가 존재한다.
+
+### 16.4 Position 및 execution state
+
+초기값은 `CASH=5,000,000`, `STOCK=0`, `BUYPRICE=0`, `HOLDINGLENGTH=0`. BUY는 inverse open이 5,000 미만이면 + KRW 5, 이상이면 + KRW 10을 적용하고 `int(CASH / price)` 정수 수량을 사용한다. SELL은 open - KRW 5/10에서 전량 청산한다. Transaction fee는 없다.
+
+`HOLDINGLENGTH`는 순수 holding-period counter가 아니다. Flat HOLD 및 failed BUY에서도 증가하며 successful BUY에서도 reset되지 않는다. Stop-loss block은 comment 처리되어 있다.
+
+### 16.5 Equity 및 stored result
+
+Daily equity는 `POCKET = CASH + STOCK * inverse_close`. 2022-09-30 final state는 open position을 유지하며 `CASH=1,650`, `STOCK=1,010`, `POCKET=5,501,100`, `OUTPUTRATE=10.022%`다.
+
+### 16.6 Gate B 결론
+
+**인버스 ETF backtest cell 1의 Gate B는 완료되었다.** 의심스러운 semantics는 조용히 수정하지 않고 Gate D classification 대상으로 남긴다. Gate C baseline evidence는 `tests/fixtures/inverse_etf/`에 동결한다.
