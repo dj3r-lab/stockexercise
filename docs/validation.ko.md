@@ -1139,3 +1139,171 @@ All checks passed!
 
 Gate E implementation, Gate C baseline, Gate D migration decision, canonical
 documentation이 동기화되어 있으므로 다섯 번째 slice도 **Gate G까지 완료**한다.
+
+
+## 22. KODEX 반도체 ETF volatility-breakout Gate C baseline
+
+Notebook cell 2, full-period KODEX 반도체 ETF `k=0.2`의 Gate C baseline을
+capture했다.
+
+### 22.1 Source identity
+
+Legacy reference revision:
+
+```text
+7574aea6b09207b9704261338c3da10071d9cc95
+```
+
+Source notebook:
+
+```text
+실험용/변동성돌파/변동성 돌파.ipynb
+Git blob: d900c1016b9b62ab6590aacf6b336b20d77db36c
+selected code cell: 2 ("test ver")
+```
+
+Exact source input:
+
+```text
+실험용/변동성돌파/KODEX 반도체_20230525.xlsx
+Git blob: 2ecd0b60ab282bf0f26f03d39154af32a516ec3d
+```
+
+Exact historical output:
+
+```text
+실험용/변동성돌파/KODEX 반도체_Asset_20060627-20230525_k=0.2.xlsx
+Git blob: e05d0fe7c39ba17cd1e27dcc176ac51db3d9b9e7
+```
+
+Cell 1 stored execution은 `KeyboardInterrupt`로 끝나므로 baseline source로
+사용하지 않는다. Literal cell-2 ETF semantics가 full-period archived Asset
+전체를 정확히 재현한다.
+
+### 22.2 Frozen renewal fixture
+
+```text
+tests/fixtures/etf_volatility_breakout/input.csv
+tests/fixtures/etf_volatility_breakout/expected_states.csv
+tests/fixtures/etf_volatility_breakout/metadata.json
+```
+
+Stable identity:
+
+| Fixture | Rows | Git blob SHA | SHA-256 |
+|---|---:|---|---|
+| `input.csv` | 4,181 | `d4a6a56c19a94a22a38f7832feccb3b0c3864ef2` | `414f70752fa8e3d52ff440998ee12ccb0f61c7552961cfdd92fcdcbdf92da16c` |
+| `expected_states.csv` | 4,181 | `9fd5d36b56eb4771174a990077bd5e8149bb44f6` | `1d6e500c7e792fafe5c44c8d7e9ef2cbd776cd00daaeb915caf7abf88ccef664` |
+
+`metadata.json`에는 source identity, config, numerical semantics,
+historical-output relation, event count, final state를 기록했다.
+
+### 22.3 Frozen input contract
+
+`input.csv`:
+
+```text
+Date,Open,High,Low,Close
+```
+
+Verified source integrity:
+
+- data row 4,181;
+- range 2006-06-27~2023-05-25;
+- strictly increasing date;
+- duplicate date 0;
+- source workbook Date/Open/High/Low/Close/Volume missing 0;
+- zero Open/High/Low/Close row 0.
+
+Volume은 source workbook에 존재하지만 selected strategy path가 소비하지 않으므로
+normalized fixture에는 넣지 않았다.
+
+### 22.4 Frozen state contract
+
+`expected_states.csv`는 각 row의 다음 상태를 고정한다.
+
+```text
+Date
+Event
+Goal
+EntryPriceBasis
+ExitPriceBasis
+TradeQty
+Cash
+Holdings
+Asset
+RunningPeak
+WorstMDDPercent
+```
+
+Event count:
+
+```text
+INIT          2
+HOLD_CASH   641
+ENTRY       980
+EXIT_ONLY   979
+EXIT_REENTRY 1579
+```
+
+추가 path total:
+
+- 전체 entry 2,559;
+- actual held-position exit 2,558;
+- same-row exit/re-entry 1,579;
+- held-position `open == high` two-tick penalty exit 493.
+
+### 22.5 Frozen parameter 및 numerical semantics
+
+```text
+initial cash                  250,000 KRW
+ETF mode                      true
+k                             0.2
+fee rate                      0.000042087
+sell tax rate                 0
+price step                    5 KRW
+entry offset                  3 ticks
+open==high exit penalty       2 ticks
+period year basis             365 days
+randomness                    none
+```
+
+Inspected source는 fee-adjusted entry/sizing expression에 `Decimal`을 사용하고,
+liquidation fee expression은 Python binary64 float를 거친 뒤 integer
+truncation한다. Python `int` truncation semantics도 characterized path에
+포함한다.
+
+Historical Python/package version은 legacy artifact에 기록되어 있지 않다.
+
+### 22.6 Frozen final result
+
+```text
+final cash         25,599 KRW
+final holdings     61,095 shares
+final close        29,600 KRW
+final Asset        1,808,437,599 KRW
+running peak       1,808,437,599 KRW
+legacy period      16.92054794520548 years
+legacy CAGR        0.6907810985258158
+legacy MDD         -19.53%
+```
+
+Archived output workbook의 4,181 Asset 값은 literal cell-2 replay와
+**mismatch 0건**이다. Broadcast CAGR/MDD도 replay final metric과 일치한다.
+
+### 22.7 Post-commit fixture verification
+
+Fixture 생성 후 current `main`에서 다시 읽어 검증했다.
+
+- `input.csv` SHA-256 == metadata;
+- `expected_states.csv` SHA-256 == metadata;
+- 두 파일 모두 정확히 4,181 data row;
+- event count == metadata;
+- final date/cash/holdings/Asset/running peak/MDD == metadata.
+
+### 22.8 Gate C 결론
+
+**Gate C baseline capture 및 verification 완료.**
+
+이는 baseline/evidence claim이며 renewal implementation compatibility claim이
+아니다. Gate D migration classification은 pending이다.
