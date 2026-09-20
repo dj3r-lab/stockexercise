@@ -281,7 +281,7 @@ Cell이 참조하는 초기 source dependency:
 
 Gate B에서 400-row dependency window의 date mismatch가 0개임을 확인하고 selected cell의 exact state transition을 문서화했다. Gate C에서는 `tests/fixtures/inverse_etf/`에 deterministic fixture를 고정하고 notebook stored daily state 301개를 mismatch 0건으로 재현했으며 final `POCKET=5,501,100`, `OUTPUTRATE=10.022%`도 일치했다.
 
-현재 상태: **Gate D 완료; Gate E implementation pending**.
+현재 상태: **Gate E implemented; Gate F validation pending**.
 
 Migration classification은 아래에 기록한다.
 
@@ -299,28 +299,28 @@ Gate C에서 선택한 notebook의 301-row state sequence가 archived content로
 
 | Legacy component / behavior | Classification | Planned treatment | Compatibility / rationale | Status |
 |---|---|---|---|---|
-| Hard-coded local CSV path 및 direct pandas loading | **REDESIGN** | Normalized explicit input adapter/fixture | File-system layout은 strategy semantics가 아님 | planned |
-| 동일 row index에 의존하는 implicit multi-series alignment | **REDESIGN** | Explicit date-keyed/aligned input contract; required date missing/duplicate/mismatch reject | Gate C에서 필요한 400/400 date가 이미 일치하므로 stricter validation으로 baseline 보존 가능 | planned |
-| KOSPI Small 3/5/10-row MA 계산 | **DROP** | Compatibility core에서 구현하지 않음 | 계산되지만 active condition에서 사용되지 않음 | planned |
-| KOSDAQ Small 3/5/10-row MA 계산 | **DROP** | 구현하지 않고 실제 필요한 date/calendar 정보만 유지 | Price MA는 dead computation이고 date만 legacy loop/calendar anchor 역할 | planned |
-| KOSPI Small price series의 runtime strategy dependency | **DROP** | Compatibility execution core에서 제외 | 유일한 active 사용처가 dead MA 계산 | planned |
-| Legacy `PMA100 = sum(99 closes) + open/100` arithmetic | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Legacy-specific 이름으로 명시 구현; conventional 100-day MA로 표현하지 않음 | Financially material하고 frozen baseline에 필요하며 intended formula는 증명할 수 없음 | planned |
+| Hard-coded local CSV path 및 direct pandas loading | **REDESIGN** | Normalized explicit input adapter/fixture | File-system layout은 strategy semantics가 아님 | implemented |
+| 동일 row index에 의존하는 implicit multi-series alignment | **REDESIGN** | Explicit date-keyed/aligned input contract; required date missing/duplicate/mismatch reject | Gate C에서 필요한 400/400 date가 이미 일치하므로 stricter validation으로 baseline 보존 가능 | implemented |
+| KOSPI Small 3/5/10-row MA 계산 | **DROP** | Compatibility core에서 구현하지 않음 | 계산되지만 active condition에서 사용되지 않음 | implemented |
+| KOSDAQ Small 3/5/10-row MA 계산 | **DROP** | 구현하지 않고 실제 필요한 date/calendar 정보만 유지 | Price MA는 dead computation이고 date만 legacy loop/calendar anchor 역할 | implemented |
+| KOSPI Small price series의 runtime strategy dependency | **DROP** | Compatibility execution core에서 제외 | 유일한 active 사용처가 dead MA 계산 | implemented |
+| Legacy `PMA100 = sum(99 closes) + open/100` arithmetic | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Legacy-specific 이름으로 명시 구현; conventional 100-day MA로 표현하지 않음 | Financially material하고 frozen baseline에 필요하며 intended formula는 증명할 수 없음 | implemented |
 | Corrected conventional 100-observation moving average | **DEFER** | 필요 시 별도 intentional-deviation strategy/baseline으로 구현 | 지금 교체하면 trade가 변하고 Gate C가 무효화됨 | deferred |
-| BUY gap denominator의 current-day KOSPI close 사용 | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Exact formula 유지 및 look-ahead dependency 명시 | Baseline 재현에 필요하며 current open 시점에는 current close를 알 수 없음 | planned |
+| BUY gap denominator의 current-day KOSPI close 사용 | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Exact formula 유지 및 look-ahead dependency 명시 | Baseline 재현에 필요하며 current open 시점에는 current close를 알 수 없음 | implemented |
 | Future causal signal/execution timing | **DEFER** | 별도 backtest timing policy와 새 validation baseline | Compatibility result를 realistic executable strategy로 제시하면 안 됨 | deferred |
-| Initial cash `5,000,000` KRW | **KEEP SEMANTICS / REIMPLEMENT** | Compatibility fixture의 explicit config/default | Material baseline parameter | planned |
-| `int(CASH / adjusted_open)` whole-share sizing | **KEEP SEMANTICS / REIMPLEMENT** | Explicit integer-share sizing | Position과 residual cash를 직접 결정 | planned |
-| BUY execution: inverse open < 5,000이면 + KRW 5, 그 외 + KRW 10 | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Boundary test를 가진 explicit legacy buy-price helper | Financially material; external slippage/tick 의미는 unverified | planned |
-| SELL execution: inverse open < 5,000이면 - KRW 5, 그 외 - KRW 10 | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Boundary test를 가진 explicit legacy sell-price helper | Financially material; external slippage/tick 의미는 unverified | planned |
+| Initial cash `5,000,000` KRW | **KEEP SEMANTICS / REIMPLEMENT** | Compatibility fixture의 explicit config/default | Material baseline parameter | implemented |
+| `int(CASH / adjusted_open)` whole-share sizing | **KEEP SEMANTICS / REIMPLEMENT** | Explicit integer-share sizing | Position과 residual cash를 직접 결정 | implemented |
+| BUY execution: inverse open < 5,000이면 + KRW 5, 그 외 + KRW 10 | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Boundary test를 가진 explicit legacy buy-price helper | Financially material; external slippage/tick 의미는 unverified | implemented |
+| SELL execution: inverse open < 5,000이면 - KRW 5, 그 외 - KRW 10 | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Boundary test를 가진 explicit legacy sell-price helper | Financially material; external slippage/tick 의미는 unverified | implemented |
 | Future canonical spread/slippage/tick model | **DEFER** | 별도 execution-cost policy | Legacy +/-5/10 rule은 historical behavior이지 검증된 market truth가 아님 | deferred |
-| Exact `HOLDINGLENGTH` counter behavior | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | True holding days로 해석하지 않고 explicit legacy-state 이름으로 transition 보존 | Flat/failed BUY에서도 증가하고 successful BUY에서 reset되지 않으며 baseline이 이에 의존 | planned |
+| Exact `HOLDINGLENGTH` counter behavior | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | True holding days로 해석하지 않고 explicit legacy-state 이름으로 transition 보존 | Flat/failed BUY에서도 증가하고 successful BUY에서 reset되지 않으며 baseline이 이에 의존 | implemented |
 | `HOLDINGLENGTH`를 실제 days-in-position으로 재정의 | **DEFER** | 별도 corrected state model/baseline | Intent를 안전하게 복구할 수 없고 semantic change가 exit을 바꿀 수 있음 | deferred |
-| Commented-out stop-loss block | **DROP** | Compatibility core에 구현하지 않음 | Selected source cell에서 inactive이며 Gate C effect 0 | planned |
-| Explicit transaction fee | **KEEP SEMANTICS: none** | Compatibility core에 fee 추가 안 함 | Fee 추가 시 frozen baseline 변경; +/-5/10 execution adjustment와 별개 | planned |
-| Daily `POCKET = CASH + STOCK * inverse_close` mark-to-market | **KEEP SEMANTICS / REIMPLEMENT** | Explicit portfolio-equity calculation | Stored daily equity 전체를 정의 | planned |
-| Final open position 유지 및 close mark | **KEEP SEMANTICS / REIMPLEMENT** | 마지막 row에서 강제 청산하지 않음 | Final `POCKET=5,501,100`에 필요 | planned |
-| Notebook console 출력 및 exploratory presentation | **DROP / REDESIGN** | Core는 structured result 반환; optional reporting은 strategy logic 밖에 둠 | Presentation은 financial semantics가 아님 | planned |
-| Unused import / unused OHLC column | **DROP** | Compatibility core/input contract에서 제거 | Active financial effect 없음 | planned |
+| Commented-out stop-loss block | **DROP** | Compatibility core에 구현하지 않음 | Selected source cell에서 inactive이며 Gate C effect 0 | implemented |
+| Explicit transaction fee | **KEEP SEMANTICS: none** | Compatibility core에 fee 추가 안 함 | Fee 추가 시 frozen baseline 변경; +/-5/10 execution adjustment와 별개 | implemented |
+| Daily `POCKET = CASH + STOCK * inverse_close` mark-to-market | **KEEP SEMANTICS / REIMPLEMENT** | Explicit portfolio-equity calculation | Stored daily equity 전체를 정의 | implemented |
+| Final open position 유지 및 close mark | **KEEP SEMANTICS / REIMPLEMENT** | 마지막 row에서 강제 청산하지 않음 | Final `POCKET=5,501,100`에 필요 | implemented |
+| Notebook console 출력 및 exploratory presentation | **DROP / REDESIGN** | Core는 structured result 반환; optional reporting은 strategy logic 밖에 둠 | Presentation은 financial semantics가 아님 | implemented |
+| Unused import / unused OHLC column | **DROP** | Compatibility core/input contract에서 제거 | Active financial effect 없음 | implemented |
 
 ### 11.3 Gate E/F compatibility boundary
 
@@ -364,3 +364,22 @@ Generic multi-series alignment abstraction도 하나의 multi-series strategy만
 **인버스 ETF backtest cell 1의 Gate D는 완료되었다.**
 
 Gate E를 막는 사용자 decision은 없다. 의심스럽지만 financially material한 semantics는 명시적인 legacy-compatible path에서만 보존하며, Gate C에서 compatibility 영향이 0임이 입증된 structural input weakness와 dead computation은 redesign/drop한다.
+
+
+### 11.7 Gate E implementation 상태
+
+**Gate E implementation은 완료되었다.**
+
+구현됨:
+
+- `src/stockexercise/inverse_etf.py`: strategy-specific compatibility core;
+- `src/stockexercise/inverse_etf_csv.py`: chronology-normalizing CSV adapter;
+- `tests/test_inverse_etf.py`: legacy helper/state unit test;
+- `tests/test_inverse_etf_csv.py`: adapter validation test;
+- `tests/test_inverse_etf_regression.py`: frozen 301-row state regression.
+
+Implementation은 Gate D boundary를 그대로 따른다. Dead small-index MA와 inactive stop-loss는 구현하지 않았고, anomalous PMA100/look-ahead/counter/+/-5/10 semantics는 compatibility path에만 명시적으로 보존했다.
+
+Isolated unit test는 `8 passed in 0.07s`, compileall은 PASS였다. Gate C fixture에 대한 독립 state comparison도 301/301 mismatch 0건이었다.
+
+그러나 current main 전체 pytest/Ruff는 아직 실행되지 않았으므로 **Gate F는 pending**이다.
