@@ -16,7 +16,7 @@ Current status:
 - **Third target:** inverse ETF cell 1 is complete through Gate G with a validated 301-row compatibility regression.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0 is complete through Gate G with a validated 4,717-row source-derived regression.
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 is complete through Gate G; complete current-main validation passed `50 passed in 1.07s` and Ruff `All checks passed!`.
-- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2`, has completed Gates B/C; Gate D migration classification is next.
+- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2`, has completed Gates B/C/D; Gate E implementation is next.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -1567,3 +1567,26 @@ counts, event counts, and final state all matched the captured metadata.
 
 This baseline is evidence capture only. Gate D has not yet decided which
 semantics to preserve, redesign, share, or defer.
+
+
+### 22.9 Gate D migration decision
+
+Gate D classifies the sixth target as a **separate ETF compatibility slice**.
+
+Approved reuse is intentionally narrow:
+
+- shared `calendar_cagr`;
+- shared `running_peak_mdd`.
+
+ETF execution/accounting remains slice-specific. The existing BTC volatility-
+breakout state machine is not generalized or reused for ETF execution because
+the frozen ETF path materially differs in price grid, whole-share sizing,
+fee/precision arithmetic, next-open liquidation, `open == high` penalty, and
+zero-open guards.
+
+The unusual `open == high` two-tick liquidation penalty is preserved for
+compatibility only. No intended corrected rule is proven, so corrected execution
+is deferred rather than silently substituted.
+
+Gate E acceptance is the exact 4,181-row Gate C state path plus frozen summary
+counts/results. No row-level integer tolerance weakening is approved.
