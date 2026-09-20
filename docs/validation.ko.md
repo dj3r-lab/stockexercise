@@ -836,3 +836,35 @@ python -m ruff check .
 를 실행해야 한다. 기존 26개와 새 bidirectional test 11개가 함께 통과해야 하며,
 4,717 state, LONG-priority tie 48건, negative cash 431건, final state,
 MDD `-38.78%`, legacy CAGR가 exact regression boundary다.
+
+### 18.4 첫 Gate F 실행 — focused-test fixture 수정
+
+Gate E 이후 사용자의 첫 full pytest 결과:
+
+```text
+1 failed, 36 passed in 0.53s
+```
+
+유일한 failure는 `test_precision_rounding_can_produce_negative_cash`였다.
+
+Diagnosis:
+- production/full-regression behavior가 반박된 것은 아니다;
+- 4,717-row full regression과 `negative_cash_events == 431` assertion은 통과했다;
+- unit test가 **최초 Decimal quantity divergence**인 2018-05-30 row에서
+  residual cash도 음수일 것이라고 잘못 가정했다;
+- 해당 row의 실제 residual cash는 `+21`이다.
+
+Frozen fixture에서 첫 실제 negative-cash event는 **2018-06-29**이다.
+
+```text
+budget      = 425291690683977096552347861009
+entry price = 2006
+shares      = 212009815894305631382027847
+cash        = -91
+```
+
+Focused test를 이 실제 첫 negative-cash 사례로 수정했다.
+Production code와 Gate C baseline은 변경하지 않았다.
+
+수정 commit을 pull한 뒤 pytest를 다시 실행하고 Ruff까지 통과하기 전에는
+Gate F를 완료로 보지 않는다.
