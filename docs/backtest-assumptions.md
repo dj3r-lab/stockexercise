@@ -217,3 +217,96 @@ The implementation does not change the financial assumptions in this document. S
 The normalized input boundary explicitly rejects duplicate or non-monotonic dates. This is a Gate D REDESIGN item that does not affect the verified baseline result.
 
 The complete local pytest suite passed (`8 passed in 0.55s`), including the full 2,087-row / 500-trade regression. The compatibility assumptions in this document are therefore validated for the first KFAC slice.
+
+
+## 14. BTC volatility-breakout compatibility assumptions
+
+Status:
+
+- Gate B as-is trace: complete;
+- Gate C baseline: verified for `k=0.2`;
+- Gate D migration decision: complete;
+- Gate E implementation: not yet started.
+
+The first renewal slice for this target is explicitly a **legacy-compatibility slice**. These assumptions are not automatically the future canonical execution or venue rules.
+
+### 14.1 Input
+
+The compatibility slice uses normalized positive integer-KRW OHLC rows with strictly increasing unique dates.
+
+The frozen regression configuration uses:
+
+- initial cash = `250000`;
+- fee = `0.0005`;
+- `k = 0.2`;
+- dates 2017-09-25 through 2023-06-12.
+
+### 14.2 Warm-up and signal
+
+The first two rows remain cash-only.
+
+From row 2 onward:
+
+```text
+target_raw = current_open + k * (previous_high - previous_low)
+target = legacy Goal() downward grid truncation
+entry iff current_high > target
+```
+
+The strict inequality is preserved for compatibility.
+
+### 14.3 Legacy price and quantity rules
+
+The compatibility slice preserves:
+
+- `AP()` legacy price-step table;
+- `Goal()` downward truncation;
+- `MinimumOrder(current_open)` quantity-step rule based on `5000 / price`.
+
+These are historical rules. They must not be described as current exchange rules unless separately verified.
+
+### 14.4 Execution and holding period
+
+If BTC is carried from the previous row, it is sold at the current open with the sell fee before evaluating the current day's breakout.
+
+Same-day re-entry is allowed.
+
+If the breakout condition is true, the strategy enters using the legacy target-cost and quantity-step convention and marks the position at the current close.
+
+This defines an ordinary holding interval from entry-day target crossing to next-row open liquidation.
+
+The final row is not forcibly liquidated. The verified baseline ends with an open BTC position of `0.0285`.
+
+### 14.5 Numerical compatibility
+
+The following source semantics are baseline-sensitive and must be preserved in the compatibility implementation:
+
+- `LGoal = int((1 + Decimal(F)) * goal)`;
+- BTC quantity flooring to the legacy quantity step;
+- integer cash truncation after `Decimal(Lbudget) * Decimal(LGoal)`;
+- integer sell-proceeds truncation.
+
+Gate C demonstrated that replacing these with ordinary floating-point multiplication can cause integer-KRW divergence over a long path.
+
+The implementation may encapsulate these rules behind clearer helpers, but it must reproduce the verified baseline.
+
+### 14.6 Equity and metrics
+
+Volatility-breakout equity is not rounded to two decimal places before metric calculation.
+
+The compatibility slice should use shared CAGR and running-peak drawdown functions only if they preserve both existing KFAC behavior and the volatility-breakout baseline.
+
+Shared metrics must consume each strategy's already-produced equity path; they must not impose a shared equity-rounding policy.
+
+### 14.7 Deferred policies
+
+The following remain explicitly deferred:
+
+- future canonical intraday fill/execution model;
+- future canonical exchange tick-size policy;
+- future canonical minimum-order/quantity-precision policy;
+- project-wide monetary precision/rounding policy;
+- generic shared execution/accounting engine;
+- optional benchmark/reporting layer.
+
+These deferred items do not block the compatibility implementation.
