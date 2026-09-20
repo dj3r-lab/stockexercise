@@ -238,3 +238,57 @@ repository checkout이 없고 Ruff가 설치되어 있지 않으며 network도 �
 semantics는 여전히 strategy-specific이므로 generic portfolio/rebalancing
 engine을 정당화하지 않는다. 다음 architecture 작업은 broader portfolio
 framework extraction이 아니라 새 migration target 선정/inspection이다.
+
+
+## 계획된 여섯 번째 slice — ETF volatility-breakout compatibility
+
+Gate D에서는 기존 BTC `volatility_breakout` core를 generic execution engine으로
+확장하지 않고 KODEX 반도체 ETF path용 **별도 named compatibility core**를
+승인한다.
+
+Planned boundary:
+
+```text
+tests/fixtures/etf_volatility_breakout/input.csv
+    ↓
+ETF-specific normalized CSV adapter
+    ↓
+ETFVolatilityBreakoutBar sequence
+    ↓
+etf_volatility_breakout compatibility core
+    ↓
+structured 4,181-row state result
+    ├─ shared calendar_cagr
+    ├─ shared running_peak_mdd
+    └─ buy-and-hold CAGR summary
+```
+
+ETF core에서 보존:
+
+- two-row warm-up;
+- previous-row range와 `k` breakout formula;
+- strict `high > goal` trigger;
+- 5-KRW ETF target grid;
+- three-tick(+15 KRW) entry offset;
+- source fee/truncation arithmetic과 whole-share sizing;
+- same-row re-entry 판단 전에 next-row open liquidation;
+- source `open == high` two-tick liquidation penalty;
+- final open-position mark-to-market;
+- source days/365 CAGR와 running-peak MDD.
+
+BTC execution/accounting state machine은 재사용하지 않는다. BTC는 fractional
+quantity stepping과 다른 price ladder를 사용하지만 ETF path는 whole shares,
+고정 5-KRW tick, special liquidation penalty, mixed Decimal/float truncation을
+사용한다.
+
+BTC/ETF 반복 evidence로 **conceptual** volatility-breakout family는 확인되지만
+generic execution engine이나 새 shared signal framework를 만들 근거로는
+충분하지 않다. One-line raw breakout formula를 추출하면 meaningful
+responsibility를 제거하지 않으면서 indirection만 늘어난다. 따라서 승인된 shared
+runtime boundary는 기존 metric layer만 유지한다.
+
+Generic OHLC data model도 deferred다. ETF source의 explicit zero-open guard는
+기존 BTC input-validation contract와 다르다.
+
+`open == high` penalty의 corrected market-execution behavior는 intended
+corrected rule이 입증되지 않았으므로 별도 deferred path로 남긴다.
