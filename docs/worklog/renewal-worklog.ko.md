@@ -12,7 +12,7 @@ Last completed:
 - VERIFIED: Gate D migration classification and financially material compatibility assumptions are documented.
 - VERIFIED: Gate E KFAC implementation now exists in `src/stockexercise/kfac.py` and `src/stockexercise/kfac_csv.py`.
 - VERIFIED: deterministic KFAC regression fixtures and executable tests exist under `tests/fixtures/kfac/` and `tests/test_kfac*.py`.
-- VERIFIED: fixture-independent unit tests passed: 5 passed in 0.06s.
+- VERIFIED: fixture-independent unit tests passed: 6 passed in 0.04s.
 - VERIFIED: Python compile/import check passed for the new implementation/tests.
 - NOT YET VERIFIED: full 2,087-row renewal-vs-reference pytest regression has not been executed in the current sandbox.
 
@@ -463,7 +463,7 @@ Gate D에서 정의한 first legacy-compatible KFAC vertical slice를 renewal co
 - VERIFIED: renewal KFAC implementation exists.
 - VERIFIED: core has no pandas/openpyxl runtime dependency, hard-coded working directory, plotting side effect, mandatory Excel write, or global DataFrame lookup.
 - VERIFIED: financial assumptions preserved by code match Gate D compatibility specification.
-- VERIFIED: unit tests cover warm-up, first valid signal behavior, same-close fee/accounting behavior, duplicate/non-monotonic date rejection, CSV schema/date validation.
+- VERIFIED: unit tests cover warm-up, first valid signal behavior, same-close fee/accounting behavior, duplicate/non-monotonic date rejection, CSV schema/date validation, and synthetic MDD/CAGR formula behavior.
 - PLANNED/NOT YET VERIFIED: full regression test exists but has not been executed in this sandbox.
 
 ### Decisions
@@ -481,7 +481,7 @@ Executed:
 
 ```text
 PYTHONPATH=src python -m pytest -q tests/test_kfac.py tests/test_kfac_csv.py
-5 passed in 0.06s
+6 passed in 0.04s
 ```
 
 Executed:
@@ -541,4 +541,4 @@ Run the complete pytest suite from a local clone. On failure, localize the first
 - Tests: `tests/test_kfac.py`, `tests/test_kfac_csv.py`, `tests/test_kfac_regression.py`
 - Fixtures: `tests/fixtures/kfac/input.csv`, `expected_equity.csv`, `expected_trades.csv`, `metadata.json`
 - Docs: `docs/architecture.*`, `docs/data-flow.*`, `docs/backtest-assumptions.*`, `docs/migration/migration-map.*`, `docs/validation.*`
-- Git: base `4b98fd8f137750d8c731dc9ec5ebb16a76fbb69a`; implementation/test commits include `e7d02527cea0514eb7c8309a15d869ca0a9df81b`, `ce59ce17852b4103f9d6fd4851c6364bd35ac3f0`, `3ffbcf4f319c7cc569ac80794b579106a06410bb`; documentation state before this entry `8bb0aa0f7d5affc6ec75bb25bd971aa8863abb28`.
+- Git: base `4b98fd8f137750d8c731dc9ec5ebb16a76fbb69a`; implementation/test commits include `e7d02527cea0514eb7c8309a15d869ca0a9df81b`, `ce59ce17852b4103f9d6fd4851c6364bd35ac3f0`, `3ffbcf4f319c7cc569ac80794b579106a06410bb`, `218963545eb410914bfb198be0d21719a609d52b`; documentation state before this entry `8bb0aa0f7d5affc6ec75bb25bd971aa8863abb28`.
