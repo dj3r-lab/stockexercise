@@ -242,11 +242,11 @@ strategy-specific. The next architectural step is selection and inspection of a
 new migration target, not extraction of a broader portfolio framework.
 
 
-## Planned sixth slice — ETF volatility-breakout compatibility
+## Implemented sixth slice — ETF volatility-breakout compatibility
 
-Gate D approves a **separate named compatibility core** for the KODEX
-semiconductor ETF path rather than extending the existing BTC
-`volatility_breakout` core into a generic execution engine.
+Gate E implements the **separate named compatibility core** approved for the KODEX
+semiconductor ETF path. The existing BTC `volatility_breakout` core is not
+extended into a generic execution engine.
 
 Planned boundary:
 
@@ -295,3 +295,22 @@ zero-open guards that do not match the existing BTC input-validation contract.
 
 Corrected market-execution behavior for the `open == high` penalty remains a
 separate deferred path because no intended corrected rule is proven.
+
+
+Gate E implementation is committed in:
+
+- `src/stockexercise/etf_volatility_breakout.py`;
+- `src/stockexercise/etf_volatility_breakout_csv.py`;
+- `tests/test_etf_volatility_breakout.py`;
+- `tests/test_etf_volatility_breakout_csv.py`;
+- `tests/test_etf_volatility_breakout_regression.py`.
+
+Available-sandbox validation for the implementation:
+
+- focused core/CSV tests: `10 passed in 0.10s`;
+- Python syntax compilation: passed;
+- new-file line-length scan against 100 characters: passed;
+- committed implementation/test blob SHAs match the locally validated source.
+
+Complete current-main pytest and Ruff remain Gate F work because this sandbox
+does not contain the full private repository checkout and Ruff is not installed.
