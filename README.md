@@ -43,12 +43,13 @@ calendar CAGR usage. Execution, portfolio accounting, multi-series alignment,
 and monetary precision remain strategy-specific.
 
 The fifth selected migration target is **code cell 0 of
-`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`**. Gates B, C,
-and D are complete. The 3,897-row source-derived baseline is frozen under
-`tests/fixtures/usd_quant_50_50/`, and Gate D approves a narrow
-`usd_quant_50_50` compatibility core for Gate E. Financially suspicious source
-accounting is preserved only for compatibility; corrected accounting remains
-deferred. No generic portfolio/rebalancing engine is approved.
+`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`**. Gates B-D
+are complete and Gate E is implemented in the narrow `usd_quant_50_50`
+compatibility core plus normalized CSV adapters and tests. The 3,897-row
+source-derived baseline remains frozen under `tests/fixtures/usd_quant_50_50/`.
+Focused implementation tests pass locally and the independently replayed frozen
+state path has 0 mismatches. Complete repository pytest/Ruff validation is still
+pending for Gate F.
 
 ## Goals
 
@@ -81,7 +82,8 @@ normalized strategy input
     ├─ KFAC Date/close CSV ─────────────→ stockexercise.kfac
     ├─ volatility-breakout OHLC CSV ───→ stockexercise.volatility_breakout
     ├─ inverse-ETF aligned CSV ─────────→ stockexercise.inverse_etf
-    └─ bidirectional aligned OHLC CSV ──→ stockexercise.bidirectional_breakout
+    ├─ bidirectional aligned OHLC CSV ──→ stockexercise.bidirectional_breakout
+    └─ USD/quant normalized CSV pair ───→ stockexercise.usd_quant_50_50
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
