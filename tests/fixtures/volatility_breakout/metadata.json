@@ -1,0 +1,30 @@
+{
+  "legacy_revision": "7574aea6b09207b9704261338c3da10071d9cc95",
+  "source_notebook": "실험용/변동성돌파/변동성 돌파.ipynb",
+  "source_cell": "BTC ver / code cell 11",
+  "config": {
+    "initial_cash": 250000,
+    "fee_rate": 0.0005,
+    "k": 0.2,
+    "date_from": 20170925,
+    "date_to": 20230612
+  },
+  "input_source": "실험용/변동성돌파/KRW-BTC_20230613.xlsx",
+  "input_git_blob_sha": "db2c9ff361f5e972e7d8b016deed028652c2a600",
+  "input_sha256": "17069b227d7082601fa2f060ea1f2d10a92e0c41af1f205b967a130ebf6646f8",
+  "output_source": "실험용/변동성돌파/KRW-BTC_20230613_Asset_20170925-20230612_k=0.2.xlsx",
+  "output_git_blob_sha": "142dd587019eea8adf40818a94a70ff7d3b554bd",
+  "output_sha256": "a95273c0b304d3817bfe783577fe26704fc1114a7967f9ba0fac0a37af731c6d",
+  "row_count": 2087,
+  "expected_entry_count": 1491,
+  "expected_liquidation_count": 1490,
+  "expected_final_cash": 1157,
+  "expected_final_btc": 0.0285,
+  "expected_final_equity": 971838.5,
+  "expected_cagr": 0.2681637426495731,
+  "expected_mdd": -66.79,
+  "derivation": {
+    "input.csv": "Date/open/high/low/close extracted from the exact verified input workbook",
+    "expected_equity.csv": "Date/Asset extracted from the exact verified k=0.2 reference output workbook"
+  }
+}
