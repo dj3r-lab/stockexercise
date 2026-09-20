@@ -108,7 +108,7 @@ The complete local pytest suite was reported as `8 passed in 0.55s`. The suite i
 Future canonical execution timing remains deferred and is not changed by this compatibility validation.
 
 
-## 8. Next selected target — not yet a migration classification
+## 8. Second target baseline captured — migration classification pending
 
 The next Gate B target is the **BTC volatility-breakout backtest path** in
 `실험용/변동성돌파/변동성 돌파.ipynb` at legacy revision
@@ -125,7 +125,4 @@ Initial inspection/configuration scope:
 - candidate output Git blob:
   `142dd587019eea8adf40818a94a70ff7d3b554bd`.
 
-Gate B is not yet complete for this target and no `KEEP`, `REDESIGN`, `DROP`,
-or other migration classification has been made. Choosing `k=0.2` only defines
-a representative inspection configuration with an existing full-period output;
-it is not a parameter endorsement or optimization result.
+Gate B and Gate C are complete for this target. The `k=0.2` stored workbook is now the verified regression reference documented in `docs/validation.md`. No `KEEP`, `REDESIGN`, `DROP`, or other Gate D migration classification has yet been made. Choosing `k=0.2` remains a representative compatibility configuration, not a parameter endorsement or optimization result.
