@@ -59,9 +59,11 @@ Responsibilities:
 - Regression fixtures live under `tests/fixtures/kfac/` and are not runtime
   package data.
 
-This slice does not yet justify shared generic strategy, execution, portfolio,
-or metrics frameworks. Those abstractions remain deferred until another
-concrete use case demonstrates a reusable boundary.
+At the time of the first KFAC slice, one use case did not justify shared
+strategy, execution, portfolio, or metric abstractions. The second migrated
+strategy later provided evidence to extract only the shared CAGR and drawdown
+metric boundary documented below. Shared strategy, execution, and portfolio
+abstractions remain deferred.
 
 ## Compatibility boundary
 
