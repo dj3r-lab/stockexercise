@@ -4,7 +4,6 @@ import pytest
 
 from stockexercise.bidirectional_breakout_csv import load_bidirectional_breakout_csv
 
-
 HEADER = (
     "Date,LeverageOpen,LeverageHigh,LeverageLow,LeverageClose,"
     "InverseOpen,InverseHigh,InverseLow,InverseClose\n"
