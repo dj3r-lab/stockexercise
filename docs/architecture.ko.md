@@ -85,3 +85,15 @@ Legacy file을 기계적으로 옮기지 않는다. 각 migrated component에 �
 5. renewal module을 구현한다;
 6. frozen legacy reference와 renewal output을 비교한다;
 7. deliberate behavior change를 문서화한다.
+
+
+## 두 번째 migration target 이후 planned shared boundary
+
+BTC volatility breakout은 두 번째 concrete migration target이다. Gate B/C/D evidence를 통해 KFAC 하나만으로는 정당화할 수 없었던 shared abstraction 하나가 이제 근거를 갖게 되었다.
+
+- calendar-day CAGR 계산을 shared metrics function으로 추출;
+- running-peak drawdown 계산을 shared metrics function으로 추출.
+
+Shared metric layer는 각 strategy가 이미 생성한 equity value를 입력받아야 하며 하나의 portfolio precision policy를 모든 strategy에 강제하면 안 된다. KFAC는 drawdown tracking 전에 row equity를 소수 둘째 자리로 round하지만 volatility breakout은 자체 unrounded equity path를 유지한다. 이 strategy-specific equity production은 shared metric boundary 밖에 둔다.
+
+Execution과 portfolio accounting은 두 번째 slice에서도 strategy-specific으로 유지한다. KFAC와 volatility breakout은 holding period, sizing, execution price, quantity precision, integer truncation, ending-position semantics가 materially 다르므로 generic execution/accounting engine은 계속 deferred 상태다.
