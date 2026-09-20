@@ -1,41 +1,42 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 15:20 KST  
-Active gate: Gate E — Small implementation slice  
+Last updated: 2026-09-20 15:34 KST  
+Active gate: Gate F — Validation and regression  
 Active target: BTC volatility-breakout compatibility slice (`k=0.2`)  
-Overall status: planned — Gate D complete, implementation not started
+Overall status: implemented — full repository regression pending
 
 Last completed:
-- VERIFIED: KFAC migration slice completed through Gate G.
-- VERIFIED: BTC volatility-breakout Gate B as-is trace completed.
-- VERIFIED: BTC volatility-breakout Gate C baseline captured and stored `k=0.2` workbook promoted to verified regression reference.
-- VERIFIED: BTC volatility-breakout Gate D migration classification completed in `docs/migration/migration-map.*`.
-- VERIFIED: volatility-breakout compatibility assumptions recorded in `docs/backtest-assumptions.*`.
-- VERIFIED: second-target evidence now justifies shared CAGR and drawdown metrics, but not shared execution/accounting.
-- VERIFIED: future canonical execution, tick-size, minimum-order, and project-wide precision policies remain deferred.
+- VERIFIED: KFAC migration slice remains completed through Gate G before the shared-metric refactor.
+- VERIFIED: BTC volatility-breakout Gate B/C/D completed.
+- VERIFIED: Gate E implementation now exists in `src/stockexercise/volatility_breakout.py` and `src/stockexercise/volatility_breakout_csv.py`.
+- VERIFIED: shared `calendar_cagr` and `running_peak_mdd` now exist in `src/stockexercise/metrics.py`.
+- VERIFIED: `src/stockexercise/kfac.py` was minimally refactored to use shared metrics while preserving strategy-specific row equity construction.
+- VERIFIED: volatility-breakout deterministic regression fixtures exist under `tests/fixtures/volatility_breakout/`.
+- VERIFIED: unit/adapter checks in an isolated local workspace passed: `14 passed in 0.06s`.
+- VERIFIED: `python -m compileall -q src tests` passed in the isolated workspace.
+- NOT RUN: complete repository pytest suite after shared-metric extraction.
+- NOT RUN: ruff, because the current sandbox does not have the executable installed.
 
 Current work:
-- PLANNED: implement the smallest legacy-compatible volatility-breakout vertical slice and extract only the shared CAGR/drawdown metric boundary while preserving KFAC regression behavior.
+- PLANNED: run the complete repository pytest suite containing both KFAC and volatility-breakout full regressions.
 
 Blockers:
-- None currently established.
+- Current sandbox cannot directly materialize private-repository fixture files from the GitHub connector into its local filesystem.
+- This blocks only Gate F execution in this session, not the committed implementation.
 
 Open questions:
-- Future canonical intraday fill/execution model.
-- Future canonical exchange tick-size policy.
-- Future canonical minimum-order/quantity-precision policy.
-- Future project-wide monetary precision/rounding policy.
-- Optional benchmark/reporting design.
-- Whether a third concrete strategy later justifies shared execution/accounting abstractions.
+- Whether the complete 17-test repository suite passes after shared-metric extraction.
+- Future canonical intraday execution, exchange tick-size, minimum-order precision, and project-wide monetary precision remain deferred.
+- Generic execution/accounting remains deferred pending additional strategy evidence.
 
 Next action:
-- Gate E: implement normalized OHLC/config/result types for volatility breakout, legacy AP/Goal/MinimumOrder and exact Decimal(float)-compatible truncation helpers, strategy-specific execution/accounting, shared CAGR/drawdown metrics, deterministic fixtures, and tests; then run both KFAC and volatility-breakout regressions.
+- In a local clone, run `python -m pytest -q`; if available, also run `python -m ruff check .`. On pytest failure, identify the first KFAC or volatility-breakout divergence before changing any frozen baseline.
 
 Relevant evidence:
-- Source: `stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb`, cell 11.
-- Input blob: `db2c9ff361f5e972e7d8b016deed028652c2a600`.
-- Verified output blob: `142dd587019eea8adf40818a94a70ff7d3b554bd`.
-- Canonical docs: `docs/data-flow.*`, `docs/validation.*`, `docs/migration/migration-map.*`, `docs/backtest-assumptions.*`, `docs/architecture.*`.
+- Code: `src/stockexercise/metrics.py`, `src/stockexercise/volatility_breakout.py`, `src/stockexercise/volatility_breakout_csv.py`, `src/stockexercise/kfac.py`.
+- Tests: `tests/test_metrics.py`, `tests/test_volatility_breakout.py`, `tests/test_volatility_breakout_csv.py`, `tests/test_volatility_breakout_regression.py`, existing KFAC tests.
+- Fixtures: `tests/fixtures/volatility_breakout/` and `tests/fixtures/kfac/`.
+- Documentation: `docs/architecture.*`, `docs/data-flow.*`, `docs/backtest-assumptions.*`, `docs/validation.*`, `docs/migration/migration-map.*`.
 ---
 
 # Chronological Work Log
@@ -1102,3 +1103,109 @@ Gate E: implement the volatility-breakout compatibility slice, shared metric ext
 - Migration map commits: `921d5273c05e81b7f10a258ec5425956c4e971e5`, `02a8de92519115441337ca7ac6afe98b2da1ce81`
 - Assumption commits: `b866f9411a0ada6847dfdef2d89afc45c4f6603f`, `88fcad928ff4103b4f544d98a874e81c893c2ab8`
 - Architecture commits: `114f461d49eea19657618a2c346cadc2c30a9894`, `4e7c4a841485a34d96e9f804c765395b31620439`
+
+## WL-20260920-11 — BTC volatility-breakout Gate E implementation
+
+**Time:** 2026-09-20 15:34 KST  
+**Status:** implemented  
+**Gate:** Gate E — Small implementation slice
+
+### Objective
+
+Gate D에서 승인한 BTC volatility-breakout `k=0.2` compatibility slice를 구현하고, 두 번째 concrete use case에서 evidence가 확보된 CAGR/MDD만 shared metric으로 추출하면서 기존 KFAC semantics를 보존한다.
+
+### Starting point
+
+- Gate B/C/D 완료.
+- Verified `k=0.2` full-period baseline 확보.
+- KFAC implementation은 validated 상태였으나 CAGR/MDD는 KFAC module 내부에 존재했다.
+- Volatility-breakout renewal code와 fixture/test는 아직 없었다.
+
+### Scope inspected
+
+- `src/stockexercise/kfac.py`
+- `src/stockexercise/kfac_csv.py`
+- existing KFAC tests/fixtures
+- `pyproject.toml`
+- Gate B/C/D canonical docs
+- verified volatility-breakout input/output identities
+
+### Work performed
+
+- `src/stockexercise/metrics.py`에 shared `calendar_cagr`, `running_peak_mdd` 구현.
+- KFAC가 자체 two-decimal equity path를 만든 뒤 shared metrics를 사용하도록 최소 refactor.
+- `src/stockexercise/volatility_breakout.py`에 explicit config/bar/result/trade state와 legacy-compatible core 구현.
+- AP/Goal price-step, MinimumOrder quantity-step, strict high-crossing, two-row warm-up, next-open liquidation, same-day re-entry, fee, Decimal(float)-compatible integer truncation, final open position을 구현.
+- `src/stockexercise/volatility_breakout_csv.py`에 normalized integer-OHLC CSV adapter 구현.
+- verified legacy workbook에서 `tests/fixtures/volatility_breakout/input.csv`, `expected_equity.csv`, `metadata.json` 생성.
+- shared metrics/unit/adapter/full-regression tests 추가.
+- canonical architecture/data-flow/assumption/migration/validation 문서를 Gate E implemented 상태로 동기화.
+
+### Result
+
+- VERIFIED: volatility-breakout renewal implementation exists.
+- VERIFIED: generic execution/accounting engine was not introduced.
+- VERIFIED: shared metric boundary is limited to CAGR and running-peak MDD.
+- VERIFIED: first Gate C entry helper returns target `4343000`, `LGoal=4345171` and preserves Decimal(float) behavior.
+- VERIFIED: isolated fixture-independent unit/adapter suite passed: `14 passed in 0.06s`.
+- VERIFIED: `python -m compileall -q src tests` passed in isolated workspace.
+- NOT RUN: full repository 17-test suite.
+- NOT RUN: ruff in current sandbox.
+
+### Decisions
+
+- Shared metrics are implemented as pure functions consuming strategy-produced equity; they do not impose common rounding.
+- KFAC and volatility-breakout execution/accounting remain separate.
+- Volatility-breakout input contract rejects non-positive integer OHLC and duplicate/non-monotonic dates.
+- Benchmark/reporting remains outside first compatibility core.
+
+### Validation
+
+Executed in isolated local workspace:
+
+```text
+14 passed in 0.06s
+python -m compileall -q src tests
+PASS
+```
+
+Full repository regression:
+
+```text
+python -m pytest -q
+NOT RUN
+```
+
+Reason: private GitHub fixture files are committed but cannot be directly materialized into the current sandbox through the connector boundary.
+
+### Documentation impact
+
+Updated:
+- `docs/architecture.md` / `.ko.md`
+- `docs/data-flow.md` / `.ko.md`
+- `docs/backtest-assumptions.md` / `.ko.md`
+- `docs/migration/migration-map.md` / `.ko.md`
+- `docs/validation.md` / `.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- KFAC compatibility is expected but must be reconfirmed by full regression after shared-metric extraction.
+- Volatility-breakout code is intended to reproduce the frozen `k=0.2` Gate C baseline within the documented tolerance.
+- No intentional financial deviation was introduced.
+
+### Risks / unknowns
+
+- Full regression is still pending.
+- Current exchange interpretation of legacy AP/MinimumOrder remains unverified and deferred.
+- Future realistic execution model remains deferred.
+
+### Next action
+
+Run complete repository pytest suite locally; on success, complete Gate F validation for both the new slice and KFAC shared-metric regression.
+
+### References
+
+- Code commits include `ccf045e5a365949623025e663f9d82b3fa9dfd0b`, `d0f24d11a472b1a24076781ac6a449b99f160de1`, `f191974a429ea3c35e561578dfe2d7052d7d68a8`, `9f072f115e9bd09f67fae69628e964c553d3f24c`, `2858c9e5f0ec20c8429b4c252727756cca91dd91`.
+- Fixture commits include `6da58458b7548f479dfc0e05a89c05c25675f529`, `f0da2f5e87eecb2337aa16a0edbec090dcc6875f`, `5aa0f8011b2b9fb92040f62d844a68e5cb6491a9`.
+- Test commits include `7c481e898e97629be43a47a8fd8d9f949a7f9f98`, `2a5e17cd333e7c81a40d74461fd7dd38fead1c35`, `47ba0f56e14d87e260e0650b121941c09b90ba10`, `36138a65fb6d3204fb8a36218eeab57b0f98c0e6`.
