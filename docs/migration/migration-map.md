@@ -282,7 +282,7 @@ A candidate file with matching column family and date coverage exists at
 
 Gate B established zero date mismatches across the 400-row dependency window and documented the selected cell's exact state transitions. Gate C then froze deterministic fixtures under `tests/fixtures/inverse_etf/` and reproduced all 301 stored daily states with zero mismatches, including final `POCKET=5,501,100` and `OUTPUTRATE=10.022%`.
 
-Current status: **Gate D complete; Gate E implementation pending**.
+Current status: **Gate E implemented; Gate F validation pending**.
 
 The migration classification is recorded below.
 
@@ -300,28 +300,28 @@ This does not endorse suspicious legacy behavior as economically correct. The co
 
 | Legacy component / behavior | Classification | Planned treatment | Compatibility / rationale | Status |
 |---|---|---|---|---|
-| Hard-coded local CSV paths and direct pandas loading | **REDESIGN** | Normalized explicit input adapter/fixture | File-system layout is not strategy semantics | planned |
-| Implicit same-row multi-series alignment | **REDESIGN** | Explicit date-keyed/aligned input contract; reject missing, duplicate, or mismatched required dates | Gate C verified 400/400 required dates already align, so stricter validation can preserve the baseline | planned |
-| KOSPI Small 3/5/10-row MA calculations | **DROP** | Do not implement in compatibility core | Computed but never consumed by an active condition | planned |
-| KOSDAQ Small 3/5/10-row MA calculations | **DROP** | Do not implement; retain only date/calendar information actually needed | Price MA values are dead; dates only act as the legacy loop/calendar anchor | planned |
-| KOSPI Small price series as a runtime strategy dependency | **DROP** | Exclude from compatibility execution core | Its only active use is dead MA computation | planned |
-| Legacy `PMA100 = sum(99 closes) + open/100` arithmetic | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Implement explicitly under a legacy-specific name; do not call it a conventional 100-day moving average | Financially material and required for the frozen baseline; intended formula cannot be proven | planned |
+| Hard-coded local CSV paths and direct pandas loading | **REDESIGN** | Normalized explicit input adapter/fixture | File-system layout is not strategy semantics | implemented |
+| Implicit same-row multi-series alignment | **REDESIGN** | Explicit date-keyed/aligned input contract; reject missing, duplicate, or mismatched required dates | Gate C verified 400/400 required dates already align, so stricter validation can preserve the baseline | implemented |
+| KOSPI Small 3/5/10-row MA calculations | **DROP** | Do not implement in compatibility core | Computed but never consumed by an active condition | implemented |
+| KOSDAQ Small 3/5/10-row MA calculations | **DROP** | Do not implement; retain only date/calendar information actually needed | Price MA values are dead; dates only act as the legacy loop/calendar anchor | implemented |
+| KOSPI Small price series as a runtime strategy dependency | **DROP** | Exclude from compatibility execution core | Its only active use is dead MA computation | implemented |
+| Legacy `PMA100 = sum(99 closes) + open/100` arithmetic | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Implement explicitly under a legacy-specific name; do not call it a conventional 100-day moving average | Financially material and required for the frozen baseline; intended formula cannot be proven | implemented |
 | Corrected conventional 100-observation moving average | **DEFER** | Separate intentional-deviation strategy/baseline if later desired | Replacing PMA100 now would silently change trades and invalidate Gate C | deferred |
-| BUY gap expression using current-day KOSPI close in the denominator | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Preserve exact formula and mark it as look-ahead-dependent | Required for baseline reproduction; current close is unavailable at current open | planned |
+| BUY gap expression using current-day KOSPI close in the denominator | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Preserve exact formula and mark it as look-ahead-dependent | Required for baseline reproduction; current close is unavailable at current open | implemented |
 | Future causal signal/execution timing | **DEFER** | Separate backtest-timing policy and new validation baseline | Compatibility result must not be presented as a realistic executable strategy | deferred |
-| Initial cash `5,000,000` KRW | **KEEP SEMANTICS / REIMPLEMENT** | Explicit config/default for compatibility fixture | Material baseline parameter | planned |
-| Whole-share sizing via `int(CASH / adjusted_open)` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit integer-share sizing | Directly determines position and residual cash | planned |
-| BUY execution at inverse open + KRW 5 below 5,000 / + KRW 10 otherwise | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Explicit legacy buy-price adjustment helper with boundary tests | Financially material; external slippage/tick interpretation is unverified | planned |
-| SELL execution at inverse open - KRW 5 below 5,000 / - KRW 10 otherwise | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Explicit legacy sell-price adjustment helper with boundary tests | Financially material; external slippage/tick interpretation is unverified | planned |
+| Initial cash `5,000,000` KRW | **KEEP SEMANTICS / REIMPLEMENT** | Explicit config/default for compatibility fixture | Material baseline parameter | implemented |
+| Whole-share sizing via `int(CASH / adjusted_open)` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit integer-share sizing | Directly determines position and residual cash | implemented |
+| BUY execution at inverse open + KRW 5 below 5,000 / + KRW 10 otherwise | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Explicit legacy buy-price adjustment helper with boundary tests | Financially material; external slippage/tick interpretation is unverified | implemented |
+| SELL execution at inverse open - KRW 5 below 5,000 / - KRW 10 otherwise | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Explicit legacy sell-price adjustment helper with boundary tests | Financially material; external slippage/tick interpretation is unverified | implemented |
 | Future canonical spread/slippage/tick model | **DEFER** | Separate execution-cost policy | Legacy +/-5/10 rule is historical behavior, not verified market truth | deferred |
-| Exact `HOLDINGLENGTH` counter behavior | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Preserve transitions under an explicit legacy-state name rather than interpreting it as true holding days | Counter increments while flat/failed BUY and is not reset by successful BUY; baseline depends on this behavior | planned |
+| Exact `HOLDINGLENGTH` counter behavior | **KEEP SEMANTICS / REIMPLEMENT** for compatibility slice | Preserve transitions under an explicit legacy-state name rather than interpreting it as true holding days | Counter increments while flat/failed BUY and is not reset by successful BUY; baseline depends on this behavior | implemented |
 | Redefining `HOLDINGLENGTH` as actual days-in-position | **DEFER** | Separate corrected state model and baseline | Intent cannot be recovered safely and a semantic change can alter exits | deferred |
-| Commented-out stop-loss block | **DROP** | Do not implement in compatibility core | Inactive in the selected source cell and has zero Gate C effect | planned |
-| Explicit transaction fee | **KEEP SEMANTICS: none** | Do not add a fee to the compatibility core | Adding a fee would alter the frozen baseline; +/-5/10 execution adjustment remains separate | planned |
-| Daily mark-to-market `POCKET = CASH + STOCK * inverse_close` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit portfolio-equity calculation | Defines all stored daily equity values | planned |
-| Final open position retained and marked at close | **KEEP SEMANTICS / REIMPLEMENT** | Do not force liquidation on the final row | Required for final `POCKET=5,501,100` | planned |
-| Notebook console printing and exploratory presentation code | **DROP / REDESIGN** | Core returns structured result; optional reporting remains outside strategy logic | Presentation is not financial semantics | planned |
-| Unused imports / unused OHLC columns | **DROP** | Omit from compatibility core/input contract | No active financial effect | planned |
+| Commented-out stop-loss block | **DROP** | Do not implement in compatibility core | Inactive in the selected source cell and has zero Gate C effect | implemented |
+| Explicit transaction fee | **KEEP SEMANTICS: none** | Do not add a fee to the compatibility core | Adding a fee would alter the frozen baseline; +/-5/10 execution adjustment remains separate | implemented |
+| Daily mark-to-market `POCKET = CASH + STOCK * inverse_close` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit portfolio-equity calculation | Defines all stored daily equity values | implemented |
+| Final open position retained and marked at close | **KEEP SEMANTICS / REIMPLEMENT** | Do not force liquidation on the final row | Required for final `POCKET=5,501,100` | implemented |
+| Notebook console printing and exploratory presentation code | **DROP / REDESIGN** | Core returns structured result; optional reporting remains outside strategy logic | Presentation is not financial semantics | implemented |
+| Unused imports / unused OHLC columns | **DROP** | Omit from compatibility core/input contract | No active financial effect | implemented |
 
 ### 11.3 Compatibility boundary for Gate E/F
 
@@ -365,3 +365,22 @@ No shared execution/accounting abstraction should be introduced in this slice.
 **Gate D is complete for inverse ETF backtest cell 1.**
 
 No user decision is blocking Gate E. Suspicious but financially material semantics are preserved only in the explicitly legacy-compatible path; structural input weaknesses and dead computations are redesigned or removed where Gate C demonstrates zero compatibility impact.
+
+
+### 11.7 Gate E implementation status
+
+**Gate E implementation is complete.**
+
+Implemented:
+
+- `src/stockexercise/inverse_etf.py`: strategy-specific compatibility core;
+- `src/stockexercise/inverse_etf_csv.py`: chronology-normalizing CSV adapter;
+- `tests/test_inverse_etf.py`: legacy helper/state unit tests;
+- `tests/test_inverse_etf_csv.py`: adapter validation tests;
+- `tests/test_inverse_etf_regression.py`: frozen 301-row state regression.
+
+The implementation follows the Gate D boundary: dead small-index moving averages and the inactive stop-loss are omitted, while anomalous PMA100/look-ahead/counter/+/-5/10 semantics are preserved explicitly only in the compatibility path.
+
+Isolated unit tests passed with `8 passed in 0.07s`; compileall passed; and an independent fixture-state comparison produced 301/301 exact matches.
+
+The complete current-main pytest/Ruff suite has not yet been executed, so **Gate F remains pending**.
