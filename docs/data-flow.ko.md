@@ -950,3 +950,79 @@ Compatibility core는 selected cell의 비정상적인 `PMA100` arithmetic, curr
 Adapter는 reverse-chronological fixture input을 받을 수 있지만 core에는 strictly increasing unique-date sequence를 전달한다. 따라서 implicit same-row coupling을 제거하면서 frozen Gate C baseline은 변경하지 않는다.
 
 Gate E implementation과 Gate F validation은 완료되었다. 사용자가 current main에서 전체 suite를 실행하여 pytest 26개가 모두 통과했고, 새 301-row inverse regression과 기존 KFAC/volatility-breakout regression이 함께 검증되었으며 Ruff도 `All checks passed!`를 출력했다.
+
+## 18. Legacy as-is flow — 양방향 leverage/inverse breakout cell 0
+
+Source:
+- legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook `실험용/양방향백테스트_코드만.ipynb`, blob `31774e802c08c2796470c210c789a31382d8a723`;
+- selected cell index 0, execution count `null`, stored output 없음;
+- exact input `실험용/코스피지수 내역20040102-20230125실험용.csv`, blob `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
+
+### 18.1 Input identity 및 integrity
+
+Exact archived CSV는 **4,717 row**, **28 column**이며 2004-01-02부터 2023-01-25까지 strictly increasing unique valid date를 가진다.
+
+Selected cell은 date 및 leverage/inverse OHLC를 사용한다. 첫 row의 product open/high/low는 비어 있지만 source가 2004-01-02와 2004-01-05를 명시적으로 skip하므로 첫 active row 2004-01-06은 fully populated 2004-01-05를 previous-day reference로 사용한다.
+
+Populated product row 4,716개에서:
+- leverage `high >= low`: 4,716/4,716;
+- inverse `high < low`: **4,716/4,716**.
+
+따라서 inverse previous-day range `int(high)-int(low)`는 모든 active day에서 음수이며 -14,511~-5 범위다. 이것이 labeling 문제인지 intentional transform인지는 아직 확정하지 않는다.
+
+### 18.2 State transition
+
+초기 상태는 `Cbudget=250000`, `Lbudget=0`, `Ibudget=0`, `F=0.00153`이다.
+
+각 active row 시작 시 carried leverage/inverse position을 current-day **low** × `(1-F)`로 먼저 liquidate한 뒤 두 position을 0으로 reset한다. 이어 current open + previous-day integer range의 0.5배로 leverage/inverse breakout target을 계산한다.
+
+Branch order:
+
+```text
+if leverage high >= leverage target:
+    LONG
+elif inverse high >= inverse target:
+    INVERSE
+else:
+    FLAT
+```
+
+Inverse range가 항상 음수이므로 inverse target은 모든 active day에서 floored current inverse open보다 낮다.
+
+### 18.3 Branch 및 accounting behavior
+
+Exact input 전체:
+- LONG: **1,782** day;
+- INVERSE: **2,903** day;
+- FLAT: **30** day;
+- skip: **2** row;
+- 두 breakout condition 동시 true: **48** day.
+
+48개 simultaneous-trigger row는 전부 `if ... elif` priority 때문에 LONG을 선택한다.
+
+Entry price는 `int((1 + Decimal(F)) * target)`, share는 `int(Decimal(budget)/Decimal(entry_price))` all-in integer quantity이며 residual cash를 보존한다. End-of-row equity는 선택 product의 integer-truncated current close로 mark한다. Final forced liquidation은 없다.
+
+Next-row liquidation에는 exact current-day low를 사용한 뒤 같은 날 breakout re-entry가 가능하다. Daily OHLC에는 low와 breakout trigger의 intraday order가 없으므로 explicit bar-path ambiguity가 존재한다.
+
+### 18.4 Exact source-derived reproduction
+
+4,717 row literal source-semantic reproduction:
+- first active 2004-01-06: INVERSE, 2 shares, equity 255,576;
+- first LONG 2004-01-08: 2 shares, equity 252,255;
+- final 2023-01-25: INVERSE;
+- final cash: **219**;
+- final inverse shares: **1,727,975,937,060,071,383,046,018,140,714,253**;
+- final equity: **1,909,413,410,451,378,878,265,850,045,489,249,784**.
+
+Selected cell에는 stored notebook output이 없으므로 이것은 historical stored output match가 아니라 source-derived reproduction이다.
+
+### 18.5 CAGR inconsistency
+
+Active input은 365-day 기준 약 **19.0767 years**인데 source는 `(A/250000)**(1/2.01)-1`을 출력한다. Notebook에는 2021-2023 input path가 comment 상태로 남아 있고 2004-2023 기간이 약 19.125년이라는 comment도 있다. 따라서 `2.01`은 stale constant일 가능성이 매우 높지만 author intent는 직접 검증되지 않았다.
+
+### 18.6 Gate B 결론
+
+**양방향 leverage/inverse breakout cell 0의 Gate B는 완료되었다.**
+
+Gate C는 exact archived input과 literal source semantics에서 deterministic **source-derived** baseline을 동결해야 한다. Always-negative inverse range, current-day-low liquidation, intraday bar-path ambiguity, simultaneous-trigger LONG priority, stale CAGR exponent는 Gate D에서 classification하며 조용히 수정하지 않는다.

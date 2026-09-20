@@ -439,4 +439,17 @@ Preliminary source observations only:
 - position quantity and residual cash use integer/Decimal truncation;
 - the notebook stores no output for this cell, so no baseline claim exists yet.
 
-These are **Gate A/G selection observations, not Gate B conclusions**. The first Gate B task is to decode and inspect the exact archived CP949 input, establish date/order/schema integrity, and trace the selected cell end-to-end before any baseline or migration classification.
+Gate B has now completed the exact input inspection and end-to-end source trace.
+
+Verified:
+- 4,717 strictly increasing unique rows from 2004-01-02 through 2023-01-25;
+- inverse `high < low` on all 4,716 populated rows, so the inverse previous-day range is always negative;
+- LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2;
+- 48 simultaneous leverage+inverse triggers, all selecting LONG due branch priority;
+- next-row current-day-low liquidation plus same-day re-entry creates daily-bar path ambiguity;
+- source-derived final cash 219 and final equity `1,909,413,410,451,378,878,265,850,045,489,249,784`;
+- hard-coded CAGR exponent `2.01` is inconsistent with the active 2004-2023 input.
+
+**Current status: Gate B complete; Gate C baseline capture pending.**
+
+The selected cell has no stored output, so Gate C must label its frozen reference as source-derived rather than notebook-output-derived.

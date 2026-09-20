@@ -438,4 +438,17 @@ Preliminary source observation:
 - quantity/residual cash에서 integer/Decimal truncation 사용;
 - 해당 cell에는 stored output이 없어 아직 baseline claim 없음.
 
-이는 **Gate A/G target-selection observation이며 Gate B conclusion이 아니다**. 첫 Gate B task는 exact archived CP949 input을 decode/inspect하고 date/order/schema integrity를 확립한 뒤 selected cell을 end-to-end로 trace하는 것이다.
+Gate B에서 exact input inspection과 selected-cell end-to-end source trace를 완료했다.
+
+Verified:
+- 2004-01-02~2023-01-25 strictly increasing unique 4,717 row;
+- populated 4,716 row 전부 inverse `high < low`, 따라서 inverse previous-day range가 항상 음수;
+- LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2;
+- leverage+inverse 동시 trigger 48건이며 branch priority 때문에 전부 LONG;
+- next-row current-day-low liquidation + same-day re-entry로 daily-bar path ambiguity 존재;
+- source-derived final cash 219, final equity `1,909,413,410,451,378,878,265,850,045,489,249,784`;
+- hard-coded CAGR exponent `2.01`이 active 2004-2023 input과 불일치.
+
+**현재 상태: Gate B 완료; Gate C baseline capture pending.**
+
+Selected cell에는 stored output이 없으므로 Gate C frozen reference는 notebook-output-derived가 아니라 source-derived라고 명시해야 한다.

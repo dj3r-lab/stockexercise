@@ -946,3 +946,79 @@ The compatibility core explicitly preserves the selected cell's anomalous `PMA10
 The adapter accepts reverse-chronological fixture input but returns a strictly increasing unique-date sequence. This removes implicit same-row coupling without changing the frozen Gate C baseline.
 
 Gate E implementation and Gate F validation are complete. The user-local current-main run passed all 26 pytest tests, including the new 301-row inverse regression and the existing KFAC/volatility-breakout regressions, and Ruff reported `All checks passed!`.
+
+## 18. Legacy as-is flow — bidirectional leverage/inverse breakout cell 0
+
+Source:
+- legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook `실험용/양방향백테스트_코드만.ipynb`, blob `31774e802c08c2796470c210c789a31382d8a723`;
+- selected cell index 0, execution count `null`, stored outputs: none;
+- exact input `실험용/코스피지수 내역20040102-20230125실험용.csv`, blob `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
+
+### 18.1 Input identity and integrity
+
+The exact archived CSV has **4,717 rows** and **28 columns**, covering 2004-01-02 through 2023-01-25 with strictly increasing, unique, valid dates.
+
+The selected cell uses date plus leverage/inverse OHLC fields. The first row has missing product open/high/low values, but the source explicitly skips 2004-01-02 and 2004-01-05, so the first active row (2004-01-06) uses the fully populated 2004-01-05 row as its previous-day reference.
+
+For the 4,716 populated product rows:
+- leverage `high >= low`: 4,716/4,716;
+- inverse `high < low`: **4,716/4,716**.
+
+Therefore the source's inverse previous-day range `int(high)-int(low)` is negative on every active day, ranging from -14,511 to -5. Whether this is a labeling problem or an intentional transform is not established.
+
+### 18.2 State transition
+
+Initial state is `Cbudget=250000`, `Lbudget=0`, `Ibudget=0`, `F=0.00153`.
+
+On each active row, any carried leverage/inverse position is first liquidated using current-day **low** multiplied by `(1-F)`, then both positions are reset to zero. The cell then computes leverage and inverse breakout targets from current open plus half of the previous-day integer-truncated range.
+
+Branch order is:
+
+```text
+if leverage high >= leverage target:
+    LONG
+elif inverse high >= inverse target:
+    INVERSE
+else:
+    FLAT
+```
+
+Because the inverse range is always negative, the inverse target is below the floored current inverse open on every active day.
+
+### 18.3 Branch and accounting behavior
+
+Across the exact input:
+- LONG: **1,782** days;
+- INVERSE: **2,903** days;
+- FLAT: **30** days;
+- skipped rows: **2**;
+- both breakout conditions true: **48** days.
+
+All 48 simultaneous-trigger rows select LONG because of the `if ... elif` priority.
+
+Entry price is `int((1 + Decimal(F)) * target)`; shares are all-in integer quantity `int(Decimal(budget)/Decimal(entry_price))`; residual cash is retained. End-of-row equity marks the selected product at integer-truncated current close. No final forced liquidation occurs.
+
+The next-row liquidation uses exact current-day low before possible same-day re-entry. Daily OHLC data do not reveal whether that low occurred before or after the breakout trigger, so the legacy path has an explicit intraday bar-path ambiguity.
+
+### 18.4 Exact source-derived reproduction
+
+Literal source-semantic reproduction over all 4,717 rows gives:
+- first active row 2004-01-06: INVERSE, 2 shares, equity 255,576;
+- first LONG row 2004-01-08: 2 shares, equity 252,255;
+- final row 2023-01-25: INVERSE;
+- final cash: **219**;
+- final inverse shares: **1,727,975,937,060,071,383,046,018,140,714,253**;
+- final equity: **1,909,413,410,451,378,878,265,850,045,489,249,784**.
+
+The selected cell has no stored notebook output, so this is a source-derived reproduction, not a match against historical stored output.
+
+### 18.5 CAGR inconsistency
+
+The active input spans about **19.0767 years** on a 365-day basis, but the source prints `(A/250000)**(1/2.01)-1`. The notebook also retains a commented 2021-2023 input path and a comment saying the 2004-2023 period is about 19.125 years. This strongly suggests `2.01` is stale, but author intent is not directly verified.
+
+### 18.6 Gate B conclusion
+
+**Gate B is complete for bidirectional leverage/inverse breakout cell 0.**
+
+Gate C must freeze a deterministic **source-derived** baseline from the exact archived input and literal source semantics. Gate D must later classify the always-negative inverse range, current-day-low liquidation, intraday bar-path ambiguity, simultaneous-trigger LONG priority, and stale CAGR exponent without silently correcting them.

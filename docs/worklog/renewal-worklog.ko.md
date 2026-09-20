@@ -1,47 +1,43 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 18:07 KST  
-Active gate: Gate B — As-is behavior and data flow  
+Last updated: 2026-09-20 18:19 KST  
+Active gate: Gate C — Baseline capture  
 Active target: `stockexercise-legacy/실험용/양방향백테스트_코드만.ipynb` code cell 0 at `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: in progress — first three migration slices complete through Gate G; fourth target selected for Gate B
+Overall status: in progress — first three slices complete through Gate G; fourth target Gate B complete
 
 Last completed:
-- VERIFIED: KFAC compatibility slice completed through Gate G.
-- VERIFIED: BTC volatility-breakout `k=0.2` compatibility slice completed through Gate G.
-- VERIFIED: inverse ETF compatibility slice completed through Gate G.
-- VERIFIED: inverse ETF current-main validation passed `26 passed in 0.24s` and Ruff `All checks passed!`.
-- VERIFIED: README EN/KO, architecture EN/KO, data-flow EN/KO, validation EN/KO, backtest-assumptions EN/KO, migration map EN/KO, and legacy inventory EN/KO were reconciled to the completed third-slice state.
-- VERIFIED: current evidence still supports only shared CAGR/MDD as project-wide reusable calculation infrastructure; execution/accounting remains strategy-specific.
-- VERIFIED: generic multi-series alignment remains premature because inverse ETF is the only migrated multi-series strategy.
-- VERIFIED: fourth target selected — `실험용/양방향백테스트_코드만.ipynb` code cell 0.
-- VERIFIED: selected notebook blob `31774e802c08c2796470c210c789a31382d8a723`.
-- VERIFIED: selected cell references exact archived input `실험용/코스피지수 내역20040102-20230125실험용.csv`, blob `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
-- OBSERVED: selected cell introduces leverage/inverse two-product breakout branches, branch priority, two position states, current-day-low liquidation, fee `F=0.00153`, and Decimal/integer truncation.
-- VERIFIED: selected cell has no stored notebook output, so no baseline claim exists yet.
+- VERIFIED: exact bidirectional input blob `35cb1c161aa63908c57bd2bf26bb1012c649f686` inspected end-to-end.
+- VERIFIED: 4,717 rows, 28 columns, strictly increasing unique dates from 2004-01-02 through 2023-01-25.
+- VERIFIED: inverse high < low on all 4,716 populated rows; previous-day inverse integer range is negative on every active day.
+- VERIFIED: source-semantic counts LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2.
+- VERIFIED: simultaneous leverage+inverse triggers = 48, all selecting LONG due `if ... elif` priority.
+- VERIFIED: next-row current-day-low liquidation plus same-day re-entry creates intraday bar-path ambiguity.
+- VERIFIED: exact source-derived final cash 219, inverse shares `1,727,975,937,060,071,383,046,018,140,714,253`, equity `1,909,413,410,451,378,878,265,850,045,489,249,784`.
+- VERIFIED: selected cell has no stored notebook output.
+- OBSERVED: CAGR exponent `2.01` conflicts with the active 2004-2023 input and nearby source comments.
+- VERIFIED: Gate B complete.
 
 Current work:
-- PLANNED: trace bidirectional cell 0 end-to-end and establish the exact CP949 input schema/date ordering before any Gate C baseline capture.
+- PLANNED: freeze a deterministic source-derived Gate C baseline from the exact input and literal selected-cell semantics.
 
 Blockers:
-- No hard blocker.
-- The selected CSV is CP949/non-UTF-8; the current GitHub text connector cannot decode it directly, so Gate B input inspection requires a byte-preserving materialization/decoding path or an equivalent local source copy.
+- None.
 
 Open questions:
-- Exact column schema, row count, date ordering, duplicate/missing characteristics, and OHLC integrity of the selected CP949 input.
-- Exact semantics of liquidation at current-day low less fee.
-- Exact leverage-vs-inverse branch priority when both breakout conditions are true.
-- Whether the hard-coded CAGR exponent `1/2.01` corresponds to the selected input window.
-- Whether a reproducible baseline can be generated from archived input despite the notebook having no stored output.
-- Whether this second multi-series strategy provides enough evidence for a shared alignment boundary.
+- Gate D classification of always-negative inverse range and inverse high/low semantics.
+- Gate D classification of current-day-low liquidation and daily-bar path ambiguity.
+- Gate D classification of LONG priority on 48 simultaneous triggers.
+- Gate D classification of stale CAGR exponent `2.01`.
+- Whether this second multi-product/multi-series case is enough evidence for a shared alignment boundary.
+- Upstream provenance/generation of the synthetic leverage/inverse columns remains unverified.
 
 Next action:
-- Gate B: obtain/decode the exact archived CP949 CSV bytes for `실험용/코스피지수 내역20040102-20230125실험용.csv`, then verify schema/date integrity and trace code cell 0 state transitions against that input.
+- Gate C: create normalized deterministic input and expected-state fixtures from the exact 4,717-row archived blob and explicitly label the reference source-derived.
 
 Relevant evidence:
-- Selected notebook: `실험용/양방향백테스트_코드만.ipynb`, blob `31774e802c08c2796470c210c789a31382d8a723`.
-- Selected input: `실험용/코스피지수 내역20040102-20230125실험용.csv`, blob `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
-- Completed inverse implementation: `src/stockexercise/inverse_etf.py`, `src/stockexercise/inverse_etf_csv.py`.
-- Latest validated user-local quality result: `26 passed in 0.24s`, `All checks passed!`.
+- Notebook blob: `31774e802c08c2796470c210c789a31382d8a723`.
+- Exact input blob: `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
+- Canonical trace: `docs/data-flow.md` / `.ko.md`, section 18.
 ---
 
 # Chronological Work Log
@@ -1902,3 +1898,34 @@ Gate B: decode/inspect the exact selected CP949 input, establish schema/date int
 - Fourth-target notebook blob: `31774e802c08c2796470c210c789a31382d8a723`
 - Fourth-target input blob: `35cb1c161aa63908c57bd2bf26bb1012c649f686`
 - Inverse validation: `26 passed in 0.24s`, `All checks passed!`
+
+## WL-20260920-20 — Bidirectional breakout Gate B trace
+
+**Time:** 2026-09-20 18:19 KST  
+**Status:** validated  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+네 번째 target인 bidirectional leverage/inverse breakout cell 0의 exact archived input과 selected-cell financial state transition을 end-to-end로 검증한다.
+
+### Result
+
+- input: 4,717 rows, 28 columns, 2004-01-02~2023-01-25, unique/increasing dates.
+- inverse `high < low`: 4,716/4,716 populated rows.
+- LONG 1,782 / INVERSE 2,903 / FLAT 30 / SKIP 2.
+- simultaneous triggers: 48, all LONG by branch priority.
+- first active 2004-01-06: INVERSE, 2 shares, equity 255,576.
+- first LONG 2004-01-08: 2 shares, equity 252,255.
+- final 2023-01-25: INVERSE, cash 219, inverse shares `1,727,975,937,060,071,383,046,018,140,714,253`, equity `1,909,413,410,451,378,878,265,850,045,489,249,784`.
+- selected cell stored output 없음: baseline은 source-derived여야 함.
+- current-day-low liquidation + same-day re-entry는 daily-bar intraday ordering ambiguity를 가진다.
+- `2.01` CAGR exponent는 active 2004-2023 input과 불일치하나 intent는 unverified.
+
+### Decision boundary
+
+Gate B에서는 suspicious behavior를 수정하거나 migration classification하지 않았다.
+
+### Next action
+
+Gate C: exact input/source semantics에서 normalized input 및 expected-state fixture를 동결하고 source-derived baseline으로 기록한다.
