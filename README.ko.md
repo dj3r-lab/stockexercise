@@ -10,20 +10,35 @@
 Legacy code, data, research note는 역사적 근거로 취급하며 behavior, assumption,
 reference output을 이해한 뒤에만 migration한다.
 
-첫 end-to-end migration target인 KFAC BTC backtest는 Gate G까지 완료되었다.
+현재 legacy-compatible migration slice 두 개가 Gate G까지 완료되었다.
 
-- legacy behavior 추적 및 문서화 완료;
-- frozen input/reference output 확보;
-- migration decision 및 financial assumption 기록;
-- legacy-compatible renewal implementation 추가;
-- 전체 local pytest suite `8 passed in 0.55s`;
-- suite에는 full 2,087-row / 500-trade regression 포함;
-- canonical documentation 및 handoff review 완료.
+1. **KFAC BTC backtest**
+   - 2,087-row equity full regression;
+   - exact trade event 500개;
+   - same-row-close compatibility semantics 검증 완료.
+2. **BTC volatility breakout (`k=0.2`)**
+   - 2,087-row equity full regression;
+   - entry 1,491개 / next-row liquidation 1,490개;
+   - target/tick/quantity/Decimal(float) compatibility semantics 검증 완료.
 
-다음 migration target으로
-`stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb`의 BTC volatility-breakout
-backtest를 선정했다. 현재는 Gate B inspection 대상으로 선정된 상태이며 아직
-migration classification 또는 implementation을 수행하지 않았다.
+현재 repository validation 결과:
+
+```text
+17 passed
+All checks passed!
+```
+
+두 번째 migration에서 충분한 evidence가 확보되어 calendar CAGR와 running-peak
+MDD만 shared function으로 추출했다. Execution과 portfolio accounting은 계속
+strategy-specific으로 유지한다.
+
+다음 migration target은
+**`stockexercise-legacy/실험용/인버스 백테스트.ipynb`의 code cell 1**로
+선정했다. 현재 Gate B inspection 대상으로 선정된 상태이며 아직 migration
+classification 또는 implementation을 수행하지 않았다. Notebook에는 candidate
+final result로 `POCKET=5,501,100`, `OUTPUTRATE=10.022%`가 저장되어 있지만,
+source가 참조하는 root-level `코스피지수 내역.csv`가 legacy tree의 정확한 해당
+path에 존재하지 않으므로 baseline capture 전에 input provenance를 해결해야 한다.
 
 ## 목표
 
@@ -48,23 +63,27 @@ stockexercise/
 └── docs/                     # architecture, migration, assumptions, validation
 ```
 
-## 구현된 KFAC slice
+## 현재 구현 구조
 
 ```text
-normalized Date,close CSV
-    ↓
-stockexercise.kfac_csv.load_kfac_csv
-    ↓
-list[KFACPrice]
-    ↓
-stockexercise.kfac.run_kfac_backtest
-    ↓
-KFACResult
+normalized strategy input
+    ├─ KFAC Date/close CSV
+    └─ volatility-breakout OHLC CSV
+            ↓
+strategy-specific calculation
+    ├─ stockexercise.kfac
+    └─ stockexercise.volatility_breakout
+            ↓
+strategy-produced equity series
+            ↓
+stockexercise.metrics
+    ├─ calendar_cagr
+    └─ running_peak_mdd
 ```
 
-KFAC slice는 validated legacy compatibility semantics를 의도적으로 보존하며
-same-row close execution도 포함한다. 이는 regression compatibility를 위한
-historical convention이지 future canonical execution model로 승인된 것은 아니다.
+KFAC와 volatility breakout은 서로 다른 execution, accounting,
+equity-precision semantics를 의도적으로 보존한다. Shared metric layer는 이 차이를
+없애지 않는다.
 
 ## 개발 환경
 
@@ -73,12 +92,14 @@ Python 3.12 이상이 필요하다.
 ```bash
 python -m pip install -e ".[dev]"
 python -m pytest -q
+python -m ruff check .
 ```
 
-가장 최근 완료된 KFAC validation에서 전체 suite 결과는 다음과 같았다.
+가장 최근 완료된 validation:
 
 ```text
-8 passed in 0.55s
+17 passed
+All checks passed!
 ```
 
 ## 문서
