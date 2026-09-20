@@ -183,10 +183,10 @@ Gate F에서 repository test **37개**와 Ruff가 모두 통과했다. Shared
 `running_peak_mdd` 호출도 full regression 안에서 frozen `-38.78%` target을
 재현했다. 네 번째 slice는 Gate G까지 완료되었다.
 
-## 계획된 다섯 번째 slice — USD/quant 50:50 compatibility
+## 구현된 다섯 번째 slice — USD/quant 50:50 compatibility
 
-Deterministic fixed-50:50 quant/USD target의 Gate D를 완료했다. Planned Gate E
-boundary는 strategy/domain-specific으로 유지한다.
+Deterministic fixed-50:50 quant/USD compatibility slice를 Gate E에서 구현했다.
+Boundary는 strategy/domain-specific으로 유지한다.
 
 ```text
 normalized FX CSV ──────→ FXRateRow sequence ───┐
@@ -209,3 +209,19 @@ compatibility requirement가 아니다.
 따라서 generic portfolio, rebalancing, execution, FX-accounting,
 monetary-precision engine은 도입하지 않는다. Corrected non-negative accounting과
 canonical calendar CAGR는 별도 evidence를 요구하는 deferred path로 유지한다.
+
+
+Gate E implementation:
+
+- `src/stockexercise/usd_quant_50_50.py`;
+- `src/stockexercise/usd_quant_50_50_csv.py`;
+- focused core test;
+- normalized CSV adapter test;
+- full 3,897-row regression test.
+
+현재 sandbox에서 실행 가능한 focused test는 `12 passed in 0.04s`로 통과했다.
+Committed Gate C normalized input을 date-aware month-transition rule로 독립
+replay한 결과 frozen state 3,897개 전부 mismatch 0건이었다. Complete
+current-main pytest/Ruff는 Gate F 작업으로 남아 있다. 현재 sandbox에는 complete
+repository checkout이 없고 Ruff가 설치되어 있지 않으며 network도 차단되어 있어
+이 세션에서 전체 suite를 실행하지 못했다.
