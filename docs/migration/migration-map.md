@@ -282,7 +282,7 @@ A candidate file with matching column family and date coverage exists at
 
 Gate B established zero date mismatches across the 400-row dependency window and documented the selected cell's exact state transitions. Gate C then froze deterministic fixtures under `tests/fixtures/inverse_etf/` and reproduced all 301 stored daily states with zero mismatches, including final `POCKET=5,501,100` and `OUTPUTRATE=10.022%`.
 
-Current status: **Gate F complete; Gate G documentation/handoff pending**.
+Current status: **complete through Gate G**.
 
 The migration classification is recorded below.
 
@@ -383,7 +383,7 @@ The implementation follows the Gate D boundary: dead small-index moving averages
 
 Isolated unit tests passed with `8 passed in 0.07s`; compileall passed; and an independent fixture-state comparison produced 301/301 exact matches.
 
-The complete current-main pytest/Ruff suite has not yet been executed, so **Gate F remains pending**.
+Historical Gate-E note: the complete current-main pytest/Ruff suite had not yet been executed at that point. Gate F later passed as recorded below.
 
 ### 11.8 Gate F validation status
 
@@ -408,3 +408,35 @@ Validated compatibility boundary:
 - final OUTPUTRATE `10.022%`.
 
 The next stage is Gate G documentation and handoff. Deferred corrected-strategy semantics remain deferred and are not changed by this validation.
+
+## 12. Fourth selected target — bidirectional leverage/inverse breakout cell 0
+
+The next Gate B target is **code cell 0 of
+`stockexercise-legacy/실험용/양방향백테스트_코드만.ipynb`** at legacy revision
+`7574aea6b09207b9704261338c3da10071d9cc95`.
+
+Stable source identities:
+
+- notebook blob: `31774e802c08c2796470c210c789a31382d8a723`;
+- referenced archived input:
+  `실험용/코스피지수 내역20040102-20230125실험용.csv`;
+- input blob: `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
+
+Why this target is selected:
+
+- cell 0 is a bounded, self-contained backtest path despite the larger exploratory notebook;
+- it introduces simultaneous leverage/inverse product data, long-vs-inverse breakout branch priority, two position states, and liquidation/accounting rules not covered by the first three slices;
+- it remains materially smaller than the USD+quant portfolio family, which contains several allocation variants, FX-account state, monthly rebalancing, and multiple inputs;
+- the market-timer notebooks remain live Selenium/web-scraping workflows and therefore are weaker deterministic migration targets.
+
+Preliminary source observations only:
+
+- initial cash is KRW 250,000;
+- fee constant is `F = 0.00153`;
+- after the first two dates, carried leverage/inverse positions are liquidated using current-day **low** prices less fee;
+- separate leverage and inverse breakout goals use current open plus `0.5 * previous-day range`;
+- the leverage branch is evaluated before the inverse branch through `if ... elif`;
+- position quantity and residual cash use integer/Decimal truncation;
+- the notebook stores no output for this cell, so no baseline claim exists yet.
+
+These are **Gate A/G selection observations, not Gate B conclusions**. The first Gate B task is to decode and inspect the exact archived CP949 input, establish date/order/schema integrity, and trace the selected cell end-to-end before any baseline or migration classification.

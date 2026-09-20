@@ -10,7 +10,7 @@
 Legacy code, data, research note는 역사적 근거로 취급하며 behavior, assumption,
 reference output을 이해한 뒤에만 migration한다.
 
-현재 legacy-compatible migration slice 두 개가 Gate G까지 완료되었다.
+현재 legacy-compatible migration slice 세 개가 Gate G까지 완료되었다.
 
 1. **KFAC BTC backtest**
    - 2,087-row equity full regression;
@@ -20,25 +20,31 @@ reference output을 이해한 뒤에만 migration한다.
    - 2,087-row equity full regression;
    - entry 1,491개 / next-row liquidation 1,490개;
    - target/tick/quantity/Decimal(float) compatibility semantics 검증 완료.
+3. **Inverse ETF backtest**
+   - 301-row state full regression;
+   - BUY 88 / SELL 44 / HOLD 169;
+   - final `CASH=1,650`, `STOCK=1,010`, `POCKET=5,501,100`,
+     `OUTPUTRATE=10.022%`;
+   - legacy PMA100/look-ahead/counter/execution semantics를 compatibility
+     path에만 격리.
 
 현재 repository validation 결과:
 
 ```text
-17 passed
+26 passed in 0.24s
 All checks passed!
 ```
 
-두 번째 migration에서 충분한 evidence가 확보되어 calendar CAGR와 running-peak
-MDD만 shared function으로 추출했다. Execution과 portfolio accounting은 계속
-strategy-specific으로 유지한다.
+세 completed slice에서 반복 evidence로 project-wide 공통화를 정당화한 계산
+boundary는 calendar CAGR와 running-peak MDD뿐이다. Execution, portfolio
+accounting, multi-series alignment는 계속 strategy-specific으로 유지한다.
 
 다음 migration target은
-**`stockexercise-legacy/실험용/인버스 백테스트.ipynb`의 code cell 1**로
-선정했다. 현재 Gate B inspection 대상으로 선정된 상태이며 아직 migration
-classification 또는 implementation을 수행하지 않았다. Notebook에는 candidate
-final result로 `POCKET=5,501,100`, `OUTPUTRATE=10.022%`가 저장되어 있지만,
-source가 참조하는 root-level `코스피지수 내역.csv`가 legacy tree의 정확한 해당
-path에 존재하지 않으므로 baseline capture 전에 input provenance를 해결해야 한다.
+**`stockexercise-legacy/실험용/양방향백테스트_코드만.ipynb`의 code cell 0**으로
+선정했다. Gate B inspection 대상으로만 선정한 상태다. 이 cell은 leverage/inverse
+두 상품을 사용하는 breakout path이며 exact archived input
+`실험용/코스피지수 내역20040102-20230125실험용.csv`를 참조한다. 네 번째
+target에 대한 compatibility claim은 아직 없다.
 
 ## 목표
 
@@ -68,22 +74,28 @@ stockexercise/
 ```text
 normalized strategy input
     ├─ KFAC Date/close CSV
-    └─ volatility-breakout OHLC CSV
+    │       ↓
+    │   stockexercise.kfac
+    ├─ volatility-breakout OHLC CSV
+    │       ↓
+    │   stockexercise.volatility_breakout
+    └─ inverse-ETF aligned Date/inverse/KOSPI CSV
             ↓
-strategy-specific calculation
-    ├─ stockexercise.kfac
-    └─ stockexercise.volatility_breakout
-            ↓
+        stockexercise.inverse_etf
+
 strategy-produced equity series
-            ↓
-stockexercise.metrics
-    ├─ calendar_cagr
-    └─ running_peak_mdd
+    ├─ KFAC ───────────────────────────┐
+    └─ volatility breakout ────────────┤
+                                      ↓
+                            stockexercise.metrics
+                                ├─ calendar_cagr
+                                └─ running_peak_mdd
 ```
 
-KFAC와 volatility breakout은 서로 다른 execution, accounting,
-equity-precision semantics를 의도적으로 보존한다. Shared metric layer는 이 차이를
-없애지 않는다.
+세 compatibility core는 서로 다른 execution, sizing, accounting, precision
+semantics를 의도적으로 보존한다. Inverse ETF slice를 shared metric이나 generic
+execution engine에 억지로 맞추지 않는다. 현재 generic execution/accounting 또는
+multi-series alignment abstraction을 만들 evidence는 부족하다.
 
 ## 개발 환경
 
@@ -98,7 +110,7 @@ python -m ruff check .
 가장 최근 완료된 validation:
 
 ```text
-17 passed
+26 passed in 0.24s
 All checks passed!
 ```
 

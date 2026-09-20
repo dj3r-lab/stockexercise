@@ -1,41 +1,47 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 17:54 KST  
-Active gate: Gate G — Documentation and handoff  
-Active target: inverse ETF compatibility slice from `stockexercise-legacy/실험용/인버스 백테스트.ipynb` code cell 1 at `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: in progress — Gate B/C/D/E/F complete, Gate G handoff pending
+Last updated: 2026-09-20 18:07 KST  
+Active gate: Gate B — As-is behavior and data flow  
+Active target: `stockexercise-legacy/실험용/양방향백테스트_코드만.ipynb` code cell 0 at `7574aea6b09207b9704261338c3da10071d9cc95`  
+Overall status: in progress — first three migration slices complete through Gate G; fourth target selected for Gate B
 
 Last completed:
 - VERIFIED: KFAC compatibility slice completed through Gate G.
 - VERIFIED: BTC volatility-breakout `k=0.2` compatibility slice completed through Gate G.
-- VERIFIED: inverse ETF Gate B/C/D/E complete.
-- VERIFIED: current-main full repository pytest passed: `26 passed in 0.24s`.
-- VERIFIED: inverse ETF 301-row full regression passes together with existing KFAC and volatility-breakout regressions.
-- VERIFIED: Ruff reports `All checks passed!`.
-- VERIFIED: inverse ETF Gate F complete.
-- VERIFIED: validated inverse compatibility boundary remains 301 states, BUY 88 / SELL 44 / HOLD 169, final cash 1,650, stock 1,010, POCKET 5,501,100, OUTPUTRATE 10.022%.
-- VERIFIED: no intentional financial deviation and no additional shared execution/accounting abstraction introduced.
+- VERIFIED: inverse ETF compatibility slice completed through Gate G.
+- VERIFIED: inverse ETF current-main validation passed `26 passed in 0.24s` and Ruff `All checks passed!`.
+- VERIFIED: README EN/KO, architecture EN/KO, data-flow EN/KO, validation EN/KO, backtest-assumptions EN/KO, migration map EN/KO, and legacy inventory EN/KO were reconciled to the completed third-slice state.
+- VERIFIED: current evidence still supports only shared CAGR/MDD as project-wide reusable calculation infrastructure; execution/accounting remains strategy-specific.
+- VERIFIED: generic multi-series alignment remains premature because inverse ETF is the only migrated multi-series strategy.
+- VERIFIED: fourth target selected — `실험용/양방향백테스트_코드만.ipynb` code cell 0.
+- VERIFIED: selected notebook blob `31774e802c08c2796470c210c789a31382d8a723`.
+- VERIFIED: selected cell references exact archived input `실험용/코스피지수 내역20040102-20230125실험용.csv`, blob `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
+- OBSERVED: selected cell introduces leverage/inverse two-product breakout branches, branch priority, two position states, current-day-low liquidation, fee `F=0.00153`, and Decimal/integer truncation.
+- VERIFIED: selected cell has no stored notebook output, so no baseline claim exists yet.
 
 Current work:
-- PLANNED: reconcile canonical current-state documentation and handoff for the completed inverse ETF slice.
+- PLANNED: trace bidirectional cell 0 end-to-end and establish the exact CP949 input schema/date ordering before any Gate C baseline capture.
 
 Blockers:
-- None.
+- No hard blocker.
+- The selected CSV is CP949/non-UTF-8; the current GitHub text connector cannot decode it directly, so Gate B input inspection requires a byte-preserving materialization/decoding path or an equivalent local source copy.
 
 Open questions:
-- Exact local tested Git SHA was not provided in command output and is therefore not independently recorded.
-- Corrected PMA100, causal timing, true holding-duration semantics, and canonical spread/slippage/tick policy remain deferred.
-- Next legacy migration target has not yet been selected.
+- Exact column schema, row count, date ordering, duplicate/missing characteristics, and OHLC integrity of the selected CP949 input.
+- Exact semantics of liquidation at current-day low less fee.
+- Exact leverage-vs-inverse branch priority when both breakout conditions are true.
+- Whether the hard-coded CAGR exponent `1/2.01` corresponds to the selected input window.
+- Whether a reproducible baseline can be generated from archived input despite the notebook having no stored output.
+- Whether this second multi-series strategy provides enough evidence for a shared alignment boundary.
 
 Next action:
-- Gate G: review README/architecture/data-flow/validation/migration/assumption documents for stale third-slice pending wording, reconcile completed inverse ETF state, then select the next incremental legacy migration target.
+- Gate B: obtain/decode the exact archived CP949 CSV bytes for `실험용/코스피지수 내역20040102-20230125실험용.csv`, then verify schema/date integrity and trace code cell 0 state transitions against that input.
 
 Relevant evidence:
-- User-local pytest: `26 passed in 0.24s`.
-- User-local Ruff: `All checks passed!`.
-- Inverse Gate C fixture: `tests/fixtures/inverse_etf/`.
-- Inverse implementation: `src/stockexercise/inverse_etf.py`, `src/stockexercise/inverse_etf_csv.py`.
-- Gate F validation: `docs/validation.md` / `.ko.md`, section 16.
+- Selected notebook: `실험용/양방향백테스트_코드만.ipynb`, blob `31774e802c08c2796470c210c789a31382d8a723`.
+- Selected input: `실험용/코스피지수 내역20040102-20230125실험용.csv`, blob `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
+- Completed inverse implementation: `src/stockexercise/inverse_etf.py`, `src/stockexercise/inverse_etf_csv.py`.
+- Latest validated user-local quality result: `26 passed in 0.24s`, `All checks passed!`.
 ---
 
 # Chronological Work Log
@@ -1802,3 +1808,97 @@ Updated:
 ### Next action
 
 Gate G: completed inverse ETF slice의 canonical documentation/handoff를 정리하고 다음 incremental legacy target을 선정한다.
+
+## WL-20260920-19 — Inverse ETF Gate G handoff and fourth-target selection
+
+**Time:** 2026-09-20 18:07 KST  
+**Status:** validated  
+**Gate:** Gate G — Documentation and handoff  
+
+### Objective
+
+세 번째 inverse ETF migration slice의 canonical documentation/handoff를 닫고, 현재까지 확보된 reusable evidence를 재검토한 뒤 다음 incremental legacy target을 선정한다.
+
+### Starting point
+
+- Inverse ETF Gate F는 user-local `26 passed in 0.24s`, Ruff `All checks passed!`로 validated 상태였다.
+- README, architecture, backtest assumptions, inventory 일부에는 inverse ETF 이전의 two-slice/current-target wording이 남아 있었다.
+- 다음 legacy target은 아직 formal하게 선정되지 않았다.
+
+### Scope reviewed
+
+Canonical:
+- `README.md` / `.ko.md`
+- `docs/architecture.md` / `.ko.md`
+- `docs/data-flow.md` / `.ko.md`
+- `docs/backtest-assumptions.md` / `.ko.md`
+- `docs/validation.md` / `.ko.md`
+- `docs/migration/legacy-inventory.md` / `.ko.md`
+- `docs/migration/migration-map.md` / `.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+Legacy candidates:
+- `실험용/양방향백테스트_코드만.ipynb`
+- `실험용/달러+퀀트 백테스트_코드만.ipynb`
+- `실험용/목표가 계산기.ipynb`
+- `실험용/마켓타이머ver2.ipynb`
+
+### Documentation work
+
+- README EN/KO를 three-slice Gate G complete 및 `26 passed / All checks passed!` 상태로 갱신.
+- Current implemented structure에 inverse ETF compatibility core를 추가.
+- Architecture EN/KO에 third slice boundary와 abstraction decision을 기록.
+- Backtest assumptions EN/KO에 inverse ETF financially material compatibility semantics를 기록.
+- Data-flow EN/KO에서 inverse target의 stale Gate-B-current wording을 historical wording으로 정리.
+- Validation EN/KO에서 Gate-E 당시 pending 문구를 historical pre-Gate-F note로 정리.
+- Migration map EN/KO에서 inverse ETF 상태를 Gate G complete로 승격하고 stale pending note를 historical note로 변경.
+- Legacy inventory EN/KO에서 inverse ETF를 `migrated / validated`로 승격하고 후보들의 preliminary inspection 상태를 기록.
+
+### Fourth-target selection
+
+선정 target:
+- notebook: `실험용/양방향백테스트_코드만.ipynb`;
+- code cell: 0;
+- notebook blob: `31774e802c08c2796470c210c789a31382d8a723`;
+- referenced archived input: `실험용/코스피지수 내역20040102-20230125실험용.csv`;
+- input blob: `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
+
+선정 이유:
+- 전체 notebook은 exploratory하지만 cell 0은 bounded/self-contained backtest path다.
+- leverage/inverse 두 상품, branch priority, 두 position state, liquidation/accounting이라는 새로운 migration evidence를 추가한다.
+- USD+quant family보다 훨씬 작은 incremental scope다.
+- market timer/target calculator는 live Selenium/web scraping에 의존해 deterministic baseline 대상으로 우선순위가 낮다.
+
+### Preliminary observations — not Gate B conclusions
+
+- initial cash `250000`;
+- fee `F = 0.00153`;
+- 첫 두 날짜 이후 carried positions를 current-day low × (1-fee)로 liquidate;
+- leverage/inverse 각각 current open + 0.5 × previous-day range goal;
+- leverage branch가 `if`, inverse branch가 `elif`이므로 branch priority 존재;
+- Decimal/int truncation으로 quantity와 residual cash 계산;
+- selected cell stored notebook output 없음.
+
+### Architecture conclusion
+
+- Three completed strategies still do not justify a generic execution/accounting engine.
+- Inverse ETF is currently the only migrated multi-series strategy, so generic multi-series alignment extraction remains deferred.
+- Shared CAGR/MDD remains the only repeatedly evidenced project-wide calculation boundary.
+
+### Result
+
+- VERIFIED: inverse ETF Gate G complete.
+- VERIFIED: three migration slices complete through Gate G.
+- VERIFIED: fourth target selected and source/input identities recorded.
+- VERIFIED: no compatibility or baseline claim has been made for the fourth target.
+- BLOCKER/constraint: selected input is CP949/non-UTF-8 and requires a byte-preserving decode path for exact Gate B inspection.
+
+### Next action
+
+Gate B: decode/inspect the exact selected CP949 input, establish schema/date integrity, and trace bidirectional cell 0 end-to-end before any baseline capture or migration classification.
+
+### References
+
+- Fourth-target notebook blob: `31774e802c08c2796470c210c789a31382d8a723`
+- Fourth-target input blob: `35cb1c161aa63908c57bd2bf26bb1012c649f686`
+- Inverse validation: `26 passed in 0.24s`, `All checks passed!`

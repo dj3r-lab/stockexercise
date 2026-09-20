@@ -59,10 +59,10 @@ GitHub snapshot은 이 작업공간의 sanitized subset이다. 로컬 조사 결
 | `stock program_ver*.ipynb` | 여러 버전으로 존재하는 초기 KOSPI/KOSDAQ research/data-processing notebook family. | Notebook output이 크며 버전별 정확한 역할은 서로 다를 수 있음. | 개별 파일 `not inspected` |
 | `실험용/stock program_ver_naver*.ipynb` | 국내주식 data/fundamental processing과 관련된 후속 notebook family. | 여러 KOSPI/KOSDAQ variant와 version이 존재. | 개별 파일 `not inspected` |
 | `실험용/변동성돌파/` | ETF/BTC dataset, backtest output, notebook, GUI/broker experiment, backup material을 포함한 변동성 돌파 연구 영역. `변동성 돌파.ipynb`의 BTC backtest cell은 representative `k=0.2` 기준 Gate B/C 완료. | code, notebook, spreadsheet, generated output, external-data assumption이 혼재. BTC path는 verified BTC input을 재사용하며 `k=0.2` full-period workbook은 verified regression reference로 승격됨. 다른 variant는 아직 미분류. | `baseline captured` |
-| `실험용/달러+퀀트 백테스트_코드만.ipynb` 및 관련 파일 | USD/quant backtest experiment family. | 정확한 model 및 execution assumption은 아직 추적하지 않음. | `not inspected` |
-| `실험용/양방향백테스트_코드만.ipynb` | 양방향 backtest experiment. | 정확한 semantics는 아직 추적하지 않음. | `not inspected` |
-| `실험용/인버스 백테스트.ipynb` | inverse-product backtest experiment. | 정확한 semantics는 아직 추적하지 않음. | `not inspected` |
-| `실험용/마켓타이머*.ipynb` | market-timing experiment. | 정확한 semantics는 아직 추적하지 않음. | `not inspected` |
+| `실험용/달러+퀀트 백테스트_코드만.ipynb` 및 관련 파일 | USD/quant portfolio backtest experiment family. | Preliminary inspection에서 여러 allocation variant, FX account state, monthly rebalance, 복수 input series를 확인; 다음 incremental slice로는 범위가 큼. | `preliminary inspected` |
+| `실험용/양방향백테스트_코드만.ipynb` | leverage/inverse 두 상품을 사용하는 양방향 breakout experiment family. Code cell 0을 네 번째 Gate B target으로 선정. | Preliminary inspection에서 exact archived input `실험용/코스피지수 내역20040102-20230125실험용.csv`를 사용하는 독립적인 two-product breakout/accounting path를 확인했으며 full semantics/baseline은 아직 추적하지 않음. | `selected / preliminary inspected` |
+| `실험용/인버스 백테스트.ipynb` | inverse-product backtest experiment. Cell 1을 세 번째 compatibility slice로 migration. | Gate B/C/D/E/F/G 완료; 301-row state regression 검증, final `POCKET=5,501,100`, `OUTPUTRATE=10.022%`. | `migrated / validated` |
+| `실험용/마켓타이머*.ipynb` | Selenium 기반 live market-timing experiment. | Preliminary inspection에서 Investing.com/browser scraping 직접 의존 및 deterministic archived input baseline 부재를 확인; 다음 target으로 선정하지 않음. | `preliminary inspected` |
 | `코인전략/` | 암호화폐 전략 note, TradingView 관련 artifact, Pine Script text, notebook, CSV/XLSX output, `.cell` 파일. | copy/duplicate로 보이는 artifact 일부 존재. `.cell` semantics는 아직 미검증. | directory 수준 `inspected` |
 | `정보 정리/` | figure, spreadsheet, note를 포함한 과거 research/reference archive. | 다수의 result image 및 spreadsheet artifact 포함. | directory 수준 `inspected` |
 | `안쓰는파일/` | 소수의 `Untitled*.ipynb` notebook. | directory 이름상 deprecation 가능성이 있으나 삭제/drop 판단 근거는 아직 없음. | directory 수준 `inspected` |

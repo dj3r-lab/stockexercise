@@ -13,7 +13,8 @@
 - **Migration decision:** Gate D classification은 `docs/migration/migration-map.ko.md`, financially meaningful assumption은 `docs/backtest-assumptions.ko.md`에 기록되어 있다.
 - **Validation:** KFAC Gate F 완료. 전체 local pytest suite가 통과했으며 (`8 passed in 0.55s`), 2,087-row / 500-trade full regression도 포함된다.
 - **Second target:** BTC volatility-breakout `BTC ver` compatibility path는 Gate G까지 완료되었다.
-- **Third target:** `실험용/인버스 백테스트.ipynb` code cell 1을 Gate B target으로 선정했으며, 4개 input의 exact provenance/alignment 확인이 첫 unresolved boundary다.
+- **Third target:** inverse ETF cell 1은 validated 301-row compatibility regression과 함께 Gate G까지 완료되었다.
+- **Fourth target:** `실험용/양방향백테스트_코드만.ipynb` code cell 0을 Gate B target으로 선정했다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -905,7 +906,7 @@ Source가 참조하는 root-level `코스피지수 내역.csv`는 archived root�
 
 KOSDAQ Small/KOSPI Small 3/5/10-row close average를 계산하지만 선택한 cell의 active condition에서는 사용하지 않는다.
 
-`PMA100`은 일반적 100일 평균이 아니라 `sum(KOSPI close[I+1] ... close[I+99]) + KOSPI open[I] / 100`을 계산한다. 이는 verified legacy behavior이며 Gate D classification 대상이다.
+`PMA100`은 일반적 100일 평균이 아니라 `sum(KOSPI close[I+1] ... close[I+99]) + KOSPI open[I] / 100`을 계산한다. 이는 Gate B 당시 observation이며, 이후 Gate D에서 explicit legacy-compatibility path에만 보존하기로 classification했다.
 
 BUY gap 식에는 current-day `KOSPI close[I]`가 들어가지만 execution은 current-day inverse open으로 모델링되어 same-day close look-ahead가 존재한다.
 
@@ -921,7 +922,7 @@ Daily equity는 `POCKET = CASH + STOCK * inverse_close`. 2022-09-30 final state�
 
 ### 16.6 Gate B 결론
 
-**인버스 ETF backtest cell 1의 Gate B는 완료되었다.** 의심스러운 semantics는 조용히 수정하지 않고 Gate D classification 대상으로 남긴다. Gate C baseline evidence는 `tests/fixtures/inverse_etf/`에 동결한다.
+**인버스 ETF backtest cell 1의 Gate B는 완료되었다.** Historical note: 여기서 확인한 suspicious semantics는 이후 Gate D classification, Gate E implementation, Gate F validation까지 완료되었다.
 
 ## 17. Renewal current flow — 인버스 ETF compatibility
 

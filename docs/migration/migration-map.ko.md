@@ -281,7 +281,7 @@ Cell이 참조하는 초기 source dependency:
 
 Gate B에서 400-row dependency window의 date mismatch가 0개임을 확인하고 selected cell의 exact state transition을 문서화했다. Gate C에서는 `tests/fixtures/inverse_etf/`에 deterministic fixture를 고정하고 notebook stored daily state 301개를 mismatch 0건으로 재현했으며 final `POCKET=5,501,100`, `OUTPUTRATE=10.022%`도 일치했다.
 
-현재 상태: **Gate F 완료; Gate G documentation/handoff pending**.
+현재 상태: **Gate G까지 완료**.
 
 Migration classification은 아래에 기록한다.
 
@@ -382,7 +382,7 @@ Implementation은 Gate D boundary를 그대로 따른다. Dead small-index MA와
 
 Isolated unit test는 `8 passed in 0.07s`, compileall은 PASS였다. Gate C fixture에 대한 독립 state comparison도 301/301 mismatch 0건이었다.
 
-그러나 current main 전체 pytest/Ruff는 아직 실행되지 않았으므로 **Gate F는 pending**이다.
+Historical Gate-E note: 당시에는 current main 전체 pytest/Ruff가 아직 실행되지 않았다. 이후 Gate F는 아래 기록대로 통과했다.
 
 ### 11.8 Gate F validation 상태
 
@@ -407,3 +407,35 @@ Validated compatibility boundary:
 - final OUTPUTRATE `10.022%`.
 
 다음 단계는 Gate G documentation/handoff다. Deferred corrected-strategy semantics는 이번 validation으로 변경하지 않는다.
+
+## 12. 네 번째 선정 target — 양방향 leverage/inverse breakout cell 0
+
+다음 Gate B target은 legacy revision
+`7574aea6b09207b9704261338c3da10071d9cc95`의
+**`stockexercise-legacy/실험용/양방향백테스트_코드만.ipynb` code cell 0**이다.
+
+Stable source identity:
+
+- notebook blob: `31774e802c08c2796470c210c789a31382d8a723`;
+- referenced archived input:
+  `실험용/코스피지수 내역20040102-20230125실험용.csv`;
+- input blob: `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
+
+선정 이유:
+
+- 큰 exploratory notebook 안에서도 cell 0 자체는 bounded/self-contained backtest path다;
+- 첫 세 slice에 없던 leverage/inverse 두 상품 data, long-vs-inverse breakout branch priority, 두 position state, liquidation/accounting rule을 추가한다;
+- 여러 allocation variant, FX-account state, monthly rebalance, 복수 input을 포함하는 USD+quant portfolio family보다 다음 incremental slice로 작다;
+- market-timer notebook은 live Selenium/web-scraping workflow이므로 deterministic migration target으로는 우선순위가 낮다.
+
+Preliminary source observation:
+
+- initial cash KRW 250,000;
+- fee constant `F = 0.00153`;
+- 첫 두 날짜 이후 carried leverage/inverse position을 current-day **low** price less fee로 liquidate;
+- leverage/inverse 각각 current open + `0.5 * previous-day range` breakout goal 사용;
+- `if ... elif` 구조로 leverage branch가 inverse branch보다 먼저 평가됨;
+- quantity/residual cash에서 integer/Decimal truncation 사용;
+- 해당 cell에는 stored output이 없어 아직 baseline claim 없음.
+
+이는 **Gate A/G target-selection observation이며 Gate B conclusion이 아니다**. 첫 Gate B task는 exact archived CP949 input을 decode/inspect하고 date/order/schema integrity를 확립한 뒤 selected cell을 end-to-end로 trace하는 것이다.

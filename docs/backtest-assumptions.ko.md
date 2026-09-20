@@ -311,3 +311,81 @@ Shared metric은 각 strategy가 이미 만든 equity path를 받아야 하며 s
 - optional benchmark/reporting layer.
 
 이 deferred item은 compatibility implementation을 막지 않는다.
+
+## 15. 인버스 ETF compatibility assumption
+
+### 15.1 Input 및 chronology
+
+Frozen inverse fixture는 99-row KOSPI lookback과 301 trading row를 합친 400 aligned row를 가진다. Stored fixture는 reverse chronological이지만 renewal CSV adapter는 core 실행 전에 strictly increasing unique date로 normalize한다.
+
+Compatibility core가 사용하는 field:
+
+- date;
+- inverse ETF open;
+- inverse ETF close;
+- KOSPI open;
+- KOSPI close.
+
+KOSPI Small/KOSDAQ Small moving-average 값은 selected cell에서 dead calculation임이 Gate B에서 확인되었으므로 runtime strategy input으로 사용하지 않는다.
+
+### 15.2 Signal compatibility
+
+Legacy `PMA100`은 다음 exact arithmetic을 보존한다.
+
+`sum(previous 99 KOSPI closes) + current KOSPI open / 100`
+
+이는 conventional 100-observation moving average로 해석하지 않는다.
+
+BUY condition은 current-day KOSPI close를 denominator로 사용하면서 execution은 current-day inverse open으로 모델링한다. 이는 look-ahead-dependent legacy behavior이며 historical compatibility를 위해서만 보존한다.
+
+Corrected moving-average formula와 causal signal/execution timing은 별도 validated strategy로 defer한다.
+
+### 15.3 Execution, sizing 및 cost
+
+Compatibility assumption:
+
+- initial cash: KRW 5,000,000;
+- BUY price: inverse open < 5,000이면 + KRW 5, 그 외 + KRW 10;
+- SELL price: inverse open < 5,000이면 - KRW 5, 그 외 - KRW 10;
+- quantity: cash / adjusted BUY price의 integer floor를 사용하는 whole share;
+- explicit transaction fee: 없음;
+- partial fill, volume, financing, borrow, market impact model 없음.
+
++/-5/10 rule은 frozen legacy execution convention이며 검증된 current market tick/spread rule이 아니다.
+
+### 15.4 Legacy counter state
+
+Source `HOLDINGLENGTH`는 renewal에서 misleading하지 않도록 `legacy_counter`라는 이름으로 보존한다.
+
+실제 days in position으로 해석하지 않는다.
+
+- flat HOLD에서도 증가;
+- BUY signal이 나왔지만 1주도 살 수 없을 때 증가;
+- successful BUY에서는 reset하지 않음;
+- SELL에서 0으로 reset.
+
+True holding duration으로 재정의하는 것은 deferred 상태다.
+
+### 15.5 Equity 및 final state
+
+Daily equity:
+
+`equity = cash + stock * inverse_close`
+
+Final row에서는 forced liquidation하지 않는다. Validated compatibility baseline:
+
+- cash: `1,650`;
+- stock: `1,010`;
+- equity / POCKET: `5,501,100`;
+- OUTPUTRATE: `10.022%`.
+
+### 15.6 Validation 및 deferred policy
+
+Full inverse state regression은 301 row, BUY 88 / SELL 44 / HOLD 169를 검증한다. Current repository validation:
+
+```text
+26 passed in 0.24s
+All checks passed!
+```
+
+Corrected PMA100, causal timing, true holding duration, canonical spread/slippage/tick policy는 계속 deferred이며 새 explicit baseline이 필요하다.

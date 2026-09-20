@@ -675,14 +675,14 @@ OUTPUTRATE = 10.022%
 
 Shared execution/accounting engine이나 generic multi-series alignment abstraction은 도입하지 않았다.
 
-현재 commit 이후 complete repository suite를 아직 실행하지 않았으므로 Gate F는 pending이다. Gate F에서는:
+Historical pre-Gate-F note: Gate E 종료 시점에는 complete repository suite를 아직 실행하지 않은 상태였다. 당시 요구된 command는:
 
 ```text
 python -m pytest -q
 python -m ruff check .
 ```
 
-를 실행해야 한다. 새 inverse full regression과 기존 KFAC/volatility-breakout regression이 함께 통과하고 Ruff error가 0건이어야 acceptance condition을 충족한다.
+였다. 해당 acceptance condition은 이후 section 16.4-16.5에서 충족되었다.
 
 ### 16.4 최종 Gate F validation
 

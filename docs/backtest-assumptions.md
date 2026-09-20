@@ -311,3 +311,94 @@ The following remain explicitly deferred:
 - optional benchmark/reporting layer.
 
 These deferred items do not block the compatibility implementation.
+
+## 15. Inverse ETF compatibility assumptions
+
+### 15.1 Input and chronology
+
+The frozen inverse fixture contains 400 aligned rows spanning the 99-row KOSPI
+lookback plus 301 trading rows. The stored fixture is reverse chronological, but
+the renewal CSV adapter normalizes it to strictly increasing unique dates before
+the core runs.
+
+The compatibility core consumes only:
+
+- date;
+- inverse ETF open;
+- inverse ETF close;
+- KOSPI open;
+- KOSPI close.
+
+KOSPI Small and KOSDAQ Small moving-average values are not runtime strategy
+inputs because Gate B proved those calculations are dead in the selected cell.
+
+### 15.2 Signal compatibility
+
+The legacy variable named `PMA100` is preserved as:
+
+`sum(previous 99 KOSPI closes) + current KOSPI open / 100`
+
+and is **not** treated as a conventional 100-observation moving average.
+
+The BUY condition also uses current-day KOSPI close in its denominator while
+execution is modeled at current-day inverse open. This is acknowledged
+look-ahead-dependent legacy behavior and is preserved only for historical
+compatibility.
+
+A corrected moving-average formula and causal signal/execution timing are
+deferred to a separately validated strategy.
+
+### 15.3 Execution, sizing, and costs
+
+Compatibility assumptions:
+
+- initial cash: KRW 5,000,000;
+- BUY price: inverse open + KRW 5 when open < 5,000, otherwise + KRW 10;
+- SELL price: inverse open - KRW 5 when open < 5,000, otherwise - KRW 10;
+- quantity: whole shares via integer flooring of cash / adjusted BUY price;
+- explicit transaction fee: none;
+- no partial-fill, volume, financing, borrow, or market-impact model.
+
+The +/-5/10 rule is a frozen legacy execution convention, not a verified current
+market tick/spread rule.
+
+### 15.4 Legacy counter state
+
+The source `HOLDINGLENGTH` variable is preserved under the non-misleading
+renewal name `legacy_counter`.
+
+It is not interpreted as actual days in position:
+
+- it increments while flat on HOLD;
+- it increments when a BUY signal cannot purchase one share;
+- a successful BUY does not reset it;
+- SELL resets it to zero.
+
+Redefining this state as true holding duration is deferred.
+
+### 15.5 Equity and final state
+
+Daily equity is:
+
+`equity = cash + stock * inverse_close`
+
+The final row is not forcibly liquidated. The validated compatibility baseline
+ends with:
+
+- cash: `1,650`;
+- stock: `1,010`;
+- equity / POCKET: `5,501,100`;
+- OUTPUTRATE: `10.022%`.
+
+### 15.6 Validation and deferred policy
+
+The full inverse state regression covers 301 rows with BUY 88 / SELL 44 / HOLD
+169. Current repository validation passed:
+
+```text
+26 passed in 0.24s
+All checks passed!
+```
+
+Corrected PMA100, causal timing, true holding duration, and a canonical
+spread/slippage/tick policy remain deferred and require new explicit baselines.

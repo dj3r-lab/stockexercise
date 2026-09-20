@@ -118,3 +118,38 @@ strategy-produced equity series
 Volatility-breakout execution/accounting은 `stockexercise.volatility_breakout`에 strategy-specific으로 유지한다. Gate D에서 승인한 target-price, quantity-step, next-open liquidation, same-day re-entry, fee, Decimal(float) truncation, final-open-position semantics를 보존한다.
 
 Generic execution/accounting engine은 계속 deferred 상태다. 두 번째 slice의 regression fixture는 `tests/fixtures/volatility_breakout/`에 존재한다.
+
+## 구현된 세 번째 slice — inverse ETF compatibility
+
+세 번째 migration slice는 inverse-ETF-specific normalized/aligned input
+boundary와 compatibility core를 추가했다.
+
+```text
+normalized Date / inverse open-close / KOSPI open-close CSV
+    ↓
+stockexercise.inverse_etf_csv.load_inverse_etf_csv
+    ↓
+strictly increasing unique date의 list[InverseETFBar]
+    ↓
+stockexercise.inverse_etf.run_inverse_etf_backtest
+    ↓
+InverseETFResult
+```
+
+이 slice의 execution/accounting state는 KFAC와 volatility breakout과 분리해서
+유지한다. Gate D에서 승인한 legacy PMA100 arithmetic,
+current-day-close-dependent BUY condition, whole-share sizing, +/- KRW 5/10
+execution-price adjustment, anomalous legacy counter, explicit fee 없음,
+final open-position mark-to-market을 compatibility path에서 보존한다.
+
+Adapter는 reverse chronology를 normalize하고 ambiguous date ordering을
+reject한다. Dead KOSPI/KOSDAQ Small moving-average calculation, inactive
+stop-loss, notebook presentation은 core에 포함하지 않는다.
+
+세 번째 use case까지도 generic execution/accounting engine을 정당화하지 않는다.
+또한 migrated multi-series strategy는 아직 하나뿐이므로 generic multi-series
+alignment abstraction 역시 premature하다. 현재 evidence-backed shared boundary는
+KFAC와 volatility breakout에서 이미 확립된 CAGR/MDD metric layer다.
+
+Gate F에서 repository test 26개와 Ruff가 모두 통과했다. 세 번째 slice는 Gate G까지
+완료되었다.

@@ -678,14 +678,14 @@ This is supporting implementation evidence, but it is not a substitute for runni
 
 No shared execution/accounting engine or generic multi-series alignment abstraction was introduced.
 
-Gate F remains pending because the complete current repository suite has not yet been executed after these commits. Gate F must run:
+Historical pre-Gate-F note: at the end of Gate E, the complete current repository suite had not yet been executed. The required commands were:
 
 ```text
 python -m pytest -q
 python -m ruff check .
 ```
 
-Acceptance requires the new inverse full regression plus the previously validated KFAC and volatility-breakout regressions to pass together, with Ruff reporting zero errors.
+That acceptance condition was subsequently satisfied in sections 16.4-16.5.
 
 ### 16.4 Final Gate F validation
 

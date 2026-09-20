@@ -118,3 +118,39 @@ strategy-produced equity series
 Volatility-breakout execution/accounting remains strategy-specific in `stockexercise.volatility_breakout`. The implementation preserves the Gate-D-approved target-price, quantity-step, next-open liquidation, same-day re-entry, fee, Decimal(float) truncation, and final-open-position semantics.
 
 A generic execution/accounting engine remains deferred. Regression fixtures for the second slice live under `tests/fixtures/volatility_breakout/`.
+
+## Implemented third slice — inverse ETF compatibility
+
+The third migration slice adds an inverse-ETF-specific normalized/aligned input
+boundary and compatibility core:
+
+```text
+normalized Date / inverse open-close / KOSPI open-close CSV
+    ↓
+stockexercise.inverse_etf_csv.load_inverse_etf_csv
+    ↓
+list[InverseETFBar] with strictly increasing unique dates
+    ↓
+stockexercise.inverse_etf.run_inverse_etf_backtest
+    ↓
+InverseETFResult
+```
+
+The slice deliberately keeps its execution/accounting state separate from KFAC
+and volatility breakout. It preserves the Gate-D-approved legacy PMA100
+arithmetic, current-day-close-dependent BUY condition, whole-share sizing,
++/- KRW 5/10 execution-price adjustment, anomalous legacy counter, no explicit
+fee, and final open-position mark-to-market.
+
+The adapter normalizes reverse chronology and rejects ambiguous date ordering.
+Dead KOSPI/KOSDAQ Small moving-average calculations, the inactive stop-loss,
+and notebook presentation are not part of the core.
+
+This third use case still does not justify a generic execution/accounting
+engine. It is also the first migrated multi-series strategy, so a generic
+multi-series alignment abstraction remains premature. The current evidence-backed
+shared boundary remains the CAGR/MDD metric layer already established by KFAC
+and volatility breakout.
+
+Gate F validation passed with all 26 repository tests and Ruff. The third slice
+is complete through Gate G.

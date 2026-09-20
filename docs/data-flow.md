@@ -13,7 +13,8 @@ Current status:
 - **Migration decision:** Gate D classification is recorded in `docs/migration/migration-map.md`; financially meaningful assumptions are recorded in `docs/backtest-assumptions.md`.
 - **Validation:** KFAC Gate F complete. The complete local pytest suite passed (`8 passed in 0.55s`), including the 2,087-row / 500-trade full regression.
 - **Second target:** BTC volatility-breakout `BTC ver` compatibility path is complete through Gate G.
-- **Third target:** `실험용/인버스 백테스트.ipynb` code cell 1 is selected for Gate B; exact four-input provenance/alignment is the first unresolved boundary.
+- **Third target:** inverse ETF cell 1 is complete through Gate G with a validated 301-row compatibility regression.
+- **Fourth target:** `실험용/양방향백테스트_코드만.ipynb` code cell 0 is selected for Gate B.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -901,7 +902,7 @@ With `len(KOSDAQSmall)=2107`, the loop maps to `I=300, 299, ..., 0`, so executio
 
 The cell computes 3/5/10-row close averages for KOSDAQ Small and KOSPI Small, but those values are not consumed by the selected cell's active conditions.
 
-`PMA100` is observed to use `sum(KOSPI close[I+1] ... close[I+99]) + KOSPI open[I] / 100`, not a conventional 100-observation average. This is verified legacy behavior pending Gate D classification.
+`PMA100` is observed to use `sum(KOSPI close[I+1] ... close[I+99]) + KOSPI open[I] / 100`, not a conventional 100-observation average. This was the Gate B observation; Gate D later preserved it only in the explicit legacy-compatibility path.
 
 The BUY gap expression divides by current-day `KOSPI close[I]` while execution is modeled at current-day inverse open, creating same-day close look-ahead.
 
@@ -917,7 +918,7 @@ Daily equity is `POCKET = CASH + STOCK * inverse_close`. Final 2022-09-30 state 
 
 ### 16.6 Gate B conclusion
 
-**Gate B is complete for inverse ETF backtest cell 1.** Suspicious semantics remain Gate D questions rather than silently corrected behavior. Gate C baseline evidence is frozen under `tests/fixtures/inverse_etf/`.
+**Gate B is complete for inverse ETF backtest cell 1.** Historical note: the suspicious semantics identified here were subsequently classified in Gate D, implemented in Gate E, and validated in Gate F.
 
 ## 17. Renewal current flow — inverse ETF compatibility
 

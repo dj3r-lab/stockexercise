@@ -11,7 +11,7 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-Two legacy-compatible migration slices are complete through Gate G:
+Three legacy-compatible migration slices are now complete through Gate G:
 
 1. **KFAC BTC backtest**
    - full 2,087-row equity regression;
@@ -21,25 +21,32 @@ Two legacy-compatible migration slices are complete through Gate G:
    - full 2,087-row equity regression;
    - 1,491 entries / 1,490 next-row liquidations;
    - validated target/tick/quantity/Decimal(float) compatibility semantics.
+3. **Inverse ETF backtest**
+   - full 301-row state regression;
+   - BUY 88 / SELL 44 / HOLD 169;
+   - final `CASH=1,650`, `STOCK=1,010`, `POCKET=5,501,100`,
+     `OUTPUTRATE=10.022%`;
+   - legacy PMA100/look-ahead/counter/execution semantics isolated to the
+     compatibility path.
 
 The current repository validation result is:
 
 ```text
-17 passed
+26 passed in 0.24s
 All checks passed!
 ```
 
-The second migration provided enough evidence to extract only the shared
-calendar CAGR and running-peak MDD functions. Execution and portfolio
-accounting remain strategy-specific.
+Across the three completed slices, the only project-wide calculation boundary
+supported by repeated evidence remains calendar CAGR and running-peak MDD.
+Execution, portfolio accounting, and multi-series alignment remain
+strategy-specific.
 
-The next selected migration target is **code cell 1 of
-`stockexercise-legacy/실험용/인버스 백테스트.ipynb`**. It is selected for Gate B
-inspection, not yet classified or migrated. The notebook stores a candidate
-final result of `POCKET=5,501,100` and `OUTPUTRATE=10.022%`, but its exact
-input provenance must be resolved before baseline capture because the source
-references a root-level `코스피지수 내역.csv` that is not present at that exact
-legacy path.
+The next selected migration target is **code cell 0 of
+`stockexercise-legacy/실험용/양방향백테스트_코드만.ipynb`**. It is selected for
+Gate B inspection. The cell introduces a two-product leverage/inverse breakout
+path and uses the exact archived input
+`실험용/코스피지수 내역20040102-20230125실험용.csv`. No compatibility claim has
+yet been made for this fourth target.
 
 ## Goals
 
@@ -70,22 +77,29 @@ stockexercise/
 ```text
 normalized strategy input
     ├─ KFAC Date/close CSV
-    └─ volatility-breakout OHLC CSV
+    │       ↓
+    │   stockexercise.kfac
+    ├─ volatility-breakout OHLC CSV
+    │       ↓
+    │   stockexercise.volatility_breakout
+    └─ inverse-ETF aligned Date/inverse/KOSPI CSV
             ↓
-strategy-specific calculation
-    ├─ stockexercise.kfac
-    └─ stockexercise.volatility_breakout
-            ↓
+        stockexercise.inverse_etf
+
 strategy-produced equity series
-            ↓
-stockexercise.metrics
-    ├─ calendar_cagr
-    └─ running_peak_mdd
+    ├─ KFAC ───────────────────────────┐
+    └─ volatility breakout ────────────┤
+                                      ↓
+                            stockexercise.metrics
+                                ├─ calendar_cagr
+                                └─ running_peak_mdd
 ```
 
-KFAC and volatility breakout intentionally preserve different execution,
-accounting, and equity-precision semantics. The shared metric layer does not
-erase those differences.
+The three compatibility cores intentionally preserve different execution,
+sizing, accounting, and precision semantics. The inverse-ETF slice does not
+force its state model through the shared metrics or a generic execution engine.
+No generic execution/accounting or multi-series alignment abstraction is
+currently justified.
 
 ## Development setup
 
@@ -100,7 +114,7 @@ python -m ruff check .
 Latest completed validation:
 
 ```text
-17 passed
+26 passed in 0.24s
 All checks passed!
 ```
 
