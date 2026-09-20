@@ -11,20 +11,35 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-The first end-to-end migration target, the KFAC BTC backtest, is complete
-through Gate G:
+Two legacy-compatible migration slices are complete through Gate G:
 
-- legacy behavior traced and documented;
-- frozen input/reference output captured;
-- migration decisions and financial assumptions recorded;
-- legacy-compatible renewal implementation added;
-- complete local pytest suite passed: `8 passed in 0.55s`;
-- the suite includes the full 2,087-row / 500-trade regression;
-- canonical documentation and handoff review are complete.
+1. **KFAC BTC backtest**
+   - full 2,087-row equity regression;
+   - 500 exact trade events;
+   - validated same-row-close compatibility semantics.
+2. **BTC volatility breakout (`k=0.2`)**
+   - full 2,087-row equity regression;
+   - 1,491 entries / 1,490 next-row liquidations;
+   - validated target/tick/quantity/Decimal(float) compatibility semantics.
 
-The next selected migration target is the BTC volatility-breakout backtest in
-`stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb`. It has been selected
-for Gate B inspection but has not yet been classified or migrated.
+The current repository validation result is:
+
+```text
+17 passed
+All checks passed!
+```
+
+The second migration provided enough evidence to extract only the shared
+calendar CAGR and running-peak MDD functions. Execution and portfolio
+accounting remain strategy-specific.
+
+The next selected migration target is **code cell 1 of
+`stockexercise-legacy/실험용/인버스 백테스트.ipynb`**. It is selected for Gate B
+inspection, not yet classified or migrated. The notebook stores a candidate
+final result of `POCKET=5,501,100` and `OUTPUTRATE=10.022%`, but its exact
+input provenance must be resolved before baseline capture because the source
+references a root-level `코스피지수 내역.csv` that is not present at that exact
+legacy path.
 
 ## Goals
 
@@ -50,23 +65,27 @@ stockexercise/
 └── docs/                     # architecture, migration, assumptions, validation
 ```
 
-## Implemented KFAC slice
+## Current implemented structure
 
 ```text
-normalized Date,close CSV
-    ↓
-stockexercise.kfac_csv.load_kfac_csv
-    ↓
-list[KFACPrice]
-    ↓
-stockexercise.kfac.run_kfac_backtest
-    ↓
-KFACResult
+normalized strategy input
+    ├─ KFAC Date/close CSV
+    └─ volatility-breakout OHLC CSV
+            ↓
+strategy-specific calculation
+    ├─ stockexercise.kfac
+    └─ stockexercise.volatility_breakout
+            ↓
+strategy-produced equity series
+            ↓
+stockexercise.metrics
+    ├─ calendar_cagr
+    └─ running_peak_mdd
 ```
 
-The KFAC slice intentionally preserves the validated legacy compatibility
-semantics, including same-row close execution. This is a regression-compatible
-historical convention, not the approved future canonical execution model.
+KFAC and volatility breakout intentionally preserve different execution,
+accounting, and equity-precision semantics. The shared metric layer does not
+erase those differences.
 
 ## Development setup
 
@@ -75,12 +94,14 @@ Python 3.12 or later is required.
 ```bash
 python -m pip install -e ".[dev]"
 python -m pytest -q
+python -m ruff check .
 ```
 
-At the latest completed KFAC validation, the full suite reported:
+Latest completed validation:
 
 ```text
-8 passed in 0.55s
+17 passed
+All checks passed!
 ```
 
 ## Documentation
