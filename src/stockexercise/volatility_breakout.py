@@ -64,7 +64,11 @@ class VolatilityBreakoutResult:
 
 
 def _validate_config(config: VolatilityBreakoutConfig) -> None:
-    if isinstance(config.initial_cash, bool) or config.initial_cash <= 0:
+    if (
+        isinstance(config.initial_cash, bool)
+        or not isinstance(config.initial_cash, int)
+        or config.initial_cash <= 0
+    ):
         raise ValueError("initial_cash must be a positive integer")
     if not isfinite(config.fee_rate) or config.fee_rate < 0:
         raise ValueError("fee_rate must be a non-negative finite number")
