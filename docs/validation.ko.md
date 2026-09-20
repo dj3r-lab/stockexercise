@@ -481,3 +481,35 @@ python -m ruff check .
 ```
 
 Acceptance condition: 17개 test 전부 통과 및 Ruff error 0건.
+
+### 14.4 최종 Gate F validation
+
+Ruff cleanup 변경을 pull한 뒤 사용자가 요구된 local check를 다시 실행하고 다음 결과를 제공했다.
+
+```text
+17 passed
+All checks passed!
+```
+
+따라서 현재 Gate F acceptance condition을 모두 충족했다.
+
+- pytest 17개 전부 통과;
+- KFAC 및 volatility-breakout 두 full regression 모두 통과;
+- shared metric 추출 이후에도 validated KFAC baseline 유지;
+- volatility-breakout implementation이 verified `k=0.2` baseline 재현;
+- Ruff error 0건.
+
+사용자가 제공한 command output에는 exact local Git commit SHA가 포함되어 있지 않으므로 tested SHA를 독립적으로 capture했다고 주장하지 않는다.
+
+### 14.5 Gate F 결론
+
+**BTC volatility-breakout compatibility slice와 관련 KFAC shared-metric regression의 Gate F는 완료되었다.**
+
+현재 validation 상태:
+
+- KFAC financial compatibility: validated;
+- BTC volatility-breakout `k=0.2` compatibility: validated;
+- shared CAGR/MDD extraction: 두 migrated strategy에 대해 validated;
+- lint quality gate: passed.
+
+Intentional financial deviation은 도입하지 않았다. Deferred 상태인 execution realism, venue rule, project-wide precision policy는 이번 compatibility validation 범위 밖이다.
