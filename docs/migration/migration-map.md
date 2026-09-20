@@ -209,3 +209,20 @@ The smallest coherent implementation should:
 6. run both KFAC and volatility-breakout regression suites after shared-metric extraction.
 
 **Gate D is complete for the BTC volatility-breakout `k=0.2` compatibility slice.**
+
+### 9.5 Gate E implementation status
+
+**Gate E implementation is complete for the `k=0.2` compatibility slice.**
+
+Implemented:
+
+- `src/stockexercise/volatility_breakout.py`: strategy-specific compatibility core;
+- `src/stockexercise/volatility_breakout_csv.py`: normalized OHLC CSV adapter;
+- `src/stockexercise/metrics.py`: shared calendar CAGR and running-peak MDD;
+- `src/stockexercise/kfac.py`: minimally refactored to use the shared metrics;
+- `tests/fixtures/volatility_breakout/`: deterministic input/equity fixtures and provenance;
+- `tests/test_metrics.py`, `tests/test_volatility_breakout*.py`: unit and regression tests.
+
+No generic execution/accounting engine was introduced.
+
+Gate F is pending. Full repository regression must confirm that shared-metric extraction did not change the already validated KFAC baseline and that the new volatility-breakout implementation reproduces the verified `k=0.2` baseline.
