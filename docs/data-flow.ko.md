@@ -209,7 +209,7 @@ input_cash = 100000
 
 Inspected script에는 execution delay, next-bar convention, bid/ask model, order-book model, volume constraint가 없다.
 
-이 same-close signal/execution convention은 legacy behavior로 기록한다. 이를 보존할지 의도적으로 변경할지는 이후 Gate D decision이다.
+이 same-close signal/execution convention은 legacy behavior이며, Gate D에서 첫 compatibility slice에 보존하기로 결정했다. Future canonical execution timing은 별도 decision으로 deferred 상태다.
 
 ## 6. Fees, slippage, leverage, financing
 
@@ -315,7 +315,7 @@ Gate C에서 stored workbook schema, row continuity, duplicate/missing 특성, f
 
 ## 11. Renewal current flow
 
-**현재 상태: Gate E implementation 완료, Gate F full regression pending.**
+**현재 상태: Gate E implementation 및 Gate F full regression validation 완료.**
 
 ```text
 tests/fixtures/kfac/input.csv
