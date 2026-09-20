@@ -12,7 +12,7 @@
 - legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
 - Gate C reference: `docs/validation.md`에서 검증 완료
 - Gate D decision: 첫 slice는 **legacy-compatible reimplementation**
-- implementation status: **implemented — full regression validation pending**
+- implementation status: **implemented 및 frozen compatibility baseline 기준 Gate F 검증 완료**
 
 이 가정들은 첫 KFAC slice의 compatibility를 정의한다. 프로젝트의 미래 canonical live-trading model로 자동 승인되는 것은 아니다.
 
@@ -216,4 +216,4 @@ Reusable core는 다음을 재현할 필요가 없다.
 
 Normalized input boundary에서는 duplicate 또는 non-monotonic date를 명시적으로 reject한다. 이는 verified baseline의 financial result에는 영향을 주지 않는 Gate D REDESIGN 항목이다.
 
-현재 실행된 unit test는 통과했지만 full 2,087-row regression은 Gate F에서 최종 검증해야 한다.
+전체 local pytest suite가 `8 passed in 0.55s`로 통과했으며 full 2,087-row / 500-trade regression이 포함된다. 따라서 이 문서의 compatibility assumption은 첫 KFAC slice에 대해 validated 상태다.
