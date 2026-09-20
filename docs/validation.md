@@ -199,7 +199,7 @@ The following checks were actually executed in the current environment:
 
 ```text
 PYTHONPATH=src python -m pytest -q tests/test_kfac.py tests/test_kfac_csv.py
-5 passed in 0.06s
+6 passed in 0.04s
 ```
 
 Additional syntax/import check:
@@ -216,7 +216,8 @@ Verified unit behavior:
 - BUY after the first valid SMA;
 - same-close BUY/SELL fee accounting;
 - CSV required-column validation;
-- invalid Date-row validation.
+- invalid Date-row validation;
+- legacy MDD and CAGR formula behavior on a synthetic case.
 
 The full regression test is implemented in `tests/test_kfac_regression.py` and uses:
 
