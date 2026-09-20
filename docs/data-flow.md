@@ -944,4 +944,4 @@ The compatibility core explicitly preserves the selected cell's anomalous `PMA10
 
 The adapter accepts reverse-chronological fixture input but returns a strictly increasing unique-date sequence. This removes implicit same-row coupling without changing the frozen Gate C baseline.
 
-Gate E implementation is complete. Gate F still requires a full repository run of the current main branch, including the new 301-row inverse regression plus the existing KFAC and volatility-breakout regressions and Ruff.
+Gate E implementation and Gate F validation are complete. The user-local current-main run passed all 26 pytest tests, including the new 301-row inverse regression and the existing KFAC/volatility-breakout regressions, and Ruff reported `All checks passed!`.
