@@ -817,3 +817,18 @@ portfolio/rebalancing/accounting engine은 도입하지 않았다.
 committed fixture 3,897-state 독립 replay mismatch 0건을 확인했다. Complete
 repository pytest/Ruff는 이 환경에서 아직 실행하지 못했으므로 Gate F는
 pending이다.
+
+
+### Gate F/G 종료 — 다섯 번째 target
+
+사용자 local current `main` complete validation:
+
+```text
+50 passed in 1.07s
+All checks passed!
+```
+
+따라서 다섯 번째 `usd_quant_50_50` compatibility slice를 validated 처리하고
+Gate G까지 완료한다. Gate D deferred item인 corrected non-negative FX
+accounting, canonical calendar CAGR, generic portfolio/rebalancing/accounting
+abstraction은 그대로 deferred다.
