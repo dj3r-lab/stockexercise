@@ -11,7 +11,8 @@
 - **Legacy / as-is:** 첫 migration target으로 `stockexercise-legacy/KFAC/백테스트.py`를 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95` 기준으로 추적함.
 - **Renewal / current:** 첫 legacy-compatible KFAC slice가 `src/stockexercise/kfac.py`와 `src/stockexercise/kfac_csv.py`에 구현되어 있다.
 - **Migration decision:** Gate D classification은 `docs/migration/migration-map.ko.md`, financially meaningful assumption은 `docs/backtest-assumptions.ko.md`에 기록되어 있다.
-- **Validation:** Gate F 완료. 전체 local pytest suite가 통과했으며 (`8 passed in 0.55s`), 2,087-row / 500-trade full regression도 포함된다.
+- **Validation:** KFAC Gate F 완료. 전체 local pytest suite가 통과했으며 (`8 passed in 0.55s`), 2,087-row / 500-trade full regression도 포함된다.
+- **Second target:** BTC volatility-breakout `BTC ver` path의 Gate B as-is trace 완료; Gate C baseline capture가 다음 단계다.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -366,3 +367,498 @@ metrics
 전체 local pytest suite가 `8 passed in 0.55s`로 통과했으며, frozen fixture와 full 2,087-row equity path 및 500개 trade event를 비교하는 test가 포함되어 있다.
 
 KFAC compatibility 자체에 대해 추가로 필요한 작업은 documentation/handoff 전에는 없다. Future canonical execution-timing convention은 계속 deferred 상태다.
+
+
+## 14. Legacy as-is flow — BTC 변동성 돌파
+
+### 14.1 Gate B 근거 범위
+
+선정한 source:
+
+- repository: `stockexercise-legacy`;
+- revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/변동성돌파/변동성 돌파.ipynb`;
+- notebook Git blob: `d900c1016b9b62ab6590aacf6b336b20d77db36c`;
+- executable target: `BTC ver`로 표시된 code cell index 11.
+
+Representative inspection configuration:
+
+- `filename1 = KRW-BTC_20230613`;
+- `DateFrom = 20170925`;
+- `DateTo = 20230612`;
+- `k = 0.2`;
+- `logscale`은 plotting에만 영향을 줌.
+
+관련 artifact:
+
+- input candidate: `실험용/변동성돌파/KRW-BTC_20230613.xlsx`;
+- input Git blob: `db2c9ff361f5e972e7d8b016deed028652c2a600`;
+- candidate `k=0.2` output:
+  `KRW-BTC_20230613_Asset_20170925-20230612_k=0.2.xlsx`;
+- candidate output blob: `142dd587019eea8adf40818a94a70ff7d3b554bd`.
+
+Input blob은 KFAC Gate C에서 이미 검사한 input과 동일하다. 따라서 stored schema와 date integrity는 이미 확인되어 있다. 2017-09-25부터 2023-06-12까지 2,087개 unique, strictly increasing calendar-day row가 있고 `Date/open/high/low/close/volume/value`에 missing value가 없다. 다만 candidate volatility-breakout output이 이 exact cell/configuration에서 생성되었는지는 아직 검증되지 않았으며 이는 Gate C 범위다.
+
+### 14.2 End-to-end textual flow
+
+```text
+interactive parameter
+filename1 / DateFrom / DateTo / k / logscale
+    ↓
+filename1 + ".xlsx"
+    ↓ pandas.read_excel
+inclusive Date filter
+    ↓ reset index
+Date / open / high / low / close
+    ↓
+첫 두 row:
+strategy는 cash-only, benchmark도 cash-only
+    ↓
+세 번째 row부터:
+    전일 strategy BTC position
+        ↓ 현재 open에서 sell fee 반영 후 전량 청산
+    당일 사용 가능 cash
+        ↓
+    전일 high-low
+        ↓ k를 곱함
+    current open + k * previous range
+        ↓ AP() price-band 선택
+        ↓ Goal() tick-grid 아래 방향 절삭
+    current high > target?
+        ├─ 아니오 → cash 유지
+        └─ 예
+            ↓ MinimumOrder(current open)
+            ↓ fee-adjusted integer LGoal
+            ↓ BTC quantity를 quantity step으로 floor
+            ↓ residual cash + BTC position
+            ↓ current close로 mark
+    ↓
+strategy Asset append
+    ↓
+running MDD update
+    ↓
+benchmark:
+세 번째 row에서 한 번만 current open으로 fee 반영 BTC 매수
+이후 각 close로 mark
+    ↓
+final CAGR / MDD
+strategy vs benchmark plot
+strategy Asset/CAGR/MDD Excel 저장
+```
+
+### 14.3 Input handling
+
+Cell은 다음과 같이 읽는다.
+
+```python
+KD1 = pd.read_excel(filename, thousands=",")
+KD = KD1[(DateTo >= KD1["Date"]) & (KD1["Date"] >= DateFrom)].copy()
+KD.reset_index(drop=True, inplace=True)
+```
+
+관찰된 semantics:
+
+- date filtering은 inclusive;
+- explicit sorting 없음;
+- duplicate-date policy 없음;
+- timezone/calendar/resampling logic 없음;
+- active column은 lowercase `open/high/low/close`;
+- trading calculation 전에 OHLC value를 반복적으로 `int(...)` 변환함.
+
+Verified BTC input은 이미 strictly increasing 및 unique하다.
+
+### 14.4 Initial state와 첫 두 row skip
+
+Initial strategy state:
+
+```text
+Cbudget     = 250000
+totalbudget = 250000
+Lbudget     = 0
+F           = 0.0005
+FS          = 0
+```
+
+Benchmark는 `totalbudgetB = 250000`에서 시작한다.
+
+Main trading block:
+
+```python
+if data != DD[0] and data != DD[1]:
+```
+
+Verified unique-date input에서는:
+
+- row 0: strategy trade 없음, Asset = 250000, benchmark = 250000;
+- row 1: strategy trade 없음, Asset = 250000, benchmark = 250000;
+- row 2: strategy trading logic 및 benchmark initialization이 처음 실행 가능.
+
+매 row 끝에서, 첫 두 row도 포함하여 `data1 = data`가 실행된다. 따라서 row 2에서 `data1`은 row 1이며 첫 volatility range는 바로 이전 row의 `high-low`를 사용한다.
+
+Source는 왜 한 row가 아니라 두 row를 skip하는지 설명하지 않는다. 이는 observed behavior이며 design requirement라고 추정하지 않는다.
+
+### 14.5 Price tick function — `AP(price)`
+
+`AP()`는 두 값을 반환한다.
+
+- `A`: `Goal()`이 사용하는 price increment;
+- `a`: 해당 price band의 lower anchor.
+
+Source table:
+
+| Price range | `A` | `a` |
+|---|---:|---:|
+| `price < 0.1` | 0.0001 | 0 |
+| `0.1 <= price < 1` | 0.001 | 0.1 |
+| `1 <= price < 10` | 0.01 | 1 |
+| `10 <= price < 100` | 0.1 | 10 |
+| `100 <= price < 1000` | 1 | 100 |
+| `1000 <= price < 10000` | 5 | 1000 |
+| `10000 <= price < 100000` | 10 | 10000 |
+| `100000 <= price < 500000` | 50 | 100000 |
+| `500000 <= price < 1000000` | 100 | 500000 |
+| `1000000 <= price < 2000000` | 500 | 1000000 |
+| `price >= 2000000` | 1000 | 2000000 |
+
+Verified BTC input의 모든 observed OHLC price는 KRW 2,000,000보다 크다. Breakout target도 current open에 non-negative range term을 더하므로 active baseline path에서는 `A = 1000`, `a = 2000000`이 사용된다.
+
+함수 이름과 형태는 price-unit/tick 역할을 강하게 시사하지만, 외부 exchange rule 또는 historical rule version은 이 source만으로 확립되지 않는다.
+
+### 14.6 Range 및 target-price calculation
+
+Previous-row range contribution:
+
+```text
+Delta(previous_high, previous_low)
+= k * (previous_high - previous_low)
+```
+
+Raw target:
+
+```text
+goal1 = current_open + k * (previous_high - previous_low)
+```
+
+`Goal()`:
+
+```text
+goal = a + A * (n + int((goal1 - a) / A))
+```
+
+Positive price에서는 `int(...)`가 아래 방향으로 절삭된다. 따라서 `n=0`이면 active `A` grid로 target을 아래 방향 절삭한다.
+
+BTC cell에서는:
+
+```python
+goal  = Goal(..., n default 0)
+goaln = Goal(..., n=0)
+```
+
+이므로 `goal`과 `goaln`은 behaviorally identical하다.
+
+Entry condition:
+
+```text
+current high > goal
+AND current open != 0
+AND previous open != 0
+```
+
+비교는 `>=`가 아니라 strict `>`다.
+
+Complete daily high를 사용해 사전에 계산된 target을 넘었는지만 판단한다. Intraday path, volume, queue position, partial-fill model, explicit order object는 없다.
+
+### 14.7 Quantity-step function — `MinimumOrder(price)`
+
+먼저:
+
+```text
+x = 5000 / price
+```
+
+를 계산하고 power-of-ten quantity step `y`를 반환한다.
+
+| `x` range | returned `y` |
+|---|---:|
+| `x < 0.00001` | 0.000001 |
+| `0.00001 <= x < 0.0001` | 0.00001 |
+| `0.0001 <= x < 0.001` | 0.0001 |
+| `0.001 <= x < 0.01` | 0.001 |
+| `0.01 <= x < 0.1` | 0.01 |
+| `0.1 <= x < 1` | 0.1 |
+| `x >= 1` | 1 |
+
+Verified BTC open-price range에서는 current open에 따라 `0.001`, `0.0001`, `0.00001` quantity step이 baseline에서 사용될 수 있다.
+
+함수명과 `5000` constant는 source evidence지만, 이것이 exchange minimum-order value인지, decimal precision model인지, 다른 규칙인지 source만으로 확정할 수 없다. Gate B에서는 formula만 기록한다.
+
+### 14.8 Start-of-day liquidation
+
+Row 2부터 strategy는 먼저 전 row에서 carry한 BTC를 처리한다.
+
+Normal nonzero-open path:
+
+```text
+budget =
+    Cbudget
+    + int(Lbudget * current_open * (1 - F - FS))
+
+Lbudget = 0
+```
+
+`F=0.0005`, `FS=0`이므로 이전 BTC position을 current open에서 0.05% sell fee를 반영해 청산하고 proceeds를 integer cash로 절삭한다.
+
+`current_open == current_high`일 때 special branch가 있으나 BTC cell은:
+
+```python
+current_open - 0 * AP(current_open)[0]
+```
+
+를 사용하므로 실제 liquidation price는 ordinary branch와 동일하다. Source 구조로는 존재하지만 별도의 economic rule은 아니다.
+
+`current_open == 0`이면:
+
+- `budget = totalbudget`;
+- `Lbudget`을 유지;
+- current-day entry는 불가능.
+
+Entry가 `previous open != 0`도 요구하므로 zero-open row는 다음 row의 entry eligibility에도 영향을 줄 수 있다.
+
+Ordinary nonzero data에서는 day `t`에 진입한 position을 day `t+1` open에서 먼저 청산하고, 그 뒤 day `t+1`에 새로운 entry를 다시 할 수 있다.
+
+### 14.9 Entry sizing 및 buy-cost accounting
+
+Breakout condition이 true이면:
+
+```python
+LGoal = int((1 + Decimal(F)) * goaln)
+```
+
+즉 exact buy fee를 notional에서 별도 차감하지 않고 integer fee-adjusted per-unit cost `LGoal`을 만든다.
+
+Quantity step:
+
+```text
+y = MinimumOrder(current_open)
+```
+
+BTC quantity:
+
+```text
+Lbudget =
+    y * int((budget / LGoal) / y)
+```
+
+따라서 purchasable BTC amount를 `y` multiple로 floor한다.
+
+Residual cash:
+
+```text
+Cbudget =
+    budget - int(Lbudget * LGoal)
+```
+
+Source에서는 multiplication에 `Decimal`을 사용한 뒤 integer cash로 절삭한다.
+
+Entry day의 end-of-day strategy equity:
+
+```text
+totalbudget =
+    Cbudget + Lbudget * current_close
+```
+
+관찰된 핵심 사항:
+
+- quantity-step 및 integer truncation이 허용하는 범위에서 available `budget` 대부분을 사용;
+- quantity step은 `goal` 또는 `LGoal`이 아니라 `current_open`으로 선택;
+- BTC path에서 `goal`과 `goaln`은 동일;
+- short position 없음;
+- leverage, borrow, financing, spread, market-impact, partial-fill model 없음.
+
+Breakout condition이 false이면 해당 row는 전액 cash 상태다.
+
+### 14.10 Strategy holding-period semantics
+
+Ordinary nonzero open에서 state transition:
+
+```text
+day t-1 close:
+    optional BTC position을 close로 mark
+        ↓
+day t open:
+    carry BTC 전량을 open에서 sell fee 반영해 청산
+        ↓
+day t:
+    day t open + day t-1 range로 target 계산
+        ↓
+day t high > target이면:
+    legacy target-cost convention으로 BTC 매수
+        ↓
+day t close:
+    BTC를 close로 mark
+```
+
+따라서 ordinary maximum holding interval은 entry day의 target trigger부터 다음 row open까지의 overnight다. KFAC처럼 persistent multi-day long state를 유지하지 않는다.
+
+### 14.11 Buy-and-Hold benchmark state
+
+Benchmark는 별도 `totalbudgetB` state를 사용한다.
+
+첫 두 row에서는 정확히 KRW 250,000 cash 상태다.
+
+Row 2에서 한 번만:
+
+```text
+y = MinimumOrder(current_open)
+
+BnHLbudget =
+    y * int(
+        totalbudgetB
+        / ((1 + F) * current_open)
+        / y
+    )
+
+BnHCbudget =
+    totalbudgetB
+    - int(BnHLbudget * (1 + F) * current_open)
+```
+
+그 이후:
+
+```text
+totalbudgetB =
+    BnHCbudget + BnHLbudget * current_close
+```
+
+Benchmark는 rebalance하지 않고 final row에서도 forced liquidation하지 않는다.
+
+따라서 같은 cell 안에 서로 다른 benchmark 개념 두 개가 존재한다.
+
+1. plot에 쓰는 `BnHAsset`: 첫 두 row는 cash, row 2 open에서 fee/quantity step을 반영해 BTC 매수;
+2. console에 출력하는 `Buy and Hold` CAGR:
+   ```text
+   (last_close / first_close) ** (1 / Period) - 1
+   ```
+   로서 row-2 entry timing, fee, quantity step, residual cash를 무시한다.
+
+두 output은 동일 계산이 아니므로 renewal 과정에서 조용히 하나로 합치면 안 된다.
+
+### 14.12 Strategy equity, MDD, CAGR
+
+각 row에서:
+
+```text
+A = totalbudget
+Asset.append(A)
+```
+
+KFAC와 달리 strategy equity는 저장 전에 소수 둘째 자리로 round하지 않는다.
+
+Running maximum:
+
+```python
+if A >= MAX[-1]:
+    MAX.append(A)
+```
+
+새 MDD는:
+
+```text
+100 * (A - running_peak) / running_peak <= previous_worst
+```
+
+일 때 append되며 MDD value는 소수 둘째 자리로 round된다.
+
+Elapsed period:
+
+```text
+(last Date - first Date).days / 365
+```
+
+Final strategy CAGR:
+
+```text
+(final A / 250000) ** (1 / Period) - 1
+```
+
+CAGR formula 자체는 KFAC와 같지만 underlying equity precision/accounting path는 다르다.
+
+### 14.13 Output 및 presentation side effect
+
+Cell은:
+
+```text
+AssetDF:
+Date / Asset / CAGR / MDD
+
+BnHAssetDF:
+Date / Asset
+```
+
+를 만든다.
+
+Excel에는 `AssetDF`만 저장한다.
+
+Output filename:
+
+```text
+filename1
++ "_Asset_"
++ first Date
++ "-"
++ last Date
++ "_k="
++ str(k)
++ ".xlsx"
+```
+
+Representative configuration에서는:
+
+```text
+KRW-BTC_20230613_Asset_20170925-20230612_k=0.2.xlsx
+```
+
+가 되며 legacy directory에 Gate C candidate artifact로 존재한다.
+
+또한:
+
+- strategy CAGR/MDD console 출력;
+- 별도 close-to-close Buy-and-Hold CAGR 출력;
+- `Asset`과 `BnHAsset` plot;
+- optional log scale;
+- Malgun Gothic font 설정;
+- `plt.show()`;
+
+을 수행한다.
+
+`logscale`은 presentation에만 영향을 주며 backtest state에는 영향이 없다.
+
+### 14.14 Dead 또는 non-material local state
+
+BTC cell에 존재하지만 active financial result에 사용되지 않는 것으로 관찰된 항목:
+
+- `MonthList = [1]`;
+- `date = []`;
+- `Ibudget = 0`;
+- `math` 등 일부 import;
+- `current_open == current_high` liquidation branch의 zero-tick adjustment는 ordinary branch와 numerically identical.
+
+여기서는 migration classification을 하지 않는다. Gate B observation일 뿐이다.
+
+### 14.15 Material unknown 및 Gate C boundary
+
+미해결 사항:
+
+- stored `k=0.2` workbook이 이 exact notebook cell/parameter set으로 생성되었는지;
+- historical package version;
+- `AP()` price band의 intended external meaning/version;
+- `MinimumOrder()` 및 `5000` constant의 intended external meaning;
+- strict `high > goal`이 intentional인지;
+- `LGoal`, sell proceeds, cash deduction의 integer truncation이 intentional인지;
+- 첫 두 row를 trading에서 제외한 이유;
+- row 2 benchmark initialization과 별도의 printed close-to-close benchmark가 의도적으로 다른 것인지;
+- zero-open handling이 실제 예상 data case를 위한 것인지 다른 asset path에서 상속된 것인지.
+
+**선정한 BTC volatility-breakout path의 Gate B는 완료되었다.**
+
+다음 단계는 Gate C baseline capture다. 어떤 migration 또는 shared-abstraction decision보다 먼저 exact `k=0.2` source behavior를 verified input에 대해 재현하고 candidate workbook의 모든 stored output row와 비교해야 한다.
