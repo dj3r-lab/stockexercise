@@ -445,3 +445,41 @@ Therefore current status is:
 - Gate F: **pending full repository regression**.
 
 Gate F must verify that KFAC still matches its frozen baseline after shared-metric extraction and that volatility breakout matches all 2,087 expected equity rows within the Gate C tolerance plus the recorded entry/liquidation/final-state assertions.
+
+### 14.3 User local Gate F pre-validation and Ruff cleanup
+
+On 2026-09-20 KST, before the Ruff-only cleanup commits, the user ran the complete local repository suite and reported:
+
+```text
+.................                                                                                                [100%]
+17 passed in 0.22s
+```
+
+This run includes both full regression tests and therefore verifies the KFAC and volatility-breakout financial baselines for the pre-cleanup Gate E implementation state.
+
+The user then ran:
+
+```text
+python -m ruff check .
+```
+
+Ruff reported five non-financial style violations:
+
+- 3 × `UP035`: import `Sequence` from `collections.abc` rather than `typing`;
+- 2 × `B008`: avoid constructing config dataclass instances in default arguments.
+
+These were corrected by:
+
+- moving `Sequence` imports to `collections.abc`;
+- changing config defaults to `None` and constructing the immutable default config inside each function.
+
+No strategy formula, fee, signal, execution, sizing, equity, CAGR, or MDD logic was changed.
+
+Because these cleanup commits were applied **after** the successful 17-test run, final Gate F closure requires one last local rerun of:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+Expected acceptance condition: all 17 tests pass and Ruff reports no errors.
