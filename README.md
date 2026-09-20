@@ -12,14 +12,15 @@ evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
 The first end-to-end migration target, the KFAC BTC backtest, is complete
-through Gate F:
+through Gate G:
 
 - legacy behavior traced and documented;
 - frozen input/reference output captured;
 - migration decisions and financial assumptions recorded;
 - legacy-compatible renewal implementation added;
 - complete local pytest suite passed: `8 passed in 0.55s`;
-- the suite includes the full 2,087-row / 500-trade regression.
+- the suite includes the full 2,087-row / 500-trade regression;
+- canonical documentation and handoff review are complete.
 
 The next selected migration target is the BTC volatility-breakout backtest in
 `stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb`. It has been selected
