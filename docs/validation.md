@@ -191,7 +191,7 @@ These limitations affect interpretation and later migration decisions, but they 
 
 The renewal implementation now exists in `src/stockexercise/kfac.py` and `src/stockexercise/kfac_csv.py`. It implements the Gate D-approved same-row close execution, fees, fixed notional, accounting, rounding, CAGR, and MDD semantics.
 
-The full renewal-versus-reference regression has not yet been executed, so renewal compatibility is not yet promoted to validated status.
+The full renewal-versus-reference regression passed, so renewal compatibility is validated against the frozen Gate C baseline.
 
 ## 12. Renewal implementation and Gate F validation
 
