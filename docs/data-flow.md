@@ -10,7 +10,8 @@ Current status:
 
 - **Legacy / as-is:** first migration target traced: `stockexercise-legacy/KFAC/백테스트.py` at legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`.
 - **Renewal / current:** no KFAC-equivalent backtest flow is implemented yet in `src/stockexercise/`.
-- **Target / planned:** only the high-level dependency direction already recorded in `docs/architecture.md` is stated here. Detailed target contracts are not yet migration decisions.
+- **Migration decision:** Gate D is complete for the first legacy-compatible KFAC slice. The financially meaningful compatibility rules are recorded in `docs/migration/migration-map.md` and `docs/backtest-assumptions.md`.
+- **Target / planned:** Gate E will implement the smallest coherent KFAC slice that preserves the verified Gate C baseline while separating data I/O, strategy logic, execution/accounting, metrics, and optional reporting responsibilities.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -289,7 +290,7 @@ Observed outputs:
 KRW-BTC_20230613_Asset_20170925-20230612.xlsx
 ```
 
-The existing KFAC directory contains an artifact with that exact filename, making it a candidate reference artifact for Gate C. It is **not yet classified as a captured regression baseline** because its workbook values and generation environment have not yet been verified.
+The existing KFAC directory contains an artifact with that exact filename. Gate C subsequently verified that the inspected legacy semantics reproduce all 2,087 stored rows exactly, so this workbook is now the verified reference output documented in `docs/validation.md`.
 
 The inspected script calls `plt.show()` but does not call `savefig`; therefore the PNG files already present in `KFAC/` cannot yet be attributed to this exact script execution.
 
@@ -315,9 +316,9 @@ The renewal package currently does not contain a migrated KFAC strategy, data ad
 
 No legacy behavior is claimed compatible in the renewal repository at this stage.
 
-## 12. Planned target direction
+## 12. Approved migration direction for the first KFAC slice
 
-The current architecture document records this planned dependency direction:
+The current architecture document records this dependency direction:
 
 ```text
 data adapters
@@ -333,19 +334,14 @@ execution + portfolio accounting
 metrics
 ```
 
-For the KFAC target, this is only a **planned decomposition direction**. Concrete module names, data contracts, execution conventions, and compatibility decisions are not yet approved and must be derived from Gate B/C evidence.
+For the first KFAC slice, Gate D now approves a legacy-compatible reimplementation along this direction. Exact module/file names remain a Gate E implementation detail, but the compatibility rules are fixed by `docs/migration/migration-map.md` and the financially material assumptions by `docs/backtest-assumptions.md`.
 
-## 13. Next validation boundary
+In particular, same-row close signal/execution, fixed trade notional, legacy fee handling, row-level equity rounding, accounting, CAGR, and MDD semantics are preserved for the compatibility slice. This preserves the verified baseline without endorsing same-close execution as the project's future canonical execution policy.
 
-For this first migration target, the next stage is Gate C baseline capture. A useful baseline should verify, from a stable copy/fixture of the legacy input:
+## 13. Next implementation boundary
 
-- filtered dates and row count;
-- 5-row SMA values around warm-up and representative signal changes;
-- buy/sell event dates and prices;
-- cash and BTC state after representative trades;
-- equity path;
-- final CAGR and MDD;
-- final position state;
-- persisted Excel output values.
+Gate C is complete and Gate D is complete for this first migration target.
 
-The existing legacy output workbook is a candidate reference, but compatibility must not be claimed until the input, environment, parameters, and output values are reproducibly tied together.
+The next stage is Gate E. The implementation must be the smallest coherent vertical slice that can be tested against the verified reference. Acceptance evidence is defined in `docs/migration/migration-map.md` and includes representative intermediate checks plus the full 2,087-row equity regression.
+
+The future canonical execution-timing convention remains deferred.
