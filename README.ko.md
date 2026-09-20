@@ -10,7 +10,7 @@
 Legacy code, data, research note는 역사적 근거로 취급하며 behavior, assumption,
 reference output을 이해한 뒤에만 migration한다.
 
-현재 legacy-compatible migration slice 다섯 개가 Gate G까지 완료되었다.
+현재 legacy-compatible migration slice 여섯 개가 Gate G까지 완료되었다.
 
 1. **KFAC BTC backtest**
    - 2,087-row equity full regression;
@@ -32,15 +32,21 @@ reference output을 이해한 뒤에만 migration한다.
    - USD-buy 123 / USD-sell 66 / HOLD 3,706;
    - negative residual-KRW 2,188 row를 compatibility에서만 보존;
    - final Asset 865,489,650 KRW, MDD -6.35%.
+6. **KODEX 반도체 ETF volatility breakout (`k=0.2`)**
+   - 4,181-row exact state full regression;
+   - entry 2,559 / held-position exit 2,558;
+   - same-row exit/re-entry 1,579;
+   - `open == high` two-tick penalty exit 493;
+   - final Asset 1,808,437,599 KRW, MDD -19.53%.
 
 현재 repository validation 결과:
 
 ```text
-50 passed in 1.07s
+61 passed in 1.07s
 All checks passed!
 ```
 
-다섯 completed slice에서 반복 evidence로 확인된 shared calculation boundary는
+여섯 completed slice에서 반복 evidence로 확인된 shared calculation boundary는
 metric layer, 특히 running-peak MDD와 승인된 calendar CAGR 사용이다. Execution,
 portfolio accounting, multi-series alignment, monetary precision은 계속
 strategy-specific이다.
@@ -49,16 +55,17 @@ strategy-specific이다.
 **`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`의 code cell 0**은
 Gate G까지 완료했다. Narrow `usd_quant_50_50` compatibility core가 frozen
 3,897-row source-derived path를 재현하며, complete repository validation도
-`50 passed in 1.07s`, Ruff `All checks passed!`로 통과했다. Corrected
+`61 passed in 1.07s`, Ruff `All checks passed!`로 통과했다. Corrected
 non-negative FX accounting과 canonical calendar CAGR는 의도적으로 deferred로
 남긴다. Generic portfolio/rebalancing engine은 도입하지 않았다.
 
-여섯 번째 migration target은
-**`stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb` code cell 2**의
-full-period **KODEX 반도체 ETF / `k=0.2`** path다. Gate B/C/D를 완료했고
-Gate E를 별도 named ETF compatibility core, normalized CSV adapter, test로
-구현했다. Focused implementation test는 local에서 통과했으며 complete
-repository pytest/Ruff validation은 Gate F에서 아직 pending이다.
+여섯 번째 migration target인
+**`stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb` code cell 2**는
+Gate G까지 완료했다. 별도 `etf_volatility_breakout` compatibility core가
+frozen 4,181-row state path를 재현하며 complete current-main validation도
+`61 passed in 1.07s`, Ruff `All checks passed!`로 통과했다. Corrected
+`open == high` execution과 broader volatility-breakout execution/accounting
+abstraction은 의도적으로 deferred로 남긴다.
 
 ## 목표
 
@@ -122,7 +129,7 @@ python -m ruff check .
 가장 최근 완료된 validation:
 
 ```text
-50 passed in 1.07s
+61 passed in 1.07s
 All checks passed!
 ```
 
