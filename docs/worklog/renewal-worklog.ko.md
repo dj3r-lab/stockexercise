@@ -1,51 +1,45 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 20:16 KST  
-Active gate: Gate D — Migration decision  
+Last updated: 2026-09-20 20:25 KST  
+Active gate: Gate E — Small implementation slice  
 Active target: `stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 at `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: in progress — four compatibility slices complete through Gate G; fifth target Gates B/C complete, Gate D classification pending
+Overall status: in progress — four compatibility slices complete through Gate G; fifth target Gates B/C/D complete, Gate E implementation pending
 
 Last completed:
-- VERIFIED: fifth-target Gate C deterministic source-derived characterization baseline is captured.
-- VERIFIED: `tests/fixtures/usd_quant_50_50/fx_input.csv` has 4,117 normalized FX rows and SHA-256 `eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4`.
-- VERIFIED: `tests/fixtures/usd_quant_50_50/quant_input.csv` has 3,897 normalized quant rows and SHA-256 `9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5`.
-- VERIFIED: `tests/fixtures/usd_quant_50_50/expected_states.csv` freezes all 3,897 source-derived states and SHA-256 `c27f0d761aeb0be39a4c7988063881ea74d49c6c5fa379969381ea023ccee0c3`.
-- VERIFIED: fixture Git blob identities are recorded in `metadata.json`; metadata blob is `e9456cba430b8aca71a6b5277805a1af8789732a`.
-- VERIFIED: frozen event counts are INIT 1 / FX_INIT_BUY 1 / REBAL_BUY_USD 123 / REBAL_SELL_USD 66 / HOLD 3,706.
-- VERIFIED: frozen path has 189 month-transition rebalances and 2,188 negative residual-KRW rows.
-- VERIFIED: frozen final 2022-10-07 state is `SMA=436,851,266`, `DMA=428,638,384`, `D=302,974 USD`, `W=-224,341.87842994693 KRW`, `Asset=865,489,650 KRW`.
-- VERIFIED: frozen running peak is `879,502,375 KRW` on 2022-08-26; legacy MDD is `-6.35%`, first reached 2008-10-14.
-- VERIFIED: legacy CAGR ratio is approximately `0.19831727297872437`.
-- VERIFIED: committed fixture row counts and SHA-256 values were re-read from `main` and matched generation values.
-- VERIFIED: committed normalized inputs independently replay to all 3,897 expected states with mismatch 0.
-- VERIFIED: validation, migration map, legacy inventory, and README EN/KO pairs were reconciled to Gate C complete.
-- VERIFIED: selected cell has no stored notebook output; baseline is explicitly source-derived and does not claim historical-output reproduction.
+- VERIFIED: fifth-target Gate D migration classification is complete.
+- VERIFIED: compatibility slice name/boundary is narrow `usd_quant_50_50`; no generic portfolio/rebalancing engine is approved.
+- VERIFIED: machine-specific paths, notebook pandas raw loading, CP949/thousands handling, brittle date-string month parsing, dead `TDC`, and print/notebook side effects are structural behavior to REDESIGN/DROP rather than preserve.
+- VERIFIED: initial KRW 50,000,000, nominal 50:50 split, 2007-01-02/03 initialization boundary, quant-driven exact-date FX alignment, first-quant-row monthly rebalance, quant-sleeve rescaling, FX buy/sell formulas, integer USD, binary64 residual KRW, integer truncation, and current-close FX marking are KEEP SEMANTICS / REIMPLEMENT for compatibility.
+- VERIFIED: USD-sell accounting including negative residual KRW is preserved only in the named compatibility path because no intended corrected rule is proven.
+- VERIFIED: corrected/non-negative FX accounting is DEFERRED and requires a separate intentional-deviation baseline.
+- VERIFIED: hard-coded `15.76` CAGR is preserved only as explicit `legacy_cagr`; canonical calendar CAGR is DEFERRED.
+- VERIFIED: shared `running_peak_mdd` may be reused only after the full 3,897-row regression reproduces frozen `-6.35%`.
+- VERIFIED: no KEEP WITH FIX classification was made.
+- VERIFIED: Gate E acceptance contract is defined, including full 3,897-row regression and floating-field tolerance `pytest.approx(rel=0, abs=1e-8)`.
+- VERIFIED: README, architecture, backtest assumptions, migration map, legacy inventory EN/KO pairs were reconciled to Gate D complete.
 
 Current work:
-- PLANNED: classify fifth-target legacy semantics for Gate D before any renewal implementation.
+- PLANNED: implement the narrow `usd_quant_50_50` compatibility core, CSV adapters, focused tests, and 3,897-row full regression.
 
 Blockers:
 - None.
 
 Open questions:
-- Whether negative residual KRW should be KEEP SEMANTICS / KEEP WITH FIX / REDESIGN for the compatibility slice.
-- Whether source binary64 + integer-truncation behavior should be reproduced exactly or isolated behind an explicit compatibility policy.
-- Whether the month-transition rebalance rule and December-to-January special case should be preserved literally or replaced in a corrected path.
-- Whether source CAGR `15.76` reporting belongs only to legacy compatibility reporting while canonical reporting uses calendar-span CAGR.
-- How narrowly the fifth-target implementation boundary should be named; one portfolio/rebalancing case still does not justify a project-wide portfolio engine.
-- Exact future regression tolerance for floating fields; integer/event fields are exact.
+- Exact internal dataclass field names may be refined during Gate E as long as the approved financial/data contract remains unchanged.
+- Whether row-level running peak/worst MDD should be produced directly by the core or derived in the result assembly; regression localization requires the frozen row values either way.
+- Whether the initially proposed `abs=1e-8` tolerance is sufficient under Python 3.12 for every floating fixture field; it must not be loosened without first localizing a reproducible divergence.
+- Corrected non-negative accounting and canonical calendar CAGR remain intentionally out of scope for Gate E.
+- A second materially distinct portfolio case is still required before any shared portfolio/rebalancing abstraction review.
 
 Next action:
-- Gate D: classify each financially meaningful fifth-target behavior as KEEP SEMANTICS / REIMPLEMENT, KEEP WITH FIX, REDESIGN, DROP, or DEFER; define the smallest compatibility implementation slice and its validation contract without introducing a generic portfolio engine.
+- Gate E: add `src/stockexercise/usd_quant_50_50.py`, `src/stockexercise/usd_quant_50_50_csv.py`, focused tests, CSV adapter tests, and a full 3,897-row regression against `tests/fixtures/usd_quant_50_50/expected_states.csv`, then run the complete pytest suite and Ruff.
 
 Relevant evidence:
-- Legacy notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`.
-- FX source blob: `6c036dc264b5cb1f65f0885c9fffc861a2afed73`.
-- Quant source blob: `8688993278a5ad071c5ee1ab203653202b7ee11a`.
 - Gate C fixtures: `tests/fixtures/usd_quant_50_50/`.
-- Canonical validation: `docs/validation.md` / `docs/validation.ko.md`, section 19.
-- Migration status: `docs/migration/migration-map.md` / `.ko.md`, section 14 and Gate C result.
-- Latest previously executed production-code quality gate remains `37 passed in 0.43s`, Ruff `All checks passed!`; this Gate C task added fixtures/documentation only and did not modify production code.
+- Gate D decision: `docs/migration/migration-map.md` / `.ko.md`, fifth-target Gate D classification.
+- Approved assumptions: `docs/backtest-assumptions.md` / `.ko.md`, section 18.
+- Architecture boundary: `docs/architecture.md` / `.ko.md`, planned fifth slice.
+- Latest previously executed repository quality gate remains `37 passed in 0.43s`, Ruff `All checks passed!`; Gate D changed documentation/classification only.
 
 ---
 
@@ -2600,4 +2594,174 @@ compatibility implementation slice 및 acceptance evidence를 정의한다.
 - Validation: `docs/validation.md` / `docs/validation.ko.md`, section 19
 - Migration: `docs/migration/migration-map.md` / `.ko.md`, Gate C result
 - Inventory: `docs/migration/legacy-inventory.md` / `.ko.md`
+- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
+
+
+## WL-20260920-30 — USD quant Gate D migration classification
+
+**Time:** 2026-09-20 20:25 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Frozen Gate C evidence를 기준으로 다섯 번째 target의 financially meaningful legacy
+behavior를 component별로 분류하고, premature generic abstraction 없이 가장 작은
+Gate E compatibility implementation boundary와 acceptance evidence를 확정한다.
+
+### Starting point
+
+- Gate B/C 완료.
+- `tests/fixtures/usd_quant_50_50/`에 normalized input과 3,897-row expected
+  state path가 source-derived baseline으로 고정되어 있었다.
+- Negative residual KRW, source float/int behavior, month transition,
+  hard-coded CAGR, future portfolio abstraction scope가 Gate D open question이었다.
+
+### Work performed
+
+- Operating Standard Gate D/E와 architecture/quant-integrity rule을 재확인했다.
+- 기존 strategy-specific compatibility core 및 CSV adapter/test convention을
+  확인했다.
+- Fifth-target behavior를 KEEP SEMANTICS / REIMPLEMENT, REDESIGN, DROP, DEFER로
+  분류했다.
+- No KEEP WITH FIX decision을 명시했다.
+- Gate E module/file boundary와 focused/full-regression acceptance contract를
+  정의했다.
+- Floating regression tolerance를 `pytest.approx(rel=0, abs=1e-8)`로
+  사전 정의했다.
+- Migration map, backtest assumptions, architecture, README, legacy inventory
+  EN/KO pair를 Gate D complete 상태로 동기화했다.
+
+### Result
+
+KEEP SEMANTICS / REIMPLEMENT:
+
+- initial KRW 50,000,000 / nominal 50:50 split;
+- 2007-01-02 / 2007-01-03 compatibility initialization;
+- quant-driven exact-date FX alignment, no interpolation/forward-fill;
+- first available quant row of a new calendar month rebalance semantics;
+- archived TotalAsset-driven quant sleeve rescaling + source integer truncation;
+- FX initial buy and buy/sell rebalance formulas;
+- integer USD holding, residual KRW, current-close FX marking;
+- Python binary64 `float`, `int`, `math.ceil` operation ordering;
+- negative residual KRW in named compatibility path;
+- source `15.76` CAGR as explicit legacy reporting.
+
+KEEP SEMANTICS / REUSE SHARED:
+
+- final running-peak MDD via `running_peak_mdd`, conditional on exact full
+  regression of frozen `-6.35%`.
+
+REDESIGN:
+
+- machine-specific path / raw pandas notebook loading / CP949 handling → narrow
+  normalized UTF-8 adapters;
+- `str(date)[4:-2]` / MonthList / sum==13 month detection → parsed date
+  year-month transition preserving the same 189 events.
+
+DROP:
+
+- dead `TDC`;
+- per-row/month-transition print and notebook presentation side effects;
+- transient implementation-only bookkeeping not needed by structured result.
+
+DEFER:
+
+- corrected/non-negative FX accounting;
+- canonical calendar-span CAGR for this portfolio;
+- generic portfolio/rebalancing/execution/FX-accounting/monetary-precision engine;
+- any reinterpretation beyond frozen 50:50 source semantics.
+
+### Gate E boundary
+
+Planned production modules:
+
+- `src/stockexercise/usd_quant_50_50.py`
+- `src/stockexercise/usd_quant_50_50_csv.py`
+
+Planned tests:
+
+- focused core tests;
+- separate FX/quant CSV adapter tests;
+- full 3,897-row regression against frozen expected states.
+
+Acceptance requires:
+
+- all 3,897 dates/events reproduced;
+- 123 USD-buy + 66 USD-sell rebalances;
+- 2,188 negative residual-KRW rows;
+- frozen final state;
+- running peak and MDD `-6.35%`;
+- legacy CAGR within tight relative tolerance;
+- exact comparison for event/integer fields;
+- floating state `pytest.approx(rel=0, abs=1e-8)`;
+- full existing repository regression suite and Ruff green.
+
+### Decisions
+
+- Explicit legacy-compatibility slice chosen; suspicious behavior is isolated,
+  not generalized.
+- Negative residual KRW is not classified as verified defect because intended
+  corrected semantics are not established.
+- No KEEP WITH FIX classification.
+- No generic portfolio/rebalancing abstraction.
+- Corrected accounting and canonical reporting require separate evidence and
+  baseline if pursued later.
+
+### Validation
+
+- Gate D is a classification/design stage; no production code or fixture bytes
+  changed.
+- Decision record was checked against frozen Gate C row/event/final-state
+  evidence.
+- Proposed shared MDD reuse was checked against existing shared metric semantics.
+- EN/KO canonical pairs were updated consistently.
+- No new pytest/Ruff execution was required for documentation-only Gate D.
+  Latest previously executed quality gate remains `37 passed in 0.43s`,
+  Ruff `All checks passed!`.
+
+### Documentation impact
+
+Updated:
+
+- `README.md`
+- `README.ko.md`
+- `docs/architecture.md`
+- `docs/architecture.ko.md`
+- `docs/backtest-assumptions.md`
+- `docs/backtest-assumptions.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/migration/legacy-inventory.md`
+- `docs/migration/legacy-inventory.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- Gate C fixture unchanged.
+- Legacy repository unchanged.
+- No production financial behavior changed.
+- Gate D defines the compatibility contract for future Gate E implementation.
+- Intentional corrected behavior remains out of scope.
+
+### Risks / unknowns
+
+- Floating tolerance must be confirmed rather than relaxed if a Gate E regression
+  exposes divergence.
+- Corrected accounting semantics remain undefined.
+- Historical pandas version remains unknown but is not required by the normalized
+  fixture contract.
+- Generic portfolio abstraction remains unsupported by evidence.
+
+### Next action
+
+Gate E에서 narrow `usd_quant_50_50` compatibility core와 CSV adapters를 구현하고
+focused/full-regression tests를 추가한 뒤 complete pytest suite와 Ruff를 실행한다.
+
+### References
+
+- Baseline: `tests/fixtures/usd_quant_50_50/`
+- Migration decision: `docs/migration/migration-map.*`
+- Assumptions: `docs/backtest-assumptions.*`, section 18
+- Architecture: `docs/architecture.*`
 - Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
