@@ -467,3 +467,75 @@ LONG-priority simultaneous triggers, 431 negative residual-cash events,
 Decimal precision-28 behavior, final state, legacy MDD `-38.78%`, and legacy
 CAGR reporting. These validated compatibility assumptions are not approval of
 the deferred corrected/live-oriented alternatives.
+
+
+## 17. Fifth-target observed assumptions — fixed 50:50 quant/USD path
+
+This section records **Gate B observed legacy behavior only** for code cell 0 of
+`실험용/달러+퀀트 백테스트_코드만.ipynb`. It is not yet a Gate D migration
+decision and does not imply that suspicious accounting behavior should be
+preserved.
+
+### 17.1 Initial state and consumed inputs
+
+- initial portfolio value: KRW 50,000,000;
+- nominal initial split: KRW 25,000,000 quant sleeve / KRW 25,000,000 FX sleeve;
+- FX fee constant: `F = 0.00175`;
+- quant sleeve driver: archived `총자산` series;
+- archived `남은 현금` is assigned to `TDC` but is not used by the selected cell;
+- FX state: integer USD units `D` plus residual KRW `W`.
+
+The loop is driven by the 3,897 quant-account dates. Every quant date has an FX
+row, so no interpolation or forward-fill is performed.
+
+### 17.2 FX initialization and marking
+
+USD is not purchased on 2007-01-02. On 2007-01-03 the source buys integer USD at
+`(1 + F) * current FX open` and retains residual KRW. The FX sleeve is then
+marked using current FX close. Later monthly/intra-month paths integer-truncate
+`DMA`.
+
+### 17.3 Monthly rebalance timing
+
+The source derives the month from `str(date)[4:-2]`. A rebalance occurs on the
+first available quant-data row after a month transition when
+`previous_month < current_month` or `previous_month + current_month == 13`.
+There are 189 such transitions: 123 USD-buy branches and 66 USD-sell branches.
+
+### 17.4 Quant-sleeve scaling
+
+The selected cell does not reconstruct the underlying quant positions. At a
+month transition it rescales the 50% target by the current quant-account return
+relative to the previous month's final `총자산`. Intra-month it rescales the
+month-start quant sleeve by current `총자산 / month-start 총자산`. Both
+calculations are integer-truncated.
+
+### 17.5 Residual-KRW behavior
+
+The sell-side rebalance formula subtracts the FX fee from residual KRW. Under the
+literal source path, `W` first becomes negative on 2008-12-01 and is negative on
+2,188 rows. The final residual is approximately `-224,341.878429...` KRW.
+
+Gate B does **not** classify this as correct, erroneous, or required for
+compatibility. That decision belongs to Gate D after a Gate C source-derived
+baseline is frozen.
+
+### 17.6 Source reporting
+
+The replayed source path ends on 2022-10-07 with:
+
+```text
+SMA = 436,851,266 KRW
+DMA = 428,638,384 KRW
+D = 302,974 USD
+W = -224,341.878429... KRW
+Asset = 865,489,650 KRW
+MDD = -6.35%
+```
+
+Source CAGR uses a hard-coded `15.76`-year exponent. The active date span is
+5,757 days, approximately 15.76180698 years at 365.25 days/year, so `15.76` is
+numerically consistent with the active span to about 0.66 day. The author's
+intent is undocumented.
+
+No compatibility assumption in this section is approved yet. Gate C is next.
