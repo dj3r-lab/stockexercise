@@ -12,7 +12,7 @@ Status:
 - legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
 - Gate C reference: verified in `docs/validation.md`
 - Gate D decision: first slice is a **legacy-compatible reimplementation**
-- implementation status: not yet implemented
+- implementation status: **implemented — full regression validation pending**
 
 These assumptions define compatibility for the first KFAC slice. They are not automatically the project's future canonical live-trading model.
 
@@ -198,3 +198,22 @@ The following remain unresolved:
 - future project-wide monetary precision/rounding policy.
 
 Those unknowns do not block legacy compatibility because the inspected semantics and reference output are reproducible. They do limit claims about realism and live-trading applicability.
+
+
+## 13. Current renewal implementation
+
+The compatibility slice is now implemented in:
+
+- `src/stockexercise/kfac.py`
+  - `KFACConfig`
+  - `KFACPrice`
+  - `run_kfac_backtest`
+  - row/trade/result state objects
+- `src/stockexercise/kfac_csv.py`
+  - normalized `Date,close` CSV input adapter
+
+The implementation does not change the financial assumptions in this document. Same-row close execution, fees, fixed notional, floating-point cash/BTC state, two-decimal row equity, and the legacy CAGR/MDD conventions are preserved.
+
+The normalized input boundary explicitly rejects duplicate or non-monotonic dates. This is a Gate D REDESIGN item that does not affect the verified baseline result.
+
+Executed unit tests pass; the full 2,087-row regression remains the Gate F validation boundary.
