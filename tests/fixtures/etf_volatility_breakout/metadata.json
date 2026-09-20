@@ -1,0 +1,111 @@
+{
+  "baseline_kind": "historical-output-verified source replay",
+  "legacy_revision": "7574aea6b09207b9704261338c3da10071d9cc95",
+  "source_notebook": "실험용/변동성돌파/변동성 돌파.ipynb",
+  "source_notebook_git_blob_sha": "d900c1016b9b62ab6590aacf6b336b20d77db36c",
+  "source_cell": {
+    "index": 2,
+    "label": "test ver",
+    "note": "Cell 1 stored execution ended in KeyboardInterrupt; cell 2 is the verified ETF executable reference."
+  },
+  "source_input": {
+    "path": "실험용/변동성돌파/KODEX 반도체_20230525.xlsx",
+    "git_blob_sha": "2ecd0b60ab282bf0f26f03d39154af32a516ec3d",
+    "sheet": "Sheet1",
+    "data_rows": 4181,
+    "date_from": 20060627,
+    "date_to": 20230525,
+    "consumed_fields": [
+      "Date",
+      "Open",
+      "High",
+      "Low",
+      "Close"
+    ],
+    "present_but_unused_fields": [
+      "Volume"
+    ]
+  },
+  "historical_output": {
+    "path": "실험용/변동성돌파/KODEX 반도체_Asset_20060627-20230525_k=0.2.xlsx",
+    "git_blob_sha": "e05d0fe7c39ba17cd1e27dcc176ac51db3d9b9e7",
+    "data_rows": 4181,
+    "columns": [
+      "Date",
+      "Asset",
+      "CAGR",
+      "MDD"
+    ],
+    "asset_row_mismatches_under_literal_cell_2_replay": 0,
+    "note": "Historical artifact is retained in legacy; renewal freezes normalized source-derived state plus exact legacy identities."
+  },
+  "fixture_files": {
+    "input": {
+      "path": "tests/fixtures/etf_volatility_breakout/input.csv",
+      "git_blob_sha": "d4a6a56c19a94a22a38f7832feccb3b0c3864ef2",
+      "sha256": "414f70752fa8e3d52ff440998ee12ccb0f61c7552961cfdd92fcdcbdf92da16c",
+      "rows": 4181
+    },
+    "expected_states": {
+      "path": "tests/fixtures/etf_volatility_breakout/expected_states.csv",
+      "git_blob_sha": "9fd5d36b56eb4771174a990077bd5e8149bb44f6",
+      "sha256": "1d6e500c7e792fafe5c44c8d7e9ef2cbd776cd00daaeb915caf7abf88ccef664",
+      "rows": 4181
+    }
+  },
+  "config": {
+    "initial_cash_krw": 250000,
+    "etf_mode": true,
+    "k": 0.2,
+    "fee_rate": 0.000042087,
+    "sell_tax_rate": 0,
+    "period_year_basis": 365,
+    "price_step_krw": 5,
+    "entry_offset_ticks": 3,
+    "open_equals_high_exit_penalty_ticks": 2
+  },
+  "numerical_semantics": {
+    "source_decimal_usage": "Decimal is used for fee-adjusted entry/sizing expressions; liquidation fee expression uses Python float before int truncation.",
+    "integer_semantics": "Python int truncation toward zero.",
+    "randomness": "none",
+    "historical_dependency_versions": "not recorded in legacy artifact"
+  },
+  "expected": {
+    "rows": 4181,
+    "events": {
+      "INIT": 2,
+      "HOLD_CASH": 641,
+      "ENTRY": 980,
+      "EXIT_ONLY": 979,
+      "EXIT_REENTRY": 1579
+    },
+    "entry_count": 2559,
+    "actual_held_position_exit_count": 2558,
+    "same_row_exit_reentry_count": 1579,
+    "open_equals_high_penalty_exit_count": 493,
+    "first_entry": {
+      "date": 20060704,
+      "goal_krw": 8430,
+      "entry_price_basis_krw": 8445,
+      "quantity": 29,
+      "end_cash_krw": 5095,
+      "close_krw": 8366,
+      "end_asset_krw": 247709
+    },
+    "final_cash_krw": 25599,
+    "final_holdings": 61095,
+    "final_close_krw": 29600,
+    "final_asset_krw": 1808437599,
+    "final_running_peak_krw": 1808437599,
+    "legacy_period_years": 16.92054794520548,
+    "legacy_cagr": 0.6907810985258158,
+    "legacy_mdd_percent": -19.53,
+    "buy_and_hold_close_cagr": 0.07987347937894729
+  },
+  "gate_c_claim": {
+    "status": "captured",
+    "relation": "The exact inspected cell-2 ETF semantics reproduce the archived 4,181-row Asset output with zero mismatches; the renewal fixtures freeze normalized consumed input and full row-level source state.",
+    "migration_decision": "not made; Gate D pending",
+    "compatibility_claim": "No renewal implementation compatibility is claimed at Gate C."
+  }
+}
