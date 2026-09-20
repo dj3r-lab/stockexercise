@@ -184,7 +184,14 @@ Gate F validation passed with all **37** repository tests and Ruff. The shared
 `running_peak_mdd` call reproduced the frozen `-38.78%` target inside the
 full regression. The fourth slice is complete through Gate G.
 
-The next selected evidence target is the deterministic fixed-50:50 quant/USD
-monthly-rebalancing cell 0 in `달러+퀀트 백테스트_코드만.ipynb`. Its purpose is
-to test portfolio-rebalancing and FX-account boundaries before any broader
-portfolio abstraction is considered.
+The fifth evidence target is the deterministic fixed-50:50 quant/USD
+monthly-rebalancing cell 0 in `달러+퀀트 백테스트_코드만.ipynb`. Gate B is now
+complete. It provides the first deeply inspected portfolio-rebalancing/FX-account
+use case: one exogenous quant-equity sleeve, one integer-USD plus residual-KRW
+sleeve, month-transition rebalancing, and FX fees.
+
+This single use case is not sufficient evidence for a project-wide portfolio,
+execution, FX-accounting, or rebalancing abstraction. Gate C should first freeze
+a source-derived characterization baseline. Any implementation should remain
+narrowly scoped until a second materially distinct portfolio case establishes
+behavior-identical responsibilities worth sharing.
