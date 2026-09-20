@@ -13,7 +13,8 @@ Current Gate C status for the first migration target:
 - **Baseline state:** **captured and verified for the inspected legacy semantics**
 - **Input identity and structural integrity:** verified
 - **Legacy execution/reference output:** verified against the stored full-period workbook
-- **Renewal regression comparison:** not applicable yet because no KFAC-equivalent renewal implementation exists
+- **Renewal implementation:** Gate E implementation complete
+- **Renewal validation:** fixture-independent unit tests pass; full 2,087-row regression pending
 
 The historical Python/package environment has not been reconstructed. The verified claim is narrower: the exact inspected input and the behavior encoded by the inspected legacy source reproduce the stored full-period reference output row-for-row.
 
@@ -184,10 +185,59 @@ The following remain unknown and are not inferred from the successful reproducti
 
 These limitations affect interpretation and later migration decisions, but they no longer block use of the captured output as a regression reference for the inspected legacy semantics.
 
-## 11. Gate C conclusion and next step
+## 11. Gate C / Gate E current status
 
-**Gate C is complete for the KFAC migration target.**
+**Gate C baseline capture and the Gate E implementation are complete.**
 
-The next stage is Gate D migration decision. Before implementing renewal code, classify the observed behaviors — including signal/execution timing, fee handling, fixed trade notional, portfolio accounting, rounding, final-position handling, and CAGR/MDD conventions — as `KEEP SEMANTICS / REIMPLEMENT`, `KEEP WITH FIX`, `REDESIGN`, `DROP`, or `DEFER`.
+The renewal implementation now exists in `src/stockexercise/kfac.py` and `src/stockexercise/kfac_csv.py`. It implements the Gate D-approved same-row close execution, fees, fixed notional, accounting, rounding, CAGR, and MDD semantics.
 
-No renewal compatibility claim should be made until an implementation exists and is compared against this baseline.
+The full renewal-versus-reference regression has not yet been executed, so renewal compatibility is not yet promoted to validated status.
+
+## 12. Gate E implementation checks
+
+The following checks were actually executed in the current environment:
+
+```text
+PYTHONPATH=src python -m pytest -q tests/test_kfac.py tests/test_kfac_csv.py
+5 passed in 0.06s
+```
+
+Additional syntax/import check:
+
+```text
+PYTHONPATH=src python -m compileall -q src tests/test_kfac.py tests/test_kfac_csv.py tests/test_kfac_regression.py
+PASS
+```
+
+Verified unit behavior:
+
+- duplicate/non-monotonic dates are rejected;
+- explicit four-row warm-up;
+- BUY after the first valid SMA;
+- same-close BUY/SELL fee accounting;
+- CSV required-column validation;
+- invalid Date-row validation.
+
+The full regression test is implemented in `tests/test_kfac_regression.py` and uses:
+
+- `tests/fixtures/kfac/input.csv`
+- `tests/fixtures/kfac/expected_equity.csv`
+- `tests/fixtures/kfac/expected_trades.csv`
+- `tests/fixtures/kfac/metadata.json`
+
+Fixture provenance is tied to the verified input/output identities at legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`.
+
+### Validation not yet run
+
+```text
+python -m pytest -q
+```
+
+The current execution sandbox cannot directly materialize connector-fetched files from the connected private GitHub repository into its local filesystem, so the full regression test could not be executed here. This is a current tool-boundary issue rather than a code/data blocker.
+
+Current status:
+
+- Gate E: **implemented**
+- Gate F: **in progress — full regression not yet run**
+
+The next validation action is to run the complete pytest suite in a local clone of the repository.
