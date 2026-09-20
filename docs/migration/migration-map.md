@@ -1050,3 +1050,37 @@ notebook cell 2.**
 The Gate E boundary is a separate ETF compatibility core with shared metrics
 only. No generic volatility-breakout execution engine, OHLC model, or signal
 framework is approved. Corrected `open == high` execution remains deferred.
+
+
+### Gate E implementation status — sixth target
+
+**Gate E is implemented for the KODEX semiconductor ETF full-period
+`k=0.2` compatibility slice.**
+
+Implementation commit:
+
+```text
+1ee6e1e39dd8abfdc23372556f7bdab8b47482cc
+feat: implement ETF volatility breakout compatibility
+```
+
+Added:
+
+- `src/stockexercise/etf_volatility_breakout.py`;
+- `src/stockexercise/etf_volatility_breakout_csv.py`;
+- focused core tests;
+- CSV adapter tests;
+- full 4,181-row Gate C regression test.
+
+Available-sandbox validation:
+
+- focused tests: `10 passed in 0.10s`;
+- Python syntax compilation: passed;
+- line-length scan against 100 characters: passed;
+- all committed implementation/test blob SHAs match the locally validated source.
+
+The full 4,181-row regression test is committed but the complete private
+repository suite and Ruff were not executable in this sandbox. Gate F therefore
+remains pending.
+
+No generic volatility-breakout execution/accounting engine was introduced.
