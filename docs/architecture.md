@@ -155,9 +155,9 @@ and volatility breakout.
 Gate F validation passed with all 26 repository tests and Ruff. The third slice
 is complete through Gate G.
 
-## Planned fourth slice — bidirectional breakout compatibility
+## Implemented fourth slice — bidirectional breakout compatibility
 
-Gate D approves a strategy-specific fourth implementation slice.
+Gate E implements the strategy-specific fourth compatibility slice.
 
 Planned boundary:
 
