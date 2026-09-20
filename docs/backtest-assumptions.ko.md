@@ -523,3 +523,72 @@ Source CAGR는 hard-coded `15.76` year exponent를 사용한다. Active span은
 
 이 절의 어떤 항목도 아직 compatibility assumption으로 승인된 것은 아니다.
 다음 단계는 Gate C다.
+
+
+## 18. 다섯 번째 target 승인 compatibility assumption
+
+Gate D는 다음 assumption을 **named `usd_quant_50_50`
+legacy-compatibility slice에만** 승인한다.
+
+### 18.1 Input 및 alignment contract
+
+- normalized FX input: date/open/close;
+- normalized quant input: date/total asset;
+- 각 input 내부 date는 strictly increasing + unique;
+- 모든 quant date에 FX row가 존재해야 함;
+- extra FX date는 허용하고 state loop에서는 무시;
+- interpolation/forward-fill 없음;
+- initial quant date는 frozen 2007-01-02 / 2007-01-03 compatibility boundary와
+  일치해야 함.
+
+Machine-specific source path, pandas loading, CP949 handling은 renewal core
+contract에 포함하지 않는다.
+
+### 18.2 Portfolio state semantics
+
+Compatibility config가 보존하는 항목:
+
+- initial asset KRW 50,000,000;
+- nominal quant/FX 50:50 split;
+- FX fee `0.00175`;
+- integer USD holding;
+- binary64 residual KRW;
+- current-close FX mark;
+- source integer truncation.
+
+Quant sleeve는 archived `TotalAsset`이 drive하는 exogenous equity sleeve다.
+Selected cell은 underlying quant holding/cash를 재구성하지 않는다.
+
+### 18.3 Rebalance semantics
+
+이전 quant row와 calendar `(year, month)`가 달라지는 첫 quant-data row에서
+rebalance한다. 이는 source의 brittle string/month-list mechanism을 대체하는
+승인된 reimplementation이며 frozen rebalance 189회를 모두 재현해야 한다.
+
+Sell quantity의 `ceil`과 fee treatment를 포함한 USD buy/sell formula를
+compatibility path에서 보존한다. Negative residual KRW도 frozen behavior이며
+intended corrected rule이 입증되지 않았으므로 compatibility에서는 허용한다.
+
+### 18.4 Numerical 및 metric semantics
+
+Python binary64 `float`, `int`, `math.ceil` semantics가 compatibility
+boundary에 포함된다. Decimal/exact-rational rewrite는 승인하지 않는다.
+
+Full regression에서 frozen `-6.35%`를 입증할 때 final MDD에 shared
+`running_peak_mdd`를 사용한다. Source CAGR는 explicit
+`legacy_cagr(years=15.76)`로 유지하며 canonical calendar CAGR는 deferred다.
+
+Regression에서 event/integer field는 exact 비교한다. Floating state field는
+`pytest.approx(rel=0, abs=1e-8)`을 사용한다. Arithmetic/order 변화는 잡되
+무의미한 binary64 representation noise만 허용하는 tight tolerance다.
+
+### 18.5 Deferred corrected behavior
+
+Compatibility slice 밖으로 deferred:
+
+- non-negative/economically reconciled FX cash-transfer accounting;
+- 이 portfolio의 canonical calendar-span CAGR;
+- generic portfolio/rebalancing/execution/FX-accounting abstraction;
+- frozen source semantics를 넘어서는 50:50 monthly process reinterpretation.
+
+이들은 별도 evidence가 필요하며 결과가 바뀌면 별도 baseline도 필요하다.
