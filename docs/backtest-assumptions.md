@@ -611,3 +611,46 @@ Deferred outside the compatibility slice:
   semantics.
 
 These require separate evidence and, where results change, a separate baseline.
+
+
+## 19. Sixth-target observed assumptions — ETF volatility breakout
+
+This section records **Gate B observed behavior only** for KODEX semiconductor
+ETF full-period `k=0.2`, notebook cell 2. No Gate D compatibility decision is
+made here.
+
+Observed source assumptions:
+
+- initial capital KRW 250,000;
+- `ETF='네'`, fee `F=0.0000420870`, sell tax `FS=0`;
+- no zero OHLC rows in the representative input;
+- ETF price step is 5 KRW in every legacy price band;
+- breakout range uses previous-row high/low and `k=0.2`;
+- trigger uses strict `current_high > goal`;
+- purchase target is three 5-KRW ticks above the rounded trigger goal before
+  fee/truncation;
+- position size is whole shares using Decimal-based division and integer
+  truncation;
+- every carried long is liquidated at the next row's open before any same-row
+  re-entry;
+- when current open equals current high, liquidation uses
+  `open - 10 KRW` as the price basis before fee;
+- end-of-row equity marks any newly entered position at current close;
+- final position is not force-liquidated;
+- period years use elapsed days divided by 365;
+- archived output broadcasts final CAGR and MDD scalars to every output row.
+
+Observed full-path counts/results:
+
+- 4,181 rows;
+- entries 2,559;
+- actual held-position next-row exits 2,558;
+- same-row exit/re-entry 1,579;
+- held-position `open == high` penalty exits 493;
+- final holdings 61,095 shares, cash 25,599 KRW;
+- final Asset 1,808,437,599 KRW;
+- source CAGR 0.6907810985258158;
+- source MDD -19.53%;
+- archived Asset row mismatch count under literal replay: 0.
+
+These are characterization facts, not approved future semantics.
