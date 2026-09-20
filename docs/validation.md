@@ -686,3 +686,46 @@ python -m ruff check .
 ```
 
 Acceptance requires the new inverse full regression plus the previously validated KFAC and volatility-breakout regressions to pass together, with Ruff reporting zero errors.
+
+### 16.4 Final Gate F validation
+
+After pulling the Gate E changes, the user ran the complete current-main checks and reported:
+
+```text
+.......................... [100%]
+26 passed in 0.24s
+```
+
+and:
+
+```text
+All checks passed!
+```
+
+Therefore the Gate F acceptance conditions are satisfied:
+
+- all 26 pytest tests pass together;
+- the new inverse-ETF 301-row full regression passes;
+- the previously validated KFAC full regression still passes;
+- the previously validated BTC volatility-breakout full regression still passes;
+- no regression was introduced into the earlier migration slices;
+- Ruff reports zero errors.
+
+The exact local tested Git commit SHA was not included in the reported command output, so this document does not claim that the tested SHA was independently captured.
+
+### 16.5 Gate F conclusion
+
+**Gate F is complete for the inverse ETF compatibility slice.**
+
+Current validated compatibility evidence includes:
+
+- 301/301 frozen inverse daily states reproduced;
+- BUY 88 / SELL 44 / HOLD 169;
+- final cash `1,650`;
+- final stock `1,010`;
+- final POCKET `5,501,100`;
+- final OUTPUTRATE `10.022%`;
+- KFAC and BTC volatility-breakout regressions remain green;
+- Ruff quality gate passed.
+
+No intentional financial deviation was introduced. Deferred corrected-PMA100, causal-timing, true-holding-duration, and canonical execution-cost policies remain outside this compatibility validation.
