@@ -13,7 +13,8 @@
 - **Baseline 상태:** **inspected legacy semantics 기준 capture 및 검증 완료**
 - **Input identity 및 구조적 무결성:** 검증됨
 - **Legacy execution/reference output:** 저장된 full-period workbook과 비교하여 검증됨
-- **Renewal regression comparison:** KFAC-equivalent renewal implementation이 아직 없으므로 현재 해당 없음
+- **Renewal implementation:** Gate E 구현 완료
+- **Renewal validation:** fixture-independent unit test 통과; full 2,087-row regression 실행 대기
 
 Historical Python/package environment 자체를 재구성한 것은 아니다. 현재 검증된 주장은 더 좁다. 즉, 고정한 exact input과 inspected legacy source가 정의하는 동작을 재현했을 때 저장된 full-period reference output과 row-by-row로 일치한다.
 
@@ -182,10 +183,59 @@ Stable identity:
 
 이 항목들은 이후 migration decision에서 해석해야 하지만, inspected legacy semantics의 regression reference로 현재 output을 사용하는 것을 더 이상 막지는 않는다.
 
-## 11. Gate C 결론 및 다음 단계
+## 11. Gate C / Gate E 현재 상태
 
-**KFAC migration target에 대한 Gate C는 완료되었다.**
+**Gate C baseline capture와 Gate E implementation은 완료되었다.**
 
-다음 단계는 Gate D migration decision이다. Renewal code를 구현하기 전에 signal/execution timing, fee handling, fixed trade notional, portfolio accounting, rounding, final-position handling, CAGR/MDD convention 등을 각각 `KEEP SEMANTICS / REIMPLEMENT`, `KEEP WITH FIX`, `REDESIGN`, `DROP`, `DEFER` 중 하나로 분류한다.
+현재 renewal implementation은 `src/stockexercise/kfac.py`, `src/stockexercise/kfac_csv.py`에 존재한다. Gate D에서 승인한 same-row close execution, fee, fixed notional, accounting, rounding, CAGR/MDD semantics를 구현했다.
 
-Renewal implementation이 존재하고 이 baseline과 비교되기 전에는 renewal compatibility를 주장하지 않는다.
+다만 full renewal-vs-reference regression은 아직 실행되지 않았으므로 renewal compatibility를 validated 상태로 승격하지 않는다.
+
+## 12. Gate E 구현 검증
+
+현재 실행 환경에서 다음 검증을 실제 수행했다.
+
+```text
+PYTHONPATH=src python -m pytest -q tests/test_kfac.py tests/test_kfac_csv.py
+5 passed in 0.06s
+```
+
+추가 syntax/import check:
+
+```text
+PYTHONPATH=src python -m compileall -q src tests/test_kfac.py tests/test_kfac_csv.py tests/test_kfac_regression.py
+PASS
+```
+
+검증된 unit behavior:
+
+- duplicate/non-monotonic date reject;
+- explicit four-row warm-up;
+- first valid SMA 이후 BUY;
+- same-close BUY/SELL fee accounting;
+- CSV required-column validation;
+- invalid Date row validation.
+
+Full regression test는 `tests/test_kfac_regression.py`에 구현되어 있으며 다음 deterministic fixture를 사용한다.
+
+- `tests/fixtures/kfac/input.csv`
+- `tests/fixtures/kfac/expected_equity.csv`
+- `tests/fixtures/kfac/expected_trades.csv`
+- `tests/fixtures/kfac/metadata.json`
+
+Fixture provenance는 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`의 verified input/output identity에 연결되어 있다.
+
+### 아직 실행하지 못한 검증
+
+```text
+python -m pytest -q
+```
+
+현재 실행 sandbox에서는 connected private GitHub repository의 fixture file을 local filesystem으로 직접 materialize할 수 없어 full regression test를 실행하지 못했다. 이는 code/data blocker가 아니라 현재 tool boundary다.
+
+따라서 상태는:
+
+- Gate E: **implemented**
+- Gate F: **in progress — full regression not yet run**
+
+다음 검증은 repository를 local clone한 환경에서 전체 pytest suite를 실행하는 것이다.
