@@ -16,7 +16,7 @@ Current status:
 - **Third target:** inverse ETF cell 1 is complete through Gate G with a validated 301-row compatibility regression.
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0 is complete through Gate G with a validated 4,717-row source-derived regression.
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 is complete through Gate G; complete current-main validation passed `50 passed in 1.07s` and Ruff `All checks passed!`.
-- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 1, representative KODEX 반도체 ETF `k=0.2` path, is selected for Gate B; no new baseline/compatibility claim yet.
+- **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2`, has completed Gate B; Gate C baseline capture is next.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -1331,3 +1331,193 @@ This complete suite includes the fifth-slice focused, CSV-adapter, and 3,897-row
 regression tests. Gate F is validated and the fifth slice is complete through
 Gate G. No additional compatibility or architecture change was introduced by
 validation.
+
+
+## 22. Legacy as-is flow — KODEX semiconductor ETF volatility breakout
+
+### 22.1 Corrected evidence boundary
+
+Gate B corrected the initial target-selection record: the executable evidence
+that exactly reproduces the archived full-period output is **code cell 2**, not
+cell 1, of `실험용/변동성돌파/변동성 돌파.ipynb`.
+
+Stable evidence:
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook blob: `d900c1016b9b62ab6590aacf6b336b20d77db36c`;
+- selected cell: **2** ("test ver");
+- input workbook: `KODEX 반도체_20230525.xlsx`, blob
+  `2ecd0b60ab282bf0f26f03d39154af32a516ec3d`;
+- archived output: `KODEX 반도체_Asset_20060627-20230525_k=0.2.xlsx`,
+  blob `e05d0fe7c39ba17cd1e27dcc176ac51db3d9b9e7`;
+- representative parameters: `ETF='네'`, `k=0.2`, full input date range.
+
+Cell 1 was observed to start an ETF run but ended in `KeyboardInterrupt`.
+Cell 2 has a successful stored ETF execution for a shorter 2022+ range and,
+more importantly, its literal full-period semantics reproduce the archived
+full-period workbook exactly.
+
+### 22.2 Input contract
+
+The input workbook contains one sheet with 4,181 data rows from 2006-06-27
+through 2023-05-25.
+
+Columns:
+
+```text
+Unnamed index / Date / Open / High / Low / Close / Volume
+```
+
+Verified integrity:
+
+- dates strictly increasing: yes;
+- duplicate dates: 0;
+- missing values in Date/Open/High/Low/Close/Volume: 0;
+- zero Open/High/Low/Close values: 0.
+
+The selected path consumes Date/Open/High/Low/Close. Volume is present but not
+used by the strategy state transition.
+
+### 22.3 Configuration and price-step rule
+
+The representative run uses:
+
+```text
+initial capital = 250,000 KRW
+ETF = '네'
+k = 0.2
+F = 0.0000420870
+FS = 0
+```
+
+For ETF mode, `AP(price)` always returns a **5 KRW price step**. The anchor
+changes at the legacy price bands, but the tick size remains 5 KRW.
+
+For each row after the first two:
+
+```text
+delta = k * (previous_high - previous_low)
+goal  = floor current_open + delta to the legacy 5-KRW grid
+goaln = goal + 3 ticks = goal + 15 KRW
+```
+
+The entry trigger is strict:
+
+```text
+current_high > goal
+and current_open != 0
+and previous_open != 0
+```
+
+The executed legacy entry price is:
+
+```text
+LGoal = int((1 + Decimal(F)) * goaln)
+quantity = int(Decimal(budget) / Decimal(LGoal))
+cash = budget - int(Decimal(quantity) * Decimal(LGoal))
+equity = cash + quantity * current_close
+```
+
+### 22.4 Next-row liquidation
+
+Any carried long position is liquidated at the next eligible row before a new
+entry decision.
+
+Normal branch:
+
+```text
+budget = cash + int(quantity * current_open * (1 - F - FS))
+```
+
+If `current_open == current_high`, source applies a special two-tick penalty:
+
+```text
+exit_price_basis = current_open - 2 * AP(current_open)
+                 = current_open - 10 KRW
+budget = cash + int(quantity * exit_price_basis * (1 - F - FS))
+```
+
+The source then sets position quantity to zero and may re-enter on the same row.
+
+For the full representative path:
+
+- entries: **2,559**;
+- actual next-row exits of a held position: **2,558**;
+- same-row exit then re-entry: **1,579**;
+- held-position exits using the `open == high` two-tick penalty: **493**;
+- final row retains an open position of **61,095 shares**.
+
+First entry:
+
+```text
+date = 2006-07-04
+goal = 8,430
+legacy entry price = 8,445
+quantity = 29
+cash = 5,095
+close = 8,366
+equity = 247,709
+```
+
+First next-row exit occurs on 2006-07-05.
+
+### 22.5 Metrics, comparison series, and persistence
+
+End-of-row strategy equity is appended to `Asset`. Running peak and worst
+drawdown use the same legacy running-peak rule used elsewhere in the project.
+
+The source also constructs a buy-and-hold comparison series. For this input,
+the close-only calendar-span buy-and-hold CAGR is approximately
+`0.07987347937894729`.
+
+The strategy source reports period length as elapsed days divided by 365:
+
+```text
+Period = 16.92054794520548
+```
+
+and reports:
+
+```text
+final Asset = 1,808,437,599 KRW
+CAGR = 0.6907810985258158
+MDD = -19.53%
+```
+
+The final strategy state implied by the source replay is 61,095 ETF shares plus
+25,599 KRW cash at the 29,600 KRW final close.
+
+Persistence:
+
+- `AssetDF` contains Date / Asset plus scalar CAGR and MDD broadcast to every row;
+- the archived full-period output contains exactly those 4,181 rows;
+- `BnHAssetDF` is constructed for comparison, and both series are plotted;
+- the shown cell saves `AssetDF` to Excel, but does not persist `BnHAssetDF`.
+
+### 22.6 Archived-output replay
+
+Literal cell-2 ETF semantics were replayed against the exact archived input.
+
+Result:
+
+```text
+input rows              4,181
+archived output rows    4,181
+Asset mismatches            0
+final Asset       1,808,437,599
+CAGR              0.6907810985258158
+MDD              -19.53%
+```
+
+This establishes a strong executable relationship between the inspected cell,
+input, and archived output. Historical provenance beyond the stored artifacts
+is not independently asserted.
+
+### 22.7 Gate B conclusion
+
+**Gate B is complete for the KODEX semiconductor ETF full-period `k=0.2`
+path using notebook cell 2.**
+
+Gate C should freeze normalized OHLC input and row-level source state, with the
+archived 4,181-row output as an additional historical reference. No migration
+classification or shared volatility-breakout abstraction decision is made yet.
