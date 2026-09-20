@@ -1039,3 +1039,36 @@ financial state path를 바꾸면 안 된다.
 Gate E boundary는 shared metric만 재사용하는 별도 ETF compatibility core다.
 Generic volatility-breakout execution engine, OHLC model, signal framework는
 승인하지 않는다. Corrected `open == high` execution은 deferred다.
+
+
+### Gate E implementation 상태 — 여섯 번째 target
+
+**KODEX 반도체 ETF full-period `k=0.2` compatibility slice의 Gate E
+implementation을 완료했다.**
+
+Implementation commit:
+
+```text
+1ee6e1e39dd8abfdc23372556f7bdab8b47482cc
+feat: implement ETF volatility breakout compatibility
+```
+
+추가:
+
+- `src/stockexercise/etf_volatility_breakout.py`;
+- `src/stockexercise/etf_volatility_breakout_csv.py`;
+- focused core test;
+- CSV adapter test;
+- full 4,181-row Gate C regression test.
+
+현재 sandbox validation:
+
+- focused test: `10 passed in 0.10s`;
+- Python syntax compile: 통과;
+- 100자 line-length scan: 통과;
+- committed implementation/test blob SHA가 local validated source와 모두 일치.
+
+Full 4,181-row regression test는 commit되었지만 complete private repository suite와
+Ruff는 현재 sandbox에서 실행할 수 없었다. 따라서 Gate F는 pending이다.
+
+Generic volatility-breakout execution/accounting engine은 도입하지 않았다.
