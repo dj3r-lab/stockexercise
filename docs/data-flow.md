@@ -12,7 +12,7 @@ Current status:
 - **Renewal / current:** the first legacy-compatible KFAC slice is implemented in `src/stockexercise/kfac.py` and `src/stockexercise/kfac_csv.py`.
 - **Migration decision:** Gate D classification is recorded in `docs/migration/migration-map.md`; financially meaningful assumptions are recorded in `docs/backtest-assumptions.md`.
 - **Validation:** KFAC Gate F complete. The complete local pytest suite passed (`8 passed in 0.55s`), including the 2,087-row / 500-trade full regression.
-- **Second target:** Gate B as-is tracing is complete for the BTC volatility-breakout `BTC ver` path; Gate C baseline capture is next.
+- **Second target:** Gate B and Gate C are complete for the BTC volatility-breakout `BTC ver` path; Gate D migration decisions are next.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
