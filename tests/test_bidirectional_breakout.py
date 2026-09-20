@@ -83,10 +83,12 @@ def test_decimal_precision_28_reproduces_quantity_rounding() -> None:
 
 
 def test_precision_rounding_can_produce_negative_cash() -> None:
-    budget = 263_877_042_301_381_050_781_692_592_621
-    entry_price = 1_825
+    budget = 425_291_690_683_977_096_552_347_861_009
+    entry_price = 2_006
     shares = legacy_quantity(budget, entry_price)
-    assert legacy_residual_cash(budget, shares, entry_price) < 0
+
+    assert shares == 212_009_815_894_305_631_382_027_847
+    assert legacy_residual_cash(budget, shares, entry_price) == -91
 
 
 def test_entry_price_preserves_decimal_float_semantics() -> None:
