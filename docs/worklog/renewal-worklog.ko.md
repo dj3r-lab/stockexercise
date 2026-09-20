@@ -1,44 +1,39 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 17:23 KST  
-Active gate: Gate D — Migration decision  
-Active target: `stockexercise-legacy/실험용/인버스 백테스트.ipynb` code cell 1 at `7574aea6b09207b9704261338c3da10071d9cc95`  
-Overall status: in progress — Gate B/C complete, migration classification pending
+Last updated: 2026-09-20 17:29 KST  
+Active gate: Gate E — Small implementation  
+Active target: inverse ETF compatibility slice from `stockexercise-legacy/실험용/인버스 백테스트.ipynb` code cell 1 at `7574aea6b09207b9704261338c3da10071d9cc95`  
+Overall status: in progress — Gate B/C/D complete, implementation pending
 
 Last completed:
 - VERIFIED: KFAC compatibility slice completed through Gate G.
 - VERIFIED: BTC volatility-breakout `k=0.2` compatibility slice completed through Gate G.
-- VERIFIED: inverse ETF cell 1 Gate B as-is flow completed.
-- VERIFIED: four-series dependency window rows 0..399 has 0 date mismatches.
-- VERIFIED: archived `코인전략/코스피지수 내역.csv` content reproduces all 301 notebook-stored daily states with 0 mismatches; original root-path identity remains unverified.
-- VERIFIED: inverse ETF Gate C baseline captured under `tests/fixtures/inverse_etf/`.
-- VERIFIED: final baseline state is `CASH=1,650`, `STOCK=1,010`, `POCKET=5,501,100`, `OUTPUTRATE=10.022%`.
+- VERIFIED: inverse ETF Gate B as-is flow completed.
+- VERIFIED: inverse ETF Gate C baseline captured with 301/301 stored daily states matched and 400/400 dependency dates aligned.
+- VERIFIED: inverse ETF Gate D migration classification completed.
+- DECIDED: explicit date alignment is redesigned because it preserves the verified baseline while removing implicit row coupling.
+- DECIDED: dead KOSPI/KOSDAQ Small MA calculations and inactive stop-loss code are dropped.
+- DECIDED: PMA100 arithmetic, same-day-close-dependent BUY formula, exact legacy counter, whole-share sizing, +/-5/10 execution adjustment, no explicit fee, and final open-position mark are preserved only in the legacy-compatible slice.
+- DEFERRED: corrected PMA100, causal execution timing, true holding-duration semantics, and canonical spread/slippage/tick policy require separate future baselines.
+- VERIFIED: no new shared execution/accounting or generic multi-series alignment abstraction is justified by the third use case.
 
 Current work:
-- PLANNED: classify each financially meaningful inverse-ETF legacy behavior for Gate D before implementation.
+- PLANNED: implement the smallest inverse-ETF-specific compatibility core, normalized/aligned input boundary, and tests against the frozen Gate C fixture.
 
 Blockers:
-- No hard blocker.
-- Original root-level `코스피지수 내역.csv` physical file/path provenance remains unavailable, but content-level reproducibility is sufficient for Gate C.
+- None.
 
 Open questions:
-- Whether PMA100 arithmetic should be preserved or classified as a verified defect.
-- Whether same-day KOSPI-close look-ahead should be preserved for compatibility or corrected.
-- Whether HOLDINGLENGTH should retain exact legacy counter semantics or be redesigned as actual holding duration.
-- Whether row-index alignment should remain a compatibility detail or be replaced by explicit date-key alignment.
-- Whether +/- KRW 5/10 execution adjustments represent intended slippage/tick semantics.
-- Whether a third strategy provides enough evidence for any additional shared abstraction beyond metrics.
+- No user decision blocks Gate E.
+- Original root-level KOSPI physical path identity remains historically unverified but does not block compatibility implementation.
 
 Next action:
-- Gate D: classify PMA100, look-ahead timing, HOLDINGLENGTH, row-index alignment, execution-price adjustment, and dead small-index MA calculations as KEEP SEMANTICS / KEEP WITH FIX / REDESIGN / DROP / DEFER, with compatibility impact and validation method.
+- Gate E: add inverse-specific input/result/core modules and unit/full-regression tests that reproduce all 301 frozen states without introducing shared execution/accounting abstractions.
 
 Relevant evidence:
-- Source notebook blob: `ede8eb5254d1026054d64c94becb3d3cd715b1b1`.
-- Baseline fixture: `tests/fixtures/inverse_etf/input.csv`, `expected_states.csv`, `metadata.json`.
-- Inverse ETF CSV blob: `2df2fa794bb0ee34eb86d13ed203759c4561f1dc`.
-- KOSPI Small CSV blob: `6da3c27db2a871725691c1ae7eafa5f485379787`.
-- KOSDAQ Small CSV blob: `7c78ac287b8cc8dec6719483d5397dd47a3cab53`.
-- Content-matching KOSPI CSV blob: `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`.
+- Legacy notebook blob: `ede8eb5254d1026054d64c94becb3d3cd715b1b1`.
+- Baseline: `tests/fixtures/inverse_etf/input.csv`, `expected_states.csv`, `metadata.json`.
+- Gate D decisions: `docs/migration/migration-map.md` / `.ko.md`, section 11.
 ---
 
 # Chronological Work Log
@@ -1579,3 +1574,60 @@ Gate D: PMA100 arithmetic, same-day close look-ahead, HOLDINGLENGTH, row-index a
 - KOSDAQ Small blob: `7c78ac287b8cc8dec6719483d5397dd47a3cab53`
 - KOSPI content-match blob: `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`
 - Fixtures: `tests/fixtures/inverse_etf/`
+
+## WL-20260920-16 — Inverse ETF Gate D migration classification
+
+**Time:** 2026-09-20 17:29 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Gate B/C에서 동결한 inverse ETF legacy behavior를 financial compatibility, correctness, structure, evidence strength 기준으로 분류하고 Gate E implementation boundary를 확정한다.
+
+### Decisions
+
+- **REDESIGN**: hard-coded path/direct loading → normalized explicit input boundary.
+- **REDESIGN**: implicit row-index alignment → explicit date alignment with validation.
+- **DROP**: unused KOSPI/KOSDAQ Small MA calculations, KOSPI Small runtime dependency, inactive stop-loss, unused imports/columns.
+- **KEEP SEMANTICS / REIMPLEMENT (compatibility only)**: exact legacy PMA100 arithmetic.
+- **KEEP SEMANTICS / REIMPLEMENT (compatibility only)**: current-day-close-dependent BUY formula despite look-ahead.
+- **KEEP SEMANTICS / REIMPLEMENT**: initial KRW 5,000,000, whole-share sizing, daily POCKET mark, final open position.
+- **KEEP SEMANTICS / REIMPLEMENT (compatibility only)**: +/- KRW 5/10 inverse-open execution adjustments.
+- **KEEP SEMANTICS / REIMPLEMENT (compatibility only)**: exact legacy HOLDINGLENGTH counter transitions under a non-misleading implementation name.
+- **KEEP SEMANTICS: none**: no explicit transaction fee in compatibility core.
+- **DEFER**: corrected conventional PMA100, causal execution timing, true holding-days model, canonical spread/slippage/tick policy.
+
+### Compatibility boundary
+
+Gate E/F must reproduce 301 daily states, BUY 88 / SELL 44 / HOLD 169, all row cash/stock/POCKET/counter values, and final `CASH=1,650`, `STOCK=1,010`, `POCKET=5,501,100`, `OUTPUTRATE=10.022%`.
+
+### Architecture decision
+
+- No generic execution/accounting engine.
+- No generic multi-series alignment abstraction yet.
+- Implement the smallest inverse-specific normalized/aligned boundary.
+- Existing shared metrics remain unchanged.
+
+### Validation basis
+
+- Gate C showed 400/400 dependency dates aligned, so explicit alignment validation has zero baseline effect.
+- Dead MA/stop-loss code has no active financial effect.
+- Financially material suspicious behavior is not silently corrected because intent cannot be proven and the frozen baseline depends on it.
+
+### Documentation impact
+
+Updated:
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Next action
+
+Gate E: implement inverse-specific normalized input/core/result path and tests, including full 301-row regression, then run existing strategy regressions.
+
+### References
+
+- Gate C fixtures: `tests/fixtures/inverse_etf/`
+- Legacy source: `실험용/인버스 백테스트.ipynb`
+- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
