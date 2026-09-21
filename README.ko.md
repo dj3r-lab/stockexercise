@@ -10,7 +10,7 @@
 Legacy code, data, research note는 역사적 근거로 취급하며 behavior, assumption,
 reference output을 이해한 뒤에만 migration한다.
 
-현재 legacy-compatible migration slice 여섯 개가 Gate G까지 완료되었다.
+현재 migration slice 일곱 개가 Gate G까지 완료되었다.
 
 1. **KFAC BTC backtest**
    - 2,087-row equity full regression;
@@ -38,15 +38,20 @@ reference output을 이해한 뒤에만 migration한다.
    - same-row exit/re-entry 1,579;
    - `open == high` two-tick penalty exit 493;
    - final Asset 1,808,437,599 KRW, MDD -19.53%.
+7. **TradingView strategy-4 account-state analytics**
+   - 2,237-row analytics full regression;
+   - LONG 172 / CLOSE 171 / NONE 1,894;
+   - stale legacy CAGR를 shared calendar CAGR로 의도적으로 수정;
+   - upstream signal/execution/fee/sizing은 명시적으로 deferred.
 
 현재 repository validation 결과:
 
 ```text
-61 passed in 1.07s
+70 passed in 1.04s
 All checks passed!
 ```
 
-여섯 completed slice에서 반복 evidence로 확인된 shared calculation boundary는
+일곱 completed slice에서 반복 evidence로 확인된 shared calculation boundary는
 metric layer, 특히 running-peak MDD와 승인된 calendar CAGR 사용이다. Execution,
 portfolio accounting, multi-series alignment, monetary precision은 계속
 strategy-specific이다.
@@ -67,16 +72,13 @@ frozen 4,181-row state path를 재현하며 complete current-main validation도
 `open == high` execution과 broader volatility-breakout execution/accounting
 abstraction은 의도적으로 deferred로 남긴다.
 
-일곱 번째 selected target은 legacy TradingView strategy-4 accounting/analytics
-workbook이다. 좁은 evidence boundary에서 Gate B와 Gate C를 완료했다. Precomputed
-account state 2,237 active row와 expected Asset/running-peak/drawdown/MDD analytics를
-freeze했다. Upstream signal generation, exact execution-price sourcing, sizing은
-의도적으로 unresolved 상태로 유지한다. Gate D는 완료되었으며 row analytics는
-보존하고 stale CAGR reporting은 shared `calendar_cagr`로 의도적으로 수정하며,
-upstream signal/execution semantics는 deferred로 분류했다. Gate E는 narrow analytics core, normalized CSV adapter, focused test,
-2,237-row regression test까지 구현했다. Focused validation은 통과했고 independent
-full-fixture replay도 mismatch 0이다. Complete repository pytest/Ruff는 Gate F
-작업으로 남아 있으므로 일곱 번째 target은 아직 completed compatibility slice가 아니다.
+일곱 번째 selected target인 legacy TradingView strategy-4 accounting/analytics
+workbook은 Gate G까지 완료했다. Narrow
+`tradingview_strategy4_accounting_analytics` slice가 frozen 2,237-row
+Asset/running-peak/drawdown/MDD path를 보존하고, stale legacy CAGR는 shared
+`calendar_cagr`로 의도적으로 수정했으며, upstream signal/execution/fee/sizing
+semantics는 명시적으로 deferred 상태로 유지한다. Complete repository
+validation은 `70 passed in 1.04s`, Ruff `All checks passed!`로 통과했다.
 
 ## 목표
 
@@ -123,7 +125,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-구현된 여섯 compatibility core는 서로 다른 execution, sizing, accounting, alignment,
+구현된 일곱 migration slice는 서로 다른 execution, sizing, accounting, alignment,
 precision semantics를 의도적으로 보존한다. Shared abstraction은 반복 migration
 evidence가 실제로 정당화한 behavior에만 제한한다.
 
@@ -140,7 +142,7 @@ python -m ruff check .
 가장 최근 완료된 validation:
 
 ```text
-61 passed in 1.07s
+70 passed in 1.04s
 All checks passed!
 ```
 
