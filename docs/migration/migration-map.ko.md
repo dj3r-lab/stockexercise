@@ -1292,3 +1292,45 @@ Regression acceptance:
 - Gate E 통과를 위해 Gate C fixture 또는 tolerance를 완화하는 것은 허용하지 않음.
 
 Gate D 완료. 다음 active gate는 Gate E다.
+
+### 16.8 Gate E implementation 상태
+
+Named seventh-target boundary로 Gate E를 구현했다.
+
+Production file:
+
+```text
+src/stockexercise/tradingview_strategy4_analytics.py
+src/stockexercise/tradingview_strategy4_analytics_csv.py
+```
+
+Test:
+
+```text
+tests/test_tradingview_strategy4_analytics.py
+tests/test_tradingview_strategy4_analytics_csv.py
+tests/test_tradingview_strategy4_analytics_regression.py
+```
+
+구현 behavior:
+
+- normalized `Date,Event,Cash,BTC,BTCPrice` adapter;
+- strict date/event/numeric boundary validation;
+- row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent;
+- structured row result에서 input account state 보존;
+- corrected summary에 shared `calendar_cagr` 사용;
+- upstream signal/execution reconstruction 없음;
+- generic analytics/account-state abstraction 없음.
+
+Gate E에서 가능한 validation:
+
+- focused test: `8 passed in 0.06s`;
+- independent 2,237-row fixture replay: mismatch 0;
+- row residual은 fixed `abs=1e-9` contract 안;
+- corrected CAGR `0.8203877816202603` exact match;
+- Python syntax check 통과;
+- new-file line-length scan 통과;
+- 현재 sandbox에서 Ruff unavailable.
+
+Gate E는 **implemented** 상태다. Complete repository pytest와 Ruff가 full
+checkout에서 실행될 때까지 Gate F는 pending이다.
