@@ -1611,3 +1611,38 @@ Complete current checkout에서 필요한 Gate F command:
 python -m pytest -q
 python -m ruff check .
 ```
+
+## 27. TradingView strategy-4 Gate F complete-repository validation
+
+Complete Gate E checkout에서 사용자 local validation:
+
+```text
+......................................................................                                           [100%]
+70 passed in 1.04s
+All checks passed!
+```
+
+해석:
+
+- complete pytest suite: **PASS**;
+- total tests: **70**;
+- Ruff: **PASS**;
+- committed 2,237-row TradingView strategy-4 regression test 포함;
+- tolerance 완화 없음;
+- Gate C fixture 수정 없음;
+- Gate E 이후 production financial-semantic change 필요 없음.
+
+Complete-suite 결과는 Gate D/Gate E boundary를 확인한다.
+
+- row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent는 사전 고정한
+  `abs=1e-9` tolerance 안에서 frozen Gate C baseline과 compatibility 유지;
+- canonical renewal CAGR는 intentional corrected
+  `0.8203877816202603` 유지;
+- stale legacy CAGR `0.8417149507`은 evidence로만 유지;
+- upstream TradingView signal/execution/fee/sizing compatibility는 계속
+  명시적으로 미주장/deferred.
+
+**Gate F validated.**
+
+Implementation, regression evidence, canonical documentation, handoff를
+synchronize했으므로 일곱 번째 migration slice는 **Gate G까지 완료**다.
