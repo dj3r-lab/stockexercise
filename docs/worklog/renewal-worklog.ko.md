@@ -1,43 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 21:49 KST
-Active gate: Gate D — Migration classification
+Last updated: 2026-09-21 21:54 KST
+Active gate: Gate E — Small implementation slice
 Active target: domestic-equity fundamental factor calculation
-Overall status: Gate C complete — five-row deterministic factor baseline frozen; Gate D classification pending
+Overall status: in progress — Gate D classification complete; target-specific Gate E implementation not yet started
 
 Last completed:
-- VERIFIED: ninth-target Gate B as-is data/factor trace complete.
-- VERIFIED: `kospi20220823.xlsx` selected and frozen as source-family-attributed Gate C evidence.
-- VERIFIED: deterministic five-row fixture committed under `tests/fixtures/domestic_fundamental_factors/`.
-- VERIFIED: twelve primary-path outputs frozen: legacy PER/PBR/PCR/PSR, legacy ROE/GP/A, sales QoQ/YoY, net-income QoQ/YoY, trailing OCF, trailing net income.
-- VERIFIED: input fixture SHA-256 = `2899935bc726c71aa1064c129baeb1d0e7cdb6c0f97b6bdc38490d1dd0703fad`.
-- VERIFIED: expected fixture SHA-256 = `d443f163fcad72931b6abee0b28bdaf40fb752cfe745c7beccad874c01532a45`.
-- VERIFIED: five-row binary64 replay max absolute residual = `2.2737367544323206e-13`; max scale-adjusted relative residual = `4.4368519110436454e-16`.
-- VERIFIED: Gate C replay policy frozen at `rel_tol=1e-12`, `abs_tol=1e-12`.
-- VERIFIED: no production implementation or existing tests were changed in Gate C.
+- VERIFIED: ninth-target Gate C five-row / twelve-output deterministic baseline frozen.
+- DECIDED: sales/net-income growth, trailing OCF/net income, PER/PCR/PSR/GP-A numerical semantics are KEEP SEMANTICS / REIMPLEMENT.
+- DECIDED: numerical formulas historically labeled PBR and ROE are preserved for compatibility but their renewal public names are REDESIGN.
+- DECIDED: legacy PBR numerical behavior will be exposed as `LegacyMarketCapToAssetsRatio`.
+- DECIDED: legacy ROE numerical behavior will be exposed as `LegacyTrailingNetIncomeToAssetsPercent`.
+- DECIDED: positional/global input state is REDESIGN to explicit named/unit-bearing target-specific input and structured result.
+- DECIDED: Gate E compatibility scope is finite numeric primary-path inputs with non-zero required denominators; broader missing/undefined semantics are not claimed.
+- DEFERRED: conventional PBR/ROE, EPS growth, share-count changes, annual fallback, standalone EPSGrowthYOY fix, live acquisition, point-in-time filing policy, exact notebook provenance, generic factor abstraction.
+- DECIDED: no project-wide DROP classification in this Gate D.
 
 Current work:
-- Gate D migration classification.
+- None; Gate D decision record complete.
 
 Blockers:
-- None for classifying the frozen twelve-factor primary path.
+- None for the approved Gate E primary-path implementation slice.
 
 Open questions:
-- Whether legacy-labeled PBR/ROE behavior should be preserved under compatibility names, corrected, or split into legacy and corrected semantics.
-- Exact generating naver notebook version remains unresolved.
-- EPS/share-count-change and annual-fallback inputs remain outside the frozen baseline.
-- Point-in-time filing availability and restatement timing remain unrepresented.
-- Historical Python/pandas/xlsxwriter/Selenium versions remain unknown.
+- Deferred items remain outside Gate E, especially conventional PBR/ROE and point-in-time fundamental availability.
+- Historical dependency versions remain unknown.
 
 Next action:
-- Perform Gate D classification for each frozen calculation and discrepancy, with an explicit decision for legacy PBR/ROE semantics before any Gate E code is written.
+- Implement a target-specific pure domestic fundamental factor calculator with explicit input/result types, then add focused formula tests and five-row Gate C fixture regression without changing the frozen tolerance.
 
 Relevant evidence:
-- Legacy revision: `stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95`.
-- Historical workbook: `kospi20220823.xlsx` blob `a76d6e011aabecfa5adab229214ed2df0d7a789d`.
-- Fixtures: `tests/fixtures/domestic_fundamental_factors/`.
-- Data flow: `docs/data-flow.*`, section 25.
-- Migration map: `docs/migration/migration-map.*`, section 18.
+- Gate C fixtures: `tests/fixtures/domestic_fundamental_factors/`.
+- Data flow / Gate D: `docs/data-flow.*`, sections 25.7-25.8.
+- Migration map / Gate D: `docs/migration/migration-map.*`, section 18.4.
 - Git branch: `renewal/domestic-fundamental-gate-c`.
 
 ---
@@ -5106,5 +5101,97 @@ Gate D에서 frozen twelve-factor path와 source discrepancies를 classification
 - Fixtures: `tests/fixtures/domestic_fundamental_factors/`
 - Data flow: section 25.6
 - Migration map: section 18
+- Git: `renewal/domestic-fundamental-gate-c`
+
+## WL-20260921-13 — Ninth-target Gate D migration classification
+
+**Time:** 2026-09-21 21:54 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Gate C에서 동결한 domestic-equity fundamental primary path와 observed legacy discrepancies를 구현 전에 명시적으로 classification하고 Gate E acceptance boundary를 확정한다.
+
+### Evidence considered
+
+- Gate C five-row / twelve-output fixture;
+- `kospi20220823.xlsx` historical workbook replay;
+- `실험용/Values.py`와 `stock program_ver_naver007KOSPI.ipynb` helper comparison;
+- Operating Standard Gate D requirement to record classification, evidence, compatibility impact, dependencies, and validation method.
+
+### Decisions
+
+**KEEP SEMANTICS / REIMPLEMENT**
+
+- sales QoQ / YoY;
+- net-income QoQ / YoY;
+- trailing operating cash flow;
+- trailing net income;
+- PER / PCR / PSR / GP-A;
+- numerical formula behind legacy PBR;
+- numerical formula behind legacy ROE.
+
+**REDESIGN**
+
+- positional/global raw input -> explicit target-specific named numeric input with units;
+- mixed float/`"NA"` boundary -> supported finite numeric domain with explicit validation;
+- legacy PBR compatibility name -> `LegacyMarketCapToAssetsRatio`;
+- legacy ROE compatibility name -> `LegacyTrailingNetIncomeToAssetsPercent`.
+
+**DEFER**
+
+- conventional PBR/ROE;
+- EPS QoQ/YoY growth;
+- share-count changes;
+- annual fallback;
+- standalone `Values.py::EPSGrowthYOY` missing-return fix;
+- live acquisition;
+- point-in-time filing policy;
+- exact notebook-version provenance;
+- generic/shared factor abstraction.
+
+**DROP**
+
+- none at project-wide scope.
+
+### Compatibility impact
+
+Frozen numerical semantics do not change. The intentional difference is interface/naming: renewal will not present the total-assets-based legacy formulas as conventional PBR/ROE. Gate C fixture column names remain immutable historical-oracle identities and will be mapped in regression tests.
+
+The Gate E supported domain is explicitly narrower than all historical notebook behavior: complete finite numeric inputs with non-zero required denominators. Missing/undefined/fallback semantics not covered by Gate C are outside the compatibility claim.
+
+### Gate E acceptance boundary
+
+- target-specific pure calculation module;
+- explicit input/result types and units;
+- five fixture cases x twelve outputs;
+- unchanged `rel_tol=1e-12`, `abs_tol=1e-12`;
+- focused formula tests;
+- explicit reject for non-finite and required zero denominator;
+- no Selenium/network/global state in calculation core;
+- no generic/shared factor framework.
+
+### Documentation impact
+
+Updated:
+
+- `docs/data-flow.ko.md` / `docs/data-flow.md`;
+- `docs/migration/migration-map.ko.md` / `docs/migration/migration-map.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Result
+
+Gate D classification is complete and the next active gate is Gate E.
+
+### Next action
+
+Implement the target-specific pure calculator and its focused/fixture regression tests without modifying the frozen Gate C fixture or tolerance.
+
+### References
+
+- Fixtures: `tests/fixtures/domestic_fundamental_factors/`
+- Data flow: sections 25.7-25.8
+- Migration map: section 18.4
 - Git: `renewal/domestic-fundamental-gate-c`
 
