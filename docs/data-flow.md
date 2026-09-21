@@ -1757,3 +1757,26 @@ formula uses the 2023-02-13 Asset rather than the final active 2023-02-15 Asset 
 hard-codes `6.01` years; Gate C does not approve that convention.
 
 **Gate C is captured and verified. Gate D migration classification is pending.**
+
+### 23.5 Gate D boundary
+
+Approved seventh-slice runtime flow:
+
+```text
+normalized stored account state
+Date / Event / Cash / BTC / BTCPrice
+    ↓
+row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent
+    ↓
+corrected shared calendar_cagr summary
+```
+
+Intentional differences from the legacy workbook:
+
+- corrupted CSV action labels are not accepted at runtime;
+- the 105 trailing date-only rows are excluded from runtime input;
+- the legacy stale CAGR formula/value is not returned as canonical renewal CAGR;
+- upstream signal/execution logic is not reconstructed.
+
+The row analytics path remains compatible with the Gate C baseline. The summary
+CAGR is an intentional Gate-D-approved correction.
