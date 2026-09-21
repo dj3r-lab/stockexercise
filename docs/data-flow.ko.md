@@ -2986,3 +2986,95 @@ runtime/platform 차이로 실패할 경우 tolerance를 임의로 넓히지 않
 
 **Gate D is complete. Next active gate: Gate E — Small implementation slice.**
 
+### 26.11 Gate E implementation status
+
+Gate D에서 승인한 target-specific pure market-timing slice를 구현했다.
+
+Production module:
+
+- `src/stockexercise/small_cap_market_timing.py`.
+
+Public calculation boundary:
+
+```text
+Sequence[SmallCapMarketTimingObservation]
+        ↓
+calculate_small_cap_market_timing
+        ↓
+tuple[SmallCapMarketTimingResult, ...]
+```
+
+Implemented types:
+
+- `SmallCapMarketTimingObservation(date, kospi_small_close, kosdaq_small_close)`;
+- `SmallCapMarketTimingResult(date, combined_close, ma3, ma5, ma10, state)`;
+- `SmallCapMarketTimingState = "BUY_CONDITION" | "SELL_CONDITION"`.
+
+Implementation preserves:
+
+- same-row KOSPI/KOSDAQ close addition;
+- current-inclusive MA3/MA5/MA10;
+- primary legacy `마켓타이머ver2.ipynb`의 current-first accumulation order;
+- nine-observation warm-up;
+- equality on the BUY side;
+- finite historical-domain mapping of legacy label pair to one compatibility state.
+
+Validation behavior implemented by redesign:
+
+- fewer than 10 observations -> `ValueError`;
+- dates must be strictly increasing and unique;
+- date field must be a `date`;
+- close fields must be real, finite numeric values;
+- negative finite closes are not newly prohibited.
+
+Not implemented in the core:
+
+- legacy raw CSV parser;
+- independent-series join/alignment adapter;
+- provider/browser acquisition;
+- wall-clock output;
+- execution/portfolio behavior;
+- shared market-regime framework.
+
+Added tests:
+
+- `tests/test_small_cap_market_timing.py`;
+- `tests/test_small_cap_market_timing_regression.py`.
+
+Focused tests cover current-inclusive windows, equality boundary, SELL condition, warm-up length, chronological
+ordering/duplicates, non-finite/non-numeric closes, and the deliberate absence of a positivity constraint.
+
+The full regression reads the unchanged Gate C normalized input/oracle and requires:
+
+- 2,107 input rows;
+- 2,098 result rows;
+- exact parsed-float equality for `CombinedClose`, `MA3`, `MA5`, `MA10`;
+- exact date matching;
+- exact legacy-pair -> renewal-state mapping;
+- 1,500 `BUY_CONDITION` and 598 `SELL_CONDITION`.
+
+Implementation validation performed in the available environment:
+
+```text
+focused pytest:
+8 passed in 0.09s
+
+Python compile check:
+PASS
+
+full 2,098-row Gate C oracle replay:
+mismatches = 0
+BUY_CONDITION = 1500
+SELL_CONDITION = 598
+```
+
+The full-oracle replay used the committed branch fixtures directly and exact numeric comparison.
+
+Ruff is not installed in the isolated execution environment, and a complete private-repository checkout is
+not available here. Complete repository pytest/Ruff therefore remain Gate F work on the user's complete
+checkout.
+
+Gate C fixtures were not modified.
+
+**Gate E status: implemented. Next active gate: Gate F — Validation and regression.**
+
