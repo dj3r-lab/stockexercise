@@ -1417,3 +1417,108 @@ All checks passed!
 
 Implementation, regression evidence, canonical documentation, handoff가
 동기화되었으므로 여섯 번째 slice를 **Gate G까지 완료**한다.
+
+## 25. TradingView strategy-4 accounting/analytics Gate C baseline
+
+### 25.1 Source identity 및 baseline boundary
+
+Legacy reference:
+
+- revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- workbook blob: `be5bf1eb8adee98c7631a3699bf185817196ec94`;
+- CSV export blob: `e15650689d0226167b08debc5b2fd92cdc282ee4`.
+
+검증된 baseline은 stored daily account state에서 시작한다. Upstream signal
+generation, exact execution-price sourcing, position sizing을 재현했다는 claim은
+하지 않는다.
+
+### 25.2 Frozen fixture
+
+```text
+tests/fixtures/tradingview_strategy4_accounting_analytics/state_input.csv
+tests/fixtures/tradingview_strategy4_accounting_analytics/expected_analytics.csv
+tests/fixtures/tradingview_strategy4_accounting_analytics/metadata.json
+```
+
+Fixture identity:
+
+| Fixture | Rows | Git blob | SHA-256 |
+|---|---:|---|---|
+| `state_input.csv` | 2,237 | `c94011ea09aeea1b3c969d69f1ce3c697a43d333` | `a8ff17bda77a0a404c0095762c2be8cd7e27ecc3021d216ae2144b7e40001bd6` |
+| `expected_analytics.csv` | 2,237 | `1fb7f914164d8e6b30834881a960db854b50a73c` | `ba589e950a4eb316c2ea9a6f57a11a2386403048fb0ea8f8ffb4c2071742236c` |
+| `metadata.json` | n/a | `2f4af6e794ed79524c84946dfff9869d81a8ca4b` | provenance/contract metadata 기록 |
+
+Source workbook에는 2023-05-31까지 연속된 2,342개 calendar date가 있다.
+Baseline은 2023-02-15까지 2,237 active row를 freeze하며, 뒤의 date-only
+105 row는 metadata에 기록한다.
+
+### 25.3 Frozen state 및 event count
+
+```text
+LONG    172
+CLOSE   171
+NONE  1,894
+```
+
+Final active state:
+
+```text
+Date                  2023-02-15
+Event                 LONG
+Cash                  294.90
+BTC                   1.60
+BTCPrice              24,330.81
+Asset                 39,224.196
+RunningPeak           48,501.04
+DrawdownPercent       -19.127103254
+RunningMDDPercent     -39.312488969
+```
+
+### 25.4 Formula replay validation
+
+Frozen input state는 다음 식으로 stored analytics를 재현한다.
+
+```text
+Asset                 = Cash + BTC * BTCPrice
+RunningPeak           = running MAX(Asset)
+DrawdownPercent       = 100 * (Asset - RunningPeak) / RunningPeak
+RunningMDDPercent     = running MIN(DrawdownPercent)
+```
+
+2,237 active row 전체 최대 absolute residual:
+
+| Field | Maximum residual |
+|---|---:|
+| Asset | `7.28e-12` |
+| RunningPeak | `0` |
+| DrawdownPercent | `4.98e-10` |
+| RunningMDDPercent | `4.72e-10` |
+
+Workbook과 CSV export도 2,342개 날짜 전체에서 대조했다. Date mismatch 0,
+action 위치 mismatch 0, material numeric C-J mismatch 0이다.
+
+### 25.5 Legacy CAGR boundary
+
+Observed workbook CAGR:
+
+```text
+0.8417149507
+```
+
+Observed formula:
+
+```text
+(F2236 / F2)^(1 / 6.01) - 1
+```
+
+마지막 active 2023-02-15 Asset이 아니라 2023-02-13 Asset을 참조하며,
+annualization 기간도 hard-code한다. Gate C는 이 값/formula를 legacy reporting
+evidence로만 freeze하며 renewal CAGR convention으로 승인하지 않는다.
+
+### 25.6 Gate C 결론
+
+**Gate C baseline capture 및 verification 완료.**
+
+Renewal implementation compatibility claim은 하지 않는다. Gate D에서 어떤
+analytics semantics를 preserve/fix/redesign/defer할지 결정하고, 복원되지 않은
+upstream signal/execution boundary를 명시적으로 유지해야 한다.
