@@ -1349,3 +1349,35 @@ Validation available in Gate E:
 
 Gate E is **implemented**. Gate F remains pending until complete repository pytest
 and Ruff run on the full checkout.
+
+### 16.9 Gate F/G closure
+
+Complete user-local validation on the Gate E implementation:
+
+```text
+70 passed in 1.04s
+All checks passed!
+```
+
+Closure result:
+
+- Gate F complete-repository pytest: PASS;
+- Ruff: PASS;
+- 2,237-row full analytics regression included in the passing suite;
+- no Gate C fixture changes;
+- no regression-tolerance weakening;
+- no production semantic correction required after Gate E;
+- canonical EN/KO documentation and handoff synchronized.
+
+Therefore the seventh slice is complete through Gate G.
+
+Final compatibility classification remains unchanged:
+
+- **KEEP SEMANTICS / REIMPLEMENT** — Asset;
+- **KEEP SEMANTICS / REIMPLEMENT** — row RunningPeak/Drawdown/MDD;
+- **KEEP WITH FIX** — stale legacy CAGR replaced by shared `calendar_cagr`;
+- **REDESIGN** — normalized account-state CSV input boundary;
+- **DEFER** — upstream signal/execution/fee/sizing reconstruction.
+
+No generic account-state analytics, execution, position, or TradingView
+framework was introduced.
