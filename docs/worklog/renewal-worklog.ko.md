@@ -1,45 +1,44 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 21:35 KST
-Active gate: Gate C — Baseline capture
+Last updated: 2026-09-21 21:49 KST
+Active gate: Gate D — Migration classification
 Active target: domestic-equity fundamental factor calculation
-Overall status: in progress — Gate B as-is tracing complete; `kospi20220823.xlsx` selected as Gate C baseline candidate
+Overall status: Gate C complete — five-row deterministic factor baseline frozen; Gate D classification pending
 
 Last completed:
-- VERIFIED: desktop complete-repository validation PASS — `79 passed in 1.82s`; Ruff `All checks passed!`.
-- VERIFIED: ninth target selected as domestic-equity fundamental/factor calculation, with live acquisition intentionally outside the initial slice.
-- VERIFIED: `Values.py` and `stock program_ver_naver007KOSPI.ipynb` helper/data-flow mapping traced.
-- VERIFIED: 11/12 shared helpers are materially identical; standalone `Values.py::EPSGrowthYOY` lacks `return A`.
-- VERIFIED: legacy PBR/ROE labels use the positional total-assets field as denominator; migration treatment deferred to Gate D.
-- VERIFIED: `kospi20220823.xlsx` schema and date-based naming match the `stock program_ver_naver*` KOSPI family at family-level provenance.
-- VERIFIED: reconstructable primary-path formulas replay against `kospi20220823.xlsx` with zero observed mismatches across all applicable rows.
-- VERIFIED: `kospi211005.xlsx` belongs to the broader older quarterly schema family and `kospi_finance7.xlsx` to an annual schema, so neither is selected for this Gate C target.
+- VERIFIED: ninth-target Gate B as-is data/factor trace complete.
+- VERIFIED: `kospi20220823.xlsx` selected and frozen as source-family-attributed Gate C evidence.
+- VERIFIED: deterministic five-row fixture committed under `tests/fixtures/domestic_fundamental_factors/`.
+- VERIFIED: twelve primary-path outputs frozen: legacy PER/PBR/PCR/PSR, legacy ROE/GP/A, sales QoQ/YoY, net-income QoQ/YoY, trailing OCF, trailing net income.
+- VERIFIED: input fixture SHA-256 = `2899935bc726c71aa1064c129baeb1d0e7cdb6c0f97b6bdc38490d1dd0703fad`.
+- VERIFIED: expected fixture SHA-256 = `d443f163fcad72931b6abee0b28bdaf40fb752cfe745c7beccad874c01532a45`.
+- VERIFIED: five-row binary64 replay max absolute residual = `2.2737367544323206e-13`; max scale-adjusted relative residual = `4.4368519110436454e-16`.
+- VERIFIED: Gate C replay policy frozen at `rel_tol=1e-12`, `abs_tol=1e-12`.
+- VERIFIED: no production implementation or existing tests were changed in Gate C.
 
 Current work:
-- Gate C baseline definition from `kospi20220823.xlsx`.
+- Gate D migration classification.
 
 Blockers:
-- No blocker for the reconstructable primary-path factor subset.
-- Exact generating naver notebook version is not recoverable from the sanitized one-commit legacy history.
-- EPS-growth/share-count-change inputs and annual fallback raw inputs are not fully persisted in `kospi20220823.xlsx`.
+- None for classifying the frozen twelve-factor primary path.
 
 Open questions:
-- Gate D treatment of legacy-labeled PBR/ROE formulas using total assets.
-- Semantic meaning of positional indices `N2[154:156]` used by labeled share-count-change outputs.
-- Exact historical Python/pandas/xlsxwriter/Selenium versions.
-- Point-in-time filing availability and revision/restatement timing are not represented in the historical workbook.
-- Whether later work should recover annual fallback/share-count provenance from local-only archives.
+- Whether legacy-labeled PBR/ROE behavior should be preserved under compatibility names, corrected, or split into legacy and corrected semantics.
+- Exact generating naver notebook version remains unresolved.
+- EPS/share-count-change and annual-fallback inputs remain outside the frozen baseline.
+- Point-in-time filing availability and restatement timing remain unrepresented.
+- Historical Python/pandas/xlsxwriter/Selenium versions remain unknown.
 
 Next action:
-- Extract a small deterministic fixture from `kospi20220823.xlsx` for the twelve independently reconstructable primary-path calculations and freeze exact input/output fields plus source identifiers.
+- Perform Gate D classification for each frozen calculation and discrepancy, with an explicit decision for legacy PBR/ROE semantics before any Gate E code is written.
 
 Relevant evidence:
 - Legacy revision: `stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95`.
-- Legacy sources: `실험용/Values.py`; `실험용/stock program_ver_naver007KOSPI.ipynb`.
-- Baseline candidate: `kospi20220823.xlsx` blob `a76d6e011aabecfa5adab229214ed2df0d7a789d`.
-- Comparison workbooks: `kospi211005.xlsx`; `kospi_finance7.xlsx`.
-- Documentation: `docs/data-flow.*`, section 25.
-- Git: branch `renewal/domestic-fundamental-gate-c`.
+- Historical workbook: `kospi20220823.xlsx` blob `a76d6e011aabecfa5adab229214ed2df0d7a789d`.
+- Fixtures: `tests/fixtures/domestic_fundamental_factors/`.
+- Data flow: `docs/data-flow.*`, section 25.
+- Migration map: `docs/migration/migration-map.*`, section 18.
+- Git branch: `renewal/domestic-fundamental-gate-c`.
 
 ---
 
@@ -4999,5 +4998,113 @@ No production behavior changed. No fixture or implementation has been created ye
 - Code: legacy `실험용/Values.py`; `실험용/stock program_ver_naver007KOSPI.ipynb`
 - Tests: exploratory historical-workbook replay described in `docs/data-flow.*` section 25.4
 - Docs: `docs/data-flow.*`, section 25
+- Git: `renewal/domestic-fundamental-gate-c`
+
+## WL-20260921-12 — Ninth-target Gate C deterministic factor baseline freeze
+
+**Time:** 2026-09-21 21:49 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+`kospi20220823.xlsx`에서 source-formula로 독립 재현 가능한 primary-path factor subset을 작은 deterministic fixture로 추출하고, exact source identity, input/output contract, replay tolerance를 동결한다.
+
+### Starting point
+
+- Gate B tracing complete.
+- `kospi20220823.xlsx` selected as Gate C candidate.
+- Full-sheet exploratory replay showed zero formula mismatches for every reconstructable primary-path observation.
+- No committed fixture yet existed for the ninth target.
+
+### Work performed
+
+- Five rows where all twelve selected calculations are numeric and independently reconstructable were selected.
+- Workbook values were normalized into `input_fundamentals.csv`.
+- Historical factor outputs were frozen into `expected_factors.csv`.
+- `metadata.json` records legacy revision, workbook/blob identity, source-family provenance, exact columns/units, formulas, comparison policy, and exclusions.
+- Independent binary64 replay was run against all five cases and all twelve frozen outputs.
+- Canonical data-flow and migration-map documentation was updated.
+
+### Result
+
+Committed files:
+
+```text
+tests/fixtures/domestic_fundamental_factors/input_fundamentals.csv
+tests/fixtures/domestic_fundamental_factors/expected_factors.csv
+tests/fixtures/domestic_fundamental_factors/metadata.json
+```
+
+Selected rows:
+
+- 6 — LG에너지솔루션 / 373220;
+- 13 — 현대중공업 / 329180;
+- 15 — 일진하이솔루스 / 271940;
+- 18 — 롯데렌탈 / 089860;
+- 20 — 크래프톤 / 259960.
+
+Frozen calculations:
+
+- legacy PER/PBR/PCR/PSR;
+- legacy ROE/GP/A;
+- sales QoQ/YoY;
+- net-income QoQ/YoY;
+- trailing operating cash flow;
+- trailing net income.
+
+### Validation
+
+Fixture SHA-256:
+
+```text
+input    2899935bc726c71aa1064c129baeb1d0e7cdb6c0f97b6bdc38490d1dd0703fad
+expected d443f163fcad72931b6abee0b28bdaf40fb752cfe745c7beccad874c01532a45
+```
+
+Independent replay:
+
+```text
+cases                                  5
+frozen outputs per case               12
+max absolute residual   2.2737367544323206e-13
+max scaled relative     4.4368519110436454e-16
+frozen rel_tol                          1e-12
+frozen abs_tol                          1e-12
+```
+
+Residuals are binary64/workbook-serialization level only.
+
+### Compatibility
+
+No production behavior changed. Gate C freezes observed legacy semantics, including the legacy PBR/ROE formula labels, without endorsing those labels as conventional financial definitions.
+
+### Excluded / deferred
+
+- EPS growth;
+- labeled share-count changes;
+- annual fallback paths;
+- live acquisition;
+- filing availability/restatement timing;
+- correction of legacy PBR/ROE semantics.
+
+### Documentation impact
+
+Updated:
+
+- `docs/data-flow.ko.md` / `docs/data-flow.md`;
+- `docs/migration/migration-map.ko.md` / `docs/migration/migration-map.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Next action
+
+Gate D에서 frozen twelve-factor path와 source discrepancies를 classification하고, 특히 legacy PBR/ROE behavior의 migration policy를 확정한다.
+
+### References
+
+- Legacy workbook: `kospi20220823.xlsx` blob `a76d6e011aabecfa5adab229214ed2df0d7a789d`
+- Fixtures: `tests/fixtures/domestic_fundamental_factors/`
+- Data flow: section 25.6
+- Migration map: section 18
 - Git: `renewal/domestic-fundamental-gate-c`
 
