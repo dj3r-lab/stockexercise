@@ -1780,3 +1780,39 @@ Intentional differences from the legacy workbook:
 
 The row analytics path remains compatible with the Gate C baseline. The summary
 CAGR is an intentional Gate-D-approved correction.
+
+### 23.6 Gate E implementation flow
+
+Implemented runtime path:
+
+```text
+normalized state_input.csv
+Date / Event / Cash / BTC / BTCPrice
+    ↓
+load_tradingview_strategy4_analytics_csv
+    ↓
+list[TradingViewStrategy4State]
+    ↓
+run_tradingview_strategy4_analytics
+    ↓
+row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent
+    ↓
+TradingViewStrategy4AnalyticsResult
+    └─ corrected shared calendar_cagr summary
+```
+
+The adapter rejects:
+
+- missing required fields;
+- corrupted legacy action tokens;
+- non-finite numeric values;
+- negative BTC;
+- non-positive BTCPrice;
+- duplicate or non-monotonic dates.
+
+The core also validates the typed sequence boundary before calculation and rejects
+rows producing non-positive/non-finite Asset.
+
+No source spreadsheet reader, pandas dependency, TradingView network call, signal
+generator, execution engine, or inferred fee/sizing rule is part of this runtime
+path.
