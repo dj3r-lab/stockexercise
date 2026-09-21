@@ -2392,3 +2392,58 @@ semantics themselves are not changed.
 
 **Gate D is complete. The next active gate is Gate E — Small implementation slice.**
 
+### 25.9 Gate E implementation status
+
+The Gate-D-approved target-specific pure calculation slice has been implemented.
+
+Production module:
+
+- `src/stockexercise/domestic_fundamental_factors.py`.
+
+Main API:
+
+```text
+DomesticFundamentalFactorInput
+    ↓ calculate_domestic_fundamental_factors
+DomesticFundamentalFactorResult
+```
+
+Implementation characteristics:
+
+- input fields explicitly name market capitalization, five-quarter sales/net-income data, four-quarter
+  operating-cash-flow/gross-profit data, and current total assets with unit-bearing names;
+- the core contains no positional `fin_elementN*` arrays, global `stock_tvalue`, Selenium/network
+  access, or machine-specific paths;
+- frozen numerical semantics cover sales/net-income growth, trailing operating cash flow/net income,
+  PER/PCR/PSR/GP-A, and the two historical asset-based ratios;
+- historical `PBR` behavior is exposed as `legacy_market_cap_to_assets_ratio`;
+- historical `ROE` behavior is exposed as `legacy_trailing_net_income_to_assets_percent`;
+- no conventional `pbr` or `roe` result fields are introduced;
+- inputs must be finite numeric values and required zero denominators are rejected with explicit
+  `ValueError`;
+- the legacy mixed `"NA"` sentinel is not introduced into production results;
+- where legacy helpers used different floating-point addition order, the implementation preserves the
+  relevant order required for fixture compatibility.
+
+Added tests:
+
+- `tests/test_domestic_fundamental_factors.py`;
+- `tests/test_domestic_fundamental_factors_regression.py`.
+
+Focused tests cover formulas, explicit legacy naming, non-finite/non-numeric rejection, and required
+zero-denominator rejection. Regression tests cover all twelve outputs for the five Gate C fixture rows
+with unchanged `rel=1e-12`, `abs=1e-12`.
+
+An isolated targeted validation using the branch-identical production/test contents and frozen fixture
+reported:
+
+```text
+11 passed in 0.06s
+```
+
+Python compilation also passed. Ruff is not installed in the current execution environment, so focused
+Ruff could not be run here. The complete repository pytest suite and Ruff remain Gate F work on a full
+checkout.
+
+Gate E status is therefore **implemented**. The next active gate is Gate F — Validation and regression.
+
