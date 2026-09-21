@@ -2108,3 +2108,112 @@ fixture-regression tests. Gate F is validated and the eighth slice is complete
 through Gate G. No tolerance relaxation, fixture modification, state-transition
 semantic change, or new shared abstraction was required.
 
+## 25. Ninth target Gate B — domestic-equity fundamental factor calculation
+
+### 25.1 Source boundary and provenance
+
+The ninth migration target is the domestic-equity fundamental/factor calculation slice. The migration boundary intentionally excludes the full Selenium acquisition workflow and first traces the deterministic calculations applied to collected financial and market values.
+
+Primary inspected legacy evidence:
+
+```text
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+실험용/Values.py
+  blob d698d0352b13e13715ad230f1ea41cfcee2f283a
+실험용/stock program_ver_naver007KOSPI.ipynb
+  blob 3e7daaac24717725e0fa6f87ce2e6bbd9be5dc1b
+```
+
+The notebook family downloads the KOSPI universe from KRX KIND, reads annual/quarterly income-statement, balance-sheet, and cash-flow numeric cells from WiseReport by positional index, reads current price/share-count information from Naver Finance, derives market capitalization, and persists raw financial columns plus factor outputs to Excel.
+
+Eleven of the twelve helper functions shared by `Values.py` and the selected notebook are materially identical. The exception is `EPSGrowthYOY()`: the notebook returns `A`, while the current `Values.py` helper has no return statement and therefore returns `None` when called. This discrepancy is recorded but not corrected before Gate D.
+
+### 25.2 Observed calculation mapping
+
+Observed formulas include:
+
+- sales QoQ: `100 * (N1[4] - N1[3]) / N1[3]`;
+- sales YoY: quarterly `N1[4]` versus `N1[0]`, with annual `N01[4]` versus `N01[3]` fallback;
+- trailing net income: `N1[169] + N1[170] + N1[171] + N1[172]`;
+- net-income QoQ/YoY using `N1[172]` versus `N1[171]` / `N1[168]`;
+- trailing operating cash flow: `N3[1] + N3[2] + N3[3] + N3[4]`;
+- PER: market capitalization divided by trailing four-quarter net income, with annual fallback;
+- legacy PBR label: market capitalization divided by `N2[4]`;
+- PCR: market capitalization divided by trailing four-quarter operating cash flow, with annual fallback;
+- PSR: market capitalization divided by trailing four-quarter sales, with annual fallback;
+- legacy ROE label: `100 * trailing four-quarter net income / N2[4]`;
+- GP/A: trailing four-quarter gross profit divided by `N2[4]`.
+
+The notebook explicitly emits `N2[0:4]` as total-assets observations, so the legacy PBR and ROE labels use total assets as their denominator in the observed source formula. This conflicts with conventional label semantics; Gate B records the behavior without correcting it, and Gate D must decide the migration treatment.
+
+Share-count display/EPS calculations use `N2[160:164]`, while the two share-count-change helper calls use `N2[154:156]`. The semantic meaning of those two labeled outputs therefore remains unresolved.
+
+### 25.3 Historical workbook provenance comparison
+
+Three historical workbooks were inspected at the binary XLSX-structure level.
+
+**`kospi20220823.xlsx`**
+
+- blob: `a76d6e011aabecfa5adab229214ed2df0d7a789d`;
+- sheets: `저장`, `재무정보_없음`, `보류`;
+- saved-data sheet dimension: `A1:BE769`;
+- its schema matches the selected `stock program_ver_naver*` family, including company/code/industry, price, two share-count changes, market capitalization, PER/PBR/PCR/PSR/ROE/GP/A, EPS/sales/net-income growth, and quarterly cash-flow/sales/gross-profit/operating-profit/net-income/asset/liability fields;
+- its filename also matches the family persistence rule `'kospi' + YYYYMMDD + '.xlsx'`.
+
+The exact generating notebook version cannot be established. `stock program_ver_naver004/005/006/007KOSPI.ipynb` share the date-based filename convention and materially similar output schemas, and the sanitized legacy repository preserves them as a single snapshot rather than original history. Provenance is therefore **verified at the naver KOSPI source-family level** and unresolved at the exact-version level.
+
+The workbook contains populated `EPS성장률(YOY)` values, which rules out the current standalone `Values.py::EPSGrowthYOY` no-return behavior as the direct producing path.
+
+**`kospi211005.xlsx`**
+
+- blob: `44a8549f0e696f23e9cba9f4ba22bfe8a8c616ee`;
+- same three-sheet persistence pattern;
+- saved-data sheet dimension: `A1:CE712`;
+- it lacks industry and EPS/sales/net-income growth fields and instead contains the broader quarterly EBITDA, working-capital-change, debt, and cash schema associated with the root `stock program_ver003/004/006KOSPI.ipynb` family.
+
+**`kospi_finance7.xlsx`**
+
+- blob: `3ecbe85c3fe85e3d9f288cd448bc969aec97e989`;
+- saved-data sheet dimension: `A1:BR1424`;
+- financial fields use a `-5yr ... -1yr` annual convention and do not match the selected naver quarterly-factor boundary.
+
+The latter two workbooks are therefore excluded as Gate C baseline candidates for this target.
+
+### 25.4 Gate C candidate validation
+
+For `kospi20220823.xlsx`, every primary-path formula that can be reconstructed solely from exported raw columns was independently replayed across the saved-data sheet. A scale-aware tolerance of `1e-9` was used for this exploratory comparison.
+
+```text
+PER                 756 / 756 match
+PBR                 767 / 767 match
+PCR                 754 / 754 match
+PSR                 755 / 755 match
+ROE                 756 / 756 match
+GP/A                755 / 755 match
+sales QoQ           760 / 760 match
+sales YoY           752 / 752 match
+net-income QoQ      760 / 760 match
+net-income YoY      753 / 753 match
+trailing OCF        754 / 754 match
+trailing net income 756 / 756 match
+```
+
+Representative rows where all twelve reconstructable calculations matched include row 6 LG Energy Solution (`373220`), row 13 Hyundai Heavy Industries (`329180`), row 15 Iljin Hysolus (`271940`), row 18 Lotte Rental (`089860`), and row 20 Krafton (`259960`).
+
+EPS growth and the two share-count-change outputs cannot be deterministically replayed from this workbook alone because the required historical share-count positional inputs are not fully exported. Annual fallback paths likewise require annual raw inputs not fully persisted in the output workbook. They are excluded from the initial frozen fixture absent additional provenance.
+
+### 25.5 Gate C baseline candidate decision
+
+The Gate C baseline candidate for the ninth target is **`kospi20220823.xlsx`**.
+
+The initial deterministic fixture boundary will not treat the entire workbook as an undifferentiated compatibility oracle. It will freeze only the factor subset independently reproducible from exported raw fields:
+
+- sales QoQ/YoY;
+- net-income QoQ/YoY;
+- trailing operating cash flow;
+- trailing net income;
+- legacy-labeled PER/PBR/PCR/PSR/ROE/GP/A.
+
+EPS growth, share-count changes, annual fallback semantics, live KRX/WiseReport/Naver acquisition, and point-in-time filing availability remain explicitly deferred.
+
+**Gate B as-is tracing and Gate C candidate selection are complete. The next action is to extract a small deterministic fixture from `kospi20220823.xlsx` and freeze the exact input/output contract and source identifiers.**
