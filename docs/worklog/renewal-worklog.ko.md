@@ -1,38 +1,37 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 09:42 KST
-Active gate: Gate E — Small implementation slice
+Last updated: 2026-09-21 09:59 KST
+Active gate: Gate F — Validation and regression
 Active target: tradingview_strategy4_accounting_analytics
-Overall status: validated — Gate D classification complete; Gate E not started
+Overall status: implemented — Gate E complete; complete repository validation pending
 
 Last completed:
-- VERIFIED: Gate D classified all five seventh-target components.
-- VERIFIED: Asset = Cash + BTC * BTCPrice is KEEP SEMANTICS / REIMPLEMENT.
-- VERIFIED: row-level RunningPeak / DrawdownPercent / RunningMDDPercent are KEEP SEMANTICS / REIMPLEMENT with no row rounding.
-- VERIFIED: legacy stale CAGR reporting is KEEP WITH FIX; canonical renewal CAGR uses shared calendar_cagr over first/last active rows.
-- VERIFIED: account-state ingestion is REDESIGN to a narrow normalized Date,Event,Cash,BTC,BTCPrice CSV boundary.
-- VERIFIED: unrecovered upstream signal/execution/fee/sizing logic is DEFER; no upstream compatibility claim.
-- VERIFIED: Gate E acceptance contract and fixed tolerances are documented before implementation.
-- VERIFIED: architecture, migration map, assumptions, data flow, README, and work log are synchronized on the Gate D branch.
+- VERIFIED: Gate E implemented the narrow TradingView strategy-4 analytics core and normalized CSV adapter.
+- VERIFIED: focused core/adapter tests passed: 8 passed in 0.06s.
+- VERIFIED: committed 2,237-row regression test encodes the Gate D acceptance contract.
+- VERIFIED: independent full-fixture replay over committed Gate C fixtures produced mismatch 0.
+- VERIFIED: row residuals remain within the predeclared abs=1e-9 tolerance and corrected CAGR equals 0.8203877816202603 exactly.
+- VERIFIED: py_compile passed for the two production modules and three new test modules.
+- VERIFIED: new Python files have zero lines above 100 characters.
+- VERIFIED: Gate C fixture blobs remained unchanged.
 
 Current work:
-- PLANNED: implement the narrow TradingView strategy-4 analytics core, CSV adapter, focused tests, and 2,237-row regression.
+- PLANNED: run complete repository pytest and Ruff on a full current checkout for Gate F.
 
 Blockers:
-- None.
+- Current sandbox does not contain a complete repository checkout and does not have Ruff installed.
 
 Open questions:
-- Gate E implementation details may expose edge cases in input validation, but no semantic decision is currently blocked.
-- Upstream signal/execution semantics remain intentionally deferred.
+- No semantic blocker. Upstream signal/execution/fee/sizing semantics remain intentionally deferred.
 
 Next action:
-- Implement src/stockexercise/tradingview_strategy4_analytics.py and its CSV adapter/tests against the frozen Gate C fixtures without changing the approved Gate D contract.
+- On a complete checkout of renewal/tradingview-strategy4-gate-e, run python -m pytest -q and python -m ruff check . and record the exact output.
 
 Relevant evidence:
-- Code: existing src/stockexercise/metrics.py calendar_cagr; no seventh-target production code yet.
-- Tests: tests/fixtures/tradingview_strategy4_accounting_analytics/.
-- Documentation: docs/architecture.*, docs/data-flow.*, docs/backtest-assumptions.*, docs/migration/migration-map.*, docs/validation.*.
-- Git: work branch renewal/tradingview-strategy4-gate-d; parent branch renewal/tradingview-strategy4-gate-c.
+- Code: src/stockexercise/tradingview_strategy4_analytics.py; src/stockexercise/tradingview_strategy4_analytics_csv.py.
+- Tests: tests/test_tradingview_strategy4_analytics*.py; tests/fixtures/tradingview_strategy4_accounting_analytics/.
+- Documentation: docs/architecture.*, docs/data-flow.*, docs/backtest-assumptions.*, docs/validation.*, docs/migration/migration-map.*, docs/migration/legacy-inventory.*.
+- Git: branch renewal/tradingview-strategy4-gate-e; parent renewal/tradingview-strategy4-gate-d.
 
 ---
 
@@ -4002,4 +4001,128 @@ Gate E에서 named analytics core + normalized CSV adapter + focused tests + ful
 - Approved assumptions: docs/backtest-assumptions.*, section 22
 - Architecture: docs/architecture.*
 - Existing shared metric: src/stockexercise/metrics.py
+
+## WL-20260921-03 — TradingView strategy-4 Gate E implementation
+
+**Time:** 2026-09-21 09:59 KST  
+**Status:** implemented  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Gate D에서 승인한 narrow account-state-to-analytics boundary를 production core, normalized CSV adapter, focused tests, full 2,237-row regression test로 구현한다.
+
+### Starting point
+
+- Gate B/C/D 완료.
+- Gate C fixture 2,237 active rows frozen.
+- Gate D row regression tolerance abs=1e-9, corrected CAGR tolerance abs=1e-12 사전 고정.
+- Shared reuse는 calendar_cagr로 제한.
+
+### Scope inspected
+
+- pyproject.toml;
+- existing metrics.py;
+- ETF compatibility core/CSV/test conventions;
+- Gate C fixtures;
+- Gate D migration-map/assumptions/architecture decisions.
+
+### Work performed
+
+Implemented:
+- src/stockexercise/tradingview_strategy4_analytics.py;
+- src/stockexercise/tradingview_strategy4_analytics_csv.py;
+- tests/test_tradingview_strategy4_analytics.py;
+- tests/test_tradingview_strategy4_analytics_csv.py;
+- tests/test_tradingview_strategy4_analytics_regression.py.
+
+Core behavior:
+- preserves normalized account-state fields;
+- computes Asset = Cash + BTC * BTCPrice;
+- computes full unrounded RunningPeak / DrawdownPercent / RunningMDDPercent path;
+- returns corrected shared calendar_cagr summary;
+- does not reconstruct upstream signal/execution/fee/sizing.
+
+Adapter behavior:
+- requires Date, Event, Cash, BTC, BTCPrice;
+- accepts only LONG/CLOSE/NONE;
+- rejects non-finite numeric values, negative BTC, non-positive BTCPrice;
+- rejects duplicate/non-monotonic dates;
+- rejects corrupted legacy event tokens.
+
+### Result
+
+Focused validation:
+
+8 passed in 0.06s
+
+Independent committed-fixture replay:
+
+rows                  2237
+mismatch rows            0
+LONG                    172
+CLOSE                   171
+NONE                   1894
+
+Maximum residuals:
+- Asset: 7.28e-12;
+- RunningPeak: 7.28e-12;
+- DrawdownPercent: 4.97e-10;
+- RunningMDDPercent: 4.72e-10.
+
+Corrected CAGR:
+0.8203877816202603
+residual vs Gate D target: 0.
+
+### Decisions
+
+None beyond the approved Gate D contract.
+
+No generic analytics/account-state abstraction was introduced. Existing running_peak_mdd was not widened; calendar_cagr alone was reused.
+
+### Validation
+
+- Focused pytest: PASS, 8 tests.
+- Full 2,237-row acceptance replay against committed Gate C fixtures: PASS, mismatch 0.
+- py_compile: PASS for all five new Python modules/tests.
+- line-length scan >100: 0 violations.
+- Ruff: NOT RUN; module unavailable in current sandbox.
+- Complete repository pytest: NOT RUN; complete private checkout unavailable in current sandbox.
+
+Therefore Gate E is implemented, but Gate F is not yet validated.
+
+### Documentation impact
+
+Updated:
+- README.md / README.ko.md;
+- docs/architecture.md / .ko.md;
+- docs/data-flow.md / .ko.md;
+- docs/validation.md / .ko.md;
+- docs/migration/migration-map.md / .ko.md;
+- docs/migration/legacy-inventory.md / .ko.md;
+- docs/worklog/renewal-worklog.ko.md.
+
+### Compatibility
+
+- Row Asset/peak/drawdown/MDD compatibility: required and replayed within fixed tolerance.
+- Legacy stale CAGR: intentionally not preserved as canonical output.
+- Corrected calendar CAGR: 0.8203877816202603.
+- Upstream signal/execution compatibility: explicitly unclaimed/deferred.
+
+### Risks / unknowns
+
+- Complete-repository integration and Ruff still require Gate F validation.
+- Upstream TradingView strategy semantics remain intentionally outside this slice.
+
+### Next action
+
+Complete checkout에서 python -m pytest -q 및 python -m ruff check . 실행 후 exact output을 Gate F/G documentation과 work log에 반영한다.
+
+### References
+
+- Production: src/stockexercise/tradingview_strategy4_analytics.py; src/stockexercise/tradingview_strategy4_analytics_csv.py
+- Tests: tests/test_tradingview_strategy4_analytics.py; tests/test_tradingview_strategy4_analytics_csv.py; tests/test_tradingview_strategy4_analytics_regression.py
+- Fixture: tests/fixtures/tradingview_strategy4_accounting_analytics/
+- Validation: docs/validation.*, section 26
+- Migration decision/status: docs/migration/migration-map.*, section 16.6-16.8
 
