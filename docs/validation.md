@@ -1429,3 +1429,234 @@ Interpretation:
 
 With implementation, regression evidence, canonical documentation, and handoff
 synchronized, the sixth slice is complete through **Gate G**.
+
+## 25. TradingView strategy-4 accounting/analytics Gate C baseline
+
+### 25.1 Source identity and baseline boundary
+
+Legacy reference:
+
+- revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- workbook blob: `be5bf1eb8adee98c7631a3699bf185817196ec94`;
+- CSV export blob: `e15650689d0226167b08debc5b2fd92cdc282ee4`.
+
+The verified baseline begins at stored daily account state. It does **not** claim
+to reproduce upstream signal generation, exact execution-price sourcing, or
+position sizing.
+
+### 25.2 Frozen fixtures
+
+```text
+tests/fixtures/tradingview_strategy4_accounting_analytics/state_input.csv
+tests/fixtures/tradingview_strategy4_accounting_analytics/expected_analytics.csv
+tests/fixtures/tradingview_strategy4_accounting_analytics/metadata.json
+```
+
+Fixture identity:
+
+| Fixture | Rows | Git blob | SHA-256 |
+|---|---:|---|---|
+| `state_input.csv` | 2,237 | `c94011ea09aeea1b3c969d69f1ce3c697a43d333` | `a8ff17bda77a0a404c0095762c2be8cd7e27ecc3021d216ae2144b7e40001bd6` |
+| `expected_analytics.csv` | 2,237 | `1fb7f914164d8e6b30834881a960db854b50a73c` | `ba589e950a4eb316c2ea9a6f57a11a2386403048fb0ea8f8ffb4c2071742236c` |
+| `metadata.json` | n/a | `2f4af6e794ed79524c84946dfff9869d81a8ca4b` | recorded provenance/contract metadata |
+
+The source workbook contains 2,342 consecutive calendar dates through 2023-05-31.
+The baseline freezes the 2,237 active rows through 2023-02-15 and records the 105
+trailing date-only rows in metadata.
+
+### 25.3 Frozen state and event counts
+
+```text
+LONG    172
+CLOSE   171
+NONE  1,894
+```
+
+Final active state:
+
+```text
+Date                  2023-02-15
+Event                 LONG
+Cash                  294.90
+BTC                   1.60
+BTCPrice              24,330.81
+Asset                 39,224.196
+RunningPeak           48,501.04
+DrawdownPercent       -19.127103254
+RunningMDDPercent     -39.312488969
+```
+
+### 25.4 Formula replay validation
+
+The frozen input state reproduces the stored analytics using:
+
+```text
+Asset                 = Cash + BTC * BTCPrice
+RunningPeak           = running MAX(Asset)
+DrawdownPercent       = 100 * (Asset - RunningPeak) / RunningPeak
+RunningMDDPercent     = running MIN(DrawdownPercent)
+```
+
+Maximum absolute residuals across all 2,237 active rows:
+
+| Field | Maximum residual |
+|---|---:|
+| Asset | `7.28e-12` |
+| RunningPeak | `0` |
+| DrawdownPercent | `4.98e-10` |
+| RunningMDDPercent | `4.72e-10` |
+
+The workbook and CSV export were also cross-checked over all 2,342 dates: date
+mismatch 0, action-location mismatch 0, and no material numeric C-J mismatch.
+
+### 25.5 Legacy CAGR boundary
+
+Observed workbook CAGR:
+
+```text
+0.8417149507
+```
+
+Observed formula:
+
+```text
+(F2236 / F2)^(1 / 6.01) - 1
+```
+
+It references the 2023-02-13 Asset rather than the final active 2023-02-15 Asset
+and hard-codes the annualization period. Gate C freezes this value/formula as
+legacy reporting evidence only; it does not approve it as the renewal CAGR
+convention.
+
+### 25.6 Gate C conclusion
+
+**Gate C baseline capture is complete and verified.**
+
+No renewal implementation compatibility claim is made. Gate D must decide which
+analytics semantics to preserve, fix, redesign, or defer, and must keep the
+unrecovered upstream signal/execution boundary explicit.
+
+## 26. TradingView strategy-4 Gate E implementation checks
+
+Implemented:
+
+- `src/stockexercise/tradingview_strategy4_analytics.py`;
+- `src/stockexercise/tradingview_strategy4_analytics_csv.py`;
+- `tests/test_tradingview_strategy4_analytics.py`;
+- `tests/test_tradingview_strategy4_analytics_csv.py`;
+- `tests/test_tradingview_strategy4_analytics_regression.py`.
+
+### 26.1 Focused validation
+
+Executed against the new core and CSV adapter:
+
+```text
+8 passed in 0.06s
+```
+
+Additional local checks:
+
+- production modules and all three new test modules passed `py_compile`;
+- new Python files have zero lines longer than the repository 100-character limit;
+- Ruff could not be executed in the available sandbox because the module is not installed.
+
+### 26.2 Full 2,237-row regression acceptance replay
+
+The committed Gate C fixtures were independently replayed against the
+Gate-D-approved formulas.
+
+Result:
+
+```text
+rows                  2,237
+mismatch rows             0
+LONG                    172
+CLOSE                   171
+NONE                  1,894
+```
+
+Maximum absolute residuals:
+
+| Field | Residual |
+|---|---:|
+| Asset | `7.28e-12` |
+| RunningPeak | `7.28e-12` |
+| DrawdownPercent | `4.97e-10` |
+| RunningMDDPercent | `4.72e-10` |
+
+All row-level values satisfy the predeclared
+`pytest.approx(rel=0, abs=1e-9)` contract.
+
+Corrected canonical CAGR:
+
+```text
+0.8203877816202603
+```
+
+Residual against the Gate D target: `0`, satisfying the `abs=1e-12` contract.
+
+Final frozen state:
+
+```text
+Date                  2023-02-15
+Event                 LONG
+Asset                 39,224.196
+RunningPeak           48,501.04
+RunningMDDPercent     -39.3124889693087
+```
+
+The regression test committed in
+`tests/test_tradingview_strategy4_analytics_regression.py` encodes the same
+2,237-row acceptance contract.
+
+### 26.3 Complete-suite boundary
+
+Complete repository pytest and Ruff were **not** executed in this environment.
+
+Therefore:
+
+- Gate E implementation is complete;
+- focused validation and independent full-fixture replay pass;
+- Gate F complete-repository validation remains pending.
+
+Required Gate F commands on a complete current checkout:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+## 27. TradingView strategy-4 Gate F complete-repository validation
+
+User-local validation on the complete Gate E checkout:
+
+```text
+......................................................................                                           [100%]
+70 passed in 1.04s
+All checks passed!
+```
+
+Interpretation:
+
+- complete pytest suite: **PASS**;
+- total tests: **70**;
+- Ruff: **PASS**;
+- the committed 2,237-row TradingView strategy-4 regression test is included;
+- no tolerance weakening was required;
+- no Gate C fixture modification was required;
+- no production financial-semantic change was required after Gate E.
+
+The complete-suite result confirms the Gate D/Gate E boundary:
+
+- row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent remain compatible
+  with the frozen Gate C baseline under the predeclared `abs=1e-9` tolerance;
+- canonical renewal CAGR remains the intentional corrected
+  `0.8203877816202603`;
+- the stale legacy CAGR `0.8417149507` remains evidence only;
+- upstream TradingView signal/execution/fee/sizing compatibility remains
+  explicitly unclaimed and deferred.
+
+**Gate F is validated.**
+
+With implementation, regression evidence, canonical documentation, and handoff
+synchronized, the seventh migration slice is complete through **Gate G**.

@@ -323,3 +323,67 @@ private repository 전체 checkout이 없고 Ruff도 설치되어 있지 않다.
 이 validation 결과는 Gate D architecture boundary를 다시 확인한다. ETF
 compatibility core는 BTC execution/accounting state machine과 분리된 상태를
 유지하고, shared metric layer만 cross-slice abstraction으로 유지한다.
+
+## 계획된 일곱 번째 slice — TradingView strategy-4 analytics boundary
+
+Gate D는 upstream TradingView strategy를 복원하는 대신 narrow state-to-analytics
+slice를 승인한다.
+
+```text
+normalized account-state CSV
+Date / Event / Cash / BTC / BTCPrice
+    ↓
+tradingview_strategy4_analytics_csv adapter
+    ↓
+typed state sequence
+    ↓
+tradingview_strategy4_analytics core
+    ↓
+row analytics
+Asset / RunningPeak / DrawdownPercent / RunningMDDPercent
+    ↓
+summary
+calendar_cagr
+```
+
+Architecture decision:
+
+- account-state boundary를 명시적으로 유지;
+- upstream signal/execution behavior를 발명하거나 추정 구현하지 않음;
+- corrected summary에는 existing shared `calendar_cagr` reuse;
+- row-level running peak/drawdown/MDD는 이 slice 내부에 유지. 현재 shared
+  `running_peak_mdd` API는 rounded final summary만 반환하기 때문;
+- 하나의 새 row-path use case만으로 shared metrics API를 확장하지 않음;
+- generic account-state analytics engine, execution engine, position engine,
+  TradingView abstraction을 도입하지 않음.
+
+일곱 번째 target은 프로젝트의 기존 abstraction 규칙을 유지하면서
+**post-execution analytics boundary**에 대한 새 architecture evidence를 제공한다.
+
+Legacy CAGR 값은 evidence로만 유지하며, 승인된 renewal summary는 first/last
+active row에 existing calendar-day CAGR convention을 적용한다.
+
+### 일곱 번째 slice Gate E implementation
+
+Shared execution/accounting abstraction을 확장하지 않고 계획된 일곱 번째 slice
+boundary를 구현했다.
+
+```text
+normalized account-state CSV
+    ↓
+load_tradingview_strategy4_analytics_csv
+    ↓
+list[TradingViewStrategy4State]
+    ↓
+run_tradingview_strategy4_analytics
+    ↓
+TradingViewStrategy4AnalyticsResult
+    ├─ full row analytics path
+    └─ corrected shared calendar_cagr summary
+```
+
+Core가 unrounded row-level running peak/drawdown/MDD path를 소유한다. Existing
+summary-only `running_peak_mdd` API는 변경하지 않았다.
+
+이번 구현은 post-execution analytics boundary에 대한 concrete evidence를
+추가하지만 generic account-state analytics framework를 정당화하지는 않는다.

@@ -1099,3 +1099,285 @@ Therefore the sixth `etf_volatility_breakout` compatibility slice is validated
 and complete through Gate G. Deferred items remain deferred: corrected
 `open == high` liquidation and broader generic volatility-breakout
 OHLC/signal/execution/accounting abstractions.
+
+## 16. Seventh selected target — TradingView strategy-4 accounting/analytics
+
+Selected evidence:
+
+```text
+코인전략/트레이딩뷰 모의투자전략 4_170101-.cell
+코인전략/트레이딩뷰 모의투자전략 4_170101-.csv
+legacy revision 7574aea6b09207b9704261338c3da10071d9cc95
+```
+
+### 16.1 Selection boundary
+
+The target is intentionally scoped to the accounting/analytics workbook, not the
+entire upstream TradingView strategy. Gate B established that Date, position,
+cash, BTC units, and BTC price are stored values, while Asset/peak/drawdown/MDD
+are workbook formulas. The executable upstream signal/execution source is not
+established by this artifact.
+
+### 16.2 Gate B result
+
+Verified:
+
+- OLE/BIFF workbook with 2,342 consecutive calendar-date rows;
+- 2,237 active state/analytics rows through 2023-02-15;
+- 105 trailing date-only rows;
+- LONG 172 / CLOSE 171 / NONE 1,894;
+- downstream analytics formulas recovered and replayed;
+- workbook/CSV state relation cross-checked across all rows.
+
+Unresolved:
+
+- signal-generation logic;
+- exact execution-price source;
+- exact sizing rule;
+- original TradingView symbol/timeframe/provider contract;
+- whether the stale/hard-coded CAGR behavior is intentional.
+
+### 16.3 Gate C result
+
+Frozen baseline:
+
+```text
+tests/fixtures/tradingview_strategy4_accounting_analytics/
+├── state_input.csv
+├── expected_analytics.csv
+└── metadata.json
+```
+
+Fixture SHA-256:
+
+- state input:
+  `a8ff17bda77a0a404c0095762c2be8cd7e27ecc3021d216ae2144b7e40001bd6`;
+- expected analytics:
+  `ba589e950a4eb316c2ea9a6f57a11a2386403048fb0ea8f8ffb4c2071742236c`.
+
+Gate C freezes precomputed account state plus downstream analytics only. The
+legacy CAGR value/formula is retained as reporting evidence, not approved
+renewal semantics.
+
+### 16.4 Current migration status
+
+```text
+Gate A  complete for target selection
+Gate B  complete
+Gate C  complete / baseline captured
+Gate D  pending
+Gate E  not started
+Gate F  not started
+Gate G  not started
+```
+
+No KEEP/FIX/REDESIGN/DROP decision has been made yet.
+
+### 16.5 Next decision
+
+Gate D must classify separately:
+
+- Asset calculation;
+- running-peak drawdown/MDD calculation;
+- the stale/hard-coded CAGR reporting formula;
+- event/account-state adapter boundary;
+- unrecovered upstream signal/execution semantics.
+
+### 16.6 Gate D classification — seventh target
+
+Gate D classifies the selected accounting/analytics slice as follows.
+
+| Component | Classification | Decision |
+|---|---|---|
+| Asset calculation | **KEEP SEMANTICS / REIMPLEMENT** | Preserve `Asset = Cash + BTC * BTCPrice` using the normalized account-state input. |
+| Running peak / drawdown / running MDD path | **KEEP SEMANTICS / REIMPLEMENT** | Preserve the exact row-level formulas and binary64-scale precision. Keep this logic local to the named analytics slice rather than changing the existing summary-only shared MDD API. |
+| Legacy CAGR reporting | **KEEP WITH FIX** | Preserve the CAGR reporting role but replace the stale `(F2236/F2)^(1/6.01)-1` formula with the existing shared `calendar_cagr` using the first and last active Asset/date. |
+| Account-state input boundary | **REDESIGN** | Replace OLE/BIFF/encoding-specific ingestion with a narrow normalized CSV adapter for `Date,Event,Cash,BTC,BTCPrice`. Runtime input uses canonical `LONG/CLOSE/NONE`; corrupted legacy tokens and trailing blank rows are extraction concerns, not runtime semantics. |
+| Unrecovered upstream signal/execution logic | **DEFER** | Do not implement or infer signal, execution-price, fee, or sizing rules from the account-state artifact. No upstream compatibility claim is authorized. |
+
+#### Compatibility impact
+
+The seventh slice is intended to be:
+
+- behaviorally compatible for the 2,237-row Asset / RunningPeak /
+  DrawdownPercent / RunningMDDPercent path within the Gate C tolerance;
+- intentionally **not** behaviorally compatible for the stale legacy CAGR value;
+- interface-compatible only with the new normalized account-state contract;
+- explicitly non-compatible / unclaimed for upstream signal and execution
+  generation.
+
+The legacy CAGR `0.8417149507` remains fixture metadata/evidence. The corrected
+renewal summary must use:
+
+```text
+calendar_cagr(
+    initial_equity = 999.5,
+    final_equity   = 39224.196,
+    start_date     = 2017-01-01,
+    end_date       = 2023-02-15,
+)
+= 0.8203877816202603
+```
+
+This is an intentional Gate-D-approved reporting correction.
+
+#### Shared-abstraction review
+
+Existing `stockexercise.metrics.calendar_cagr` is approved for reuse because
+multiple completed slices already support its days/365 contract and the
+seventh-target correction needs exactly that convention.
+
+Existing `stockexercise.metrics.running_peak_mdd` is **not** expanded or used as
+the row-path implementation. Its current contract returns one rounded final MDD,
+whereas this target requires the full unrounded running-peak/drawdown/MDD path.
+One additional row-analytics use case does not justify widening the shared API.
+
+No generic account-state, execution, position, or analytics framework is approved.
+The seventh target therefore strengthens the separation between:
+
+```text
+upstream strategy/execution state generation
+    ↓
+normalized stored account state
+    ↓
+narrow accounting/analytics calculation
+```
+
+without claiming that all legacy strategies fit this boundary.
+
+### 16.7 Gate E implementation and acceptance boundary
+
+Approved Gate E files:
+
+```text
+src/stockexercise/tradingview_strategy4_analytics.py
+src/stockexercise/tradingview_strategy4_analytics_csv.py
+tests/test_tradingview_strategy4_analytics.py
+tests/test_tradingview_strategy4_analytics_csv.py
+tests/test_tradingview_strategy4_analytics_regression.py
+```
+
+No notebook, spreadsheet runtime dependency, pandas dependency, or network
+dependency is required.
+
+Normalized input contract:
+
+```text
+Date,Event,Cash,BTC,BTCPrice
+```
+
+Boundary rules:
+
+- dates are strictly increasing and unique;
+- event is one of `LONG`, `CLOSE`, `NONE`;
+- numeric fields must be finite;
+- BTC must be non-negative;
+- BTCPrice must be positive;
+- trailing date-only legacy rows are not runtime input;
+- the adapter does not accept the corrupted legacy CSV action tokens.
+
+Required row calculations:
+
+```text
+Asset                 = Cash + BTC * BTCPrice
+RunningPeak           = max(previous RunningPeak, Asset)
+DrawdownPercent       = 100 * (Asset - RunningPeak) / RunningPeak
+RunningMDDPercent     = min(previous RunningMDDPercent, DrawdownPercent)
+```
+
+Required summary:
+
+- corrected `calendar_cagr` = `0.8203877816202603`;
+- final active date = `2023-02-15`;
+- final Asset = `39224.196`;
+- final RunningPeak = `48501.04`;
+- final RunningMDDPercent = `-39.312488969`.
+
+Regression acceptance:
+
+- exactly 2,237 output rows;
+- dates must match fixture rows exactly;
+- event/input state must be preserved unchanged in the structured result;
+- Asset / RunningPeak / DrawdownPercent / RunningMDDPercent compare with
+  `pytest.approx(rel=0, abs=1e-9)` on every row;
+- the `1e-9` tolerance is fixed before implementation and is justified by Gate C
+  maximum source-replay residual below `5e-10`;
+- canonical CAGR compares with `abs=1e-12`;
+- no weakening of the Gate C fixture or tolerance is authorized to make Gate E
+  pass.
+
+Gate D is complete. Gate E is the next active gate.
+
+### 16.8 Gate E implementation status
+
+Gate E is implemented on the named seventh-target boundary.
+
+Production files:
+
+```text
+src/stockexercise/tradingview_strategy4_analytics.py
+src/stockexercise/tradingview_strategy4_analytics_csv.py
+```
+
+Tests:
+
+```text
+tests/test_tradingview_strategy4_analytics.py
+tests/test_tradingview_strategy4_analytics_csv.py
+tests/test_tradingview_strategy4_analytics_regression.py
+```
+
+Implemented behavior:
+
+- normalized `Date,Event,Cash,BTC,BTCPrice` adapter;
+- strict date/event/numeric boundary validation;
+- row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent;
+- input account state preserved in structured row results;
+- shared `calendar_cagr` used for the corrected summary;
+- no upstream signal/execution reconstruction;
+- no generic analytics/account-state abstraction.
+
+Validation available in Gate E:
+
+- focused tests: `8 passed in 0.06s`;
+- independent 2,237-row fixture replay: mismatch 0;
+- row residuals remain within the fixed `abs=1e-9` contract;
+- corrected CAGR exactly matches `0.8203877816202603`;
+- Python syntax checks pass;
+- new-file line-length scan passes;
+- Ruff unavailable in this sandbox.
+
+Gate E is **implemented**. Gate F remains pending until complete repository pytest
+and Ruff run on the full checkout.
+
+### 16.9 Gate F/G closure
+
+Complete user-local validation on the Gate E implementation:
+
+```text
+70 passed in 1.04s
+All checks passed!
+```
+
+Closure result:
+
+- Gate F complete-repository pytest: PASS;
+- Ruff: PASS;
+- 2,237-row full analytics regression included in the passing suite;
+- no Gate C fixture changes;
+- no regression-tolerance weakening;
+- no production semantic correction required after Gate E;
+- canonical EN/KO documentation and handoff synchronized.
+
+Therefore the seventh slice is complete through Gate G.
+
+Final compatibility classification remains unchanged:
+
+- **KEEP SEMANTICS / REIMPLEMENT** — Asset;
+- **KEEP SEMANTICS / REIMPLEMENT** — row RunningPeak/Drawdown/MDD;
+- **KEEP WITH FIX** — stale legacy CAGR replaced by shared `calendar_cagr`;
+- **REDESIGN** — normalized account-state CSV input boundary;
+- **DEFER** — upstream signal/execution/fee/sizing reconstruction.
+
+No generic account-state analytics, execution, position, or TradingView
+framework was introduced.

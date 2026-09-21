@@ -1,19 +1,18 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-20 22:50 KST  
-Active gate: none — sixth migration slice complete through Gate G  
-Active target: none selected  
-Overall status: six compatibility slices complete through Gate G; next migration target not yet selected
+Last updated: 2026-09-21 10:09 KST
+Active gate: none — seventh migration slice complete through Gate G
+Active target: none selected
+Overall status: validated — seven migration slices complete through Gate G; next migration target not yet selected
 
 Last completed:
-- VERIFIED: user local complete current-main pytest suite passed `61 passed in 1.07s`.
-- VERIFIED: Ruff passed with `All checks passed!`.
-- VERIFIED: committed 4,181-row ETF full regression is included in the passing suite.
-- VERIFIED: sixth `etf_volatility_breakout` slice Gate F is validated.
-- VERIFIED: sixth slice is complete through Gate G.
-- VERIFIED: no tolerance relaxation, fixture modification, or production financial-semantic change was required.
-- VERIFIED: canonical README, architecture, data-flow, validation, migration map, inventory, and work log are reconciled to six completed slices.
-- VERIFIED: corrected `open == high` execution and broader generic volatility-breakout abstractions remain deferred.
+- VERIFIED: user-local complete Gate E checkout pytest suite passed 70 passed in 1.04s.
+- VERIFIED: Ruff passed with All checks passed!.
+- VERIFIED: committed 2,237-row TradingView strategy-4 full analytics regression is included in the passing suite.
+- VERIFIED: no tolerance relaxation, Gate C fixture modification, or post-Gate-E production semantic change was required.
+- VERIFIED: seventh slice preserves the row Asset/running-peak/drawdown/MDD baseline and intentionally uses corrected shared calendar_cagr.
+- VERIFIED: upstream TradingView signal/execution/fee/sizing semantics remain explicitly deferred and unclaimed.
+- VERIFIED: canonical README, validation, migration map, inventory, and work log are reconciled to seven completed slices.
 
 Current work:
 - PLANNED: select the next migration target from the remaining Gate A inventory before starting a new Gate B trace.
@@ -23,17 +22,17 @@ Blockers:
 
 Open questions:
 - Which remaining legacy workflow should be selected next based on determinism, financial/research value, baseline availability, and architectural evidence.
-- Whether the domestic-equity/fundamental pipeline or crypto/TradingView workflow should be the next representative slice.
-- Deferred corrected execution/accounting semantics remain separate future work.
+- Domestic-equity/fundamental workflows and the remaining crypto/TradingView family are still partially inspected.
+- Deferred corrected execution/accounting semantics from earlier slices remain separate future work.
 
 Next action:
-- Inspect remaining Gate A candidates, select the next migration target, and start Gate B as-is tracing.
+- Inspect remaining Gate A candidates, select the eighth migration target, and start Gate B as-is tracing.
 
 Relevant evidence:
-- ETF implementation: `1ee6e1e39dd8abfdc23372556f7bdab8b47482cc`.
-- Full user-local validation: `61 passed in 1.07s`; Ruff `All checks passed!`.
-- ETF baseline: `tests/fixtures/etf_volatility_breakout/`.
-- Canonical validation: `docs/validation.md` / `.ko.md`, section 24.
+- Code: src/stockexercise/tradingview_strategy4_analytics.py; src/stockexercise/tradingview_strategy4_analytics_csv.py.
+- Tests: 70 passed in 1.04s; Ruff All checks passed!; tests/fixtures/tradingview_strategy4_accounting_analytics/.
+- Documentation: docs/validation.* section 27; docs/migration/migration-map.* section 16.9; README.*; docs/migration/legacy-inventory.*.
+- Git: closure branch renewal/tradingview-strategy4-gate-fg; parent renewal/tradingview-strategy4-gate-e.
 
 ---
 
@@ -3757,3 +3756,483 @@ target을 선정한 뒤 새 Gate B trace를 시작한다.
 - Validation: `61 passed in 1.07s`, Ruff `All checks passed!`
 - Fixtures: `tests/fixtures/etf_volatility_breakout/`
 - Validation docs: `docs/validation.*`, section 24
+
+## WL-20260921-01 — TradingView strategy-4 Gate B/C baseline capture
+
+**Time:** 2026-09-21 09:36 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+일곱 번째 migration target의 Gate B evidence boundary를 확정하고, 재현 가능한
+Gate C fixture와 provenance/validation record를 renewal repository에 고정한다.
+
+### Starting point
+
+- 여섯 번째 ETF slice는 Gate G까지 완료된 상태였다.
+- 다음 target 후보로 crypto/TradingView family가 선정되었으나 .cell semantics,
+  CSV 관계, reproducible baseline suitability는 미검증 상태였다.
+- Renewal main 기준점은 32581cd14fe5694bce9bb8e13cead84162e70c98이었다.
+
+### Scope inspected
+
+- legacy revision 7574aea6b09207b9704261338c3da10071d9cc95;
+- 코인전략/트레이딩뷰 모의투자전략 4_170101-.cell;
+- matching CSV export;
+- OLE/BIFF workbook stream, Shared String Table, worksheet record/formula structure;
+- all 2,342 workbook/CSV date rows;
+- 2,237 active account-state/analytics rows;
+- current renewal canonical documentation and fixture conventions.
+
+### Work performed
+
+- VERIFIED: workbook header를 복원하여 날짜 / 포지션 / cash / BTC / 1BTC / asset / CAGR / max / min / MDD(%) schema를 확인했다.
+- VERIFIED: A-E는 stored state이고 F-J는 downstream analytics이며, selected artifact가 upstream signal generator가 아님을 확정했다.
+- VERIFIED: workbook/CSV를 전체 2,342 date row에서 대조했다.
+- VERIFIED: CSV의 깨진 action token 氛 / 没魂을 workbook SST의 롱 / 청산과 연결하고 fixture에서는 LONG / CLOSE로 normalize했다.
+- VERIFIED: 2,237 active row를 state input + expected analytics fixture로 freeze했다.
+- VERIFIED: trailing date-only 105 row는 metadata로 보존했다.
+- VERIFIED: formula replay와 legacy reporting CAGR boundary를 기록했다.
+- Canonical EN/KO documentation을 Gate B/C 상태로 동기화했다.
+
+### Result
+
+Created:
+
+tests/fixtures/tradingview_strategy4_accounting_analytics/
+  state_input.csv
+  expected_analytics.csv
+  metadata.json
+
+Fixture identity:
+
+state_input.csv
+blob    c94011ea09aeea1b3c969d69f1ce3c697a43d333
+sha256  a8ff17bda77a0a404c0095762c2be8cd7e27ecc3021d216ae2144b7e40001bd6
+
+expected_analytics.csv
+blob    1fb7f914164d8e6b30834881a960db854b50a73c
+sha256  ba589e950a4eb316c2ea9a6f57a11a2386403048fb0ea8f8ffb4c2071742236c
+
+metadata.json
+blob    2f4af6e794ed79524c84946dfff9869d81a8ca4b
+
+Frozen event counts:
+
+LONG    172
+CLOSE   171
+NONE  1,894
+
+Final active state:
+
+2023-02-15
+Cash              294.90
+BTC               1.60
+BTCPrice          24,330.81
+Asset             39,224.196
+RunningPeak       48,501.04
+DrawdownPercent   -19.127103254
+RunningMDDPercent -39.312488969
+
+### Decisions
+
+None.
+
+Gate C freezes evidence only. No KEEP/FIX/REDESIGN/DROP classification or renewal compatibility claim was made.
+
+### Validation
+
+VERIFIED:
+
+- workbook/CSV date mismatch across 2,342 rows: 0;
+- action-location mismatch: 0;
+- material numeric C-J mismatch: 0;
+- Asset max replay residual: 7.28e-12;
+- RunningPeak max replay residual: 0;
+- DrawdownPercent max replay residual: 4.98e-10;
+- RunningMDDPercent max replay residual: 4.72e-10;
+- fixture row counts: 2,237 / 2,237;
+- fixture source blobs and SHA-256 values recorded.
+
+Legacy CAGR: (F2236/F2)^(1/6.01)-1 = 0.8417149507
+is preserved as reporting evidence only because it references 2023-02-13 rather than the final active row and hard-codes the period.
+
+### Documentation impact
+
+Updated and synchronized:
+
+- README.md / README.ko.md;
+- docs/data-flow.md / .ko.md;
+- docs/validation.md / .ko.md;
+- docs/backtest-assumptions.md / .ko.md;
+- docs/migration/migration-map.md / .ko.md;
+- docs/migration/legacy-inventory.md / .ko.md;
+- docs/worklog/renewal-worklog.ko.md.
+
+### Compatibility
+
+No renewal compatibility claim yet.
+
+Baseline scope is intentionally limited to precomputed account state plus downstream analytics. Upstream signal generation, exact execution-price sourcing, and exact sizing semantics remain unresolved.
+
+### Risks / unknowns
+
+- Exact upstream TradingView symbol/timeframe/provider contract is unknown.
+- Exact signal logic is not established by the selected workbook.
+- Most trade-state transitions suggest 0.05% fee and 0.05-BTC sizing, but exceptions prevent promoting that inference to a verified contract.
+- Gate D must explicitly classify the stale/hard-coded CAGR reporting behavior.
+
+### Next action
+
+Gate D에서 Asset, running peak/drawdown/MDD, legacy CAGR reporting, account-state adapter boundary, unrecovered upstream semantics를 component별로 classification한다.
+
+### References
+
+- Code: no production code yet.
+- Tests: tests/fixtures/tradingview_strategy4_accounting_analytics/
+- Docs: docs/data-flow.*, docs/validation.*, docs/backtest-assumptions.*, docs/migration/migration-map.*, docs/migration/legacy-inventory.*
+- Git: branch renewal/tradingview-strategy4-gate-c; base 32581cd14fe5694bce9bb8e13cead84162e70c98; legacy source revision 7574aea6b09207b9704261338c3da10071d9cc95.
+
+## WL-20260921-02 — TradingView strategy-4 Gate D migration classification
+
+**Time:** 2026-09-21 09:42 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Gate C frozen baseline을 기준으로 일곱 번째 target의 accounting/analytics, reporting, input boundary, upstream unknown을 component별로 classification하고 Gate E acceptance contract를 implementation 전에 고정한다.
+
+### Starting point
+
+- Gate B/C 완료.
+- 2,237-row state/analytics baseline과 source provenance가 frozen.
+- Existing shared metrics는 calendar_cagr와 summary-only running_peak_mdd.
+- Legacy CAGR는 stale endpoint 및 hard-coded period를 사용하는 것으로 확인됨.
+
+### Scope inspected
+
+- Gate C fixtures and metadata;
+- src/stockexercise/metrics.py and tests/test_metrics.py;
+- existing six-slice architecture and shared-metric evidence;
+- docs/architecture.*, docs/migration/migration-map.*, docs/backtest-assumptions.*, docs/data-flow.*;
+- Operating Standard Gate D/shared-abstraction rules.
+
+### Work performed
+
+- Asset calculation: KEEP SEMANTICS / REIMPLEMENT.
+- Row-level running peak/drawdown/MDD: KEEP SEMANTICS / REIMPLEMENT.
+- Legacy CAGR reporting: KEEP WITH FIX.
+- Account-state input boundary: REDESIGN.
+- Unrecovered upstream signal/execution logic: DEFER.
+- Shared-abstraction review completed.
+- Gate E file boundary, input contract, expected row formulas, corrected CAGR, and regression tolerances fixed before implementation.
+
+### Result
+
+Approved Gate E boundary:
+
+normalized Date,Event,Cash,BTC,BTCPrice CSV
+  -> strategy4 analytics adapter
+  -> typed account-state sequence
+  -> row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent
+  -> shared calendar_cagr summary
+
+Corrected canonical CAGR:
+
+0.8203877816202603
+
+Legacy 0.8417149507 remains evidence only.
+
+Regression contract:
+
+- exactly 2,237 rows;
+- dates exact;
+- input state preserved;
+- row analytics pytest.approx(rel=0, abs=1e-9);
+- corrected CAGR abs=1e-12;
+- no fixture/tolerance weakening authorized.
+
+### Decisions
+
+1. KEEP SEMANTICS / REIMPLEMENT — Asset.
+2. KEEP SEMANTICS / REIMPLEMENT — row RunningPeak/Drawdown/MDD.
+3. KEEP WITH FIX — stale legacy CAGR -> calendar_cagr(first/last active rows).
+4. REDESIGN — legacy OLE/CSV encoding ingestion -> normalized narrow CSV adapter.
+5. DEFER — upstream signal/execution/fee/sizing reconstruction.
+
+Shared running_peak_mdd is not expanded because it returns a rounded final summary and the seventh target requires an unrounded row path. No generic analytics/account-state/execution framework is introduced.
+
+### Validation
+
+- Corrected CAGR independently recomputed from frozen first/last active state: 0.8203877816202603.
+- Gate C maximum row replay residual remains below 5e-10, supporting predeclared abs=1e-9 row tolerance.
+- EN/KO canonical decision records synchronized.
+- No production code or Gate C fixture changed in Gate D.
+
+### Documentation impact
+
+Updated:
+- README.md / README.ko.md;
+- docs/architecture.md / .ko.md;
+- docs/data-flow.md / .ko.md;
+- docs/backtest-assumptions.md / .ko.md;
+- docs/migration/migration-map.md / .ko.md;
+- docs/worklog/renewal-worklog.ko.md.
+
+### Compatibility
+
+Behavioral compatibility is required only for the frozen row analytics path. Legacy CAGR is an intentional corrected difference. Upstream signal/execution compatibility remains explicitly unclaimed.
+
+### Risks / unknowns
+
+- Upstream TradingView strategy/execution provenance remains unknown and deferred.
+- Gate E must not accidentally treat event labels as signal-generation instructions; they are preserved account-state metadata.
+- Existing summary-only shared MDD helper must not impose two-decimal row rounding on this path.
+
+### Next action
+
+Gate E에서 named analytics core + normalized CSV adapter + focused tests + full 2,237-row regression을 구현한다.
+
+### References
+
+- Gate C fixtures: tests/fixtures/tradingview_strategy4_accounting_analytics/
+- Migration decision: docs/migration/migration-map.*, section 16.6-16.7
+- Approved assumptions: docs/backtest-assumptions.*, section 22
+- Architecture: docs/architecture.*
+- Existing shared metric: src/stockexercise/metrics.py
+
+## WL-20260921-03 — TradingView strategy-4 Gate E implementation
+
+**Time:** 2026-09-21 09:59 KST  
+**Status:** implemented  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Gate D에서 승인한 narrow account-state-to-analytics boundary를 production core, normalized CSV adapter, focused tests, full 2,237-row regression test로 구현한다.
+
+### Starting point
+
+- Gate B/C/D 완료.
+- Gate C fixture 2,237 active rows frozen.
+- Gate D row regression tolerance abs=1e-9, corrected CAGR tolerance abs=1e-12 사전 고정.
+- Shared reuse는 calendar_cagr로 제한.
+
+### Scope inspected
+
+- pyproject.toml;
+- existing metrics.py;
+- ETF compatibility core/CSV/test conventions;
+- Gate C fixtures;
+- Gate D migration-map/assumptions/architecture decisions.
+
+### Work performed
+
+Implemented:
+- src/stockexercise/tradingview_strategy4_analytics.py;
+- src/stockexercise/tradingview_strategy4_analytics_csv.py;
+- tests/test_tradingview_strategy4_analytics.py;
+- tests/test_tradingview_strategy4_analytics_csv.py;
+- tests/test_tradingview_strategy4_analytics_regression.py.
+
+Core behavior:
+- preserves normalized account-state fields;
+- computes Asset = Cash + BTC * BTCPrice;
+- computes full unrounded RunningPeak / DrawdownPercent / RunningMDDPercent path;
+- returns corrected shared calendar_cagr summary;
+- does not reconstruct upstream signal/execution/fee/sizing.
+
+Adapter behavior:
+- requires Date, Event, Cash, BTC, BTCPrice;
+- accepts only LONG/CLOSE/NONE;
+- rejects non-finite numeric values, negative BTC, non-positive BTCPrice;
+- rejects duplicate/non-monotonic dates;
+- rejects corrupted legacy event tokens.
+
+### Result
+
+Focused validation:
+
+8 passed in 0.06s
+
+Independent committed-fixture replay:
+
+rows                  2237
+mismatch rows            0
+LONG                    172
+CLOSE                   171
+NONE                   1894
+
+Maximum residuals:
+- Asset: 7.28e-12;
+- RunningPeak: 7.28e-12;
+- DrawdownPercent: 4.97e-10;
+- RunningMDDPercent: 4.72e-10.
+
+Corrected CAGR:
+0.8203877816202603
+residual vs Gate D target: 0.
+
+### Decisions
+
+None beyond the approved Gate D contract.
+
+No generic analytics/account-state abstraction was introduced. Existing running_peak_mdd was not widened; calendar_cagr alone was reused.
+
+### Validation
+
+- Focused pytest: PASS, 8 tests.
+- Full 2,237-row acceptance replay against committed Gate C fixtures: PASS, mismatch 0.
+- py_compile: PASS for all five new Python modules/tests.
+- line-length scan >100: 0 violations.
+- Ruff: NOT RUN; module unavailable in current sandbox.
+- Complete repository pytest: NOT RUN; complete private checkout unavailable in current sandbox.
+
+Therefore Gate E is implemented, but Gate F is not yet validated.
+
+### Documentation impact
+
+Updated:
+- README.md / README.ko.md;
+- docs/architecture.md / .ko.md;
+- docs/data-flow.md / .ko.md;
+- docs/validation.md / .ko.md;
+- docs/migration/migration-map.md / .ko.md;
+- docs/migration/legacy-inventory.md / .ko.md;
+- docs/worklog/renewal-worklog.ko.md.
+
+### Compatibility
+
+- Row Asset/peak/drawdown/MDD compatibility: required and replayed within fixed tolerance.
+- Legacy stale CAGR: intentionally not preserved as canonical output.
+- Corrected calendar CAGR: 0.8203877816202603.
+- Upstream signal/execution compatibility: explicitly unclaimed/deferred.
+
+### Risks / unknowns
+
+- Complete-repository integration and Ruff still require Gate F validation.
+- Upstream TradingView strategy semantics remain intentionally outside this slice.
+
+### Next action
+
+Complete checkout에서 python -m pytest -q 및 python -m ruff check . 실행 후 exact output을 Gate F/G documentation과 work log에 반영한다.
+
+### References
+
+- Production: src/stockexercise/tradingview_strategy4_analytics.py; src/stockexercise/tradingview_strategy4_analytics_csv.py
+- Tests: tests/test_tradingview_strategy4_analytics.py; tests/test_tradingview_strategy4_analytics_csv.py; tests/test_tradingview_strategy4_analytics_regression.py
+- Fixture: tests/fixtures/tradingview_strategy4_accounting_analytics/
+- Validation: docs/validation.*, section 26
+- Migration decision/status: docs/migration/migration-map.*, section 16.6-16.8
+
+## WL-20260921-04 — TradingView strategy-4 Gate F/G validation and handoff closure
+
+**Time:** 2026-09-21 10:09 KST  
+**Status:** validated  
+**Gate:** Gate F — Validation and regression / Gate G — Documentation and handoff  
+
+### Objective
+
+Gate E implementation을 complete local checkout에서 전체 regression과 Ruff로 검증하고, 결과를 canonical records와 handoff에 반영하여 일곱 번째 migration slice를 종료한다.
+
+### Starting point
+
+- Gate E implementation 완료.
+- Focused tests 8 passed in 0.06s.
+- Independent 2,237-row fixture replay mismatch 0.
+- Complete repository pytest/Ruff만 Gate F로 남아 있었다.
+
+### Scope inspected
+
+- User-local pytest output;
+- User-local Ruff output;
+- Gate E implementation and regression test;
+- docs/validation.*;
+- docs/migration/migration-map.*;
+- README.*;
+- docs/migration/legacy-inventory.*;
+- docs/worklog/renewal-worklog.ko.md.
+
+### Work performed
+
+User-local complete validation evidence:
+
+70 passed in 1.04s
+All checks passed!
+
+- Gate F complete-suite result를 validation docs에 기록.
+- Migration map에서 Gate F/G closure를 기록.
+- README를 seven completed slices / latest 70-test validation 상태로 갱신.
+- Legacy inventory에서 selected strategy-4 target을 migrated / validated로 전환.
+- Current Handoff Snapshot을 active target 없음 / 다음 Gate A target 선정 상태로 전환.
+
+### Result
+
+- VERIFIED: complete pytest suite PASS.
+- VERIFIED: total tests = 70.
+- VERIFIED: Ruff PASS.
+- VERIFIED: committed 2,237-row full analytics regression included.
+- VERIFIED: no tolerance weakening.
+- VERIFIED: no Gate C fixture modification.
+- VERIFIED: no post-Gate-E production financial-semantic change required.
+- VERIFIED: Gate F complete.
+- VERIFIED: Gate G documentation/handoff complete.
+- VERIFIED: seven migration slices are now complete through Gate G.
+
+### Decisions
+
+None.
+
+Gate D decisions remain unchanged:
+- preserve row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent;
+- corrected shared calendar_cagr is canonical renewal reporting;
+- stale legacy CAGR remains evidence only;
+- upstream TradingView signal/execution/fee/sizing remains deferred.
+
+### Validation
+
+Complete local checkout:
+
+python -m pytest -q
+...................................................................... [100%]
+70 passed in 1.04s
+
+python -m ruff check .
+All checks passed!
+
+### Documentation impact
+
+Updated and synchronized:
+- README.md / README.ko.md;
+- docs/validation.md / docs/validation.ko.md;
+- docs/migration/migration-map.md / docs/migration/migration-map.ko.md;
+- docs/migration/legacy-inventory.md / docs/migration/legacy-inventory.ko.md;
+- docs/worklog/renewal-worklog.ko.md.
+
+### Compatibility
+
+No compatibility change after Gate E.
+
+The seventh slice closes with row-level behavioral compatibility under the fixed Gate D tolerance, intentional corrected CAGR reporting, and no upstream signal/execution compatibility claim.
+
+### Risks / unknowns
+
+- Remaining crypto/TradingView artifacts are still only partially inspected.
+- Domestic-equity/fundamental entry-point and provenance questions remain unresolved.
+- Earlier deferred corrected/live-oriented execution/accounting semantics remain separate future work.
+
+### Next action
+
+Gate A inventory에서 eighth migration target을 선정하고 새 Gate B as-is trace를 시작한다.
+
+### References
+
+- Production: src/stockexercise/tradingview_strategy4_analytics.py; src/stockexercise/tradingview_strategy4_analytics_csv.py
+- Tests: 70 passed in 1.04s; Ruff All checks passed!
+- Fixture: tests/fixtures/tradingview_strategy4_accounting_analytics/
+- Validation: docs/validation.*, section 27
+- Migration closure: docs/migration/migration-map.*, section 16.9
+- Git: branch renewal/tradingview-strategy4-gate-fg; parent renewal/tradingview-strategy4-gate-e
+

@@ -63,7 +63,7 @@ The GitHub snapshot contains a sanitized subset of this workspace. Local inspect
 | `실험용/양방향백테스트_코드만.ipynb` | Bidirectional leverage/inverse breakout experiment family. Cell 0 migrated as the fourth compatibility slice. | Gates B/C/D/E/F/G complete; 4,717-row source-derived state regression validated with final repository result `37 passed in 0.43s`, Ruff clean. | `migrated / validated` |
 | `실험용/인버스 백테스트.ipynb` | Inverse-product backtest experiment. Cell 1 migrated as the third compatibility slice. | Gates B/C/D/E/F/G complete; 301-row state regression validated, final `POCKET=5,501,100`, `OUTPUTRATE=10.022%`. | `migrated / validated` |
 | `실험용/마켓타이머*.ipynb` | Live Selenium-based market-timing experiment. | Preliminary inspection confirms direct Investing.com/browser scraping and no deterministic archived input baseline; not selected as the next migration target. | `preliminary inspected` |
-| `코인전략/` | Crypto strategy notes, TradingView-related artifacts, Pine Script text, notebooks, CSV/XLSX outputs, and `.cell` files. | Some duplicate/copy artifacts are present. `.cell` semantics are not yet verified. | `inspected` at directory level |
+| `코인전략/` | Crypto strategy notes, TradingView-related artifacts, Pine Script text, notebooks, CSV/XLSX outputs, and `.cell` files. The `트레이딩뷰 모의투자전략 4_170101-` accounting/analytics workbook is the seventh selected target. | Targeted Gate B/C inspection verified its OLE/BIFF workbook structure, stored account-state boundary, downstream analytics formulas, CSV export relation, and 2,237-row active baseline. Other crypto/TradingView artifacts remain only family/directory-level inspected. | selected target `migrated / validated`; remaining family partially inspected |
 | `정보 정리/` | Historical research/reference archive including figures, spreadsheets, and notes. | Contains many result images and spreadsheet artifacts. | `inspected` at directory level |
 | `안쓰는파일/` | Small group of `Untitled*.ipynb` notebooks. | Directory name suggests deprecation, but no deletion/drop decision is justified yet. | `inspected` at directory level |
 | root-level CSV/XLSX/TXT files | Historical datasets, recommendations, calculations, and research outputs. | Mixed input/output provenance. | `not inspected` individually |
@@ -157,9 +157,9 @@ Gate A has sufficient evidence for a high-level inventory, but the following rem
 - exact entry point(s) for the domestic-equity workflow;
 - per-version semantics of the `stock program_ver*` notebook families;
 - provenance, schema, timestamp semantics, and generation method for `코스피 코스닥 정보/`;
-- exact semantics of `.cell` files under `코인전략/`;
+- exact semantics of `.cell` files under `코인전략/` other than the selected strategy-4 accounting/analytics workbook;
 - exact historical dependency versions;
-- which legacy results are suitable as reproducible Gate C baselines.
+- which remaining legacy results are suitable as reproducible Gate C baselines beyond the selected strategy-4 workbook.
 
 These unresolved items should be investigated only when they become relevant to a Gate B migration target.
 

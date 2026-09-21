@@ -1087,3 +1087,282 @@ All checks passed!
 처리하고 Gate G까지 완료한다. Corrected `open == high` liquidation 및
 broader generic volatility-breakout OHLC/signal/execution/accounting abstraction은
 그대로 deferred다.
+
+## 16. 일곱 번째 선정 target — TradingView strategy-4 accounting/analytics
+
+선정 evidence:
+
+```text
+코인전략/트레이딩뷰 모의투자전략 4_170101-.cell
+코인전략/트레이딩뷰 모의투자전략 4_170101-.csv
+legacy revision 7574aea6b09207b9704261338c3da10071d9cc95
+```
+
+### 16.1 선정 boundary
+
+Target은 전체 upstream TradingView strategy가 아니라 accounting/analytics
+workbook으로 의도적으로 제한한다. Gate B에서 Date, position, cash, BTC units,
+BTC price는 stored value이고 Asset/peak/drawdown/MDD는 workbook formula임을
+확인했다. 이 artifact만으로 executable upstream signal/execution source는
+확립되지 않는다.
+
+### 16.2 Gate B 결과
+
+검증됨:
+
+- 2,342 consecutive calendar-date row를 가진 OLE/BIFF workbook;
+- 2023-02-15까지 2,237 active state/analytics row;
+- trailing date-only 105 row;
+- LONG 172 / CLOSE 171 / NONE 1,894;
+- downstream analytics formula 복원 및 replay;
+- workbook/CSV state relation 전체 row 대조.
+
+미해결:
+
+- signal-generation logic;
+- exact execution-price source;
+- exact sizing rule;
+- original TradingView symbol/timeframe/provider contract;
+- stale/hard-coded CAGR behavior의 의도 여부.
+
+### 16.3 Gate C 결과
+
+Frozen baseline:
+
+```text
+tests/fixtures/tradingview_strategy4_accounting_analytics/
+├── state_input.csv
+├── expected_analytics.csv
+└── metadata.json
+```
+
+Fixture SHA-256:
+
+- state input:
+  `a8ff17bda77a0a404c0095762c2be8cd7e27ecc3021d216ae2144b7e40001bd6`;
+- expected analytics:
+  `ba589e950a4eb316c2ea9a6f57a11a2386403048fb0ea8f8ffb4c2071742236c`.
+
+Gate C는 precomputed account state와 downstream analytics만 freeze한다. Legacy
+CAGR 값/formula는 reporting evidence로 유지하며 renewal semantics로 승인하지
+않는다.
+
+### 16.4 현재 migration 상태
+
+```text
+Gate A  target selection 완료
+Gate B  완료
+Gate C  완료 / baseline captured
+Gate D  pending
+Gate E  not started
+Gate F  not started
+Gate G  not started
+```
+
+아직 KEEP/FIX/REDESIGN/DROP decision은 없다.
+
+### 16.5 다음 decision
+
+Gate D에서 다음을 분리하여 classification해야 한다.
+
+- Asset calculation;
+- running-peak drawdown/MDD calculation;
+- stale/hard-coded CAGR reporting formula;
+- event/account-state adapter boundary;
+- unrecovered upstream signal/execution semantics.
+
+### 16.6 Gate D classification — 일곱 번째 target
+
+선정한 accounting/analytics slice를 다음과 같이 분류한다.
+
+| Component | Classification | Decision |
+|---|---|---|
+| Asset calculation | **KEEP SEMANTICS / REIMPLEMENT** | Normalized account-state input을 사용해 `Asset = Cash + BTC * BTCPrice`를 보존한다. |
+| Running peak / drawdown / running MDD path | **KEEP SEMANTICS / REIMPLEMENT** | Exact row-level formula와 binary64 수준 precision을 보존한다. Existing summary-only shared MDD API를 변경하지 않고 named analytics slice 내부에 둔다. |
+| Legacy CAGR reporting | **KEEP WITH FIX** | CAGR reporting 역할은 유지하지만 stale `(F2236/F2)^(1/6.01)-1` formula를 first/last active Asset/date 기반의 existing shared `calendar_cagr`로 교체한다. |
+| Account-state input boundary | **REDESIGN** | OLE/BIFF/encoding-specific ingestion을 `Date,Event,Cash,BTC,BTCPrice` narrow normalized CSV adapter로 교체한다. Runtime은 canonical `LONG/CLOSE/NONE`만 받으며 깨진 legacy token과 trailing blank row는 extraction concern으로 둔다. |
+| 복원되지 않은 upstream signal/execution logic | **DEFER** | Account-state artifact에서 signal, execution-price, fee, sizing rule을 추정 구현하지 않는다. Upstream compatibility claim을 하지 않는다. |
+
+#### Compatibility 영향
+
+일곱 번째 slice의 compatibility 범위:
+
+- Gate C tolerance 안에서 2,237-row Asset / RunningPeak /
+  DrawdownPercent / RunningMDDPercent path는 behavioral compatibility 대상;
+- stale legacy CAGR 값은 의도적으로 behavioral compatibility 대상에서 제외;
+- interface compatibility는 새 normalized account-state contract에만 한정;
+- upstream signal/execution generation은 compatibility 미주장.
+
+Legacy CAGR `0.8417149507`은 fixture metadata/evidence로만 유지한다. Corrected
+renewal summary는 다음을 사용해야 한다.
+
+```text
+calendar_cagr(
+    initial_equity = 999.5,
+    final_equity   = 39224.196,
+    start_date     = 2017-01-01,
+    end_date       = 2023-02-15,
+)
+= 0.8203877816202603
+```
+
+이는 Gate D에서 승인한 intentional reporting correction이다.
+
+#### Shared-abstraction review
+
+Existing `stockexercise.metrics.calendar_cagr`는 여러 completed slice가 이미
+days/365 contract를 뒷받침하고, 일곱 번째 target의 correction이 정확히 같은
+convention을 요구하므로 reuse를 승인한다.
+
+Existing `stockexercise.metrics.running_peak_mdd`는 row-path implementation으로
+확장하거나 사용하지 않는다. 현재 contract는 rounded final MDD 하나를 반환하지만
+이번 target은 full unrounded running-peak/drawdown/MDD path가 필요하다.
+추가 row-analytics use case 하나만으로 shared API를 넓힐 근거는 부족하다.
+
+Generic account-state, execution, position, analytics framework는 승인하지 않는다.
+일곱 번째 target은 다음 boundary를 강화하지만 모든 legacy strategy가 여기에
+맞는다고 주장하지 않는다.
+
+```text
+upstream strategy/execution state generation
+    ↓
+normalized stored account state
+    ↓
+narrow accounting/analytics calculation
+```
+
+### 16.7 Gate E implementation 및 acceptance boundary
+
+승인된 Gate E 파일:
+
+```text
+src/stockexercise/tradingview_strategy4_analytics.py
+src/stockexercise/tradingview_strategy4_analytics_csv.py
+tests/test_tradingview_strategy4_analytics.py
+tests/test_tradingview_strategy4_analytics_csv.py
+tests/test_tradingview_strategy4_analytics_regression.py
+```
+
+Notebook, spreadsheet runtime dependency, pandas dependency, network dependency는
+필요하지 않다.
+
+Normalized input contract:
+
+```text
+Date,Event,Cash,BTC,BTCPrice
+```
+
+Boundary rule:
+
+- date는 strictly increasing, unique;
+- event는 `LONG`, `CLOSE`, `NONE` 중 하나;
+- numeric field는 finite;
+- BTC는 non-negative;
+- BTCPrice는 positive;
+- trailing date-only legacy row는 runtime input에서 제외;
+- adapter는 깨진 legacy CSV action token을 받지 않는다.
+
+필수 row calculation:
+
+```text
+Asset                 = Cash + BTC * BTCPrice
+RunningPeak           = max(previous RunningPeak, Asset)
+DrawdownPercent       = 100 * (Asset - RunningPeak) / RunningPeak
+RunningMDDPercent     = min(previous RunningMDDPercent, DrawdownPercent)
+```
+
+필수 summary:
+
+- corrected `calendar_cagr` = `0.8203877816202603`;
+- final active date = `2023-02-15`;
+- final Asset = `39224.196`;
+- final RunningPeak = `48501.04`;
+- final RunningMDDPercent = `-39.312488969`.
+
+Regression acceptance:
+
+- output exactly 2,237 rows;
+- date는 fixture와 exact match;
+- structured result에서 event/input state를 변경 없이 보존;
+- 모든 row의 Asset / RunningPeak / DrawdownPercent / RunningMDDPercent를
+  `pytest.approx(rel=0, abs=1e-9)`로 비교;
+- `1e-9` tolerance는 implementation 전에 고정하며 Gate C의 최대 source-replay
+  residual이 `5e-10` 미만이라는 evidence로 정당화;
+- canonical CAGR는 `abs=1e-12`로 비교;
+- Gate E 통과를 위해 Gate C fixture 또는 tolerance를 완화하는 것은 허용하지 않음.
+
+Gate D 완료. 다음 active gate는 Gate E다.
+
+### 16.8 Gate E implementation 상태
+
+Named seventh-target boundary로 Gate E를 구현했다.
+
+Production file:
+
+```text
+src/stockexercise/tradingview_strategy4_analytics.py
+src/stockexercise/tradingview_strategy4_analytics_csv.py
+```
+
+Test:
+
+```text
+tests/test_tradingview_strategy4_analytics.py
+tests/test_tradingview_strategy4_analytics_csv.py
+tests/test_tradingview_strategy4_analytics_regression.py
+```
+
+구현 behavior:
+
+- normalized `Date,Event,Cash,BTC,BTCPrice` adapter;
+- strict date/event/numeric boundary validation;
+- row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent;
+- structured row result에서 input account state 보존;
+- corrected summary에 shared `calendar_cagr` 사용;
+- upstream signal/execution reconstruction 없음;
+- generic analytics/account-state abstraction 없음.
+
+Gate E에서 가능한 validation:
+
+- focused test: `8 passed in 0.06s`;
+- independent 2,237-row fixture replay: mismatch 0;
+- row residual은 fixed `abs=1e-9` contract 안;
+- corrected CAGR `0.8203877816202603` exact match;
+- Python syntax check 통과;
+- new-file line-length scan 통과;
+- 현재 sandbox에서 Ruff unavailable.
+
+Gate E는 **implemented** 상태다. Complete repository pytest와 Ruff가 full
+checkout에서 실행될 때까지 Gate F는 pending이다.
+
+### 16.9 Gate F/G closure
+
+Gate E implementation에 대한 complete user-local validation:
+
+```text
+70 passed in 1.04s
+All checks passed!
+```
+
+Closure 결과:
+
+- Gate F complete-repository pytest: PASS;
+- Ruff: PASS;
+- passing suite에 2,237-row full analytics regression 포함;
+- Gate C fixture 변경 없음;
+- regression tolerance 완화 없음;
+- Gate E 이후 production semantic correction 필요 없음;
+- canonical EN/KO documentation과 handoff synchronize 완료.
+
+따라서 일곱 번째 slice는 Gate G까지 완료다.
+
+최종 compatibility classification은 변경하지 않는다.
+
+- **KEEP SEMANTICS / REIMPLEMENT** — Asset;
+- **KEEP SEMANTICS / REIMPLEMENT** — row RunningPeak/Drawdown/MDD;
+- **KEEP WITH FIX** — stale legacy CAGR를 shared `calendar_cagr`로 교체;
+- **REDESIGN** — normalized account-state CSV input boundary;
+- **DEFER** — upstream signal/execution/fee/sizing reconstruction.
+
+Generic account-state analytics, execution, position, TradingView framework는
+도입하지 않았다.

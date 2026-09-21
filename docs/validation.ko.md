@@ -1417,3 +1417,232 @@ All checks passed!
 
 Implementation, regression evidence, canonical documentation, handoff가
 동기화되었으므로 여섯 번째 slice를 **Gate G까지 완료**한다.
+
+## 25. TradingView strategy-4 accounting/analytics Gate C baseline
+
+### 25.1 Source identity 및 baseline boundary
+
+Legacy reference:
+
+- revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- workbook blob: `be5bf1eb8adee98c7631a3699bf185817196ec94`;
+- CSV export blob: `e15650689d0226167b08debc5b2fd92cdc282ee4`.
+
+검증된 baseline은 stored daily account state에서 시작한다. Upstream signal
+generation, exact execution-price sourcing, position sizing을 재현했다는 claim은
+하지 않는다.
+
+### 25.2 Frozen fixture
+
+```text
+tests/fixtures/tradingview_strategy4_accounting_analytics/state_input.csv
+tests/fixtures/tradingview_strategy4_accounting_analytics/expected_analytics.csv
+tests/fixtures/tradingview_strategy4_accounting_analytics/metadata.json
+```
+
+Fixture identity:
+
+| Fixture | Rows | Git blob | SHA-256 |
+|---|---:|---|---|
+| `state_input.csv` | 2,237 | `c94011ea09aeea1b3c969d69f1ce3c697a43d333` | `a8ff17bda77a0a404c0095762c2be8cd7e27ecc3021d216ae2144b7e40001bd6` |
+| `expected_analytics.csv` | 2,237 | `1fb7f914164d8e6b30834881a960db854b50a73c` | `ba589e950a4eb316c2ea9a6f57a11a2386403048fb0ea8f8ffb4c2071742236c` |
+| `metadata.json` | n/a | `2f4af6e794ed79524c84946dfff9869d81a8ca4b` | provenance/contract metadata 기록 |
+
+Source workbook에는 2023-05-31까지 연속된 2,342개 calendar date가 있다.
+Baseline은 2023-02-15까지 2,237 active row를 freeze하며, 뒤의 date-only
+105 row는 metadata에 기록한다.
+
+### 25.3 Frozen state 및 event count
+
+```text
+LONG    172
+CLOSE   171
+NONE  1,894
+```
+
+Final active state:
+
+```text
+Date                  2023-02-15
+Event                 LONG
+Cash                  294.90
+BTC                   1.60
+BTCPrice              24,330.81
+Asset                 39,224.196
+RunningPeak           48,501.04
+DrawdownPercent       -19.127103254
+RunningMDDPercent     -39.312488969
+```
+
+### 25.4 Formula replay validation
+
+Frozen input state는 다음 식으로 stored analytics를 재현한다.
+
+```text
+Asset                 = Cash + BTC * BTCPrice
+RunningPeak           = running MAX(Asset)
+DrawdownPercent       = 100 * (Asset - RunningPeak) / RunningPeak
+RunningMDDPercent     = running MIN(DrawdownPercent)
+```
+
+2,237 active row 전체 최대 absolute residual:
+
+| Field | Maximum residual |
+|---|---:|
+| Asset | `7.28e-12` |
+| RunningPeak | `0` |
+| DrawdownPercent | `4.98e-10` |
+| RunningMDDPercent | `4.72e-10` |
+
+Workbook과 CSV export도 2,342개 날짜 전체에서 대조했다. Date mismatch 0,
+action 위치 mismatch 0, material numeric C-J mismatch 0이다.
+
+### 25.5 Legacy CAGR boundary
+
+Observed workbook CAGR:
+
+```text
+0.8417149507
+```
+
+Observed formula:
+
+```text
+(F2236 / F2)^(1 / 6.01) - 1
+```
+
+마지막 active 2023-02-15 Asset이 아니라 2023-02-13 Asset을 참조하며,
+annualization 기간도 hard-code한다. Gate C는 이 값/formula를 legacy reporting
+evidence로만 freeze하며 renewal CAGR convention으로 승인하지 않는다.
+
+### 25.6 Gate C 결론
+
+**Gate C baseline capture 및 verification 완료.**
+
+Renewal implementation compatibility claim은 하지 않는다. Gate D에서 어떤
+analytics semantics를 preserve/fix/redesign/defer할지 결정하고, 복원되지 않은
+upstream signal/execution boundary를 명시적으로 유지해야 한다.
+
+## 26. TradingView strategy-4 Gate E implementation check
+
+Implemented:
+
+- `src/stockexercise/tradingview_strategy4_analytics.py`;
+- `src/stockexercise/tradingview_strategy4_analytics_csv.py`;
+- `tests/test_tradingview_strategy4_analytics.py`;
+- `tests/test_tradingview_strategy4_analytics_csv.py`;
+- `tests/test_tradingview_strategy4_analytics_regression.py`.
+
+### 26.1 Focused validation
+
+새 core와 CSV adapter에 대해 실행:
+
+```text
+8 passed in 0.06s
+```
+
+추가 local check:
+
+- production module 2개와 새 test module 3개 `py_compile` 통과;
+- repository 100-character line limit 초과 새 Python line 0;
+- 현재 sandbox에는 Ruff module이 설치되어 있지 않아 Ruff 자체는 실행하지 못함.
+
+### 26.2 Full 2,237-row regression acceptance replay
+
+Committed Gate C fixture를 Gate-D-approved formula로 독립 replay했다.
+
+결과:
+
+```text
+rows                  2,237
+mismatch rows             0
+LONG                    172
+CLOSE                   171
+NONE                  1,894
+```
+
+최대 absolute residual:
+
+| Field | Residual |
+|---|---:|
+| Asset | `7.28e-12` |
+| RunningPeak | `7.28e-12` |
+| DrawdownPercent | `4.97e-10` |
+| RunningMDDPercent | `4.72e-10` |
+
+모든 row-level 값이 사전에 고정한
+`pytest.approx(rel=0, abs=1e-9)` contract를 만족한다.
+
+Corrected canonical CAGR:
+
+```text
+0.8203877816202603
+```
+
+Gate D target 대비 residual은 `0`이며 `abs=1e-12` contract를 만족한다.
+
+Final frozen state:
+
+```text
+Date                  2023-02-15
+Event                 LONG
+Asset                 39,224.196
+RunningPeak           48,501.04
+RunningMDDPercent     -39.3124889693087
+```
+
+Committed
+`tests/test_tradingview_strategy4_analytics_regression.py`도 동일한 2,237-row
+acceptance contract를 encode한다.
+
+### 26.3 Complete-suite boundary
+
+현재 environment에서는 complete repository pytest와 Ruff를 실행하지 못했다.
+
+따라서:
+
+- Gate E implementation 완료;
+- focused validation 및 independent full-fixture replay 통과;
+- Gate F complete-repository validation은 pending.
+
+Complete current checkout에서 필요한 Gate F command:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+## 27. TradingView strategy-4 Gate F complete-repository validation
+
+Complete Gate E checkout에서 사용자 local validation:
+
+```text
+......................................................................                                           [100%]
+70 passed in 1.04s
+All checks passed!
+```
+
+해석:
+
+- complete pytest suite: **PASS**;
+- total tests: **70**;
+- Ruff: **PASS**;
+- committed 2,237-row TradingView strategy-4 regression test 포함;
+- tolerance 완화 없음;
+- Gate C fixture 수정 없음;
+- Gate E 이후 production financial-semantic change 필요 없음.
+
+Complete-suite 결과는 Gate D/Gate E boundary를 확인한다.
+
+- row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent는 사전 고정한
+  `abs=1e-9` tolerance 안에서 frozen Gate C baseline과 compatibility 유지;
+- canonical renewal CAGR는 intentional corrected
+  `0.8203877816202603` 유지;
+- stale legacy CAGR `0.8417149507`은 evidence로만 유지;
+- upstream TradingView signal/execution/fee/sizing compatibility는 계속
+  명시적으로 미주장/deferred.
+
+**Gate F validated.**
+
+Implementation, regression evidence, canonical documentation, handoff를
+synchronize했으므로 일곱 번째 migration slice는 **Gate G까지 완료**다.

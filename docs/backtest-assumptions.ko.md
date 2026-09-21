@@ -740,3 +740,151 @@ Summary requirement:
 - CAGR 0.6907810985258158.
 
 Row-level integer state에 대한 tolerance 완화는 승인하지 않는다.
+
+## 21. 일곱 번째 target 관찰 assumption — TradingView strategy-4 accounting/analytics
+
+상태: **Gate B/C evidence only. Compatibility decision은 아직 승인되지 않았다.**
+
+관찰된 legacy boundary:
+
+- 이 artifact의 input은 이미 계산된 daily account state다:
+  `Date / position event / cash / BTC units / BTC price`;
+- upstream market-data acquisition, signal generation, exact execution-price
+  sourcing, position-sizing logic은 selected workbook의 formula로 존재하지 않으며
+  현재 baseline 밖이다;
+- active accounting/analytics 기간은 2017-01-01~2023-02-15, 2,237 rows;
+- workbook에는 2023-05-31까지 추가 date-only 105 rows가 존재한다.
+
+관찰된 analytics semantics:
+
+```text
+Asset             = Cash + BTC * BTCPrice
+RunningPeak       = running MAX(Asset)
+DrawdownPercent   = 100 * (Asset - RunningPeak) / RunningPeak
+RunningMDDPercent = running MIN(DrawdownPercent)
+```
+
+관찰된 position-state 특성:
+
+- LONG 172 / CLOSE 171 / NONE 1,894;
+- LONG/CLOSE event는 교대로 나타남;
+- no-event row에서는 cash와 BTC가 변하지 않음;
+- positive BTC holding은 0.05 BTC의 배수.
+
+다음은 **inferred이며 executable contract로 검증되지 않음**:
+
+- 대부분의 trade-state transition은 buy/sell 0.05% fee와 일치;
+- 대부분의 entry는 available cash와 0.05-BTC quantity step을 사용한 것으로 보임;
+- 예외가 존재하므로 exact execution-price 및 sizing semantics는 미확인.
+
+관찰된 legacy reporting CAGR:
+
+```text
+(F2236 / F2)^(1 / 6.01) - 1 = 0.8417149507
+```
+
+이 formula는 마지막 active 2023-02-15 Asset이 아니라 2023-02-13 Asset을
+참조하고 annualization 기간을 hard-code한다. Gate C는 reporting behavior를
+evidence로 freeze할 뿐이며, Gate D에서 preserve/correct/redesign/drop 여부를
+결정해야 한다.
+
+## 22. 일곱 번째 target 승인 migration assumption
+
+Gate D는 named `tradingview_strategy4_accounting_analytics` slice에 한하여
+다음을 승인한다.
+
+### 22.1 Normalized state input
+
+Runtime input:
+
+```text
+Date, Event, Cash, BTC, BTCPrice
+```
+
+Compatibility boundary는 stored account state에서 시작한다. 이 slice에서는
+market-data, signal, execution, fee, sizing을 복원하지 않는다.
+
+Date는 strictly increasing, unique여야 한다. Event는
+`LONG/CLOSE/NONE`이다. Numeric field는 finite, BTC는 non-negative,
+BTCPrice는 positive여야 한다. Legacy의 trailing date-only 105 row와 깨진 CSV
+action encoding은 runtime semantics가 아니다.
+
+### 22.2 보존하는 accounting/analytics semantics
+
+Row path:
+
+```text
+Asset                 = Cash + BTC * BTCPrice
+RunningPeak           = running MAX(Asset)
+DrawdownPercent       = 100 * (Asset - RunningPeak) / RunningPeak
+RunningMDDPercent     = running MIN(DrawdownPercent)
+```
+
+Ordinary Python binary64 `float` operation을 위 dependency order로 사용하며
+row rounding을 추가하지 않는다.
+
+Existing shared `running_peak_mdd` API는 이 path의 runtime implementation으로
+사용하지 않는다. 해당 API는 rounded final summary를 반환하지만 frozen baseline은
+unrounded row sequence를 요구한다.
+
+### 22.3 Corrected CAGR reporting
+
+Legacy workbook CAGR는 verified stale reporting formula다.
+
+```text
+(F2236 / F2)^(1 / 6.01) - 1 = 0.8417149507
+```
+
+Active state가 2023-02-15까지 이어지지만 2023-02-13을 참조하고, active date
+span 대신 period를 hard-code한다.
+
+Renewal slice는 summary CAGR라는 역할은 유지하면서 이 reporting defect를
+의도적으로 수정한다. Existing shared:
+
+```text
+calendar_cagr(first Asset, last Asset, first Date, last Date)
+```
+
+를 frozen active state에 적용한다.
+
+```text
+999.5 -> 39224.196
+2017-01-01 -> 2023-02-15
+CAGR = 0.8203877816202603
+```
+
+Legacy 값은 auditability를 위해 Gate C metadata에 남기되 canonical renewal
+CAGR로 반환하지 않는다.
+
+### 22.4 Deferred upstream semantics
+
+명시적으로 deferred:
+
+- stored state 생성에 사용된 market-data provenance;
+- TradingView symbol/timeframe/provider configuration;
+- signal-generation rule;
+- execution-price source;
+- fee rule;
+- quantity-sizing rule;
+- generic strategy/execution/accounting reconstruction.
+
+관찰된 0.05% fee-like transition과 0.05-BTC quantity increment는 예외가
+존재하므로 production assumption으로 승격하지 않는다.
+
+### 22.5 Numerical regression contract
+
+Gate E는 frozen analytics 2,237 row를 모두 재현해야 한다.
+
+Per-row tolerance:
+
+```text
+pytest.approx(rel=0, abs=1e-9)
+```
+
+Asset, RunningPeak, DrawdownPercent, RunningMDDPercent에 적용한다. Gate C 최대
+replay residual이 `5e-10` 미만이므로 source serialization noise는 허용하면서
+materially different arithmetic은 차단한다.
+
+Corrected canonical CAGR는 `abs=1e-12`를 사용한다.
+
+Regression 통과를 위해 threshold를 완화하거나 fixture를 수정해서는 안 된다.

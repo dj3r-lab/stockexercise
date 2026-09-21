@@ -1645,3 +1645,174 @@ All checks passed!
 This suite includes the committed 4,181-row ETF full regression. Gate F is
 validated and the sixth slice is complete through Gate G. No tolerance
 relaxation, fixture modification, or financial-semantic change was required.
+
+## 23. Legacy as-is flow — TradingView strategy-4 accounting/analytics workbook
+
+### 23.1 Evidence boundary
+
+Selected seventh target:
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- workbook: `코인전략/트레이딩뷰 모의투자전략 4_170101-.cell`;
+- workbook Git blob: `be5bf1eb8adee98c7631a3699bf185817196ec94`;
+- CSV export: `코인전략/트레이딩뷰 모의투자전략 4_170101-.csv`;
+- CSV Git blob: `e15650689d0226167b08debc5b2fd92cdc282ee4`.
+
+The workbook is an OLE/BIFF spreadsheet. Its primary sheet has 2,342 date rows from
+2017-01-01 through 2023-05-31. State/analytics values are populated through
+2023-02-15 (2,237 rows); the final 105 rows contain dates only.
+
+The workbook is not the upstream signal generator. Columns A-E are stored values:
+Date, position event, cash, BTC units, and BTC price. Columns F-J are downstream
+analytics, with formulas for Asset, one legacy CAGR cell, running peak, current
+drawdown, and running MDD.
+
+### 23.2 State and analytics flow
+
+```text
+upstream market/signal/execution logic
+    ↓ unknown / outside current baseline
+stored daily account state
+Date / position / cash / BTC / BTC price
+    ↓
+Asset = cash + BTC * BTC price
+    ↓
+RunningPeak = running MAX(Asset)
+    ↓
+DrawdownPercent = 100 * (Asset - RunningPeak) / RunningPeak
+    ↓
+RunningMDDPercent = running MIN(DrawdownPercent)
+    ↓
+legacy reporting CAGR cell
+(F2236 / F2)^(1 / 6.01) - 1
+```
+
+Observed event/state behavior over the 2,237 active rows:
+
+- LONG events: 172;
+- CLOSE events: 171;
+- no-event rows: 1,894;
+- action events alternate LONG/CLOSE and the final row remains long;
+- no-event rows preserve cash and BTC state;
+- positive BTC holdings are multiples of 0.05 BTC.
+
+The exact upstream signal condition, execution-price source, and sizing rule remain
+unknown. Most transitions are consistent with 0.05% buy/sell fees and 0.05-BTC
+quantity increments, but exceptions prevent treating those inferred rules as a
+verified executable contract.
+
+### 23.3 Workbook/CSV relation
+
+All 2,342 dates were cross-checked between the workbook cached values and CSV
+export:
+
+- date mismatch: 0;
+- action-location mismatch: 0;
+- numeric C-J mismatch beyond serialization-level floating representation: 0.
+
+The CSV text encoding corrupts the Korean action labels. Workbook `롱` maps to the
+CSV token `氛`, and workbook `청산` maps to `没魂`. Gate C therefore normalizes
+events to `LONG`, `CLOSE`, and `NONE`.
+
+### 23.4 Gate C frozen baseline
+
+Frozen fixtures:
+
+```text
+tests/fixtures/tradingview_strategy4_accounting_analytics/
+├── state_input.csv
+├── expected_analytics.csv
+└── metadata.json
+```
+
+The fixture boundary intentionally begins at precomputed account state rather than
+pretending that the upstream signal/execution logic has been recovered.
+
+`state_input.csv` contains 2,237 rows:
+
+```text
+Date, Event, Cash, BTC, BTCPrice
+```
+
+`expected_analytics.csv` contains 2,237 rows:
+
+```text
+Date, Asset, RunningPeak, DrawdownPercent, RunningMDDPercent
+```
+
+Stable SHA-256 values:
+
+- `state_input.csv`: `a8ff17bda77a0a404c0095762c2be8cd7e27ecc3021d216ae2144b7e40001bd6`;
+- `expected_analytics.csv`: `ba589e950a4eb316c2ea9a6f57a11a2386403048fb0ea8f8ffb4c2071742236c`.
+
+Maximum formula-replay residuals against the stored legacy values are:
+
+- Asset: `7.28e-12`;
+- RunningPeak: `0`;
+- DrawdownPercent: `4.98e-10`;
+- RunningMDDPercent: `4.72e-10`.
+
+The legacy CAGR value `0.8417149507` is frozen as reporting evidence only. Its
+formula uses the 2023-02-13 Asset rather than the final active 2023-02-15 Asset and
+hard-codes `6.01` years; Gate C does not approve that convention.
+
+**Gate C is captured and verified. Gate D migration classification is pending.**
+
+### 23.5 Gate D boundary
+
+Approved seventh-slice runtime flow:
+
+```text
+normalized stored account state
+Date / Event / Cash / BTC / BTCPrice
+    ↓
+row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent
+    ↓
+corrected shared calendar_cagr summary
+```
+
+Intentional differences from the legacy workbook:
+
+- corrupted CSV action labels are not accepted at runtime;
+- the 105 trailing date-only rows are excluded from runtime input;
+- the legacy stale CAGR formula/value is not returned as canonical renewal CAGR;
+- upstream signal/execution logic is not reconstructed.
+
+The row analytics path remains compatible with the Gate C baseline. The summary
+CAGR is an intentional Gate-D-approved correction.
+
+### 23.6 Gate E implementation flow
+
+Implemented runtime path:
+
+```text
+normalized state_input.csv
+Date / Event / Cash / BTC / BTCPrice
+    ↓
+load_tradingview_strategy4_analytics_csv
+    ↓
+list[TradingViewStrategy4State]
+    ↓
+run_tradingview_strategy4_analytics
+    ↓
+row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent
+    ↓
+TradingViewStrategy4AnalyticsResult
+    └─ corrected shared calendar_cagr summary
+```
+
+The adapter rejects:
+
+- missing required fields;
+- corrupted legacy action tokens;
+- non-finite numeric values;
+- negative BTC;
+- non-positive BTCPrice;
+- duplicate or non-monotonic dates.
+
+The core also validates the typed sequence boundary before calculation and rejects
+rows producing non-positive/non-finite Asset.
+
+No source spreadsheet reader, pandas dependency, TradingView network call, signal
+generator, execution engine, or inferred fee/sizing rule is part of this runtime
+path.

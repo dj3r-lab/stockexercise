@@ -764,3 +764,154 @@ Summary requirements:
 - CAGR 0.6907810985258158.
 
 No tolerance weakening is authorized for row-level integer state.
+
+## 21. Seventh-target observed assumptions — TradingView strategy-4 accounting/analytics
+
+Status: **Gate B/C evidence only. No compatibility decision has been approved.**
+
+Observed legacy boundary:
+
+- input to this artifact is already-computed daily account state:
+  `Date / position event / cash / BTC units / BTC price`;
+- upstream market-data acquisition, signal generation, exact execution-price
+  sourcing, and position-sizing logic are not present as formulas in the selected
+  workbook and remain outside the current baseline;
+- the active accounting/analytics period is 2017-01-01 through 2023-02-15
+  (2,237 rows);
+- the workbook also contains 105 trailing date-only rows through 2023-05-31.
+
+Observed analytics semantics:
+
+```text
+Asset             = Cash + BTC * BTCPrice
+RunningPeak       = running MAX(Asset)
+DrawdownPercent   = 100 * (Asset - RunningPeak) / RunningPeak
+RunningMDDPercent = running MIN(DrawdownPercent)
+```
+
+Observed position-state characteristics:
+
+- LONG 172 / CLOSE 171 / NONE 1,894;
+- LONG and CLOSE events alternate;
+- no-event rows keep cash and BTC unchanged;
+- positive BTC holdings are multiples of 0.05 BTC.
+
+Inferred but **not verified as an executable contract**:
+
+- most trade-state transitions are consistent with 0.05% buy and sell fees;
+- most entries are consistent with using available cash and a 0.05-BTC quantity
+  step;
+- exceptions exist, so exact execution-price and sizing semantics remain unknown.
+
+Observed legacy reporting CAGR:
+
+```text
+(F2236 / F2)^(1 / 6.01) - 1 = 0.8417149507
+```
+
+This formula references the 2023-02-13 Asset rather than the final active
+2023-02-15 Asset and hard-codes the annualization period. Gate C freezes this
+reporting behavior as evidence; Gate D must decide whether to preserve, correct,
+redesign, or drop it.
+
+## 22. Seventh-target approved migration assumptions
+
+Gate D approves the following only for the named
+`tradingview_strategy4_accounting_analytics` slice.
+
+### 22.1 Normalized state input
+
+Runtime input is normalized to:
+
+```text
+Date, Event, Cash, BTC, BTCPrice
+```
+
+The compatibility boundary starts from stored account state. No market-data,
+signal, execution, fee, or sizing reconstruction occurs in this slice.
+
+Dates must be strictly increasing and unique. Event values are
+`LONG/CLOSE/NONE`. Numeric fields must be finite, BTC is non-negative, and
+BTCPrice is positive. The 105 trailing date-only legacy rows and corrupted CSV
+action encodings are not runtime semantics.
+
+### 22.2 Preserved accounting/analytics semantics
+
+The row path preserves:
+
+```text
+Asset                 = Cash + BTC * BTCPrice
+RunningPeak           = running MAX(Asset)
+DrawdownPercent       = 100 * (Asset - RunningPeak) / RunningPeak
+RunningMDDPercent     = running MIN(DrawdownPercent)
+```
+
+These values are calculated with ordinary Python binary64 `float` operations in
+the same straightforward dependency order. No row rounding is introduced.
+
+The existing shared `running_peak_mdd` API is not the runtime implementation for
+this path because it returns a rounded final summary rather than the frozen
+unrounded row sequence.
+
+### 22.3 Corrected CAGR reporting
+
+The legacy workbook CAGR is a verified stale reporting formula:
+
+```text
+(F2236 / F2)^(1 / 6.01) - 1 = 0.8417149507
+```
+
+It references 2023-02-13 although active state continues through 2023-02-15 and
+uses a hard-coded period rather than the active date span.
+
+The renewal slice intentionally fixes that reporting defect while preserving the
+role of a summary CAGR. It uses the existing shared:
+
+```text
+calendar_cagr(first Asset, last Asset, first Date, last Date)
+```
+
+with the frozen active state:
+
+```text
+999.5 -> 39224.196
+2017-01-01 -> 2023-02-15
+CAGR = 0.8203877816202603
+```
+
+The legacy value remains in Gate C metadata for auditability and must not be
+returned as the canonical renewal CAGR.
+
+### 22.4 Deferred upstream semantics
+
+Explicitly deferred:
+
+- market-data provenance used to create the stored state;
+- TradingView symbol/timeframe/provider configuration;
+- signal-generation rule;
+- execution-price source;
+- fee rule;
+- quantity-sizing rule;
+- any generic strategy/execution/accounting reconstruction.
+
+Observed 0.05% fee-like transitions and 0.05-BTC quantity increments are not
+promoted into production assumptions because exceptions exist.
+
+### 22.5 Numerical regression contract
+
+Gate E must reproduce all 2,237 frozen analytics rows.
+
+Per-row tolerance is fixed at:
+
+```text
+pytest.approx(rel=0, abs=1e-9)
+```
+
+for Asset, RunningPeak, DrawdownPercent, and RunningMDDPercent. Gate C observed a
+maximum replay residual below `5e-10`, so this tolerance covers source
+serialization noise without permitting materially different arithmetic.
+
+Corrected canonical CAGR uses `abs=1e-12`.
+
+No production implementation may relax these thresholds or modify the fixture in
+order to pass regression.

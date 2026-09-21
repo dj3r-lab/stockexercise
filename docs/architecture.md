@@ -327,3 +327,68 @@ Gate F/G closure for the sixth slice:
 The validation result reinforces the Gate D boundary: the ETF compatibility
 core remains separate from the BTC execution/accounting state machine, while
 the shared metric layer remains the justified cross-slice abstraction.
+
+## Planned seventh slice — TradingView strategy-4 analytics boundary
+
+Gate D approves a narrow state-to-analytics slice rather than reconstructing the
+upstream TradingView strategy.
+
+```text
+normalized account-state CSV
+Date / Event / Cash / BTC / BTCPrice
+    ↓
+tradingview_strategy4_analytics_csv adapter
+    ↓
+typed state sequence
+    ↓
+tradingview_strategy4_analytics core
+    ↓
+row analytics
+Asset / RunningPeak / DrawdownPercent / RunningMDDPercent
+    ↓
+summary
+calendar_cagr
+```
+
+Architecture decisions:
+
+- keep the account-state boundary explicit;
+- do not invent or infer upstream signal/execution behavior;
+- reuse existing shared `calendar_cagr` for the corrected summary;
+- keep row-level running peak/drawdown/MDD local to this slice because the
+  current shared `running_peak_mdd` API returns only a rounded final summary;
+- do not broaden the shared metrics API solely for this one new row-path use case;
+- do not introduce a generic account-state analytics engine, execution engine,
+  position engine, or TradingView abstraction.
+
+The seventh target therefore supplies new architecture evidence for a
+**post-execution analytics boundary** while preserving the project rule that
+shared abstractions are promoted only after multiple behavior-identical uses.
+
+The legacy CAGR value remains evidence only. The approved renewal summary uses
+the existing calendar-day CAGR convention over the first/last active rows.
+
+### Seventh-slice Gate E implementation
+
+The planned seventh-slice boundary is now implemented without broadening any
+shared execution/accounting abstraction.
+
+```text
+normalized account-state CSV
+    ↓
+load_tradingview_strategy4_analytics_csv
+    ↓
+list[TradingViewStrategy4State]
+    ↓
+run_tradingview_strategy4_analytics
+    ↓
+TradingViewStrategy4AnalyticsResult
+    ├─ full row analytics path
+    └─ corrected shared calendar_cagr summary
+```
+
+The core owns its unrounded row-level running peak/drawdown/MDD path. The existing
+summary-only `running_peak_mdd` API remains unchanged.
+
+This implementation adds concrete evidence for a post-execution analytics
+boundary but still does not justify a generic account-state analytics framework.
