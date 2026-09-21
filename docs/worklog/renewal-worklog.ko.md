@@ -1,38 +1,39 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 21:54 KST
-Active gate: Gate E — Small implementation slice
+Last updated: 2026-09-21 22:04 KST
+Active gate: Gate F — Validation and regression
 Active target: domestic-equity fundamental factor calculation
-Overall status: in progress — Gate D classification complete; target-specific Gate E implementation not yet started
+Overall status: implemented — Gate E target-specific calculator and tests committed; complete-repository validation pending
 
 Last completed:
-- VERIFIED: ninth-target Gate C five-row / twelve-output deterministic baseline frozen.
-- DECIDED: sales/net-income growth, trailing OCF/net income, PER/PCR/PSR/GP-A numerical semantics are KEEP SEMANTICS / REIMPLEMENT.
-- DECIDED: numerical formulas historically labeled PBR and ROE are preserved for compatibility but their renewal public names are REDESIGN.
-- DECIDED: legacy PBR numerical behavior will be exposed as `LegacyMarketCapToAssetsRatio`.
-- DECIDED: legacy ROE numerical behavior will be exposed as `LegacyTrailingNetIncomeToAssetsPercent`.
-- DECIDED: positional/global input state is REDESIGN to explicit named/unit-bearing target-specific input and structured result.
-- DECIDED: Gate E compatibility scope is finite numeric primary-path inputs with non-zero required denominators; broader missing/undefined semantics are not claimed.
-- DEFERRED: conventional PBR/ROE, EPS growth, share-count changes, annual fallback, standalone EPSGrowthYOY fix, live acquisition, point-in-time filing policy, exact notebook provenance, generic factor abstraction.
-- DECIDED: no project-wide DROP classification in this Gate D.
+- IMPLEMENTED: `src/stockexercise/domestic_fundamental_factors.py`.
+- IMPLEMENTED: explicit `DomesticFundamentalFactorInput` and `DomesticFundamentalFactorResult`.
+- IMPLEMENTED: Gate-D-approved 12-output primary-path numerical semantics.
+- IMPLEMENTED: misleading historical labels are exposed only as `legacy_market_cap_to_assets_ratio` and `legacy_trailing_net_income_to_assets_percent`; no conventional `pbr`/`roe` fields added.
+- IMPLEMENTED: finite/non-numeric validation and required zero-denominator rejection.
+- IMPLEMENTED: focused formula/validation tests plus five-row Gate C regression test.
+- VERIFIED: isolated targeted pytest PASS — `11 passed in 0.06s`.
+- VERIFIED: Python compile check PASS.
+- NOT RUN: Ruff in the current execution environment because Ruff is not installed.
+- VERIFIED: Gate C fixtures and `rel=1e-12`, `abs=1e-12` policy were not modified.
 
 Current work:
-- None; Gate D decision record complete.
+- Gate F complete-repository validation.
 
 Blockers:
-- None for the approved Gate E primary-path implementation slice.
+- Current tool execution environment does not contain Ruff and does not provide the full repository checkout needed to claim complete-suite validation.
 
 Open questions:
-- Deferred items remain outside Gate E, especially conventional PBR/ROE and point-in-time fundamental availability.
-- Historical dependency versions remain unknown.
+- Deferred conventional PBR/ROE, EPS/share-count, annual fallback, acquisition, and point-in-time fundamental semantics remain outside this slice.
 
 Next action:
-- Implement a target-specific pure domestic fundamental factor calculator with explicit input/result types, then add focused formula tests and five-row Gate C fixture regression without changing the frozen tolerance.
+- On a complete branch checkout, run `python -m pytest -q` and `python -m ruff check .`; if both pass without fixture/tolerance changes, reconcile validation/docs and close Gate F/G.
 
 Relevant evidence:
-- Gate C fixtures: `tests/fixtures/domestic_fundamental_factors/`.
-- Data flow / Gate D: `docs/data-flow.*`, sections 25.7-25.8.
-- Migration map / Gate D: `docs/migration/migration-map.*`, section 18.4.
+- Code: `src/stockexercise/domestic_fundamental_factors.py`.
+- Tests: `tests/test_domestic_fundamental_factors.py`; `tests/test_domestic_fundamental_factors_regression.py`.
+- Fixtures: `tests/fixtures/domestic_fundamental_factors/`.
+- Documentation: `docs/data-flow.*`, section 25.9; `docs/migration/migration-map.*`, section 18.5.
 - Git branch: `renewal/domestic-fundamental-gate-c`.
 
 ---
@@ -5193,5 +5194,92 @@ Implement the target-specific pure calculator and its focused/fixture regression
 - Fixtures: `tests/fixtures/domestic_fundamental_factors/`
 - Data flow: sections 25.7-25.8
 - Migration map: section 18.4
+- Git: `renewal/domestic-fundamental-gate-c`
+
+## WL-20260921-14 — Ninth-target Gate E implementation
+
+**Time:** 2026-09-21 22:04 KST  
+**Status:** implemented  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Gate D에서 승인한 domestic fundamental primary-path compatibility semantics를 target-specific pure Python module로 구현하고 focused/fixture regression tests를 추가한다.
+
+### Work performed
+
+- `DomesticFundamentalFactorInput` dataclass 추가.
+- `DomesticFundamentalFactorResult` dataclass 추가.
+- `calculate_domestic_fundamental_factors` 구현.
+- Legacy PBR/ROE numerical behavior를 explicit compatibility names로 분리.
+- finite/non-numeric input validation 및 required zero-denominator validation 추가.
+- formula-level focused tests 추가.
+- five-row x twelve-output Gate C regression test 추가.
+- Gate C fixture 및 tolerance는 수정하지 않음.
+
+### Result
+
+Production:
+
+```text
+src/stockexercise/domestic_fundamental_factors.py
+```
+
+Tests:
+
+```text
+tests/test_domestic_fundamental_factors.py
+tests/test_domestic_fundamental_factors_regression.py
+```
+
+No CSV production adapter, network integration, Selenium path, generic factor framework, conventional PBR/ROE implementation was added.
+
+### Validation
+
+Isolated targeted checkout using branch-identical new module/tests and frozen fixture:
+
+```text
+python -m pytest -q tests/test_domestic_fundamental_factors.py tests/test_domestic_fundamental_factors_regression.py
+11 passed in 0.06s
+```
+
+Python compile check: PASS.
+
+Ruff: **not run** because Ruff is not installed in the current execution environment.
+
+Complete repository pytest: **not run in this environment** because a complete executable branch checkout is not available through the current GitHub connector workflow.
+
+### Compatibility
+
+Five-row Gate C fixture and comparison policy remain unchanged.
+
+Intentional interface differences remain exactly those approved in Gate D:
+
+- positional/global inputs -> explicit named inputs;
+- legacy PBR label -> explicit market-cap-to-assets compatibility name;
+- legacy ROE label -> explicit trailing-net-income-to-assets compatibility name;
+- legacy mixed `"NA"` output -> explicit validation for unsupported input domain.
+
+Frozen numerical formulas are unchanged.
+
+### Documentation impact
+
+Updated:
+
+- `docs/data-flow.ko.md` / `docs/data-flow.md`;
+- `docs/migration/migration-map.ko.md` / `docs/migration/migration-map.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Next action
+
+Gate F에서 complete checkout 기준 `python -m pytest -q` 및 `python -m ruff check .`를 실행하고, 통과 시 validation/documentation을 reconcile하여 Gate G로 종료한다.
+
+### References
+
+- Code: `src/stockexercise/domestic_fundamental_factors.py`
+- Tests: `tests/test_domestic_fundamental_factors*.py`
+- Fixtures: `tests/fixtures/domestic_fundamental_factors/`
+- Data flow: section 25.9
+- Migration map: section 18.5
 - Git: `renewal/domestic-fundamental-gate-c`
 
