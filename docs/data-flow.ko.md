@@ -1631,3 +1631,114 @@ All checks passed!
 Committed 4,181-row ETF full regression이 이 suite에 포함된다. Gate F를
 validated로 종료하고 여섯 번째 slice를 Gate G까지 완료 처리한다. Tolerance
 완화, fixture 수정, financial-semantic 변경은 필요하지 않았다.
+
+## 23. Legacy as-is flow — TradingView strategy-4 accounting/analytics workbook
+
+### 23.1 근거 boundary
+
+선정한 일곱 번째 target:
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- workbook: `코인전략/트레이딩뷰 모의투자전략 4_170101-.cell`;
+- workbook Git blob: `be5bf1eb8adee98c7631a3699bf185817196ec94`;
+- CSV export: `코인전략/트레이딩뷰 모의투자전략 4_170101-.csv`;
+- CSV Git blob: `e15650689d0226167b08debc5b2fd92cdc282ee4`.
+
+Workbook은 OLE/BIFF spreadsheet다. Primary sheet에는 2017-01-01부터
+2023-05-31까지 2,342개 날짜 row가 있다. State/analytics 값은
+2023-02-15까지 2,237개 row에 채워져 있고, 마지막 105개 row는 날짜만 있다.
+
+이 workbook은 upstream signal generator가 아니다. A-E column은 Date,
+position event, cash, BTC 수량, BTC price의 저장 값이다. F-J는 Asset,
+legacy CAGR 한 셀, running peak, current drawdown, running MDD를 계산하는
+downstream analytics다.
+
+### 23.2 State 및 analytics flow
+
+```text
+upstream market/signal/execution logic
+    ↓ unknown / 현재 baseline 밖
+stored daily account state
+Date / position / cash / BTC / BTC price
+    ↓
+Asset = cash + BTC * BTC price
+    ↓
+RunningPeak = running MAX(Asset)
+    ↓
+DrawdownPercent = 100 * (Asset - RunningPeak) / RunningPeak
+    ↓
+RunningMDDPercent = running MIN(DrawdownPercent)
+    ↓
+legacy reporting CAGR cell
+(F2236 / F2)^(1 / 6.01) - 1
+```
+
+2,237 active row에서 관찰된 event/state behavior:
+
+- LONG event: 172;
+- CLOSE event: 171;
+- no-event row: 1,894;
+- action event는 LONG/CLOSE가 교대로 나타나며 마지막 row는 long 상태;
+- no-event row에서는 cash와 BTC state가 유지됨;
+- positive BTC holding은 0.05 BTC의 배수.
+
+정확한 upstream signal condition, execution-price source, sizing rule은 아직
+미확인이다. 대부분의 transition은 buy/sell 0.05% fee와 0.05-BTC quantity
+increment에 부합하지만 예외가 있으므로 이를 verified executable contract로
+취급하지 않는다.
+
+### 23.3 Workbook/CSV 관계
+
+Workbook cached value와 CSV export를 2,342개 날짜 전체에서 대조했다.
+
+- date mismatch: 0;
+- action 위치 mismatch: 0;
+- serialization 수준의 floating representation을 제외한 numeric C-J mismatch: 0.
+
+CSV text encoding 때문에 Korean action label이 깨져 있다. Workbook `롱`은
+CSV의 `氛`, workbook `청산`은 `没魂`에 대응한다. 따라서 Gate C fixture는
+event를 `LONG`, `CLOSE`, `NONE`으로 normalize한다.
+
+### 23.4 Gate C frozen baseline
+
+Frozen fixture:
+
+```text
+tests/fixtures/tradingview_strategy4_accounting_analytics/
+├── state_input.csv
+├── expected_analytics.csv
+└── metadata.json
+```
+
+Fixture boundary는 upstream signal/execution logic을 복원했다고 가장하지 않고
+precomputed account state에서 시작한다.
+
+`state_input.csv` — 2,237 rows:
+
+```text
+Date, Event, Cash, BTC, BTCPrice
+```
+
+`expected_analytics.csv` — 2,237 rows:
+
+```text
+Date, Asset, RunningPeak, DrawdownPercent, RunningMDDPercent
+```
+
+Stable SHA-256:
+
+- `state_input.csv`: `a8ff17bda77a0a404c0095762c2be8cd7e27ecc3021d216ae2144b7e40001bd6`;
+- `expected_analytics.csv`: `ba589e950a4eb316c2ea9a6f57a11a2386403048fb0ea8f8ffb4c2071742236c`.
+
+저장된 legacy 값에 대한 formula replay 최대 residual:
+
+- Asset: `7.28e-12`;
+- RunningPeak: `0`;
+- DrawdownPercent: `4.98e-10`;
+- RunningMDDPercent: `4.72e-10`.
+
+Legacy CAGR `0.8417149507`은 reporting evidence로만 freeze한다. Formula는
+마지막 active 2023-02-15 Asset이 아니라 2023-02-13 Asset을 사용하고 기간도
+`6.01`년으로 hard-code한다. Gate C는 이 convention을 승인하지 않는다.
+
+**Gate C baseline capture 및 verification 완료. Gate D migration classification은 pending이다.**
