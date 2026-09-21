@@ -1749,3 +1749,188 @@ Closure 결과:
 
 Gate A-G status: **complete**.
 
+## 19. 열 번째 선정 target — KOSPI/KOSDAQ Small composite market-timing signal
+
+### 19.1 Gate B 결과
+
+Selected boundary:
+
+```text
+same-date KOSPI Small + KOSDAQ Small closes
+    -> combined close
+    -> current-inclusive MA3 / MA5 / MA10
+    -> legacy BUY / SELL labels
+```
+
+Primary legacy evidence:
+
+- `실험용/마켓타이머ver2.ipynb` blob `44880f0b168f117833f91811144231cdba8230ba`;
+- `실험용/마켓타이머.ipynb` blob `1c866c4470c2bf20b9363252f2677fa350dd57a3`.
+
+두 notebook은 live acquisition provider/parsing은 다르지만 downstream signal formula는 동일하다.
+
+### 19.2 Gate C frozen baseline
+
+Committed fixture:
+
+- `tests/fixtures/small_cap_market_timing/aligned_closes.csv`;
+- `tests/fixtures/small_cap_market_timing/expected_signals.csv`;
+- `tests/fixtures/small_cap_market_timing/metadata.json`.
+
+Source identity:
+
+```text
+KOSPI Small source
+blob   6da3c27db2a871725691c1ae7eafa5f485379787
+sha256 a23178d39e2dd8993e49a7b2d657ace75d13fde248ca4b503c6cf048fb1b0153
+
+KOSDAQ Small source
+blob   7c78ac287b8cc8dec6719483d5397dd47a3cab53
+sha256 246e9c57c055c628528465a904c0cc6a835dfdb133b202c8ae67bce92310b8bb
+```
+
+Frozen normalized input:
+
+```text
+aligned_closes.csv
+rows   2107
+range  2014-03-10 .. 2022-09-30
+sha256 dc86dbf81f2bd2bc87aa4728979e8a5cab772a8981749a1fe033c772dca144b0
+```
+
+Frozen expected oracle:
+
+```text
+expected_signals.csv
+rows   2098
+range  2014-03-21 .. 2022-09-30
+sha256 0f67ea6c226c4982003898712e0eb3a76bb8634cdbb8ee6419d21494b0e02030
+
+BUY          1500
+DON'T BUY     598
+SELL          598
+DON'T SELL   1500
+```
+
+Parsing contract는 strict seven-field quoted CSV, date-space removal, close comma removal/binary64 parse,
+strict newest-first source order, duplicate rejection, same-date alignment, oldest-first normalized fixture를
+고정한다.
+
+Signal contract는 current observation을 MA3/5/10에 포함하고 legacy current-first floating-point
+summation order를 보존한다.
+
+Excluded: live browser acquisition, provider DOM parsing, datetime output, missing/non-finite semantics,
+trade execution timing, downstream portfolio logic, one-state API redesign.
+
+### 19.3 현재 migration 상태
+
+- Gate A: complete;
+- Gate B: complete;
+- Gate C: **complete**;
+- Gate D: next;
+- Gate E/F/G: not started.
+
+Gate D는 특히 two complementary legacy labels를 그대로 보존할지 하나의 regime state로 redesign할지,
+그리고 parsing/alignment를 production boundary에 어디까지 포함할지 결정해야 한다.
+
+### 19.4 Gate D classification — 열 번째 target
+
+- **KEEP SEMANTICS / REIMPLEMENT**
+  - same-date combined close;
+  - current-inclusive MA3/MA5/MA10;
+  - current-first binary64 addition order;
+  - nine-observation warm-up;
+  - BUY `>= any MA`;
+  - SELL `< all MAs`;
+  - equality -> BUY side.
+- **REDESIGN**
+  - positional arrays -> chronological `SmallCapMarketTimingObservation` records;
+  - duplicate two-label output -> one compatibility state:
+    `BUY_CONDITION` or `SELL_CONDITION`;
+  - non-finite/missing implicit behavior -> explicit validation;
+  - minimum ten observations, strict increasing unique dates, finite closes as supported production domain.
+- **DEFER**
+  - raw legacy CSV parser as production adapter;
+  - independent-series join/alignment adapter;
+  - live SamsungPOP/Investing.com acquisition;
+  - Selenium/provider DOM parsing;
+  - timezone/session-close/freshness semantics;
+  - source-download provenance recovery;
+  - order execution timing;
+  - downstream selection/portfolio logic;
+  - generic market-regime/time-series abstraction.
+- **DROP**
+  - `datetime.now()` diagnostic output;
+  - ad-hoc stdout/debug signal formatting.
+
+Gate E core begins from normalized `aligned_closes.csv`; raw parsing contract remains Gate C provenance
+evidence.
+
+Gate E acceptance requires 2,107 inputs -> 2,098 outputs, exact date/numeric oracle regression,
+1,500/598 state counts, focused boundary tests, no network/browser/global state, and unchanged fixtures.
+
+**Gate D complete. Gate E next.**
+
+### 19.5 Gate E implementation status
+
+Gate E는 **implemented** 상태다.
+
+Added production:
+
+- `src/stockexercise/small_cap_market_timing.py`.
+
+Added tests:
+
+- `tests/test_small_cap_market_timing.py`;
+- `tests/test_small_cap_market_timing_regression.py`.
+
+Implementation matches Gate D:
+
+- chronological named observations;
+- pure current-inclusive MA3/5/10 signal core;
+- primary legacy current-first accumulation order;
+- one `BUY_CONDITION` / `SELL_CONDITION` compatibility state;
+- explicit minimum-length/date-order/finite-close validation;
+- no raw provider parser, browser/network, wall-clock state, execution behavior, or shared framework.
+
+Gate C fixtures remain unchanged.
+
+Validation:
+
+```text
+focused pytest       8 passed in 0.09s
+Python compile       PASS
+full oracle rows     2098
+exact mismatches     0
+BUY_CONDITION        1500
+SELL_CONDITION        598
+```
+
+Complete-repository pytest and Ruff remain Gate F work.
+
+**Gate E implemented. Gate F next.**
+
+### 19.6 Gate F/G closure
+
+사용자 complete local checkout validation:
+
+```text
+99 passed in 1.01s
+All checks passed!
+```
+
+Closure 결과:
+
+- complete-repository pytest PASS;
+- Ruff PASS;
+- focused tests + 2,098-row full Gate C regression passing suite 포함;
+- frozen fixtures unchanged;
+- Gate D classification과 Gate E implementation 사이 semantic drift 없음;
+- deferred/drop 범위 유지;
+- canonical documentation/worklog sync 완료.
+
+따라서 열 번째 KOSPI/KOSDAQ Small composite market-timing slice를 Gate G까지 완료한다.
+
+Gate A-G status: **complete**.  
+Integration status: **feature branch ready for PR/review**.
+

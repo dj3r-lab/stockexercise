@@ -1,41 +1,39 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 22:19 KST
-Active gate: none — ninth migration slice integrated to main
+Last updated: 2026-09-21 23:10 KST
+Active gate: none — tenth migration slice complete through Gate G
 Active target: none selected
-Overall status: validated — nine migration slices complete through Gate G and merged to main
+Overall status: validated — ten migration slices complete through Gate G; tenth slice awaiting PR/integration only
 
 Last completed:
-- MERGED: PR #4 `renewal/domestic-fundamental-gate-c` -> `main`.
-- VERIFIED: merge commit `ef89365cf0d9d44d6a7f7446a69685889b54b268`.
-- VERIFIED: user complete local checkout `python -m pytest -q` -> `90 passed in 0.98s`.
+- VERIFIED: user complete local checkout `python -m pytest -q` -> `99 passed in 1.01s`.
 - VERIFIED: user complete local checkout `python -m ruff check .` -> `All checks passed!`.
-- VERIFIED: ninth-target Gate C five-row / twelve-output regression included in the passing full suite.
-- VERIFIED: frozen fixture and `rel=1e-12`, `abs=1e-12` policy unchanged through integration.
-- VERIFIED: Gate D classification, Gate E implementation, and Gate F/G validation were merged without additional semantic changes.
-- COMPLETE: ninth domestic-equity fundamental factor calculation migration slice integrated to `main`.
+- VERIFIED: tenth-target focused boundary tests and full 2,098-row Gate C regression are included in the passing full suite.
+- VERIFIED: Gate C frozen fixtures remain unchanged.
+- VERIFIED: Gate D classification and Gate E implementation reconcile with no semantic drift.
+- VERIFIED: deferred/drop boundaries remain intact.
+- COMPLETE: tenth KOSPI/KOSDAQ Small composite market-timing migration slice through Gate G.
 
 Current work:
-- None.
+- None. Feature branch is ready for pull-request review/integration.
 
 Blockers:
 - None.
 
 Open questions:
-- Deferred conventional PBR/ROE, EPS/share-count, annual fallback, acquisition, point-in-time filing semantics, exact notebook provenance, and generic factor abstraction remain future work.
+- Original archived source-download provenance remains unresolved.
+- Live acquisition, timezone/session-close/freshness, execution timing, downstream portfolio integration, and generic abstraction remain deferred.
 
 Next action:
-- Inspect remaining Gate A candidates and select the tenth migration target before starting a new Gate B trace.
+- Review the feature-branch diff, create a pull request from `renewal/small-cap-market-timing-gate-b` into `main`, review the PR, and merge only after explicit user authorization.
 
 Relevant evidence:
-- PR: #4.
-- Merge commit: `ef89365cf0d9d44d6a7f7446a69685889b54b268`.
-- Validation: `90 passed in 0.98s`; Ruff `All checks passed!`.
-- Code: `src/stockexercise/domestic_fundamental_factors.py`.
-- Tests: `tests/test_domestic_fundamental_factors.py`; `tests/test_domestic_fundamental_factors_regression.py`.
-- Fixtures: `tests/fixtures/domestic_fundamental_factors/`.
-- Documentation: `docs/data-flow.*`, section 25; `docs/migration/migration-map.*`, section 18.
-- Git: `main@ef89365cf0d9d44d6a7f7446a69685889b54b268`.
+- Validation: `99 passed in 1.01s`; Ruff `All checks passed!`.
+- Code: `src/stockexercise/small_cap_market_timing.py`.
+- Tests: `tests/test_small_cap_market_timing.py`; `tests/test_small_cap_market_timing_regression.py`.
+- Fixtures: `tests/fixtures/small_cap_market_timing/`.
+- Documentation: `docs/data-flow.*`, section 26; `docs/migration/migration-map.*`, section 19.
+- Git branch: `renewal/small-cap-market-timing-gate-b`.
 
 ---
 
@@ -5408,4 +5406,532 @@ Inspect remaining Gate A candidates and select the tenth migration target.
 - Tests: `tests/test_domestic_fundamental_factors*.py`
 - Fixtures: `tests/fixtures/domestic_fundamental_factors/`
 - Git: `main@ef89365cf0d9d44d6a7f7446a69685889b54b268`
+
+## WL-20260921-17 — Tenth-target market-timing Gate B trace
+
+**Time:** 2026-09-21 22:30 KST  
+**Status:** in progress  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+KOSPI/KOSDAQ Small composite market-timing family의 두 legacy notebook을 대조하여 live acquisition과 deterministic signal calculation을 분리하고, archived historical input candidate가 Gate C로 이어질 수 있는지 검증한다.
+
+### Starting point
+
+- Nine migration slices were complete through Gate G and integrated to `main`.
+- Market-timer family had previously been only preliminarily inspected and inventory stated that no deterministic archived input baseline was available.
+- Tenth target had been selected conceptually but no canonical Gate B trace existed.
+
+### Scope inspected
+
+- Legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`.
+- `실험용/마켓타이머.ipynb`.
+- `실험용/마켓타이머ver2.ipynb`.
+- Stored notebook execution outputs/metadata.
+- `KOSPI Small Sized 내역.csv`.
+- `KOSDAQ Small 내역.csv`.
+- Git path history for the two notebooks and two CSVs.
+- Existing legacy inventory and data-flow documentation.
+
+### Work performed
+
+- Traced both live acquisition implementations and their positional parsing.
+- Proved the two notebook variants share the same downstream composite-close MA3/MA5/MA10 and BUY/SELL logic.
+- Recorded that current observation participates in each moving average.
+- Separated browser/provider behavior from the deterministic calculation boundary.
+- Inspected archived CSV schema, row counts, date ranges, descending ordering, duplicates, and cross-series date alignment.
+- Replayed the source rule across the full archived overlap as an exploratory Gate B consistency check.
+- Corrected the legacy inventory statement that deterministic archived input was absent.
+
+### Result
+
+VERIFIED:
+
+- older notebook: SamsungPOP / positional `#grid_data div` parsing;
+- ver2 notebook: Investing.com / `tr.datatable_row__qHMpQ` parsing;
+- downstream signal formulas are equivalent;
+- archived KOSPI Small rows = 2,691;
+- archived KOSDAQ Small rows = 2,107;
+- duplicate dates = 0 in both;
+- all 2,107 KOSDAQ dates align with KOSPI dates;
+- full ten-observation windows = 2,098;
+- exploratory replay = 1,500 BUY / 598 SELL.
+
+Latest archived current-first example:
+
+```text
+2022-09-30
+Current 4484.24
+MA3     4482.073333333333
+MA5     4543.022
+MA10    4785.206
+BUY     BUY
+SELL    DON'T SELL
+```
+
+### Decisions
+
+Gate B boundary decision only:
+
+- trace and future baseline work will treat close-series alignment and signal calculation separately from Selenium/provider acquisition.
+- No KEEP/REDESIGN/DROP/DEFER migration classification is made yet.
+- No decision is made yet on whether renewal should expose two labels or one regime state.
+
+### Validation
+
+- Direct source-to-source comparison of both notebooks.
+- Stored notebook stdout inspected to confirm live execution/current-first interpretation.
+- Full CSV structural scan and same-date alignment check.
+- Exploratory 2,098-window replay of inspected formula.
+- No production pytest/Ruff run because no executable renewal code changed.
+
+### Documentation impact
+
+Updated canonical documentation:
+
+- `docs/data-flow.ko.md` / `docs/data-flow.md`, section 26;
+- `docs/migration/legacy-inventory.ko.md` / `docs/migration/legacy-inventory.md`.
+
+Updated operational handoff:
+
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Compatibility
+
+No renewal behavior was implemented and no compatibility baseline was frozen. The 2,098-row exploratory replay is evidence that the archived pair can support Gate C, not yet a locked regression oracle.
+
+### Risks / unknowns
+
+- Original CSV generation/download provenance is unavailable from sanitized Git history.
+- Exact relationship between archived CSVs and historical live decisions is unresolved.
+- Timezone/session-close meaning is unresolved.
+- Missing/non-finite behavior and execution timing remain unresolved.
+- Signal representation design remains Gate D work.
+
+### Next action
+
+Freeze exact CSV identities/parsing contract and produce a deterministic full 2,098-row expected signal baseline for Gate C.
+
+### References
+
+- Code: legacy `실험용/마켓타이머.ipynb`; `실험용/마켓타이머ver2.ipynb`
+- Data: legacy `KOSPI Small Sized 내역.csv`; `KOSDAQ Small 내역.csv`
+- Docs: `docs/data-flow.*` section 26; `docs/migration/legacy-inventory.*`
+- Tests: NOT RUN — docs/source-trace only
+- Git: `renewal/small-cap-market-timing-gate-b`
+
+## WL-20260921-18 — Tenth-target Gate C full signal baseline freeze
+
+**Time:** 2026-09-21 22:47 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+Archived KOSPI/KOSDAQ Small source CSV identity와 parsing/alignment contract를 동결하고, inspected legacy source rule로 계산한 full 2,098-row market-timing signal oracle을 재현 가능한 regression fixture로 보존한다.
+
+### Starting point
+
+- Gate B as-is tracing complete.
+- Two archived source CSVs identified as viable historical input candidates.
+- Exploratory replay had produced 2,098 windows and 1,500 BUY / 598 SELL observations.
+- No frozen fixture or canonical parsing contract existed.
+
+### Work performed
+
+- Fetched source CSVs as raw bytes from legacy revision.
+- Recorded Git blob SHA, SHA-256, byte size, BOM/line-ending identity.
+- Defined strict seven-field quoted-row parsing contract.
+- Normalized date and close fields only.
+- Required strict newest-first source ordering, no duplicates, and same-date KOSDAQ-to-KOSPI alignment.
+- Reordered normalized input oldest-first for renewal fixture use.
+- Generated full source-rule oracle preserving current-first binary64 moving-average summation order.
+- Added metadata recording source identity, provenance limit, parsing contract, signal contract, counts, fixture hashes, and exclusions.
+- Read all three committed fixture files back from the branch and verified row counts and boundary rows.
+
+### Frozen artifacts
+
+```text
+tests/fixtures/small_cap_market_timing/aligned_closes.csv
+tests/fixtures/small_cap_market_timing/expected_signals.csv
+tests/fixtures/small_cap_market_timing/metadata.json
+```
+
+Source SHA-256:
+
+```text
+KOSPI  a23178d39e2dd8993e49a7b2d657ace75d13fde248ca4b503c6cf048fb1b0153
+KOSDAQ 246e9c57c055c628528465a904c0cc6a835dfdb133b202c8ae67bce92310b8bb
+```
+
+Fixture SHA-256:
+
+```text
+aligned_closes.csv
+dc86dbf81f2bd2bc87aa4728979e8a5cab772a8981749a1fe033c772dca144b0
+
+expected_signals.csv
+0f67ea6c226c4982003898712e0eb3a76bb8634cdbb8ee6419d21494b0e02030
+```
+
+### Baseline result
+
+```text
+aligned input rows      2107
+expected signal rows    2098
+first signal date       2014-03-21
+last signal date        2022-09-30
+BUY                     1500
+DON'T BUY                598
+SELL                     598
+DON'T SELL              1500
+```
+
+Latest frozen row:
+
+```text
+2022-09-30
+CombinedClose 4484.24
+MA3           4482.073333333333
+MA5           4543.022
+MA10          4785.206
+BUY           BUY
+SELL          DON'T SELL
+```
+
+### Validation
+
+- Source byte identity captured before normalization.
+- Strict parser rejected any shape/date/numeric/ordering/alignment violation during fixture construction.
+- Committed fixtures were fetched back and verified:
+  - aligned rows = 2,107;
+  - expected rows = 2,098;
+  - expected first/last rows match metadata;
+  - metadata parses successfully.
+- No production pytest/Ruff run because no production code or executable test was changed.
+
+### Compatibility boundary
+
+Frozen compatibility evidence covers:
+
+- finite archived close values;
+- same-date aligned pair;
+- combined close;
+- current-inclusive MA3/MA5/MA10;
+- current-first binary64 summation order;
+- legacy BUY and SELL labels.
+
+Explicitly not frozen:
+
+- live browser/provider behavior;
+- missing/non-finite behavior;
+- signal execution timing;
+- downstream portfolio/selection behavior;
+- one-state API redesign.
+
+### Documentation impact
+
+Updated:
+
+- `docs/data-flow.ko.md` / `docs/data-flow.md`;
+- `docs/migration/migration-map.ko.md` / `docs/migration/migration-map.md`;
+- `docs/migration/legacy-inventory.ko.md` / `docs/migration/legacy-inventory.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Result
+
+Tenth-target Gate C is complete. Gate D is active.
+
+### Next action
+
+Classify the frozen signal semantics, input/parsing boundary, label representation, live acquisition, and unresolved edge behavior before Gate E implementation.
+
+### References
+
+- Legacy data: `KOSPI Small Sized 내역.csv`; `KOSDAQ Small 내역.csv`
+- Legacy notebooks: `실험용/마켓타이머*.ipynb`
+- Fixtures: `tests/fixtures/small_cap_market_timing/`
+- Data flow: section 26.8
+- Migration map: section 19
+- Git: `renewal/small-cap-market-timing-gate-b`
+
+## WL-20260921-19 — Tenth-target Gate D migration classification
+
+**Time:** 2026-09-21 22:52 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Gate C에서 동결한 full market-timing baseline을 구현 전에 signal arithmetic, representation, input boundary,
+archived parsing, live acquisition, and unresolved behavior별로 분류하고 Gate E acceptance를 확정한다.
+
+### Evidence considered
+
+- Full 2,107-row normalized input fixture.
+- Full 2,098-row expected signal oracle.
+- Both legacy market-timer notebook variants.
+- Gate C source/parsing/signal metadata.
+- Verified 1,500 BUY / 598 SELL finite-domain distribution.
+
+### Classification
+
+**KEEP SEMANTICS / REIMPLEMENT**
+
+- same-date combined close;
+- current-inclusive MA3/MA5/MA10;
+- current-first binary64 summation;
+- nine-observation warm-up;
+- BUY >= any moving average;
+- SELL < all moving averages;
+- equality on BUY side.
+
+**REDESIGN**
+
+- positional arrays -> explicit chronological observation records;
+- two redundant legacy label columns -> one `BUY_CONDITION` / `SELL_CONDITION` state;
+- missing/non-finite implicit behavior -> explicit validation;
+- supported production input = >=10 observations, strictly increasing unique dates, finite numeric closes.
+
+The one-state redesign is justified only for the supported finite domain where Gate C proves the two legacy
+conditions are complementary. It does not define order execution semantics.
+
+**DEFER**
+
+- production raw archived CSV parser;
+- production join/alignment of independent KOSPI/KOSDAQ series;
+- live provider/browser acquisition;
+- provider DOM parsing;
+- timezone/session-close/freshness policy;
+- original source-download provenance;
+- execution timing/fill semantics;
+- downstream selection/portfolio logic;
+- generic market-regime/time-series abstraction.
+
+**DROP**
+
+- wall-clock diagnostic printing;
+- ad-hoc stdout/debug result formatting.
+
+### Compatibility impact
+
+Frozen numerical/decision semantics are preserved. Intentional interface differences are normalized named
+inputs, explicit validation, and collapsing a complementary two-column legacy label pair into one compatibility
+state.
+
+The frozen `LegacyBuyLabel` / `LegacySellLabel` oracle columns remain immutable. Regression maps them to
+the renewal state rather than rewriting the fixture.
+
+### Gate E acceptance
+
+- target-specific pure module;
+- 2,107 frozen observations -> 2,098 outputs;
+- exact date + parsed-float numeric regression against all frozen rows;
+- deterministic mapping of legacy pairs to one state;
+- state counts 1,500 BUY_CONDITION / 598 SELL_CONDITION;
+- focused tests for equality boundary, warm-up/length validation, ordering/duplicate validation, non-finite input;
+- no raw provider parser/network/browser/global state;
+- no shared framework;
+- Gate C fixtures unchanged.
+
+If exact numeric regression fails because of runtime/platform arithmetic, Gate C evidence must be revisited
+rather than silently widening tolerance.
+
+### Documentation impact
+
+Updated:
+
+- `docs/data-flow.ko.md` / `docs/data-flow.md`;
+- `docs/migration/migration-map.ko.md` / `docs/migration/migration-map.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Result
+
+Gate D complete. Gate E active.
+
+### Next action
+
+Implement the target-specific pure calculator and focused/full-oracle regression tests.
+
+### References
+
+- Fixtures: `tests/fixtures/small_cap_market_timing/`
+- Data flow: sections 26.9-26.10
+- Migration map: section 19.4
+- Git: `renewal/small-cap-market-timing-gate-b`
+
+## WL-20260921-20 — Tenth-target Gate E implementation
+
+**Time:** 2026-09-21 23:01 KST  
+**Status:** implemented  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Gate D에서 승인한 normalized finite-input market-timing semantics를 target-specific pure Python module로 구현하고 focused/full-oracle tests를 추가한다.
+
+### Work performed
+
+- `SmallCapMarketTimingObservation` dataclass 추가.
+- `SmallCapMarketTimingResult` dataclass 추가.
+- `SmallCapMarketTimingState` compatibility state 추가.
+- `calculate_small_cap_market_timing` 구현.
+- Primary legacy notebook `마켓타이머ver2.ipynb`의 current-first MA accumulation order 구현.
+- 최소 길이/date ordering/date type/finite numeric validation 구현.
+- Focused boundary tests 추가.
+- Full 2,098-row Gate C oracle regression test 추가.
+- Frozen Gate C fixtures는 수정하지 않음.
+
+### Result
+
+Production:
+
+```text
+src/stockexercise/small_cap_market_timing.py
+```
+
+Tests:
+
+```text
+tests/test_small_cap_market_timing.py
+tests/test_small_cap_market_timing_regression.py
+```
+
+No raw legacy CSV production parser, independent-series alignment adapter, Selenium/network integration,
+wall-clock behavior, trade execution logic, portfolio logic, or shared market-regime framework was added.
+
+### Validation
+
+Isolated focused Python validation using branch-identical module/test contents:
+
+```text
+8 passed in 0.09s
+```
+
+Python compile check: PASS.
+
+Direct replay using the committed Gate C branch fixtures:
+
+```text
+input rows         2107
+oracle rows        2098
+result rows        2098
+exact mismatches      0
+BUY_CONDITION       1500
+SELL_CONDITION       598
+```
+
+Static line-length check:
+
+```text
+module max line      88
+focused test max     92
+regression max       76
+repository limit    100
+```
+
+Ruff: **not run** because unavailable in the isolated execution environment.
+
+Complete repository pytest: **not run** because the current environment does not provide a complete private repository checkout.
+
+### Compatibility
+
+Preserved:
+
+- same-date combined close;
+- current-inclusive MA3/5/10;
+- primary legacy current-first accumulation;
+- BUY/SELL threshold semantics;
+- equality on BUY side;
+- full Gate C finite historical output.
+
+Intentional Gate-D-approved interface differences:
+
+- named chronological observations instead of positional page arrays;
+- one compatibility state instead of two redundant strings;
+- explicit validation for unsupported input domain;
+- no stdout/wall-clock side effects.
+
+### Documentation impact
+
+Updated:
+
+- `docs/data-flow.ko.md` / `docs/data-flow.md`;
+- `docs/migration/migration-map.ko.md` / `docs/migration/migration-map.md`;
+- `docs/migration/legacy-inventory.ko.md` / `docs/migration/legacy-inventory.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Next action
+
+Gate F에서 complete checkout 기준 `python -m pytest -q`와 `python -m ruff check .`를 실행하고 PASS 시 Gate F/G closure를 기록한다.
+
+### References
+
+- Code: `src/stockexercise/small_cap_market_timing.py`
+- Tests: `tests/test_small_cap_market_timing*.py`
+- Fixtures: `tests/fixtures/small_cap_market_timing/`
+- Data flow: section 26.11
+- Migration map: section 19.5
+- Git: `renewal/small-cap-market-timing-gate-b`
+
+## WL-20260921-21 — Tenth-target Gate F/G validation closure
+
+**Time:** 2026-09-21 23:10 KST  
+**Status:** validated  
+**Gate:** Gate F / Gate G — Validation, regression, documentation closure  
+
+### Objective
+
+User complete local checkout에서 tenth-target implementation을 full-suite와 Ruff로 검증하고,
+canonical evidence를 기록하여 slice를 Gate G까지 종료한다.
+
+### User validation evidence
+
+```text
+python -m pytest -q
+99 passed in 1.01s
+
+python -m ruff check .
+All checks passed!
+```
+
+### Result
+
+- VERIFIED: complete repository pytest PASS.
+- VERIFIED: Ruff PASS.
+- VERIFIED: prior 90-test baseline + 9 tenth-slice tests = 99 passing tests.
+- VERIFIED: full 2,098-row Gate C regression and focused boundary tests are included.
+- VERIFIED: frozen Gate C fixture files unchanged.
+- VERIFIED: no deferred live/provider/execution/portfolio/shared-framework semantics were introduced.
+- VERIFIED: one-state compatibility representation and explicit validation match Gate D.
+
+### Gate G reconciliation
+
+- Gate B source trace -> Gate C oracle -> Gate D classification -> Gate E implementation -> Gate F validation
+  reconciled with no semantic drift.
+- EN/KO data-flow synchronized.
+- EN/KO migration-map synchronized.
+- EN/KO inventory synchronized.
+- Work-log handoff updated to slice-complete state.
+- Deferred and dropped boundaries retained.
+
+### Final status
+
+Tenth KOSPI/KOSDAQ Small composite market-timing migration slice: **complete through Gate G**.
+
+### Next action
+
+Feature branch is ready for pull-request review/integration. Do not merge or delete the branch without explicit
+user authorization.
+
+### References
+
+- Validation: `99 passed in 1.01s`; Ruff `All checks passed!`
+- Code: `src/stockexercise/small_cap_market_timing.py`
+- Tests: `tests/test_small_cap_market_timing*.py`
+- Fixtures: `tests/fixtures/small_cap_market_timing/`
+- Data flow: section 26.12
+- Migration map: section 19.6
+- Git: `renewal/small-cap-market-timing-gate-b`
 

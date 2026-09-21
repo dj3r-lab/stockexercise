@@ -2490,3 +2490,631 @@ Final migration classification remains:
 
 Ninth target status: **complete through Gate G**.
 
+## 26. Tenth target Gate B — KOSPI/KOSDAQ Small composite market-timing signal
+
+### 26.1 Selected boundary and source identity
+
+The tenth migration target is the deterministic signal slice that combines KOSPI Small and KOSDAQ Small closes, calculates 3/5/10-observation moving averages, and emits the legacy BUY/SELL market-timing labels.
+
+Primary legacy evidence:
+
+```text
+legacy revision
+7574aea6b09207b9704261338c3da10071d9cc95
+
+실험용/마켓타이머ver2.ipynb
+blob 44880f0b168f117833f91811144231cdba8230ba
+
+실험용/마켓타이머.ipynb
+blob 1c866c4470c2bf20b9363252f2677fa350dd57a3
+```
+
+Both notebooks record a Python 3.7.11 kernel in notebook metadata. The notebooks and candidate CSVs first appear in Git only in the sanitized snapshot commit, so their original creation/generation history is not recoverable from repository history.
+
+Initial migration boundary:
+
+```text
+KOSPI Small close series
++ KOSDAQ Small close series
+        ↓
+same-date observations
+        ↓
+combined close = KOSPI Small + KOSDAQ Small
+        ↓
+MA3 / MA5 / MA10 including current observation
+        ↓
+BUY / SELL labels
+```
+
+Selenium/browser acquisition, provider-specific HTML parsing, current-clock output, downstream stock selection, portfolio accounting, and trade execution remain outside this Gate B calculation boundary.
+
+### 26.2 Source-version comparison
+
+**`마켓타이머.ipynb`**
+
+- provider: SamsungPOP domestic-index page;
+- selects KOSPI Small and KOSDAQ Small through Selenium;
+- parses `#grid_data div`;
+- ten closes occupy positional offsets `0, 3, ..., 27`;
+- `PS[0]` and `DS[0]` are treated as current.
+
+Stored execution output includes:
+
+```text
+2010.4
+2090.54
+...
+2477.55
+2549.16
+...
+2022-10-11 19:08:07.626203
+DON'T BUY and SELL
+```
+
+The output verifies execution against live page state and current-first treatment. It does not establish CSV provenance because the archived pair ends before this execution date.
+
+**`마켓타이머ver2.ipynb`**
+
+- provider: Investing.com KOSPI Small / KOSDAQ Small historical-data pages;
+- parses `tr.datatable_row__qHMpQ`;
+- ten closes occupy offsets `2 ... 11`;
+- numeric parsing uses brittle substring slicing after removing commas;
+- `PS[2]` and `DS[2]` are treated as current.
+
+Stored execution output records ten values for each index and then:
+
+```text
+2023-02-08 19:14:07.281603
+BUY and DON'T SELL
+```
+
+The provider and parsing mechanism differ, but downstream calculations and signal conditions are equivalent.
+
+### 26.3 Exact calculation mapping
+
+For ten current-first observations:
+
+```text
+P[i] = KOSPI Small close at offset i
+D[i] = KOSDAQ Small close at offset i
+C[i] = P[i] + D[i]
+i = 0 ... 9
+```
+
+The source calculates:
+
+```text
+Current = C[0]
+
+MA3  = (C[0] + C[1] + C[2]) / 3
+MA5  = (C[0] + ... + C[4]) / 5
+MA10 = (C[0] + ... + C[9]) / 10
+```
+
+The current observation is included in every moving average.
+
+Legacy BUY label:
+
+```text
+BUY
+if Current >= MA3
+or Current >= MA5
+or Current >= MA10
+
+otherwise
+DON'T BUY
+```
+
+Legacy SELL label:
+
+```text
+SELL
+if Current < MA3
+and Current < MA5
+and Current < MA10
+
+otherwise
+DON'T SELL
+```
+
+For finite ordinary numeric values the two labels are complementary. The legacy code has no explicit NaN/non-finite validation, so complementarity is not guaranteed outside that domain. Gate B records this source behavior without making a migration decision.
+
+### 26.4 Side effects and hidden assumptions
+
+Observed side effects and assumptions:
+
+- opens a live browser and uses fixed wall-clock sleeps;
+- relies on provider-specific DOM order and positional parsing;
+- uses machine-specific/local ChromeDriver assumptions;
+- prints wall-clock `datetime.now()`;
+- does not persist the signal;
+- assumes corresponding current-first observations from both indices;
+- does not verify dates before adding corresponding positions;
+- does not validate missing values, duplicate dates, stale pages, or non-finite values;
+- does not define execution timing after signal production.
+
+The deterministic signal calculation can therefore be traced independently from acquisition without treating browser/provider behavior as desired renewal semantics.
+
+### 26.5 Archived historical input candidates
+
+The legacy snapshot contains two historical CSVs with matching index labels and Investing.com-style OHLCV schemas:
+
+```text
+KOSPI Small Sized 내역.csv
+blob 6da3c27db2a871725691c1ae7eafa5f485379787
+
+KOSDAQ Small 내역.csv
+blob 7c78ac287b8cc8dec6719483d5397dd47a3cab53
+```
+
+Both schemas are:
+
+```text
+날짜, 종가, 오픈, 고가, 저가, 거래량, 변동 %
+```
+
+Structural inspection:
+
+```text
+KOSPI Small rows     2691
+date range           2011-11-03 .. 2022-09-30
+strict file ordering newest -> oldest
+duplicate dates      0
+
+KOSDAQ Small rows    2107
+date range           2014-03-10 .. 2022-09-30
+strict file ordering newest -> oldest
+duplicate dates      0
+
+common dates         2107
+KOSDAQ dates missing from KOSPI overlap: 0
+10-observation signal windows after warm-up: 2098
+```
+
+Every KOSDAQ observation in the archived range therefore has a same-date KOSPI observation.
+
+The CSVs and notebooks all enter Git history only through the sanitized snapshot commit. Their exact generating command and original download timestamp remain unresolved. The pair is a **Gate C candidate historical input**, not a provenance-proven output of either notebook.
+
+### 26.6 Exploratory source-rule replay
+
+As a Gate B consistency check, the inspected rule was replayed across the archived same-date overlap.
+
+Exploratory counts:
+
+```text
+signal observations  2098
+BUY                  1500
+SELL                  598
+```
+
+For the finite-value archived data, `DON'T BUY = 598` and `DON'T SELL = 1500`.
+
+An exact current-first replay of the newest archived ten observations gives:
+
+```text
+date     2022-09-30
+Current  4484.24
+MA3      4482.073333333333
+MA5      4543.022
+MA10     4785.206
+BUY      BUY
+SELL     DON'T SELL
+```
+
+This demonstrates that the archived pair can execute the inspected deterministic rule. It does **not** yet make the 2,098-row replay a frozen compatibility baseline; stable fixture identity, parsing contract, and expected-output capture belong to Gate C.
+
+### 26.7 Gate B conclusion
+
+Gate B as-is tracing is complete for the selected deterministic boundary.
+
+VERIFIED:
+
+- both notebook versions share the same downstream market-timing calculation;
+- acquisition provider/parsing differs;
+- current close is included in MA3/MA5/MA10;
+- the archived KOSPI/KOSDAQ Small CSVs provide 2,107 aligned dates and 2,098 complete ten-observation windows;
+- exploratory full-overlap replay produces 1,500 BUY and 598 SELL observations.
+
+UNRESOLVED:
+
+- original provenance/download time of the archived CSV pair;
+- whether the pair was the exact input used for any historical decision or portfolio run;
+- provider timezone/session-close meaning;
+- desired missing/non-finite behavior;
+- trade execution timing after signal generation;
+- whether BUY/SELL should remain two labels or become one regime state.
+
+**Next gate: Gate C — freeze exact archived input identities/parsing contract and a reproducible full 2,098-row source-rule signal baseline before migration classification or implementation.**
+
+### 26.8 Gate C frozen baseline
+
+Gate C freezes the exact archived input identities, parsing contract, normalized aligned input, and full
+source-rule expected signal oracle for the KOSPI/KOSDAQ Small pair.
+
+Committed fixtures:
+
+```text
+tests/fixtures/small_cap_market_timing/aligned_closes.csv
+tests/fixtures/small_cap_market_timing/expected_signals.csv
+tests/fixtures/small_cap_market_timing/metadata.json
+```
+
+#### Source byte identity
+
+```text
+KOSPI Small Sized 내역.csv
+  git blob 6da3c27db2a871725691c1ae7eafa5f485379787
+  sha256   a23178d39e2dd8993e49a7b2d657ace75d13fde248ca4b503c6cf048fb1b0153
+  bytes    208293
+  encoding UTF-8 with BOM
+  LF       2691
+
+KOSDAQ Small 내역.csv
+  git blob 7c78ac287b8cc8dec6719483d5397dd47a3cab53
+  sha256   246e9c57c055c628528465a904c0cc6a835dfdb133b202c8ae67bce92310b8bb
+  bytes    162557
+  encoding UTF-8 with BOM
+  LF       2107
+```
+
+Original acquisition/download provenance is not recoverable from the sanitized one-commit legacy history.
+The baseline therefore records **archived-input identity verified / original acquisition provenance
+unresolved**.
+
+#### Frozen parsing contract
+
+Raw header:
+
+```text
+"날짜","종가","오픈","고가","저가","거래량","변동 %"
+```
+
+Parsing rules:
+
+- each row must contain exactly seven double-quoted fields;
+- `날짜`: remove ASCII spaces and require `YYYY-MM-DD`;
+- `종가`: remove thousands commas and parse as IEEE-754 binary64 float;
+- raw file order must be strictly newest-to-oldest;
+- duplicate dates are rejected;
+- every KOSDAQ date must have a same-date KOSPI observation;
+- the normalized fixture is stored oldest-to-newest;
+- open/high/low/volume/change fields are excluded from this calculation baseline.
+
+#### Frozen input fixture
+
+`aligned_closes.csv`:
+
+```text
+columns:
+Date,KOSPISmallClose,KOSDAQSmallClose
+
+rows:       2107
+first date: 2014-03-10
+last date:  2022-09-30
+git blob:   bba6bdeed5b4f8665736c9d245b329b3e414ccdb
+sha256:     dc86dbf81f2bd2bc87aa4728979e8a5cab772a8981749a1fe033c772dca144b0
+```
+
+First row:
+
+```text
+2014-03-10,1549.74,1349.87
+```
+
+Last row:
+
+```text
+2022-09-30,2018.19,2466.05
+```
+
+#### Frozen source-rule oracle
+
+`expected_signals.csv`:
+
+```text
+columns:
+Date,CombinedClose,MA3,MA5,MA10,LegacyBuyLabel,LegacySellLabel
+
+rows:       2098
+first date: 2014-03-21
+last date:  2022-09-30
+git blob:   fa9c37785350e0943b63fe2e23cf6048f5cd8ff0
+sha256:     0f67ea6c226c4982003898712e0eb3a76bb8634cdbb8ee6419d21494b0e02030
+```
+
+Signal arithmetic freezes the legacy current-first summation order:
+
+```text
+CombinedClose[t] = KOSPI[t] + KOSDAQ[t]
+
+MA3[t]  = (C[t] + C[t-1] + C[t-2]) / 3
+MA5[t]  = (C[t] + ... + C[t-4]) / 5
+MA10[t] = (C[t] + ... + C[t-9]) / 10
+```
+
+Although the normalized fixture is chronological ascending, each moving-average sum is evaluated
+**current first, followed by prior observations newest-to-oldest**, matching the inspected source.
+
+Frozen label counts:
+
+```text
+BUY          1500
+DON'T BUY     598
+SELL          598
+DON'T SELL   1500
+```
+
+First expected row:
+
+```text
+2014-03-21,2966.48,2954.8066666666673,2942.6020000000003,2931.621,BUY,DON'T SELL
+```
+
+Last expected row:
+
+```text
+2022-09-30,4484.24,4482.073333333333,4543.022,4785.206,BUY,DON'T SELL
+```
+
+#### Gate C exclusions
+
+The baseline does not freeze compatibility for:
+
+- Selenium/browser acquisition;
+- live SamsungPOP/Investing.com DOM parsing;
+- wall-clock datetime output;
+- missing/non-finite behavior not represented by the archived finite data;
+- trade execution timing after signal generation;
+- downstream stock selection / portfolio accounting;
+- whether a renewal API should expose two labels or one regime state.
+
+`metadata.json` preserves source identities, parsing contract, signal contract, counts, and exclusions as
+canonical fixture metadata.
+
+**Tenth-target Gate C is complete. Next active gate: Gate D — migration classification.**
+
+### 26.9 Gate D migration decision
+
+Gate D classifies the frozen signal arithmetic, representation, input boundary, archived parsing, live
+acquisition, and unresolved edge behavior separately.
+
+#### KEEP SEMANTICS / REIMPLEMENT
+
+The following numerical/decision semantics are frozen by the full 2,098-row Gate C oracle and will be
+reimplemented unchanged:
+
+- same-date KOSPI Small close + KOSDAQ Small close -> `CombinedClose`;
+- current-inclusive MA3 / MA5 / MA10;
+- legacy current-first binary64 summation order;
+- first signal after nine warm-up observations;
+- BUY condition:
+  `Current >= MA3 or Current >= MA5 or Current >= MA10`;
+- SELL condition:
+  `Current < MA3 and Current < MA5 and Current < MA10`;
+- equality belongs to the BUY side.
+
+Within the finite historical Gate C domain, the BUY and SELL conditions are exactly complementary.
+
+#### REDESIGN
+
+Legacy positional arrays and the duplicated pair of string labels are replaced with an explicit normalized
+boundary.
+
+Proposed Gate E shape:
+
+```text
+SmallCapMarketTimingObservation
+(date, kospi_small_close, kosdaq_small_close)
+        ↓
+calculate_small_cap_market_timing
+        ↓
+SmallCapMarketTimingResult
+(date, combined_close, ma3, ma5, ma10, state)
+```
+
+Production does not expose both legacy string columns. It uses one explicit compatibility state:
+
+```text
+Legacy pair                       Renewal state
+BUY / DON'T SELL        ->        BUY_CONDITION
+DON'T BUY / SELL        ->        SELL_CONDITION
+```
+
+These state names represent legacy signal conditions only; they do not define order submission or execution
+timing.
+
+The input boundary is also redesigned:
+
+- each calculator row already contains same-date KOSPI/KOSDAQ closes;
+- dates must be strictly chronological ascending and unique;
+- closes must be finite real numbers;
+- at least ten observations are required; fewer observations are explicitly rejected;
+- negative closes are not newly prohibited because the legacy source had no positivity validation and Gate C
+  proves only the finite historical domain.
+
+Missing/non-finite values are explicitly rejected rather than emulating legacy implicit comparison behavior.
+This validation is a renewal supported-domain definition, not a claim of historical compatibility.
+
+#### DEFER
+
+The following are outside this Gate E production slice:
+
+- promotion of the raw archived seven-field CSV parser into a production adapter;
+- production joining/alignment of independent KOSPI/KOSDAQ series;
+- SamsungPOP / Investing.com live acquisition;
+- Selenium/browser lifecycle and provider DOM parsing;
+- timezone/session-close interpretation;
+- stale-page/download freshness semantics;
+- recovery of original archived CSV download/generation provenance;
+- order timing/fill/execution semantics after signal generation;
+- downstream stock selection, portfolio sizing, and accounting;
+- generic/shared market-regime or time-series abstractions.
+
+The Gate C raw parsing contract remains canonical fixture/provenance evidence, but is not promoted into the
+Gate E core production API. Gate E regression starts from normalized `aligned_closes.csv`.
+
+#### DROP
+
+The following observed legacy side effects do not affect the calculation semantics and will not be preserved
+in the renewal core:
+
+- `datetime.now()` diagnostic printing;
+- ad-hoc stdout/debug formatting of BUY/SELL results.
+
+Live acquisition itself is DEFER, not DROP.
+
+### 26.10 Gate E acceptance direction
+
+Gate E will implement only a target-specific pure module, not a shared market-regime framework.
+
+Required acceptance:
+
+1. 2,107 `aligned_closes.csv` rows produce exactly 2,098 results;
+2. result date, combined close, MA3/MA5/MA10 regress against `expected_signals.csv`;
+3. historical label pairs map deterministically to
+   `BUY_CONDITION` / `SELL_CONDITION`;
+4. full-oracle distribution is 1,500 BUY_CONDITION / 598 SELL_CONDITION;
+5. current-inclusive windows and current-first addition order are preserved;
+6. strictly increasing unique dates, finite closes, and minimum ten observations are validated;
+7. raw legacy CSV/provider parsing, Selenium/network, and wall-clock state do not enter the core module;
+8. frozen Gate C fixtures are not modified;
+9. fixture regression and focused formula/boundary tests are added;
+10. Gate F runs the complete repository pytest suite and Ruff.
+
+Frozen numeric values initially require parsed-float exact regression. If exact comparison fails because of a
+runtime/platform difference, Gate C evidence must be revisited rather than silently widening tolerance.
+
+**Gate D is complete. Next active gate: Gate E — Small implementation slice.**
+
+### 26.11 Gate E implementation status
+
+The Gate-D-approved target-specific pure market-timing slice has been implemented.
+
+Production module:
+
+- `src/stockexercise/small_cap_market_timing.py`.
+
+Public calculation boundary:
+
+```text
+Sequence[SmallCapMarketTimingObservation]
+        ↓
+calculate_small_cap_market_timing
+        ↓
+tuple[SmallCapMarketTimingResult, ...]
+```
+
+Implemented types:
+
+- `SmallCapMarketTimingObservation(date, kospi_small_close, kosdaq_small_close)`;
+- `SmallCapMarketTimingResult(date, combined_close, ma3, ma5, ma10, state)`;
+- `SmallCapMarketTimingState = "BUY_CONDITION" | "SELL_CONDITION"`.
+
+The implementation preserves:
+
+- same-row KOSPI/KOSDAQ close addition;
+- current-inclusive MA3/MA5/MA10;
+- the current-first accumulation order of primary legacy `마켓타이머ver2.ipynb`;
+- nine-observation warm-up;
+- equality on the BUY side;
+- finite historical-domain mapping from the legacy label pair to one compatibility state.
+
+Redesigned validation behavior:
+
+- fewer than ten observations raises `ValueError`;
+- dates must be strictly increasing and unique;
+- the date field must be a `date`;
+- close fields must be real finite numeric values;
+- negative finite closes are not newly prohibited.
+
+The core does not implement the raw legacy CSV parser, independent-series join/alignment adapter,
+provider/browser acquisition, wall-clock output, execution/portfolio behavior, or a shared market-regime
+framework.
+
+Added tests:
+
+- `tests/test_small_cap_market_timing.py`;
+- `tests/test_small_cap_market_timing_regression.py`.
+
+Focused tests cover current-inclusive windows, equality boundary, SELL condition, warm-up length,
+chronological ordering/duplicates, non-finite/non-numeric closes, and the deliberate absence of a positivity
+constraint.
+
+The full regression reads the unchanged Gate C normalized input/oracle and requires:
+
+- 2,107 input rows;
+- 2,098 result rows;
+- exact parsed-float equality for `CombinedClose`, `MA3`, `MA5`, `MA10`;
+- exact date matching;
+- exact legacy-pair -> renewal-state mapping;
+- 1,500 `BUY_CONDITION` and 598 `SELL_CONDITION`.
+
+Validation in the available environment:
+
+```text
+focused pytest:
+8 passed in 0.09s
+
+Python compile check:
+PASS
+
+full 2,098-row Gate C oracle replay:
+mismatches = 0
+BUY_CONDITION = 1500
+SELL_CONDITION = 598
+```
+
+The full-oracle replay used the committed branch fixtures directly and exact numeric comparison.
+
+Ruff is unavailable in the isolated execution environment, and a complete private-repository checkout is
+not available here. Complete-repository pytest/Ruff remain Gate F work on the user's complete checkout.
+
+The Gate C fixtures were not modified.
+
+**Gate E status: implemented. Next active gate: Gate F — Validation and regression.**
+
+### 26.12 Gate F/G validation closure
+
+The user ran complete validation on a local checkout of the branch:
+
+```text
+python -m pytest -q
+99 passed in 1.01s
+
+python -m ruff check .
+All checks passed!
+```
+
+The complete repository suite increased from the 90-test baseline after the ninth-slice integration to
+99 tests with the nine tests added by this tenth slice, and all tests passed.
+
+Gate F acceptance:
+
+- complete repository pytest: PASS;
+- Ruff: PASS;
+- focused boundary tests and the full 2,098-row Gate C regression are included in the passing suite;
+- Gate C fixtures remain unchanged;
+- no deferred/dropped live acquisition, raw provider parsing, execution/portfolio semantics, or shared
+  abstraction entered the production core;
+- the one-state compatibility representation and validation boundary match the Gate D decision.
+
+Gate G reconciliation confirms no semantic drift across Gate B source tracing, Gate C baseline, Gate D
+classification, Gate E implementation, and Gate F validation. Canonical EN/KO data-flow, migration-map,
+inventory, and work-log documentation are synchronized. Deferred acquisition/timezone/execution/provenance
+items remain deferred.
+
+The **KOSPI/KOSDAQ Small composite market-timing tenth migration slice is complete through Gate G**.
+
+Final classification remains:
+
+- **KEEP SEMANTICS / REIMPLEMENT** — same-date combined close, current-inclusive MA3/5/10, current-first
+  accumulation, nine-observation warm-up, BUY/SELL threshold semantics, equality on the BUY side;
+- **REDESIGN** — chronological named observations, one `BUY_CONDITION` / `SELL_CONDITION` state,
+  explicit minimum-length/date-order/finite-value validation;
+- **DEFER** — raw legacy CSV production adapter, independent-series alignment adapter, live acquisition,
+  provider DOM parsing, timezone/session-close/freshness semantics, original download provenance, execution
+  timing, downstream portfolio logic, generic/shared abstraction;
+- **DROP** — wall-clock diagnostic print and ad-hoc stdout/debug formatting.
+
+Tenth target status: **complete through Gate G; awaiting PR/integration only**.
+
