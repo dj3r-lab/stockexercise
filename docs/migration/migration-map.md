@@ -1558,3 +1558,34 @@ state. Complete repository pytest and Ruff remain Gate F work.
 
 Gate E status: **implemented**. Gate F status: **pending**.
 
+### 17.8 Gate F/G closure
+
+User-local complete-checkout validation:
+
+```text
+79 passed in 1.14s
+All checks passed!
+```
+
+Closure result:
+
+- Gate F complete-repository pytest: PASS;
+- Ruff: PASS;
+- the full 65-input / 66-state / 65-managed-return regression is included;
+- no Gate C fixture or tolerance change was required;
+- no post-Gate-E state-transition semantic change was required;
+- canonical EN/KO documentation and handoff are synchronized.
+
+Therefore the eighth fixed-return risk-management compatibility slice is
+complete through Gate G.
+
+Final classification remains unchanged:
+
+- **REDESIGN** — embedded notebook return input -> explicit ordered CSV boundary;
+- **KEEP SEMANTICS / REIMPLEMENT** — normalization, initial state,
+  `Kriskmanagement` transitions, managed returns, population-standard-deviation
+  semantics;
+- **DROP** — notebook display side effects and stale cell-24 `MDD(B)`;
+- **DEFER** — historical return provenance, corrected managed-path MDD, unrelated
+  exploratory cells, and generic portfolio/risk-management abstractions.
+
