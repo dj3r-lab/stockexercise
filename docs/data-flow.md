@@ -2726,3 +2726,150 @@ UNRESOLVED:
 
 **Next gate: Gate C — freeze exact archived input identities/parsing contract and a reproducible full 2,098-row source-rule signal baseline before migration classification or implementation.**
 
+### 26.8 Gate C frozen baseline
+
+Gate C freezes the exact archived input identities, parsing contract, normalized aligned input, and full
+source-rule expected signal oracle for the KOSPI/KOSDAQ Small pair.
+
+Committed fixtures:
+
+```text
+tests/fixtures/small_cap_market_timing/aligned_closes.csv
+tests/fixtures/small_cap_market_timing/expected_signals.csv
+tests/fixtures/small_cap_market_timing/metadata.json
+```
+
+#### Source byte identity
+
+```text
+KOSPI Small Sized 내역.csv
+  git blob 6da3c27db2a871725691c1ae7eafa5f485379787
+  sha256   a23178d39e2dd8993e49a7b2d657ace75d13fde248ca4b503c6cf048fb1b0153
+  bytes    208293
+  encoding UTF-8 with BOM
+  LF       2691
+
+KOSDAQ Small 내역.csv
+  git blob 7c78ac287b8cc8dec6719483d5397dd47a3cab53
+  sha256   246e9c57c055c628528465a904c0cc6a835dfdb133b202c8ae67bce92310b8bb
+  bytes    162557
+  encoding UTF-8 with BOM
+  LF       2107
+```
+
+Original acquisition/download provenance is not recoverable from the sanitized one-commit legacy history.
+The baseline therefore records **archived-input identity verified / original acquisition provenance
+unresolved**.
+
+#### Frozen parsing contract
+
+Raw header:
+
+```text
+"날짜","종가","오픈","고가","저가","거래량","변동 %"
+```
+
+Parsing rules:
+
+- each row must contain exactly seven double-quoted fields;
+- `날짜`: remove ASCII spaces and require `YYYY-MM-DD`;
+- `종가`: remove thousands commas and parse as IEEE-754 binary64 float;
+- raw file order must be strictly newest-to-oldest;
+- duplicate dates are rejected;
+- every KOSDAQ date must have a same-date KOSPI observation;
+- the normalized fixture is stored oldest-to-newest;
+- open/high/low/volume/change fields are excluded from this calculation baseline.
+
+#### Frozen input fixture
+
+`aligned_closes.csv`:
+
+```text
+columns:
+Date,KOSPISmallClose,KOSDAQSmallClose
+
+rows:       2107
+first date: 2014-03-10
+last date:  2022-09-30
+git blob:   bba6bdeed5b4f8665736c9d245b329b3e414ccdb
+sha256:     dc86dbf81f2bd2bc87aa4728979e8a5cab772a8981749a1fe033c772dca144b0
+```
+
+First row:
+
+```text
+2014-03-10,1549.74,1349.87
+```
+
+Last row:
+
+```text
+2022-09-30,2018.19,2466.05
+```
+
+#### Frozen source-rule oracle
+
+`expected_signals.csv`:
+
+```text
+columns:
+Date,CombinedClose,MA3,MA5,MA10,LegacyBuyLabel,LegacySellLabel
+
+rows:       2098
+first date: 2014-03-21
+last date:  2022-09-30
+git blob:   fa9c37785350e0943b63fe2e23cf6048f5cd8ff0
+sha256:     0f67ea6c226c4982003898712e0eb3a76bb8634cdbb8ee6419d21494b0e02030
+```
+
+Signal arithmetic freezes the legacy current-first summation order:
+
+```text
+CombinedClose[t] = KOSPI[t] + KOSDAQ[t]
+
+MA3[t]  = (C[t] + C[t-1] + C[t-2]) / 3
+MA5[t]  = (C[t] + ... + C[t-4]) / 5
+MA10[t] = (C[t] + ... + C[t-9]) / 10
+```
+
+Although the normalized fixture is chronological ascending, each moving-average sum is evaluated
+**current first, followed by prior observations newest-to-oldest**, matching the inspected source.
+
+Frozen label counts:
+
+```text
+BUY          1500
+DON'T BUY     598
+SELL          598
+DON'T SELL   1500
+```
+
+First expected row:
+
+```text
+2014-03-21,2966.48,2954.8066666666673,2942.6020000000003,2931.621,BUY,DON'T SELL
+```
+
+Last expected row:
+
+```text
+2022-09-30,4484.24,4482.073333333333,4543.022,4785.206,BUY,DON'T SELL
+```
+
+#### Gate C exclusions
+
+The baseline does not freeze compatibility for:
+
+- Selenium/browser acquisition;
+- live SamsungPOP/Investing.com DOM parsing;
+- wall-clock datetime output;
+- missing/non-finite behavior not represented by the archived finite data;
+- trade execution timing after signal generation;
+- downstream stock selection / portfolio accounting;
+- whether a renewal API should expose two labels or one regime state.
+
+`metadata.json` preserves source identities, parsing contract, signal contract, counts, and exclusions as
+canonical fixture metadata.
+
+**Tenth-target Gate C is complete. Next active gate: Gate D — migration classification.**
+
