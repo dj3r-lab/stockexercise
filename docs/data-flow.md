@@ -2447,3 +2447,46 @@ checkout.
 
 Gate E status is therefore **implemented**. The next active gate is Gate F — Validation and regression.
 
+### 25.10 Gate F/G validation closure
+
+The user ran complete validation on a local checkout of the branch:
+
+```text
+python -m pytest -q
+90 passed in 0.98s
+
+python -m ruff check .
+All checks passed!
+```
+
+The complete repository suite increased from the prior 79-test baseline to 90 tests, including the
+eleven targeted/regression tests added by this slice, and all tests passed.
+
+Gate F acceptance:
+
+- complete repository pytest: PASS;
+- Ruff: PASS;
+- the Gate C five-row / twelve-output regression is included in the passing suite;
+- frozen fixture and tolerance remain unchanged;
+- no conventional PBR/ROE or other deferred semantics were added;
+- no network/Selenium/global-state dependency entered the calculation core.
+
+Gate G reconciliation confirms that implementation matches the Gate D classification, canonical EN/KO
+data-flow and migration-map documentation are synchronized, and the deferred boundary remains intact.
+
+The **ninth domestic-equity fundamental factor calculation migration slice is therefore complete through
+Gate G**.
+
+Final migration classification remains:
+
+- **KEEP SEMANTICS / REIMPLEMENT** — sales/net-income growth, trailing operating cash flow/net income,
+  PER/PCR/PSR/GP-A, and the two historical asset-based numerical formulas;
+- **REDESIGN** — explicit named/unit-bearing inputs, explicit compatibility names for the historical
+  PBR/ROE behaviors, and explicit validation instead of mixed `"NA"` output;
+- **DEFER** — conventional PBR/ROE, EPS growth, share-count changes, annual fallback, isolated
+  `EPSGrowthYOY` missing-return fix, live acquisition, point-in-time filing semantics, exact notebook
+  provenance, and generic/shared factor abstraction;
+- **DROP** — none at project-wide scope.
+
+Ninth target status: **complete through Gate G**.
+
