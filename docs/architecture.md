@@ -367,3 +367,28 @@ shared abstractions are promoted only after multiple behavior-identical uses.
 
 The legacy CAGR value remains evidence only. The approved renewal summary uses
 the existing calendar-day CAGR convention over the first/last active rows.
+
+### Seventh-slice Gate E implementation
+
+The planned seventh-slice boundary is now implemented without broadening any
+shared execution/accounting abstraction.
+
+```text
+normalized account-state CSV
+    ↓
+load_tradingview_strategy4_analytics_csv
+    ↓
+list[TradingViewStrategy4State]
+    ↓
+run_tradingview_strategy4_analytics
+    ↓
+TradingViewStrategy4AnalyticsResult
+    ├─ full row analytics path
+    └─ corrected shared calendar_cagr summary
+```
+
+The core owns its unrounded row-level running peak/drawdown/MDD path. The existing
+summary-only `running_peak_mdd` API remains unchanged.
+
+This implementation adds concrete evidence for a post-execution analytics
+boundary but still does not justify a generic account-state analytics framework.
