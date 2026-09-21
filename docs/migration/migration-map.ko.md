@@ -1366,3 +1366,111 @@ Closure 결과:
 
 Generic account-state analytics, execution, position, TradingView framework는
 도입하지 않았다.
+
+## 17. 여덟 번째 선정 target — KOSPI fundamental snapshot workflow
+
+### 17.1 Gate A 선정
+
+선정한 legacy source:
+
+```text
+stockexercise-legacy/실험용/stock program_ver_naver007KOSPI.ipynb
+legacy revision 7574aea6b09207b9704261338c3da10071d9cc95
+```
+
+Working target name:
+
+```text
+kospi_fundamental_snapshot
+```
+
+Target은 KOSPI 쪽 dated fundamental snapshot workflow다. 전체 국내주식 research
+archive나 downstream recommendation/ranking process 전체를 의미하지 않는다.
+
+Selected notebook에서 관찰된 책임:
+
+- browser automation을 통한 KRX KOSPI 상장기업 universe 수집;
+- Naver/WiseReport company page의 quarterly/annual 재무제표 수집;
+- Naver Finance의 현재가/share-count 정보 수집;
+- PER, PBR, PCR, PSR, ROE, GP/A, EPS growth, revenue growth, net-income
+  growth, trailing cash-flow/net-income 등 valuation/quality/growth field 계산;
+- 재무정보 없음 및 보류 금융업 회사를 별도 분류;
+- 저장/재무정보 없음/보류 sheet를 가진 `kospiYYYYMMDD.xlsx` dated workbook 저장;
+- legacy notebook에서 18:31 time-gated loop로 실행.
+
+정확한 field semantics, point-in-time policy, parser-index 의미, output provenance는
+Gate B 작업으로 남긴다.
+
+### 17.2 Candidate 비교
+
+Gate A에서 selected domestic-equity family와 remaining crypto/TradingView family를
+비교했다.
+
+| Criterion | KOSPI fundamental snapshot | Remaining crypto/TradingView workbook |
+|---|---|---|
+| Determinism | KRX/Naver/WiseReport live external dependency 때문에 source 수준에서는 낮음 | cached OLE/BIFF workbook의 formula/value가 있어 높음 |
+| Baseline availability | Medium: `kospi20220823.xlsx`를 포함한 dated `kospi*.xlsx`가 있으나 exact generator linkage 검증 필요 | Medium-high: cached workbook value/formula를 직접 사용할 수 있음 |
+| Financial/research value | High: cross-sectional fundamental/value/quality/growth data path | High: 추가 crypto signal/accounting variant |
+| Architectural novelty | **High**: 최초의 universe-acquisition/fundamental-data/factor-snapshot selected workflow | Moderate: 이미 migration한 TradingView spreadsheet family와 materially related |
+| Main risk | website/parser drift, point-in-time availability, hard-coded scraper index, machine path | formula/header reconstruction, strategy-version linkage |
+
+선정 이유:
+
+앞선 일곱 completed slice에서 strategy/backtest와 crypto/TradingView evidence는
+이미 상당량 확보했다. KOSPI workflow는 cross-sectional universe construction,
+financial-statement parsing, factor calculation, dated persistence,
+point-in-time risk를 포함하여 renewal의 data-adapter/research-data layer에
+materially different evidence를 제공한다.
+
+Source determinism이 낮다는 점은 Gate A에서 받아들이되, archived dated snapshot으로
+deterministic boundary를 만들 수 있는지는 Gate B에서 반드시 검증한다.
+
+### 17.3 KOSPI variant를 먼저 선택한 이유
+
+KOSDAQ보다 KOSPI를 먼저 선택한다.
+
+- `stock program_ver_naver007KOSPI.ipynb`는 KRX -> financial data -> factor ->
+  dated workbook 전체 flow를 포함한 concrete late family member다;
+- sanitized legacy snapshot에 dated KOSPI workbook
+  `kospi20220823.xlsx`가 존재한다;
+- 이번 Gate A pass에서는 sanitized root snapshot에서 이에 대응하는 동일 naming의
+  dated KOSDAQ workbook을 확인하지 못했다.
+
+`kospi20220823.xlsx`의 존재와 naming은 plausible baseline candidate evidence이지,
+selected notebook version이 이를 생성했다는 proof는 아니다. Gate B에서
+schema/field 비교와 provenance를 확인해야 한다.
+
+### 17.4 Deferred candidate
+
+여덟 번째 slice로 선택하지 않음:
+
+- `stock program_ver_naver007KOSDAQ.ipynb` — 같은 family이므로 KOSPI
+  representative case에서 common/market-specific responsibility가 드러날 때까지 defer;
+- crypto strategy-5/6/7 workbook — deterministic하고 formula-rich하지만 일곱 번째와
+  같은 broad TradingView spreadsheet family;
+- crypto strategy-8 copy — strategy-7과 exact Git blob duplicate
+  (`50c2ddd78afacefa2328ab80c204d86f6ea1cc87`);
+- market-timer notebook — deterministic archived baseline이 아직 확립되지 않음.
+
+Deferred item을 DROP으로 분류하지 않는다.
+
+### 17.5 Gate B 진입 질문
+
+Baseline capture 전에 Gate B에서 다음을 확인해야 한다.
+
+1. `kospi20220823.xlsx`가 selected
+   `stock program_ver_naver007KOSPI.ipynb` output과 schema-compatible한지,
+   Gate C에 충분한 provenance를 확립할 수 있는지.
+2. 어떤 scraped field가 raw source observation이고 어떤 field가 legacy-derived
+   calculation인지.
+3. market capitalization, shares, financial statement field의 exact unit.
+4. 각 hard-coded parser index가 어떤 quarterly/annual period를 의미하는지.
+5. 18:31 실행시각이 어떤 data-availability timestamp를 암시하며 future-information
+   claim을 피하기에 충분한지.
+6. 금융회사 보류, missing-company data, `NA`, parser failure, broad exception
+   swallowing이 output에 어떻게 반영되는지.
+7. 어떤 formula를 frozen row에서 network 없이 deterministic하게 재현할 수 있는지.
+8. future data-acquisition adapter와 deterministic factor/snapshot transformation
+   core 사이의 책임 boundary가 어디인지.
+
+Gate A target selection 완료. 다음 active gate는 Gate B as-is tracing이다.
