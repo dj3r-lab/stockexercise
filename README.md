@@ -73,8 +73,11 @@ The seventh selected target is the legacy TradingView strategy-4
 accounting/analytics workbook. Gate B and Gate C are complete on a narrow evidence
 boundary: 2,237 active rows of precomputed account state are frozen with expected
 Asset/running-peak/drawdown/MDD analytics. Upstream signal generation, exact
-execution-price sourcing, and sizing remain unresolved; Gate D is pending. This
-seventh target is therefore **not** yet a completed compatibility slice.
+execution-price sourcing, and sizing remain unresolved by design. Gate D is now
+complete: row analytics are preserved, stale CAGR reporting is intentionally
+corrected with shared `calendar_cagr`, and upstream signal/execution semantics
+remain deferred. Gate E is pending, so this seventh target is **not** yet a
+completed compatibility slice.
 
 ## Goals
 
