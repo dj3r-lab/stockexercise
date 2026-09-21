@@ -1,38 +1,41 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 10:09 KST
-Active gate: none — seventh migration slice complete through Gate G
-Active target: none selected
-Overall status: validated — seven migration slices complete through Gate G; next migration target not yet selected
+Last updated: 2026-09-21 10:42 KST
+Active gate: Gate C — Baseline capture
+Active target: `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb` — fixed-return `Kriskmanagement` path
+Overall status: in progress — eighth migration target selected; Gate B complete; Gate C baseline capture pending
 
 Last completed:
-- VERIFIED: user-local complete Gate E checkout pytest suite passed 70 passed in 1.04s.
-- VERIFIED: Ruff passed with All checks passed!.
-- VERIFIED: committed 2,237-row TradingView strategy-4 full analytics regression is included in the passing suite.
-- VERIFIED: no tolerance relaxation, Gate C fixture modification, or post-Gate-E production semantic change was required.
-- VERIFIED: seventh slice preserves the row Asset/running-peak/drawdown/MDD baseline and intentionally uses corrected shared calendar_cagr.
-- VERIFIED: upstream TradingView signal/execution/fee/sizing semantics remain explicitly deferred and unclaimed.
-- VERIFIED: canonical README, validation, migration map, inventory, and work log are reconciled to seven completed slices.
+- VERIFIED: remaining Gate A candidates were compared for determinism, baseline availability, financial/research value, and architectural evidence.
+- VERIFIED: eighth target selected as the fixed 65-return `Kriskmanagement` transformation inside `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`.
+- VERIFIED: Gate B traced 65 percentage returns -> gross returns -> `C`/`I`/`B` state -> 65 managed gross returns.
+- VERIFIED: independent replay matched all 66 stored cell-14 total-account states with maximum absolute difference 0.
+- VERIFIED: final managed total-account state is `28.150701063417365`.
+- VERIFIED: cell-15 managed-return population standard deviation `0.14927252104811034` was independently reproduced.
+- VERIFIED: notebook execution is non-linear; stale `B` state makes cell-24 MDD output outside the selected compatibility boundary.
+- VERIFIED: canonical data-flow and legacy-inventory English/Korean pairs were updated for the eighth target.
 
 Current work:
-- PLANNED: select the next migration target from the remaining Gate A inventory before starting a new Gate B trace.
+- PLANNED: capture a deterministic Gate C fixture for the selected transformation boundary.
 
 Blockers:
-- None.
+- None for the selected transformation baseline.
 
 Open questions:
-- Which remaining legacy workflow should be selected next based on determinism, financial/research value, baseline availability, and architectural evidence.
-- Domestic-equity/fundamental workflows and the remaining crypto/TradingView family are still partially inspected.
+- Provenance of the embedded 65 percentage returns is unknown; they are not yet verified as a historical trade record.
+- Notebook-wide outputs cannot be treated as one coherent baseline because execution counts and variable reuse show stale interactive state.
+- Domestic-equity/fundamental workflows and the remaining crypto/TradingView family remain partially inspected.
 - Deferred corrected execution/accounting semantics from earlier slices remain separate future work.
 
 Next action:
-- Inspect remaining Gate A candidates, select the eighth migration target, and start Gate B as-is tracing.
+- Freeze the exact 65 cell-6 percentage returns and independently reproduced 66-row `C`/`I`/`B` state path as the Gate C baseline candidate, including source revision/blob/cell identity and checksums.
 
 Relevant evidence:
-- Code: src/stockexercise/tradingview_strategy4_analytics.py; src/stockexercise/tradingview_strategy4_analytics_csv.py.
-- Tests: 70 passed in 1.04s; Ruff All checks passed!; tests/fixtures/tradingview_strategy4_accounting_analytics/.
-- Documentation: docs/validation.* section 27; docs/migration/migration-map.* section 16.9; README.*; docs/migration/legacy-inventory.*.
-- Git: closure branch renewal/tradingview-strategy4-gate-fg; parent renewal/tradingview-strategy4-gate-e.
+- Legacy source: `stockexercise-legacy/코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb` at revision `7574aea6b09207b9704261338c3da10071d9cc95`, blob `f4512a46d810cf476b3e4f6f84a95cbecbb17926`.
+- Data flow: `docs/data-flow.md` / `docs/data-flow.ko.md`, section 24.
+- Inventory: `docs/migration/legacy-inventory.md` / `docs/migration/legacy-inventory.ko.md`.
+- Git: branch `renewal/upbit-risk-management-gate-b`, based on `renewal/tradingview-strategy4-gate-fg`.
+
 
 ---
 
@@ -4236,3 +4239,103 @@ Gate A inventory에서 eighth migration target을 선정하고 새 Gate B as-is 
 - Migration closure: docs/migration/migration-map.*, section 16.9
 - Git: branch renewal/tradingview-strategy4-gate-fg; parent renewal/tradingview-strategy4-gate-e
 
+
+
+## WL-20260921-05 — Eighth target selection and Upbit risk-management Gate B trace
+
+**Time:** 2026-09-21 10:42 KST  
+**Status:** validated  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+남아 있는 Gate A 후보를 비교해 여덟 번째 migration target을 선정하고, 선택 target의 실제 input/state/output 흐름을 Gate B 수준으로 추적한다.
+
+### Starting point
+
+- 일곱 번째 TradingView strategy-4 slice는 Gate G까지 완료되어 있었다.
+- 다음 migration target은 미선정 상태였다.
+- 국내주식/fundamental family와 remaining crypto/TradingView family가 주요 후보였다.
+- 국내주식 대표 notebook은 live KRX/Selenium/web scraping 의존성이 있어 deterministic Gate C baseline 확보가 상대적으로 불리했다.
+
+### Scope inspected
+
+- legacy repository tree와 remaining candidate family;
+- `stock program_ver003KOSPI.ipynb`;
+- 여러 `stock program_ver*` / `stock program_ver_naver*` notebook;
+- `실험용/마켓타이머*.ipynb`;
+- `코인전략/파인스크립트 코드.txt`;
+- `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`;
+- 현재 renewal `docs/data-flow.*`, `docs/migration/legacy-inventory.*`, work log.
+
+### Work performed
+
+- 후보를 determinism, baseline availability, 금융/연구적 의미, 기존 7개 slice와 다른 architecture evidence 기준으로 비교했다.
+- 여덟 번째 target을 `트레이딩뷰 업비트 비트코인 전략.ipynb`의 fixed-return `Kriskmanagement` transformation으로 선정했다.
+- selected dependency chain을 cell 6 -> cell 9 -> cell 13 -> cell 14/15로 제한했다.
+- 65 percentage return을 gross return으로 변환한 뒤 `C`, `I`, `B=C+I`를 갱신하는 branch별 state transition을 추적했다.
+- Independent replay로 stored cell-14의 66 total-account values를 exact match했다.
+- Notebook execution count와 동일 변수명 재사용을 점검해 cell-24 `MDD(B)`가 stale cell-5 `B`를 참조한다는 notebook-state hazard를 확인했다.
+- Gate B 내용을 `docs/data-flow.md` / `.ko.md` section 24에 기록했다.
+- Legacy inventory pair에 eighth target selection / Gate B complete 상태를 반영했다.
+
+### Result
+
+- VERIFIED: eighth target selected.
+- VERIFIED: selected Gate B flow complete.
+- VERIFIED: input count 65, state-path length 66, managed-return count 65.
+- VERIFIED: stored cell-14 total-account path replay maximum absolute difference = 0.
+- VERIFIED: final total-account state = `28.150701063417365`.
+- VERIFIED: managed-return population standard deviation = `0.14927252104811034`.
+- VERIFIED: whole-notebook top-to-bottom execution is not a valid compatibility baseline because stored interactive state is inconsistent.
+
+### Decisions
+
+- Target scope is the deterministic `Kriskmanagement` transformation only, not the whole notebook.
+- Random simulations, plotting, stale-variable MDD outputs, and unsupported historical-trade provenance claims are excluded.
+- Return provenance remains unresolved; embedded values are treated as source data for the experiment, not as a verified historical record.
+
+### Validation
+
+- Legacy source revision: `7574aea6b09207b9704261338c3da10071d9cc95`.
+- Legacy notebook blob: `f4512a46d810cf476b3e4f6f84a95cbecbb17926`.
+- Independent replay:
+  - 65 input returns;
+  - 66 `B` states;
+  - maximum absolute difference vs stored cell-14 output: `0`;
+  - final `B`: `28.150701063417365`;
+  - reproduced cell-15 std: `0.14927252104811034`.
+- No renewal production code was changed in this Gate B task.
+
+### Documentation impact
+
+Updated and synchronized:
+- `docs/data-flow.md` / `docs/data-flow.ko.md`;
+- `docs/migration/legacy-inventory.md` / `docs/migration/legacy-inventory.ko.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+No architecture or migration-decision update is required yet because Gate D has not started and no shared/public abstraction was introduced.
+
+### Compatibility
+
+No compatibility implementation claim yet.
+
+Gate B defines the future compatibility boundary as the selected fixed-return transformation and its deterministic state path. Notebook-wide stale outputs are explicitly outside that boundary.
+
+### Risks / unknowns
+
+- Embedded return provenance is unknown.
+- Exact historical dependency versions remain unknown but are not required for pure-Python replay of this selected path.
+- Gate C fixture/checksum is not yet committed.
+- No migration classification has been made yet.
+
+### Next action
+
+Cell 6의 exact 65 percentage return과 독립 replay한 66-row `C`/`I`/`B` path를 deterministic fixture로 freeze하고 source identity/checksum과 함께 Gate C validation record를 작성한다.
+
+### References
+
+- Legacy: `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`
+- Data flow: `docs/data-flow.*`, section 24
+- Inventory: `docs/migration/legacy-inventory.*`
+- Git: `renewal/upbit-risk-management-gate-b`
