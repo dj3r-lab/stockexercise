@@ -1765,3 +1765,38 @@ Legacy workbook과의 intentional difference:
 
 Row analytics path는 Gate C baseline과 compatibility 대상이며 summary CAGR는
 Gate D에서 승인한 intentional correction이다.
+
+### 23.6 Gate E implementation flow
+
+구현된 runtime path:
+
+```text
+normalized state_input.csv
+Date / Event / Cash / BTC / BTCPrice
+    ↓
+load_tradingview_strategy4_analytics_csv
+    ↓
+list[TradingViewStrategy4State]
+    ↓
+run_tradingview_strategy4_analytics
+    ↓
+row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent
+    ↓
+TradingViewStrategy4AnalyticsResult
+    └─ corrected shared calendar_cagr summary
+```
+
+Adapter는 다음을 reject한다.
+
+- required field 누락;
+- 깨진 legacy action token;
+- non-finite numeric value;
+- negative BTC;
+- non-positive BTCPrice;
+- duplicate 또는 non-monotonic date.
+
+Core도 계산 전에 typed sequence boundary를 다시 검증하며 non-positive/non-finite
+Asset을 만드는 row를 reject한다.
+
+Source spreadsheet reader, pandas dependency, TradingView network call, signal
+generator, execution engine, 추정 fee/sizing rule은 runtime path에 포함하지 않는다.
