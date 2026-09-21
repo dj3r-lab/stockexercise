@@ -1541,3 +1541,34 @@ Complete repository pytest와 Ruff는 Gate F 작업으로 남긴다.
 
 Gate E status: **implemented**. Gate F status: **pending**.
 
+### 17.8 Gate F/G closure
+
+사용자 local complete-checkout validation:
+
+```text
+79 passed in 1.14s
+All checks passed!
+```
+
+Closure 결과:
+
+- Gate F complete-repository pytest: PASS;
+- Ruff: PASS;
+- full 65-input / 66-state / 65-managed-return regression이 passing suite에 포함;
+- Gate C fixture 또는 tolerance 변경 없음;
+- Gate E 이후 state-transition semantic 변경 필요 없음;
+- canonical EN/KO documentation과 handoff synchronize 완료.
+
+따라서 여덟 번째 fixed-return risk-management compatibility slice를 Gate G까지
+완료한다.
+
+최종 classification은 변경하지 않는다.
+
+- **REDESIGN** — embedded notebook return input -> explicit ordered CSV boundary;
+- **KEEP SEMANTICS / REIMPLEMENT** — normalization, initial state,
+  `Kriskmanagement` transition, managed return, population-standard-deviation
+  semantics;
+- **DROP** — notebook display side effect와 stale cell-24 `MDD(B)`;
+- **DEFER** — historical return provenance, corrected managed-path MDD, unrelated
+  exploratory cell, generic portfolio/risk-management abstraction.
+
