@@ -159,7 +159,7 @@ Gate A 수준의 high-level inventory를 만들기에는 충분한 근거가 확
 - `코스피 코스닥 정보/`의 provenance, schema, timestamp semantics, generation method;
 - selected strategy-4 accounting/analytics workbook을 제외한 `코인전략/` `.cell` 파일의 정확한 semantics;
 - 과거 dependency의 정확한 version;
-- selected strategy-4 workbook 외에 어떤 remaining legacy result가 재현 가능한 Gate C baseline에 적합한지.
+- 선택한 여덟 번째 `Kriskmanagement` path 외에 어떤 추가 remaining legacy result가 재현 가능한 Gate C baseline에 적합한지.
 
 이 항목들은 Gate B migration target과 관련될 때만 우선적으로 조사한다.
 
