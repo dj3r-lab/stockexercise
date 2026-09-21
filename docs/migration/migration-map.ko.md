@@ -1725,3 +1725,27 @@ Complete repository pytest/Ruff는 Gate F pending.
 
 Gate E status: **implemented**. Gate F status: **pending**.
 
+### 18.6 Gate F/G closure
+
+사용자 complete local checkout validation:
+
+```text
+90 passed in 0.98s
+All checks passed!
+```
+
+Closure 결과:
+
+- Gate F complete-repository pytest: PASS;
+- Ruff: PASS;
+- five-row / twelve-output Gate C regression이 passing suite에 포함;
+- fixture/tolerance 변경 없음;
+- Gate D classification과 Gate E implementation 사이 semantic drift 없음;
+- canonical documentation/worklog sync 완료.
+
+따라서 아홉 번째 domestic-equity fundamental factor calculation slice를 Gate G까지 완료한다.
+
+최종 classification은 section 18.4와 동일하다.
+
+Gate A-G status: **complete**.
+
