@@ -80,6 +80,15 @@ Asset/running-peak/drawdown/MDD path를 보존하고, stale legacy CAGR는 share
 semantics는 명시적으로 deferred 상태로 유지한다. Complete repository
 validation은 `70 passed in 1.04s`, Ruff `All checks passed!`로 통과했다.
 
+여덟 번째 selected target인 legacy Upbit/TradingView notebook의 fixed-return
+`Kriskmanagement` transformation은 Gate E까지 implemented 상태다.
+Target-specific `upbit_risk_management` core는 frozen
+65-input / 66-state / 65-managed-return path를 independent fixture replay
+mismatch 0으로 재현하며 38 / 27 branch split을 보존한다. Historical trade
+provenance, stale notebook MDD output, generic risk-management abstraction은
+compatibility claim 밖에 명시적으로 유지한다. Complete repository pytest와
+Ruff는 Gate F로 남아 있다.
+
 ## 목표
 
 - economically meaningful legacy behavior를 보존하거나 의도적으로 교체한다.
