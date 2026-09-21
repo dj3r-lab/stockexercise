@@ -1625,3 +1625,38 @@ Required Gate F commands on a complete current checkout:
 python -m pytest -q
 python -m ruff check .
 ```
+
+## 27. TradingView strategy-4 Gate F complete-repository validation
+
+User-local validation on the complete Gate E checkout:
+
+```text
+......................................................................                                           [100%]
+70 passed in 1.04s
+All checks passed!
+```
+
+Interpretation:
+
+- complete pytest suite: **PASS**;
+- total tests: **70**;
+- Ruff: **PASS**;
+- the committed 2,237-row TradingView strategy-4 regression test is included;
+- no tolerance weakening was required;
+- no Gate C fixture modification was required;
+- no production financial-semantic change was required after Gate E.
+
+The complete-suite result confirms the Gate D/Gate E boundary:
+
+- row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent remain compatible
+  with the frozen Gate C baseline under the predeclared `abs=1e-9` tolerance;
+- canonical renewal CAGR remains the intentional corrected
+  `0.8203877816202603`;
+- the stale legacy CAGR `0.8417149507` remains evidence only;
+- upstream TradingView signal/execution/fee/sizing compatibility remains
+  explicitly unclaimed and deferred.
+
+**Gate F is validated.**
+
+With implementation, regression evidence, canonical documentation, and handoff
+synchronized, the seventh migration slice is complete through **Gate G**.
