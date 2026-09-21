@@ -1170,3 +1170,125 @@ Gate D에서 다음을 분리하여 classification해야 한다.
 - stale/hard-coded CAGR reporting formula;
 - event/account-state adapter boundary;
 - unrecovered upstream signal/execution semantics.
+
+### 16.6 Gate D classification — 일곱 번째 target
+
+선정한 accounting/analytics slice를 다음과 같이 분류한다.
+
+| Component | Classification | Decision |
+|---|---|---|
+| Asset calculation | **KEEP SEMANTICS / REIMPLEMENT** | Normalized account-state input을 사용해 `Asset = Cash + BTC * BTCPrice`를 보존한다. |
+| Running peak / drawdown / running MDD path | **KEEP SEMANTICS / REIMPLEMENT** | Exact row-level formula와 binary64 수준 precision을 보존한다. Existing summary-only shared MDD API를 변경하지 않고 named analytics slice 내부에 둔다. |
+| Legacy CAGR reporting | **KEEP WITH FIX** | CAGR reporting 역할은 유지하지만 stale `(F2236/F2)^(1/6.01)-1` formula를 first/last active Asset/date 기반의 existing shared `calendar_cagr`로 교체한다. |
+| Account-state input boundary | **REDESIGN** | OLE/BIFF/encoding-specific ingestion을 `Date,Event,Cash,BTC,BTCPrice` narrow normalized CSV adapter로 교체한다. Runtime은 canonical `LONG/CLOSE/NONE`만 받으며 깨진 legacy token과 trailing blank row는 extraction concern으로 둔다. |
+| 복원되지 않은 upstream signal/execution logic | **DEFER** | Account-state artifact에서 signal, execution-price, fee, sizing rule을 추정 구현하지 않는다. Upstream compatibility claim을 하지 않는다. |
+
+#### Compatibility 영향
+
+일곱 번째 slice의 compatibility 범위:
+
+- Gate C tolerance 안에서 2,237-row Asset / RunningPeak /
+  DrawdownPercent / RunningMDDPercent path는 behavioral compatibility 대상;
+- stale legacy CAGR 값은 의도적으로 behavioral compatibility 대상에서 제외;
+- interface compatibility는 새 normalized account-state contract에만 한정;
+- upstream signal/execution generation은 compatibility 미주장.
+
+Legacy CAGR `0.8417149507`은 fixture metadata/evidence로만 유지한다. Corrected
+renewal summary는 다음을 사용해야 한다.
+
+```text
+calendar_cagr(
+    initial_equity = 999.5,
+    final_equity   = 39224.196,
+    start_date     = 2017-01-01,
+    end_date       = 2023-02-15,
+)
+= 0.8203877816202603
+```
+
+이는 Gate D에서 승인한 intentional reporting correction이다.
+
+#### Shared-abstraction review
+
+Existing `stockexercise.metrics.calendar_cagr`는 여러 completed slice가 이미
+days/365 contract를 뒷받침하고, 일곱 번째 target의 correction이 정확히 같은
+convention을 요구하므로 reuse를 승인한다.
+
+Existing `stockexercise.metrics.running_peak_mdd`는 row-path implementation으로
+확장하거나 사용하지 않는다. 현재 contract는 rounded final MDD 하나를 반환하지만
+이번 target은 full unrounded running-peak/drawdown/MDD path가 필요하다.
+추가 row-analytics use case 하나만으로 shared API를 넓힐 근거는 부족하다.
+
+Generic account-state, execution, position, analytics framework는 승인하지 않는다.
+일곱 번째 target은 다음 boundary를 강화하지만 모든 legacy strategy가 여기에
+맞는다고 주장하지 않는다.
+
+```text
+upstream strategy/execution state generation
+    ↓
+normalized stored account state
+    ↓
+narrow accounting/analytics calculation
+```
+
+### 16.7 Gate E implementation 및 acceptance boundary
+
+승인된 Gate E 파일:
+
+```text
+src/stockexercise/tradingview_strategy4_analytics.py
+src/stockexercise/tradingview_strategy4_analytics_csv.py
+tests/test_tradingview_strategy4_analytics.py
+tests/test_tradingview_strategy4_analytics_csv.py
+tests/test_tradingview_strategy4_analytics_regression.py
+```
+
+Notebook, spreadsheet runtime dependency, pandas dependency, network dependency는
+필요하지 않다.
+
+Normalized input contract:
+
+```text
+Date,Event,Cash,BTC,BTCPrice
+```
+
+Boundary rule:
+
+- date는 strictly increasing, unique;
+- event는 `LONG`, `CLOSE`, `NONE` 중 하나;
+- numeric field는 finite;
+- BTC는 non-negative;
+- BTCPrice는 positive;
+- trailing date-only legacy row는 runtime input에서 제외;
+- adapter는 깨진 legacy CSV action token을 받지 않는다.
+
+필수 row calculation:
+
+```text
+Asset                 = Cash + BTC * BTCPrice
+RunningPeak           = max(previous RunningPeak, Asset)
+DrawdownPercent       = 100 * (Asset - RunningPeak) / RunningPeak
+RunningMDDPercent     = min(previous RunningMDDPercent, DrawdownPercent)
+```
+
+필수 summary:
+
+- corrected `calendar_cagr` = `0.8203877816202603`;
+- final active date = `2023-02-15`;
+- final Asset = `39224.196`;
+- final RunningPeak = `48501.04`;
+- final RunningMDDPercent = `-39.312488969`.
+
+Regression acceptance:
+
+- output exactly 2,237 rows;
+- date는 fixture와 exact match;
+- structured result에서 event/input state를 변경 없이 보존;
+- 모든 row의 Asset / RunningPeak / DrawdownPercent / RunningMDDPercent를
+  `pytest.approx(rel=0, abs=1e-9)`로 비교;
+- `1e-9` tolerance는 implementation 전에 고정하며 Gate C의 최대 source-replay
+  residual이 `5e-10` 미만이라는 evidence로 정당화;
+- canonical CAGR는 `abs=1e-12`로 비교;
+- Gate E 통과를 위해 Gate C fixture 또는 tolerance를 완화하는 것은 허용하지 않음.
+
+Gate D 완료. 다음 active gate는 Gate E다.
