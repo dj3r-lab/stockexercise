@@ -1,45 +1,39 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 12:41 KST
-Active gate: none — eighth migration slice complete through Gate G
+Last updated: 2026-09-21 22:11 KST
+Active gate: none — ninth migration slice complete through Gate G
 Active target: none selected
-Overall status: validated — eight migration slices complete through Gate G and merged to main; next migration target not yet selected
+Overall status: validated — nine migration slices complete through Gate G; ninth slice awaiting PR/integration only
 
 Last completed:
-- VERIFIED: PR #3 `Renewal: Upbit risk-management compatibility through Gate G` merged to `main` as `4156774afc81b550e36a5eb07d90538b013faf36`.
-- VERIFIED: merge commit adds no file delta beyond the validated feature head; `main` is exactly one merge commit ahead of `renewal/upbit-risk-management-gate-c` with zero changed files.
-- VERIFIED: user-local complete repository pytest PASS — `79 passed in 1.14s`.
-- VERIFIED: user-local Ruff PASS — `All checks passed!`.
-- VERIFIED: eighth-slice focused, CSV-adapter, and full fixture regression tests are included in the passing complete suite.
-- VERIFIED: no Gate C fixture modification, tolerance weakening, or post-Gate-E state-transition semantic change was required.
-- VERIFIED: fixed 65-input / 66-state / 65-managed-return compatibility path remains intact with branch counts 38 non-negative / 27 negative.
-- VERIFIED: eighth migration slice is complete through Gate G.
-- VERIFIED: README, validation, migration map, inventory, data-flow, and work log are reconciled to eight completed slices and latest 79-test validation.
+- VERIFIED: user complete local checkout `python -m pytest -q` -> `90 passed in 0.98s`.
+- VERIFIED: user complete local checkout `python -m ruff check .` -> `All checks passed!`.
+- VERIFIED: ninth-target Gate C five-row / twelve-output regression is included in the passing full suite.
+- VERIFIED: frozen fixture and `rel=1e-12`, `abs=1e-12` policy unchanged.
+- VERIFIED: Gate E implementation matches Gate D classification.
+- VERIFIED: no conventional PBR/ROE, EPS/share-count, annual fallback, acquisition, point-in-time filing semantics, or generic factor abstraction were added.
+- VERIFIED: canonical EN/KO data-flow and migration-map documentation synchronized.
+- COMPLETE: ninth domestic-equity fundamental factor calculation migration slice through Gate G.
 
 Current work:
-- None.
+- None. Feature branch is ready for pull-request review/integration.
 
 Blockers:
-- None for the completed eighth slice.
+- None.
 
 Open questions:
-- Provenance of the 65 embedded percentage returns remains unknown and must not be represented as verified historical trade data.
-- Corrected MDD for the selected managed path remains deferred.
-- Historical Python/NumPy versions remain unknown.
-- No project-wide portfolio/risk-management abstraction is approved.
-- Remaining crypto/TradingView and domestic-equity/fundamental candidates require target-specific inspection before further migration.
+- Deferred conventional PBR/ROE, EPS/share-count, annual fallback, acquisition, point-in-time filing semantics, exact notebook provenance, and generic factor abstraction remain future work.
 
 Next action:
-- Inspect remaining Gate A candidates, select the ninth migration target, and start Gate B as-is tracing.
+- Review the feature-branch diff, create a pull request from `renewal/domestic-fundamental-gate-c` into `main`, review the PR, and merge only after explicit user authorization.
 
 Relevant evidence:
-- Production: `src/stockexercise/upbit_risk_management.py`; `src/stockexercise/upbit_risk_management_csv.py`.
-- Tests: complete repository `79 passed in 1.14s`; Ruff `All checks passed!`.
-- Fixtures: `tests/fixtures/upbit_risk_management/`.
-- Validation: `docs/validation.*`, sections 29-30.
-- Data flow: `docs/data-flow.*`, sections 24.8-24.9.
-- Migration closure: `docs/migration/migration-map.*`, sections 17.7-17.8.
-- Git: merged PR #3; main merge commit `4156774afc81b550e36a5eb07d90538b013faf36`; source branch `renewal/upbit-risk-management-gate-c`.
+- Validation: `90 passed in 0.98s`; Ruff `All checks passed!`.
+- Code: `src/stockexercise/domestic_fundamental_factors.py`.
+- Tests: `tests/test_domestic_fundamental_factors.py`; `tests/test_domestic_fundamental_factors_regression.py`.
+- Fixtures: `tests/fixtures/domestic_fundamental_factors/`.
+- Documentation: `docs/data-flow.*`, section 25; `docs/migration/migration-map.*`, section 18.
+- Git branch: `renewal/domestic-fundamental-gate-c`.
 
 ---
 
@@ -4913,4 +4907,434 @@ Inspect remaining Gate A candidates, select the ninth migration target, and star
 - PR #3: `Renewal: Upbit risk-management compatibility through Gate G`
 - Feature head: `707ae441bb04d1307621de0f28bf7df4c8f97d49`
 - Main merge commit: `4156774afc81b550e36a5eb07d90538b013faf36`
+
+## WL-20260921-11 — Ninth-target Gate B trace and Gate C candidate selection
+
+**Time:** 2026-09-21 21:35 KST  
+**Status:** in progress  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+국내주식 fundamental/factor calculation을 ninth migration target으로 확정하고, legacy 계산 flow와 historical workbook provenance를 대조하여 재현 가능한 Gate C baseline candidate를 선정한다.
+
+### Starting point
+
+- Eight migration slices complete through Gate G and merged to `main`.
+- Desktop checkout synchronized and validated with `79 passed in 1.82s`; Ruff `All checks passed!`.
+- Ninth target candidate was the domestic-equity fundamental/factor calculation boundary.
+- Candidate historical workbooks had not yet been schema/provenance checked.
+
+### Scope inspected
+
+- Legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`.
+- `실험용/Values.py`.
+- `실험용/stock program_ver_naver007KOSPI.ipynb` plus adjacent `stock program_ver_naver*` and root `stock program_ver*` KOSPI variants.
+- Binary XLSX structure of `kospi20220823.xlsx`, `kospi211005.xlsx`, and `kospi_finance7.xlsx`.
+- Current `docs/data-flow.*` and work-log handoff state.
+
+### Work performed
+
+- Traced annual/quarterly WiseReport positional arrays, Naver market-cap construction, factor helpers, output-field mapping, and persistence flow.
+- Compared helper definitions between `Values.py` and the selected notebook.
+- Detected the missing `return A` in standalone `Values.py::EPSGrowthYOY`.
+- Detected that legacy PBR/ROE labels use the positional total-assets denominator.
+- Compared historical workbook sheet names, dimensions, and column schemas against source families.
+- Independently replayed twelve primary-path calculations from `kospi20220823.xlsx` exported raw fields over all applicable rows.
+
+### Result
+
+- VERIFIED: `kospi20220823.xlsx` is attributable to the naver KOSPI source family at family-level provenance.
+- VERIFIED: exact generating naver notebook version remains unresolved because multiple versions share the persistence/schema pattern and original history is absent.
+- VERIFIED: `kospi211005.xlsx` matches the older broad quarterly schema rather than the selected naver factor boundary.
+- VERIFIED: `kospi_finance7.xlsx` uses an annual `-5yr ... -1yr` schema and is outside this target.
+- VERIFIED: all reconstructable formula comparisons matched: PER 756/756, PBR 767/767, PCR 754/754, PSR 755/755, ROE 756/756, GP/A 755/755, sales QoQ 760/760, sales YoY 752/752, net-income QoQ 760/760, net-income YoY 753/753, trailing OCF 754/754, trailing net income 756/756.
+- SELECTED: `kospi20220823.xlsx` as the Gate C baseline candidate.
+
+### Decisions
+
+- Initial Gate C fixture will cover only the twelve calculations independently reconstructable from exported raw fields.
+- EPS growth, share-count changes, annual fallback paths, live acquisition, and point-in-time filing semantics are deferred rather than inferred.
+- PBR/ROE label/formula conflicts are preserved as observed evidence until Gate D.
+
+### Validation
+
+Exploratory full-sheet replay used a scale-aware `1e-9` comparison threshold solely to check workbook/source consistency; zero mismatches were observed in every applicable calculation set. The eventual committed Gate C fixture must encode its own justified comparison policy.
+
+### Documentation impact
+
+Updated canonical data-flow documentation:
+
+- `docs/data-flow.ko.md`, section 25;
+- `docs/data-flow.md`, section 25.
+
+Updated operational handoff:
+
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Compatibility
+
+No production behavior changed. No fixture or implementation has been created yet. The work establishes the observed legacy boundary and candidate baseline only.
+
+### Risks / unknowns
+
+- Exact notebook version provenance remains unresolved.
+- Historical dependency versions remain unknown.
+- EPS/share-count and annual fallback inputs are not fully persisted in the selected workbook.
+- Fundamental availability/publication timing cannot be reconstructed from the workbook alone.
+- Conventional financial meaning of legacy PBR/ROE labels conflicts with observed formulas and requires Gate D classification.
+
+### Next action
+
+`kospi20220823.xlsx`에서 twelve primary-path calculations용 작은 deterministic input/output fixture를 추출하고 source revision/blob identity와 field contract를 동결한다.
+
+### References
+
+- Code: legacy `실험용/Values.py`; `실험용/stock program_ver_naver007KOSPI.ipynb`
+- Tests: exploratory historical-workbook replay described in `docs/data-flow.*` section 25.4
+- Docs: `docs/data-flow.*`, section 25
+- Git: `renewal/domestic-fundamental-gate-c`
+
+## WL-20260921-12 — Ninth-target Gate C deterministic factor baseline freeze
+
+**Time:** 2026-09-21 21:49 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+`kospi20220823.xlsx`에서 source-formula로 독립 재현 가능한 primary-path factor subset을 작은 deterministic fixture로 추출하고, exact source identity, input/output contract, replay tolerance를 동결한다.
+
+### Starting point
+
+- Gate B tracing complete.
+- `kospi20220823.xlsx` selected as Gate C candidate.
+- Full-sheet exploratory replay showed zero formula mismatches for every reconstructable primary-path observation.
+- No committed fixture yet existed for the ninth target.
+
+### Work performed
+
+- Five rows where all twelve selected calculations are numeric and independently reconstructable were selected.
+- Workbook values were normalized into `input_fundamentals.csv`.
+- Historical factor outputs were frozen into `expected_factors.csv`.
+- `metadata.json` records legacy revision, workbook/blob identity, source-family provenance, exact columns/units, formulas, comparison policy, and exclusions.
+- Independent binary64 replay was run against all five cases and all twelve frozen outputs.
+- Canonical data-flow and migration-map documentation was updated.
+
+### Result
+
+Committed files:
+
+```text
+tests/fixtures/domestic_fundamental_factors/input_fundamentals.csv
+tests/fixtures/domestic_fundamental_factors/expected_factors.csv
+tests/fixtures/domestic_fundamental_factors/metadata.json
+```
+
+Selected rows:
+
+- 6 — LG에너지솔루션 / 373220;
+- 13 — 현대중공업 / 329180;
+- 15 — 일진하이솔루스 / 271940;
+- 18 — 롯데렌탈 / 089860;
+- 20 — 크래프톤 / 259960.
+
+Frozen calculations:
+
+- legacy PER/PBR/PCR/PSR;
+- legacy ROE/GP/A;
+- sales QoQ/YoY;
+- net-income QoQ/YoY;
+- trailing operating cash flow;
+- trailing net income.
+
+### Validation
+
+Fixture SHA-256:
+
+```text
+input    2899935bc726c71aa1064c129baeb1d0e7cdb6c0f97b6bdc38490d1dd0703fad
+expected d443f163fcad72931b6abee0b28bdaf40fb752cfe745c7beccad874c01532a45
+```
+
+Independent replay:
+
+```text
+cases                                  5
+frozen outputs per case               12
+max absolute residual   2.2737367544323206e-13
+max scaled relative     4.4368519110436454e-16
+frozen rel_tol                          1e-12
+frozen abs_tol                          1e-12
+```
+
+Residuals are binary64/workbook-serialization level only.
+
+### Compatibility
+
+No production behavior changed. Gate C freezes observed legacy semantics, including the legacy PBR/ROE formula labels, without endorsing those labels as conventional financial definitions.
+
+### Excluded / deferred
+
+- EPS growth;
+- labeled share-count changes;
+- annual fallback paths;
+- live acquisition;
+- filing availability/restatement timing;
+- correction of legacy PBR/ROE semantics.
+
+### Documentation impact
+
+Updated:
+
+- `docs/data-flow.ko.md` / `docs/data-flow.md`;
+- `docs/migration/migration-map.ko.md` / `docs/migration/migration-map.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Next action
+
+Gate D에서 frozen twelve-factor path와 source discrepancies를 classification하고, 특히 legacy PBR/ROE behavior의 migration policy를 확정한다.
+
+### References
+
+- Legacy workbook: `kospi20220823.xlsx` blob `a76d6e011aabecfa5adab229214ed2df0d7a789d`
+- Fixtures: `tests/fixtures/domestic_fundamental_factors/`
+- Data flow: section 25.6
+- Migration map: section 18
+- Git: `renewal/domestic-fundamental-gate-c`
+
+## WL-20260921-13 — Ninth-target Gate D migration classification
+
+**Time:** 2026-09-21 21:54 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Gate C에서 동결한 domestic-equity fundamental primary path와 observed legacy discrepancies를 구현 전에 명시적으로 classification하고 Gate E acceptance boundary를 확정한다.
+
+### Evidence considered
+
+- Gate C five-row / twelve-output fixture;
+- `kospi20220823.xlsx` historical workbook replay;
+- `실험용/Values.py`와 `stock program_ver_naver007KOSPI.ipynb` helper comparison;
+- Operating Standard Gate D requirement to record classification, evidence, compatibility impact, dependencies, and validation method.
+
+### Decisions
+
+**KEEP SEMANTICS / REIMPLEMENT**
+
+- sales QoQ / YoY;
+- net-income QoQ / YoY;
+- trailing operating cash flow;
+- trailing net income;
+- PER / PCR / PSR / GP-A;
+- numerical formula behind legacy PBR;
+- numerical formula behind legacy ROE.
+
+**REDESIGN**
+
+- positional/global raw input -> explicit target-specific named numeric input with units;
+- mixed float/`"NA"` boundary -> supported finite numeric domain with explicit validation;
+- legacy PBR compatibility name -> `LegacyMarketCapToAssetsRatio`;
+- legacy ROE compatibility name -> `LegacyTrailingNetIncomeToAssetsPercent`.
+
+**DEFER**
+
+- conventional PBR/ROE;
+- EPS QoQ/YoY growth;
+- share-count changes;
+- annual fallback;
+- standalone `Values.py::EPSGrowthYOY` missing-return fix;
+- live acquisition;
+- point-in-time filing policy;
+- exact notebook-version provenance;
+- generic/shared factor abstraction.
+
+**DROP**
+
+- none at project-wide scope.
+
+### Compatibility impact
+
+Frozen numerical semantics do not change. The intentional difference is interface/naming: renewal will not present the total-assets-based legacy formulas as conventional PBR/ROE. Gate C fixture column names remain immutable historical-oracle identities and will be mapped in regression tests.
+
+The Gate E supported domain is explicitly narrower than all historical notebook behavior: complete finite numeric inputs with non-zero required denominators. Missing/undefined/fallback semantics not covered by Gate C are outside the compatibility claim.
+
+### Gate E acceptance boundary
+
+- target-specific pure calculation module;
+- explicit input/result types and units;
+- five fixture cases x twelve outputs;
+- unchanged `rel_tol=1e-12`, `abs_tol=1e-12`;
+- focused formula tests;
+- explicit reject for non-finite and required zero denominator;
+- no Selenium/network/global state in calculation core;
+- no generic/shared factor framework.
+
+### Documentation impact
+
+Updated:
+
+- `docs/data-flow.ko.md` / `docs/data-flow.md`;
+- `docs/migration/migration-map.ko.md` / `docs/migration/migration-map.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Result
+
+Gate D classification is complete and the next active gate is Gate E.
+
+### Next action
+
+Implement the target-specific pure calculator and its focused/fixture regression tests without modifying the frozen Gate C fixture or tolerance.
+
+### References
+
+- Fixtures: `tests/fixtures/domestic_fundamental_factors/`
+- Data flow: sections 25.7-25.8
+- Migration map: section 18.4
+- Git: `renewal/domestic-fundamental-gate-c`
+
+## WL-20260921-14 — Ninth-target Gate E implementation
+
+**Time:** 2026-09-21 22:04 KST  
+**Status:** implemented  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Gate D에서 승인한 domestic fundamental primary-path compatibility semantics를 target-specific pure Python module로 구현하고 focused/fixture regression tests를 추가한다.
+
+### Work performed
+
+- `DomesticFundamentalFactorInput` dataclass 추가.
+- `DomesticFundamentalFactorResult` dataclass 추가.
+- `calculate_domestic_fundamental_factors` 구현.
+- Legacy PBR/ROE numerical behavior를 explicit compatibility names로 분리.
+- finite/non-numeric input validation 및 required zero-denominator validation 추가.
+- formula-level focused tests 추가.
+- five-row x twelve-output Gate C regression test 추가.
+- Gate C fixture 및 tolerance는 수정하지 않음.
+
+### Result
+
+Production:
+
+```text
+src/stockexercise/domestic_fundamental_factors.py
+```
+
+Tests:
+
+```text
+tests/test_domestic_fundamental_factors.py
+tests/test_domestic_fundamental_factors_regression.py
+```
+
+No CSV production adapter, network integration, Selenium path, generic factor framework, conventional PBR/ROE implementation was added.
+
+### Validation
+
+Isolated targeted checkout using branch-identical new module/tests and frozen fixture:
+
+```text
+python -m pytest -q tests/test_domestic_fundamental_factors.py tests/test_domestic_fundamental_factors_regression.py
+11 passed in 0.06s
+```
+
+Python compile check: PASS.
+
+Ruff: **not run** because Ruff is not installed in the current execution environment.
+
+Complete repository pytest: **not run in this environment** because a complete executable branch checkout is not available through the current GitHub connector workflow.
+
+### Compatibility
+
+Five-row Gate C fixture and comparison policy remain unchanged.
+
+Intentional interface differences remain exactly those approved in Gate D:
+
+- positional/global inputs -> explicit named inputs;
+- legacy PBR label -> explicit market-cap-to-assets compatibility name;
+- legacy ROE label -> explicit trailing-net-income-to-assets compatibility name;
+- legacy mixed `"NA"` output -> explicit validation for unsupported input domain.
+
+Frozen numerical formulas are unchanged.
+
+### Documentation impact
+
+Updated:
+
+- `docs/data-flow.ko.md` / `docs/data-flow.md`;
+- `docs/migration/migration-map.ko.md` / `docs/migration/migration-map.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Next action
+
+Gate F에서 complete checkout 기준 `python -m pytest -q` 및 `python -m ruff check .`를 실행하고, 통과 시 validation/documentation을 reconcile하여 Gate G로 종료한다.
+
+### References
+
+- Code: `src/stockexercise/domestic_fundamental_factors.py`
+- Tests: `tests/test_domestic_fundamental_factors*.py`
+- Fixtures: `tests/fixtures/domestic_fundamental_factors/`
+- Data flow: section 25.9
+- Migration map: section 18.5
+- Git: `renewal/domestic-fundamental-gate-c`
+
+## WL-20260921-15 — Ninth-target Gate F/G validation closure
+
+**Time:** 2026-09-21 22:11 KST  
+**Status:** validated  
+**Gate:** Gate F / Gate G — Validation, regression, documentation closure  
+
+### Objective
+
+User complete local checkout에서 ninth-target implementation을 full-suite와 Ruff로 검증하고, acceptance evidence를 canonical docs/worklog에 기록하여 slice를 Gate G까지 종료한다.
+
+### User validation evidence
+
+```text
+python -m pytest -q
+90 passed in 0.98s
+
+python -m ruff check .
+All checks passed!
+```
+
+### Result
+
+- VERIFIED: complete repository pytest PASS.
+- VERIFIED: Ruff PASS.
+- VERIFIED: prior 79-test baseline + 11 newly added targeted/regression tests = 90 passing tests.
+- VERIFIED: Gate C five-row / twelve-output regression passes as part of the full suite.
+- VERIFIED: fixture and comparison tolerance unchanged.
+- VERIFIED: no Gate-D-deferred semantics were introduced.
+- VERIFIED: production core remains pure and independent of network/Selenium/global state.
+
+### Gate G reconciliation
+
+- Gate D classification and Gate E implementation reconciled with no semantic drift.
+- Data-flow EN/KO documentation synchronized.
+- Migration-map EN/KO documentation synchronized.
+- Work-log handoff updated to slice-complete state.
+- Deferred boundaries retained.
+
+### Final status
+
+Ninth domestic-equity fundamental factor calculation migration slice: **complete through Gate G**.
+
+### Next action
+
+Feature branch is ready for pull-request review/integration. Do not merge or delete the branch without explicit user authorization.
+
+### References
+
+- Validation: `90 passed in 0.98s`; Ruff `All checks passed!`
+- Code: `src/stockexercise/domestic_fundamental_factors.py`
+- Tests: `tests/test_domestic_fundamental_factors*.py`
+- Fixtures: `tests/fixtures/domestic_fundamental_factors/`
+- Data flow: section 25.10
+- Migration map: section 18.6
+- Git: `renewal/domestic-fundamental-gate-c`
 

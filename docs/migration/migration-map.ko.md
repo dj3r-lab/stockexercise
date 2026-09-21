@@ -1572,3 +1572,180 @@ Closure 결과:
 - **DEFER** — historical return provenance, corrected managed-path MDD, unrelated
   exploratory cell, generic portfolio/risk-management abstraction.
 
+## 18. 아홉 번째 선정 target — 국내주식 fundamental factor calculation
+
+### 18.1 Gate B 결과
+
+Selected boundary는 live web acquisition 전체가 아니라 normalized historical financial/market
+input에서 factor를 계산하는 deterministic slice다.
+
+Primary evidence:
+
+- legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`;
+- `실험용/Values.py`;
+- `실험용/stock program_ver_naver007KOSPI.ipynb`;
+- historical workbook `kospi20220823.xlsx`.
+
+Gate B에서 확인한 주요 discrepancy:
+
+- standalone `Values.py::EPSGrowthYOY`에는 `return A`가 없지만 selected notebook에는 있다;
+- legacy PBR/ROE label은 source formula에서 total-assets positional field를 denominator로 사용한다;
+- share-count display/EPS indices와 labeled share-count-change indices가 서로 다르다.
+
+이들은 Gate B observed behavior이며 아직 수정하지 않는다.
+
+### 18.2 Gate C frozen baseline
+
+Gate C fixture:
+
+- `tests/fixtures/domestic_fundamental_factors/input_fundamentals.csv`;
+- `tests/fixtures/domestic_fundamental_factors/expected_factors.csv`;
+- `tests/fixtures/domestic_fundamental_factors/metadata.json`.
+
+Historical source family provenance는 verified, exact generating notebook version은 unresolved다.
+
+Five representative rows에서 12개 primary-path calculation을 freeze했다.
+
+```text
+PER / PBR / PCR / PSR
+legacy ROE / GP/A
+sales QoQ / YoY
+net-income QoQ / YoY
+trailing OCF
+trailing net income
+```
+
+Fixture SHA-256:
+
+- input: `2899935bc726c71aa1064c129baeb1d0e7cdb6c0f97b6bdc38490d1dd0703fad`;
+- expected: `d443f163fcad72931b6abee0b28bdaf40fb752cfe745c7beccad874c01532a45`.
+
+Five-row replay maximum residual:
+
+- absolute: `2.2737367544323206e-13`;
+- scale-adjusted relative: `4.4368519110436454e-16`.
+
+Frozen replay policy: `rel_tol=1e-12`, `abs_tol=1e-12`.
+
+EPS growth, share-count changes, annual fallback, live data acquisition, point-in-time filing
+availability는 Gate C에서 제외한다.
+
+### 18.3 현재 migration 상태
+
+- Gate A: complete for ninth-target selection;
+- Gate B: complete;
+- Gate C: **complete**;
+- Gate D: next;
+- Gate E/F/G: not started.
+
+Gate D는 특히 legacy PBR/ROE label-formula mismatch를 compatibility로 보존할지,
+corrected semantics를 별도 이름으로 설계할지, 또는 둘을 분리할지를 명시적으로 결정해야 한다.
+
+### 18.4 Gate D classification — 아홉 번째 target
+
+Gate D classification:
+
+- **KEEP SEMANTICS / REIMPLEMENT**
+  - sales QoQ / YoY;
+  - net-income QoQ / YoY;
+  - trailing operating cash flow;
+  - trailing net income;
+  - PER / PCR / PSR / GP/A;
+  - legacy `PBR`의 `MarketCap / TotalAssets` numerical formula;
+  - legacy `ROE`의 `100 * TrailingNetIncome / TotalAssets` numerical formula.
+- **REDESIGN**
+  - positional `fin_elementN*` + global `stock_tvalue` input을 named, unit-explicit target-specific record로 변경;
+  - mixed float/`"NA"` output boundary를 finite numeric supported domain + explicit validation으로 변경;
+  - legacy `PBR` output name -> `LegacyMarketCapToAssetsRatio`;
+  - legacy `ROE` output name -> `LegacyTrailingNetIncomeToAssetsPercent`.
+- **DEFER**
+  - conventional PBR/ROE;
+  - EPS growth;
+  - share-count changes;
+  - annual fallback;
+  - standalone `Values.py::EPSGrowthYOY` missing-return fix;
+  - live web acquisition;
+  - point-in-time filing policy;
+  - exact notebook-version provenance;
+  - generic/shared factor abstraction.
+- **DROP**
+  - none at project-wide scope.
+
+Gate C fixture는 변경하지 않는다. `LegacyPBR` / `LegacyROEPercent` historical column은 regression
+oracle로 유지하고 renewal result의 explicit compatibility fields와 mapping한다.
+
+Gate E acceptance:
+
+- target-specific pure calculator;
+- 5 fixture rows x 12 outputs regression;
+- `rel_tol=1e-12`, `abs_tol=1e-12`;
+- explicit input/result types and units;
+- no Selenium/network/global state;
+- non-finite/required-zero-denominator explicit reject;
+- focused formula tests;
+- no shared factor framework.
+
+**Gate D complete. Gate E next.**
+
+### 18.5 Gate E implementation status
+
+Gate E를 **implemented** 상태로 완료했다.
+
+Added production:
+
+- `src/stockexercise/domestic_fundamental_factors.py`.
+
+Added tests:
+
+- `tests/test_domestic_fundamental_factors.py`;
+- `tests/test_domestic_fundamental_factors_regression.py`.
+
+Implementation은 Gate D classification과 일치한다.
+
+- named/unit-explicit input;
+- pure calculation core;
+- 12 frozen numerical semantics;
+- legacy PBR -> `legacy_market_cap_to_assets_ratio`;
+- legacy ROE -> `legacy_trailing_net_income_to_assets_percent`;
+- conventional `pbr` / `roe` public fields 없음;
+- finite numeric input validation;
+- required zero-denominator explicit reject;
+- no network/Selenium/global state/shared factor framework.
+
+Gate C fixture와 tolerance는 변경하지 않았다.
+
+Isolated targeted pytest:
+
+```text
+11 passed in 0.06s
+```
+
+Python compile check는 PASS. Current execution environment에는 Ruff가 없어 lint는 아직 미실행이다.
+Complete repository pytest/Ruff는 Gate F pending.
+
+Gate E status: **implemented**. Gate F status: **pending**.
+
+### 18.6 Gate F/G closure
+
+사용자 complete local checkout validation:
+
+```text
+90 passed in 0.98s
+All checks passed!
+```
+
+Closure 결과:
+
+- Gate F complete-repository pytest: PASS;
+- Ruff: PASS;
+- five-row / twelve-output Gate C regression이 passing suite에 포함;
+- fixture/tolerance 변경 없음;
+- Gate D classification과 Gate E implementation 사이 semantic drift 없음;
+- canonical documentation/worklog sync 완료.
+
+따라서 아홉 번째 domestic-equity fundamental factor calculation slice를 Gate G까지 완료한다.
+
+최종 classification은 section 18.4와 동일하다.
+
+Gate A-G status: **complete**.
+

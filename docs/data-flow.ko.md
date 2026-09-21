@@ -2086,3 +2086,405 @@ fixture regression test가 포함된다. Gate F를 validated 처리하고 여덟
 slice를 Gate G까지 완료한다. Tolerance 완화, fixture 수정, state-transition
 semantic 변경, 새 shared abstraction 도입은 필요하지 않았다.
 
+## 25. Ninth target Gate B — 국내주식 fundamental factor calculation
+
+### 25.1 Source boundary와 provenance
+
+아홉 번째 migration target은 국내주식 fundamental/factor 계산 slice로 선정했다. 전체 Selenium 수집기를 한 번에 migration하지 않고, legacy가 수집한 재무/시장 값을 받아 deterministic factor를 계산하는 boundary를 우선 추적한다.
+
+Primary inspected legacy evidence:
+
+```text
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+실험용/Values.py
+  blob d698d0352b13e13715ad230f1ea41cfcee2f283a
+실험용/stock program_ver_naver007KOSPI.ipynb
+  blob 3e7daaac24717725e0fa6f87ce2e6bbd9be5dc1b
+```
+
+Notebook family는 KRX KIND에서 종목 목록을 받고, WiseReport의 연간/분기 손익계산서·재무상태표·현금흐름표를 positional numeric-cell index로 읽으며, Naver Finance에서 현재 가격/주식 수를 읽어 시가총액을 만든 뒤 factor와 raw financial columns를 Excel로 저장한다.
+
+`Values.py`와 selected notebook이 공유하는 12개 helper 중 11개는 동일하다. 차이는 `EPSGrowthYOY()`이다. Notebook helper에는 `return A`가 있지만 현재 `Values.py` helper에는 return statement가 없다. 따라서 현재 `Values.py`를 직접 호출하면 해당 helper 결과는 항상 `None`이다. 이 차이는 Gate D 전에는 수정하지 않는다.
+
+### 25.2 Observed calculation mapping
+
+Selected notebook에서 확인한 주요 계산은 다음과 같다.
+
+- 매출 QoQ: `100 * (N1[4] - N1[3]) / N1[3]`;
+- 매출 YoY: 분기 `N1[4]` 대 `N1[0]`, 실패 시 연간 `N01[4]` 대 `N01[3]` fallback;
+- trailing net income: `N1[169] + N1[170] + N1[171] + N1[172]`;
+- 순이익 QoQ/YoY: `N1[172]` 대 `N1[171]` / `N1[168]`;
+- trailing operating cash flow: `N3[1] + N3[2] + N3[3] + N3[4]`;
+- PER: 시가총액 / 최근 4개 분기 순이익 합, 실패 시 연간 순이익 fallback;
+- PBR label: 시가총액 / `N2[4]`;
+- PCR: 시가총액 / 최근 4개 분기 영업현금흐름 합, 실패 시 연간 값 fallback;
+- PSR: 시가총액 / 최근 4개 분기 매출 합, 실패 시 연간 값 fallback;
+- ROE label: `100 * 최근 4개 분기 순이익 합 / N2[4]`;
+- GP/A: 최근 4개 분기 매출총이익 합 / `N2[4]`.
+
+Notebook 자체가 `N2[0:4]` 구간을 자산총계로 출력하므로, legacy의 `PBR`과 `ROE` label은 source formula상 자산총계를 denominator로 사용한다. 이는 conventional label semantics와 충돌하지만 Gate B에서는 observed behavior로만 기록하며 correction 여부는 Gate D로 넘긴다.
+
+주식 수 출력/EPS 계산은 `N2[160:164]`를 사용하지만, 두 `주식 수 변화량` helper 호출은 `N2[154:156]`을 사용한다. 따라서 그 두 output label과 실제 positional index의 의미는 아직 unresolved이다.
+
+### 25.3 Historical workbook provenance 비교
+
+세 historical workbook을 binary XLSX structure까지 직접 검사했다.
+
+**`kospi20220823.xlsx`**
+
+- blob: `a76d6e011aabecfa5adab229214ed2df0d7a789d`;
+- sheets: `저장`, `재무정보_없음`, `보류`;
+- 저장 sheet dimension: `A1:BE769`;
+- output schema는 `회사명`, `종목코드`, `업종`, `현재가(원)`, 두 주식 수 변화량, `시가총액(천)`, PER/PBR/PCR/PSR/ROE/GP/A, EPS/매출/순이익 성장률, cash-flow/sales/gross-profit/operating-profit/net-income/asset/liability columns까지 selected `stock program_ver_naver*` family와 일치한다;
+- filename도 해당 family의 `'kospi' + YYYYMMDD + '.xlsx'` persistence rule과 일치한다.
+
+Exact generator version은 확정할 수 없다. `stock program_ver_naver004/005/006/007KOSPI.ipynb`가 동일한 날짜형 filename rule과 매우 유사한 output schema를 공유하며, sanitized legacy repository는 original history가 아니라 단일 snapshot commit으로 보존되었기 때문이다. 따라서 provenance claim은 **naver KOSPI source family 수준에서는 verified**, exact notebook version 수준에서는 unresolved로 제한한다.
+
+Workbook의 `EPS성장률(YOY)`에는 실제 값이 존재하므로, return statement가 없는 현재 standalone `Values.py::EPSGrowthYOY` behavior가 이 workbook을 직접 생성한 결과는 아니다.
+
+**`kospi211005.xlsx`**
+
+- blob: `44a8549f0e696f23e9cba9f4ba22bfe8a8c616ee`;
+- sheets는 동일한 3-sheet pattern;
+- 저장 sheet dimension: `A1:CE712`;
+- `업종`, EPS/매출/순이익 성장률이 없고, EBITDA·영업활동자산부채변동·차입금·현금성자산 등 더 넓은 legacy quarterly schema를 가진다;
+- 이는 root `stock program_ver003/004/006KOSPI.ipynb` 계열과 강하게 대응하지만 selected naver factor family의 schema와는 다르다.
+
+**`kospi_finance7.xlsx`**
+
+- blob: `3ecbe85c3fe85e3d9f288cd448bc969aec97e989`;
+- 저장 sheet dimension: `A1:BR1424`;
+- financial columns가 `-5yr ... -1yr` annual convention을 사용하고 selected naver quarterly-factor schema 및 current helper boundary와 맞지 않는다.
+
+따라서 두 파일은 이번 ninth target의 Gate C baseline candidate에서 제외한다.
+
+### 25.4 Gate C candidate validation
+
+`kospi20220823.xlsx`의 exported raw columns만으로 다시 계산 가능한 primary-path formula를 전체 저장 sheet에 대해 독립 replay했다. 비교는 binary64 arithmetic에서 relative/absolute scale `1e-9` 이하 차이를 match로 처리했다.
+
+```text
+PER                 756 / 756 match
+PBR                 767 / 767 match
+PCR                 754 / 754 match
+PSR                 755 / 755 match
+ROE                 756 / 756 match
+GP/A                755 / 755 match
+sales QoQ           760 / 760 match
+sales YoY           752 / 752 match
+net-income QoQ      760 / 760 match
+net-income YoY      753 / 753 match
+trailing OCF        754 / 754 match
+trailing net income 756 / 756 match
+```
+
+즉 reconstructable primary-path observations에서는 확인한 12개 formula가 모두 workbook output과 일치했다.
+
+12개 항목을 동시에 재현할 수 있는 representative rows도 확인했다. 예:
+
+- row 6 — LG에너지솔루션 (`373220`);
+- row 13 — 현대중공업 (`329180`);
+- row 15 — 일진하이솔루스 (`271940`);
+- row 18 — 롯데렌탈 (`089860`);
+- row 20 — 크래프톤 (`259960`).
+
+반면 EPS growth와 두 주식 수 변화량은 필요한 historical share-count positional inputs가 workbook에 완전하게 export되지 않아 workbook만으로 deterministic replay할 수 없다. 연간 fallback branch도 해당 annual raw inputs가 output workbook에 모두 보존되지 않으므로 별도 provenance 없이 primary Gate C fixture에 포함하지 않는다.
+
+### 25.5 Gate C baseline candidate decision
+
+Ninth target의 Gate C baseline candidate는 **`kospi20220823.xlsx`**로 선정한다.
+
+초기 deterministic fixture boundary는 workbook 전체를 그대로 compatibility oracle로 삼지 않고, exported raw columns만으로 독립 재계산 가능한 primary-path factor subset으로 제한한다:
+
+- sales QoQ/YoY;
+- net-income QoQ/YoY;
+- trailing operating cash flow;
+- trailing net income;
+- legacy-labeled PER/PBR/PCR/PSR/ROE/GP/A.
+
+EPS growth, share-count changes, annual fallback semantics, live KRX/WiseReport/Naver acquisition, point-in-time filing availability는 이번 frozen baseline에서 제외하고 명시적으로 deferred한다.
+
+**Gate B as-is tracing 및 Gate C candidate selection은 완료되었다. 다음 작업은 `kospi20220823.xlsx`에서 작은 deterministic fixture를 추출하고 exact input/output contract와 source identifiers를 동결하는 것이다.**
+
+### 25.6 Gate C frozen baseline
+
+Gate C에서 `kospi20220823.xlsx`의 five representative rows를 deterministic fixture로 동결했다.
+
+Committed fixture:
+
+```text
+tests/fixtures/domestic_fundamental_factors/input_fundamentals.csv
+tests/fixtures/domestic_fundamental_factors/expected_factors.csv
+tests/fixtures/domestic_fundamental_factors/metadata.json
+```
+
+Selected workbook rows:
+
+- row 6 — LG에너지솔루션 (`373220`);
+- row 13 — 현대중공업 (`329180`);
+- row 15 — 일진하이솔루스 (`271940`);
+- row 18 — 롯데렌탈 (`089860`);
+- row 20 — 크래프톤 (`259960`).
+
+Input fixture는 calculation에 필요한 market capitalization과 quarterly raw financial values만 보존한다. Expected fixture는 다음 12개 legacy output을 frozen oracle로 보존한다.
+
+- legacy PER/PBR/PCR/PSR;
+- legacy ROE percent / GP/A ratio;
+- sales QoQ/YoY;
+- net-income QoQ/YoY;
+- trailing operating cash flow;
+- trailing net income.
+
+Fixture identity:
+
+```text
+input_fundamentals.csv
+  git blob 007eba747feb56724e736b03ea8468439249d10d
+  sha256   2899935bc726c71aa1064c129baeb1d0e7cdb6c0f97b6bdc38490d1dd0703fad
+
+expected_factors.csv
+  git blob 6360e8040445de4c85b41bfd352b36b3f090224e
+  sha256   d443f163fcad72931b6abee0b28bdaf40fb752cfe745c7beccad874c01532a45
+```
+
+Legacy evidence identity:
+
+```text
+revision 7574aea6b09207b9704261338c3da10071d9cc95
+workbook kospi20220823.xlsx
+blob     a76d6e011aabecfa5adab229214ed2df0d7a789d
+sheet    저장
+range    A1:BE769
+```
+
+Five-row fixture replay에서 frozen expected value와 source-formula 재계산의 최대 absolute difference는
+`2.2737367544323206e-13`, 최대 scale-adjusted relative difference는
+`4.4368519110436454e-16`였다. Gate C metadata는 binary64 replay acceptance를
+`rel_tol=1e-12`, `abs_tol=1e-12`로 고정한다.
+
+이 tolerance는 business-semantic drift를 허용하기 위한 것이 아니라 decimal workbook
+serialization과 binary64 operation-order 수준의 차이를 수용하기 위한 것이다.
+
+Gate C baseline에서 계속 제외한다:
+
+- EPS growth;
+- labeled share-count changes;
+- annual fallback branches;
+- live KRX/WiseReport/Naver acquisition;
+- filing publication/availability/restatement timing;
+- legacy PBR/ROE label-formula correction.
+
+따라서 **ninth target Gate C는 완료**되었다. 다음 active gate는 Gate D이며, 특히
+legacy-labeled PBR/ROE와 source-family discrepancy를 어떤 migration classification으로
+처리할지 결정해야 한다.
+
+### 25.7 Gate D migration decision
+
+Gate D는 frozen 12-output primary path를 숫자 의미, public naming, input boundary, unresolved legacy behavior로 분리해 classification한다.
+
+#### KEEP SEMANTICS / REIMPLEMENT
+
+다음 numerical semantics는 Gate C에서 historical workbook과 재현되었으므로 그대로 reimplement한다.
+
+- sales QoQ / YoY;
+- net-income QoQ / YoY;
+- trailing operating cash flow;
+- trailing net income;
+- PER;
+- PCR;
+- PSR;
+- GP/A;
+- legacy workbook에서 `PBR`로 저장된 `MarketCap / TotalAssets` numerical formula;
+- legacy workbook에서 `ROE`로 저장된 `100 * TrailingNetIncome / TotalAssets` numerical formula.
+
+마지막 두 항목은 **숫자 formula만** 보존한다. Renewal public API가 이를 conventional PBR/ROE라고 부르지는 않는다.
+
+#### REDESIGN
+
+Legacy notebook의 positional/global-state boundary는 explicit target-specific input contract로 바꾼다.
+
+```text
+legacy
+fin_elementN1 / N2 / N3 positional arrays
++ global stock_tvalue
++ mixed float / "NA" outputs
+
+renewal Gate E boundary
+named numeric fields with explicit units
+    ↓
+pure target-specific calculation
+    ↓
+structured numeric result
+```
+
+또한 misleading legacy labels를 다음처럼 분리한다.
+
+- legacy `PBR` numerical behavior -> **`LegacyMarketCapToAssetsRatio`**;
+- legacy `ROE` numerical behavior -> **`LegacyTrailingNetIncomeToAssetsPercent`**.
+
+Gate C fixture의 `LegacyPBR` / `LegacyROEPercent` column 이름은 historical oracle identity로 유지한다. Gate E regression test는 이 historical column을 renewal의 explicit compatibility field에 mapping한다. Fixture 자체는 수정하지 않는다.
+
+이번 Gate E slice의 supported domain은 Gate C가 증명한 **finite numeric primary-path inputs with non-zero required denominators**로 제한한다. Legacy의 mixed string sentinel `"NA"`를 새 production API에 그대로 전파하지 않는다. Undefined denominator 또는 missing field 처리의 broader semantics는 baseline이 없으므로 compatibility claim 밖에 두고 명시적으로 reject한다.
+
+#### DEFER
+
+다음은 evidence가 부족하거나 별도 migration target이 필요한 것으로 분류한다.
+
+- conventional PBR calculation: 필요한 book/equity denominator 및 timing semantics가 frozen baseline에 없음;
+- conventional ROE calculation: 필요한 equity denominator와 denominator convention이 frozen baseline에 없음;
+- EPS QoQ / YoY growth;
+- 두 labeled share-count-change output;
+- annual fallback branch;
+- standalone `Values.py::EPSGrowthYOY` missing-return defect의 isolated fix;
+- live KRX KIND / WiseReport / Naver acquisition;
+- filing publication date, availability lag, revision/restatement policy;
+- exact generating naver notebook version recovery;
+- generic/project-wide factor or fundamental-data abstraction.
+
+`Values.py::EPSGrowthYOY`의 missing `return A`는 verified defect처럼 보이지만, 해당 path의 exact raw-input baseline이 이번 Gate C에 없으므로 **KEEP WITH FIX**로 즉시 구현하지 않고 DEFER한다. 향후 EPS migration에서 baseline을 먼저 확보해야 한다.
+
+#### DROP
+
+이번 Gate D에서는 component를 project-wide DROP으로 판정하지 않는다. Machine-specific Selenium orchestration과 notebook scheduling은 현재 factor slice의 boundary 밖에 있을 뿐이며, 별도 acquisition migration 전에 obsolete라고 단정할 evidence가 부족하다.
+
+### 25.8 Gate E acceptance direction
+
+Gate E는 새로운 shared framework가 아니라 ninth-target 전용 pure calculation slice로 제한한다.
+
+Expected implementation shape:
+
+```text
+DomesticFundamentalFactorInput
+    ↓
+calculate_domestic_fundamental_factors
+    ↓
+DomesticFundamentalFactorResult
+```
+
+Required acceptance evidence:
+
+1. committed five-row Gate C fixture를 읽어 12 frozen outputs를 모두 재현한다;
+2. comparison policy는 Gate C의 `rel_tol=1e-12`, `abs_tol=1e-12`를 변경하지 않는다;
+3. explicit compatibility names인
+   `LegacyMarketCapToAssetsRatio`,
+   `LegacyTrailingNetIncomeToAssetsPercent`를 사용하고 conventional PBR/ROE라는 public name으로 노출하지 않는다;
+4. positional HTML indices, Selenium, Naver/WiseReport requests, global state, machine-specific paths를 core calculation module에 넣지 않는다;
+5. non-finite input과 required zero denominator를 explicit validation error로 reject하고, 이 behavior를 historical compatibility라고 주장하지 않는다;
+6. fixture-derived regression 외에 formula-level focused tests를 둔다;
+7. project-wide/shared factor abstraction은 도입하지 않는다;
+8. Gate E 이후 Gate F에서 complete repository pytest와 Ruff를 수행한다.
+
+Allowed intentional differences are therefore explicit named inputs/results, removal of hidden/global state, explicit validation, and corrected **naming** of the two misleading legacy labels. Frozen numerical semantics themselves는 변경하지 않는다.
+
+**Gate D는 완료되었다. 다음 active gate는 Gate E — Small implementation slice다.**
+
+### 25.9 Gate E implementation status
+
+Gate D에서 승인한 target-specific pure calculation slice를 구현했다.
+
+Production module:
+
+- `src/stockexercise/domestic_fundamental_factors.py`.
+
+Main API:
+
+```text
+DomesticFundamentalFactorInput
+    ↓ calculate_domestic_fundamental_factors
+DomesticFundamentalFactorResult
+```
+
+Implementation characteristics:
+
+- input은 market cap, 5-quarter sales/net-income series, 4-quarter OCF/gross-profit series, current total assets를 explicit field와 unit-bearing name으로 받는다;
+- legacy positional `fin_elementN*`, global `stock_tvalue`, Selenium/network request, machine-specific path는 core에 없다;
+- frozen numerical semantics는 sales/net-income growth, trailing OCF/net income, PER/PCR/PSR/GP-A와 two legacy asset-based ratios를 재현한다;
+- historical `PBR` behavior는 `legacy_market_cap_to_assets_ratio`로, historical `ROE` behavior는 `legacy_trailing_net_income_to_assets_percent`로 노출한다;
+- result에 conventional `pbr` / `roe` field는 만들지 않았다;
+- finite numeric input만 허용하며, required denominator가 0인 경우 explicit `ValueError`로 reject한다;
+- legacy mixed `"NA"` sentinel은 production result에 도입하지 않았다;
+- historical helper들의 floating-point addition order가 다른 부분은 fixture compatibility를 위해 필요한 범위에서 그대로 반영했다.
+
+Added tests:
+
+- `tests/test_domestic_fundamental_factors.py`;
+- `tests/test_domestic_fundamental_factors_regression.py`.
+
+Focused test는 formula-level behavior, explicit legacy naming, non-finite/non-numeric input rejection,
+required zero-denominator rejection을 검증한다. Regression test는 Gate C five-row fixture의
+12 outputs를 `rel=1e-12`, `abs=1e-12`로 검증하며 frozen fixture/tolerance를 변경하지 않는다.
+
+Isolated targeted validation에서 branch와 동일한 production module/test contents 및 frozen fixture를
+사용해 다음을 확인했다.
+
+```text
+11 passed in 0.06s
+```
+
+Python compile check도 통과했다. 현재 실행 환경에는 Ruff module/command가 없어 focused Ruff는
+실행하지 못했다. Complete repository pytest와 Ruff는 Gate F에서 사용자 local checkout 또는
+동등한 complete checkout으로 수행해야 한다.
+
+따라서 Gate E 상태는 **implemented**이며 다음 active gate는 Gate F — Validation and regression이다.
+
+### 25.10 Gate F/G validation closure
+
+사용자 complete local checkout에서 branch 전체 validation을 수행했다.
+
+```text
+python -m pytest -q
+90 passed in 0.98s
+
+python -m ruff check .
+All checks passed!
+```
+
+이 결과는 Gate E에서 추가한 11개 targeted/regression tests를 포함한 complete repository suite가
+기존 79-test baseline에서 90 tests로 증가했고, 모두 통과했음을 의미한다.
+
+Gate F acceptance:
+
+- complete repository pytest: PASS;
+- Ruff: PASS;
+- Gate C five-row / twelve-output regression: passing suite에 포함;
+- frozen fixture/tolerance 변경 없음;
+- Gate D에서 승인하지 않은 conventional PBR/ROE 또는 deferred semantics 추가 없음;
+- no network/Selenium/global-state dependency introduced in the calculation core.
+
+Gate G reconciliation 결과:
+
+- implementation과 Gate D classification 일치 확인;
+- canonical EN/KO data-flow 및 migration-map sync 완료;
+- work log handoff를 validation-complete 상태로 갱신;
+- ninth slice의 deferred 범위는 그대로 유지한다.
+
+따라서 **domestic-equity fundamental factor calculation ninth migration slice를 Gate G까지 완료**한다.
+
+최종 migration classification:
+
+- **KEEP SEMANTICS / REIMPLEMENT**
+  - sales QoQ / YoY;
+  - net-income QoQ / YoY;
+  - trailing operating cash flow;
+  - trailing net income;
+  - PER / PCR / PSR / GP/A;
+  - two historical asset-based ratio formulas.
+- **REDESIGN**
+  - positional/global inputs -> explicit named/unit-bearing inputs;
+  - historical PBR label -> `legacy_market_cap_to_assets_ratio`;
+  - historical ROE label -> `legacy_trailing_net_income_to_assets_percent`;
+  - mixed `"NA"` output -> explicit validation for the supported numeric domain.
+- **DEFER**
+  - conventional PBR/ROE;
+  - EPS growth;
+  - share-count changes;
+  - annual fallback;
+  - standalone `EPSGrowthYOY` missing-return correction;
+  - live acquisition;
+  - point-in-time filing semantics;
+  - exact notebook-version provenance;
+  - generic/shared factor abstraction.
+- **DROP**
+  - none at project-wide scope.
+
+Ninth target status: **complete through Gate G**.
+

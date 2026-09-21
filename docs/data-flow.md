@@ -2108,3 +2108,385 @@ fixture-regression tests. Gate F is validated and the eighth slice is complete
 through Gate G. No tolerance relaxation, fixture modification, state-transition
 semantic change, or new shared abstraction was required.
 
+## 25. Ninth target Gate B — domestic-equity fundamental factor calculation
+
+### 25.1 Source boundary and provenance
+
+The ninth migration target is the domestic-equity fundamental/factor calculation slice. The migration boundary intentionally excludes the full Selenium acquisition workflow and first traces the deterministic calculations applied to collected financial and market values.
+
+Primary inspected legacy evidence:
+
+```text
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+실험용/Values.py
+  blob d698d0352b13e13715ad230f1ea41cfcee2f283a
+실험용/stock program_ver_naver007KOSPI.ipynb
+  blob 3e7daaac24717725e0fa6f87ce2e6bbd9be5dc1b
+```
+
+The notebook family downloads the KOSPI universe from KRX KIND, reads annual/quarterly income-statement, balance-sheet, and cash-flow numeric cells from WiseReport by positional index, reads current price/share-count information from Naver Finance, derives market capitalization, and persists raw financial columns plus factor outputs to Excel.
+
+Eleven of the twelve helper functions shared by `Values.py` and the selected notebook are materially identical. The exception is `EPSGrowthYOY()`: the notebook returns `A`, while the current `Values.py` helper has no return statement and therefore returns `None` when called. This discrepancy is recorded but not corrected before Gate D.
+
+### 25.2 Observed calculation mapping
+
+Observed formulas include:
+
+- sales QoQ: `100 * (N1[4] - N1[3]) / N1[3]`;
+- sales YoY: quarterly `N1[4]` versus `N1[0]`, with annual `N01[4]` versus `N01[3]` fallback;
+- trailing net income: `N1[169] + N1[170] + N1[171] + N1[172]`;
+- net-income QoQ/YoY using `N1[172]` versus `N1[171]` / `N1[168]`;
+- trailing operating cash flow: `N3[1] + N3[2] + N3[3] + N3[4]`;
+- PER: market capitalization divided by trailing four-quarter net income, with annual fallback;
+- legacy PBR label: market capitalization divided by `N2[4]`;
+- PCR: market capitalization divided by trailing four-quarter operating cash flow, with annual fallback;
+- PSR: market capitalization divided by trailing four-quarter sales, with annual fallback;
+- legacy ROE label: `100 * trailing four-quarter net income / N2[4]`;
+- GP/A: trailing four-quarter gross profit divided by `N2[4]`.
+
+The notebook explicitly emits `N2[0:4]` as total-assets observations, so the legacy PBR and ROE labels use total assets as their denominator in the observed source formula. This conflicts with conventional label semantics; Gate B records the behavior without correcting it, and Gate D must decide the migration treatment.
+
+Share-count display/EPS calculations use `N2[160:164]`, while the two share-count-change helper calls use `N2[154:156]`. The semantic meaning of those two labeled outputs therefore remains unresolved.
+
+### 25.3 Historical workbook provenance comparison
+
+Three historical workbooks were inspected at the binary XLSX-structure level.
+
+**`kospi20220823.xlsx`**
+
+- blob: `a76d6e011aabecfa5adab229214ed2df0d7a789d`;
+- sheets: `저장`, `재무정보_없음`, `보류`;
+- saved-data sheet dimension: `A1:BE769`;
+- its schema matches the selected `stock program_ver_naver*` family, including company/code/industry, price, two share-count changes, market capitalization, PER/PBR/PCR/PSR/ROE/GP/A, EPS/sales/net-income growth, and quarterly cash-flow/sales/gross-profit/operating-profit/net-income/asset/liability fields;
+- its filename also matches the family persistence rule `'kospi' + YYYYMMDD + '.xlsx'`.
+
+The exact generating notebook version cannot be established. `stock program_ver_naver004/005/006/007KOSPI.ipynb` share the date-based filename convention and materially similar output schemas, and the sanitized legacy repository preserves them as a single snapshot rather than original history. Provenance is therefore **verified at the naver KOSPI source-family level** and unresolved at the exact-version level.
+
+The workbook contains populated `EPS성장률(YOY)` values, which rules out the current standalone `Values.py::EPSGrowthYOY` no-return behavior as the direct producing path.
+
+**`kospi211005.xlsx`**
+
+- blob: `44a8549f0e696f23e9cba9f4ba22bfe8a8c616ee`;
+- same three-sheet persistence pattern;
+- saved-data sheet dimension: `A1:CE712`;
+- it lacks industry and EPS/sales/net-income growth fields and instead contains the broader quarterly EBITDA, working-capital-change, debt, and cash schema associated with the root `stock program_ver003/004/006KOSPI.ipynb` family.
+
+**`kospi_finance7.xlsx`**
+
+- blob: `3ecbe85c3fe85e3d9f288cd448bc969aec97e989`;
+- saved-data sheet dimension: `A1:BR1424`;
+- financial fields use a `-5yr ... -1yr` annual convention and do not match the selected naver quarterly-factor boundary.
+
+The latter two workbooks are therefore excluded as Gate C baseline candidates for this target.
+
+### 25.4 Gate C candidate validation
+
+For `kospi20220823.xlsx`, every primary-path formula that can be reconstructed solely from exported raw columns was independently replayed across the saved-data sheet. A scale-aware tolerance of `1e-9` was used for this exploratory comparison.
+
+```text
+PER                 756 / 756 match
+PBR                 767 / 767 match
+PCR                 754 / 754 match
+PSR                 755 / 755 match
+ROE                 756 / 756 match
+GP/A                755 / 755 match
+sales QoQ           760 / 760 match
+sales YoY           752 / 752 match
+net-income QoQ      760 / 760 match
+net-income YoY      753 / 753 match
+trailing OCF        754 / 754 match
+trailing net income 756 / 756 match
+```
+
+Representative rows where all twelve reconstructable calculations matched include row 6 LG Energy Solution (`373220`), row 13 Hyundai Heavy Industries (`329180`), row 15 Iljin Hysolus (`271940`), row 18 Lotte Rental (`089860`), and row 20 Krafton (`259960`).
+
+EPS growth and the two share-count-change outputs cannot be deterministically replayed from this workbook alone because the required historical share-count positional inputs are not fully exported. Annual fallback paths likewise require annual raw inputs not fully persisted in the output workbook. They are excluded from the initial frozen fixture absent additional provenance.
+
+### 25.5 Gate C baseline candidate decision
+
+The Gate C baseline candidate for the ninth target is **`kospi20220823.xlsx`**.
+
+The initial deterministic fixture boundary will not treat the entire workbook as an undifferentiated compatibility oracle. It will freeze only the factor subset independently reproducible from exported raw fields:
+
+- sales QoQ/YoY;
+- net-income QoQ/YoY;
+- trailing operating cash flow;
+- trailing net income;
+- legacy-labeled PER/PBR/PCR/PSR/ROE/GP/A.
+
+EPS growth, share-count changes, annual fallback semantics, live KRX/WiseReport/Naver acquisition, and point-in-time filing availability remain explicitly deferred.
+
+**Gate B as-is tracing and Gate C candidate selection are complete. The next action is to extract a small deterministic fixture from `kospi20220823.xlsx` and freeze the exact input/output contract and source identifiers.**
+
+### 25.6 Gate C frozen baseline
+
+Gate C freezes five representative rows from `kospi20220823.xlsx` as a deterministic fixture.
+
+Committed fixture:
+
+```text
+tests/fixtures/domestic_fundamental_factors/input_fundamentals.csv
+tests/fixtures/domestic_fundamental_factors/expected_factors.csv
+tests/fixtures/domestic_fundamental_factors/metadata.json
+```
+
+Selected workbook rows are LG Energy Solution (`373220`, row 6), Hyundai Heavy Industries
+(`329180`, row 13), Iljin Hysolus (`271940`, row 15), Lotte Rental (`089860`, row 18), and
+Krafton (`259960`, row 20).
+
+The input fixture preserves only market capitalization and quarterly raw financial values needed by
+the selected calculations. The expected fixture freezes twelve legacy outputs: legacy
+PER/PBR/PCR/PSR, legacy ROE percent, GP/A ratio, sales QoQ/YoY, net-income QoQ/YoY, trailing
+operating cash flow, and trailing net income.
+
+Fixture identity:
+
+```text
+input_fundamentals.csv
+  git blob 007eba747feb56724e736b03ea8468439249d10d
+  sha256   2899935bc726c71aa1064c129baeb1d0e7cdb6c0f97b6bdc38490d1dd0703fad
+
+expected_factors.csv
+  git blob 6360e8040445de4c85b41bfd352b36b3f090224e
+  sha256   d443f163fcad72931b6abee0b28bdaf40fb752cfe745c7beccad874c01532a45
+```
+
+Legacy evidence identity:
+
+```text
+revision 7574aea6b09207b9704261338c3da10071d9cc95
+workbook kospi20220823.xlsx
+blob     a76d6e011aabecfa5adab229214ed2df0d7a789d
+sheet    저장
+range    A1:BE769
+```
+
+Across the five-row replay, the maximum absolute difference between the frozen historical values and
+source-formula recomputation is `2.2737367544323206e-13`; the maximum scale-adjusted relative
+difference is `4.4368519110436454e-16`. Gate C metadata therefore freezes binary64 replay
+acceptance at `rel_tol=1e-12`, `abs_tol=1e-12`.
+
+This tolerance exists only for decimal-workbook serialization and binary64 operation-order effects;
+it is not permission for business-semantic drift.
+
+The baseline continues to exclude EPS growth, labeled share-count changes, annual fallback branches,
+live KRX/WiseReport/Naver acquisition, filing availability/restatement timing, and any correction of
+the legacy PBR/ROE label-formula mismatch.
+
+**Gate C for the ninth target is complete.** Gate D is next and must classify the preserved legacy
+PBR/ROE behavior and the observed source-family discrepancies before implementation.
+
+### 25.7 Gate D migration decision
+
+Gate D classifies the frozen twelve-output primary path separately by numerical semantics, public naming,
+input boundary, and unresolved legacy behavior.
+
+#### KEEP SEMANTICS / REIMPLEMENT
+
+The following numerical semantics are independently reproduced by the Gate C historical workbook and
+will be reimplemented without changing their formulas:
+
+- sales QoQ / YoY;
+- net-income QoQ / YoY;
+- trailing operating cash flow;
+- trailing net income;
+- PER;
+- PCR;
+- PSR;
+- GP/A;
+- the numerical formula stored under legacy `PBR`: `MarketCap / TotalAssets`;
+- the numerical formula stored under legacy `ROE`: `100 * TrailingNetIncome / TotalAssets`.
+
+For the last two items, only the numerical behavior is preserved. The renewal public API will not call
+those values conventional PBR or ROE.
+
+#### REDESIGN
+
+The legacy positional/global-state boundary is replaced with an explicit target-specific input contract.
+
+```text
+legacy
+fin_elementN1 / N2 / N3 positional arrays
++ global stock_tvalue
++ mixed float / "NA" outputs
+
+renewal Gate E boundary
+named numeric fields with explicit units
+    ↓
+pure target-specific calculation
+    ↓
+structured numeric result
+```
+
+The misleading legacy labels are separated as follows:
+
+- legacy `PBR` numerical behavior -> **`LegacyMarketCapToAssetsRatio`**;
+- legacy `ROE` numerical behavior -> **`LegacyTrailingNetIncomeToAssetsPercent`**.
+
+The Gate C fixture retains the historical oracle column names `LegacyPBR` and `LegacyROEPercent`.
+Gate E regression maps those columns to the explicit renewal compatibility fields; the frozen fixture
+is not rewritten.
+
+The supported Gate E domain is limited to the **finite numeric primary-path inputs with non-zero required
+denominators** demonstrated by Gate C. The renewal production API will not propagate the legacy mixed
+string sentinel `"NA"`. Missing inputs or undefined denominators are outside the proven compatibility
+domain and will be explicitly rejected rather than silently assigned invented semantics.
+
+#### DEFER
+
+The following items lack sufficient evidence or require a separate migration target:
+
+- conventional PBR, because the required book/equity denominator and timing semantics are not frozen;
+- conventional ROE, because the required equity denominator and denominator convention are not frozen;
+- EPS QoQ / YoY growth;
+- the two labeled share-count-change outputs;
+- annual fallback paths;
+- an isolated fix for the missing return in `Values.py::EPSGrowthYOY`;
+- live KRX KIND / WiseReport / Naver acquisition;
+- filing publication date, availability lag, and revision/restatement policy;
+- recovery of the exact generating naver notebook version;
+- a generic or project-wide factor/fundamental-data abstraction.
+
+The missing `return A` in standalone `Values.py::EPSGrowthYOY` is a verified code discrepancy, but
+the exact raw-input path is not covered by this Gate C baseline. It is therefore **DEFER**, not an
+immediate KEEP WITH FIX; a future EPS slice must establish its own baseline first.
+
+#### DROP
+
+No component is classified as project-wide DROP in this Gate D. Machine-specific Selenium orchestration
+and notebook scheduling are outside the current calculation slice, but there is insufficient evidence to
+declare them obsolete before a separate acquisition migration.
+
+### 25.8 Gate E acceptance direction
+
+Gate E will implement a ninth-target-specific pure calculation slice rather than a new shared framework.
+
+Expected shape:
+
+```text
+DomesticFundamentalFactorInput
+    ↓
+calculate_domestic_fundamental_factors
+    ↓
+DomesticFundamentalFactorResult
+```
+
+Acceptance evidence must show:
+
+1. all twelve frozen outputs are reproduced for the committed five-row Gate C fixture;
+2. Gate C comparison policy remains `rel_tol=1e-12`, `abs_tol=1e-12`;
+3. the compatibility outputs use explicit names
+   `LegacyMarketCapToAssetsRatio` and
+   `LegacyTrailingNetIncomeToAssetsPercent`, not conventional PBR/ROE public names;
+4. positional HTML indices, Selenium, Naver/WiseReport requests, global state, and machine-specific paths
+   do not enter the core calculation module;
+5. non-finite inputs and required zero denominators are rejected by explicit validation, without claiming
+   historical compatibility for that unproven domain;
+6. focused formula-level tests accompany fixture regression;
+7. no project-wide/shared factor abstraction is introduced;
+8. Gate F runs the complete repository pytest suite and Ruff after implementation.
+
+Allowed intentional differences are explicit named inputs/results, removal of hidden/global state,
+explicit validation, and corrected **naming** of the two misleading legacy labels. Frozen numerical
+semantics themselves are not changed.
+
+**Gate D is complete. The next active gate is Gate E — Small implementation slice.**
+
+### 25.9 Gate E implementation status
+
+The Gate-D-approved target-specific pure calculation slice has been implemented.
+
+Production module:
+
+- `src/stockexercise/domestic_fundamental_factors.py`.
+
+Main API:
+
+```text
+DomesticFundamentalFactorInput
+    ↓ calculate_domestic_fundamental_factors
+DomesticFundamentalFactorResult
+```
+
+Implementation characteristics:
+
+- input fields explicitly name market capitalization, five-quarter sales/net-income data, four-quarter
+  operating-cash-flow/gross-profit data, and current total assets with unit-bearing names;
+- the core contains no positional `fin_elementN*` arrays, global `stock_tvalue`, Selenium/network
+  access, or machine-specific paths;
+- frozen numerical semantics cover sales/net-income growth, trailing operating cash flow/net income,
+  PER/PCR/PSR/GP-A, and the two historical asset-based ratios;
+- historical `PBR` behavior is exposed as `legacy_market_cap_to_assets_ratio`;
+- historical `ROE` behavior is exposed as `legacy_trailing_net_income_to_assets_percent`;
+- no conventional `pbr` or `roe` result fields are introduced;
+- inputs must be finite numeric values and required zero denominators are rejected with explicit
+  `ValueError`;
+- the legacy mixed `"NA"` sentinel is not introduced into production results;
+- where legacy helpers used different floating-point addition order, the implementation preserves the
+  relevant order required for fixture compatibility.
+
+Added tests:
+
+- `tests/test_domestic_fundamental_factors.py`;
+- `tests/test_domestic_fundamental_factors_regression.py`.
+
+Focused tests cover formulas, explicit legacy naming, non-finite/non-numeric rejection, and required
+zero-denominator rejection. Regression tests cover all twelve outputs for the five Gate C fixture rows
+with unchanged `rel=1e-12`, `abs=1e-12`.
+
+An isolated targeted validation using the branch-identical production/test contents and frozen fixture
+reported:
+
+```text
+11 passed in 0.06s
+```
+
+Python compilation also passed. Ruff is not installed in the current execution environment, so focused
+Ruff could not be run here. The complete repository pytest suite and Ruff remain Gate F work on a full
+checkout.
+
+Gate E status is therefore **implemented**. The next active gate is Gate F — Validation and regression.
+
+### 25.10 Gate F/G validation closure
+
+The user ran complete validation on a local checkout of the branch:
+
+```text
+python -m pytest -q
+90 passed in 0.98s
+
+python -m ruff check .
+All checks passed!
+```
+
+The complete repository suite increased from the prior 79-test baseline to 90 tests, including the
+eleven targeted/regression tests added by this slice, and all tests passed.
+
+Gate F acceptance:
+
+- complete repository pytest: PASS;
+- Ruff: PASS;
+- the Gate C five-row / twelve-output regression is included in the passing suite;
+- frozen fixture and tolerance remain unchanged;
+- no conventional PBR/ROE or other deferred semantics were added;
+- no network/Selenium/global-state dependency entered the calculation core.
+
+Gate G reconciliation confirms that implementation matches the Gate D classification, canonical EN/KO
+data-flow and migration-map documentation are synchronized, and the deferred boundary remains intact.
+
+The **ninth domestic-equity fundamental factor calculation migration slice is therefore complete through
+Gate G**.
+
+Final migration classification remains:
+
+- **KEEP SEMANTICS / REIMPLEMENT** — sales/net-income growth, trailing operating cash flow/net income,
+  PER/PCR/PSR/GP-A, and the two historical asset-based numerical formulas;
+- **REDESIGN** — explicit named/unit-bearing inputs, explicit compatibility names for the historical
+  PBR/ROE behaviors, and explicit validation instead of mixed `"NA"` output;
+- **DEFER** — conventional PBR/ROE, EPS growth, share-count changes, annual fallback, isolated
+  `EPSGrowthYOY` missing-return fix, live acquisition, point-in-time filing semantics, exact notebook
+  provenance, and generic/shared factor abstraction;
+- **DROP** — none at project-wide scope.
+
+Ninth target status: **complete through Gate G**.
+

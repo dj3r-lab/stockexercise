@@ -1589,3 +1589,153 @@ Final classification remains unchanged:
 - **DEFER** — historical return provenance, corrected managed-path MDD, unrelated
   exploratory cells, and generic portfolio/risk-management abstractions.
 
+## 18. Ninth selected target — domestic-equity fundamental factor calculation
+
+### 18.1 Gate B result
+
+The selected boundary is the deterministic factor-calculation slice operating on normalized historical
+financial/market inputs, not the full live web-acquisition workflow.
+
+Primary evidence includes legacy revision
+`7574aea6b09207b9704261338c3da10071d9cc95`, `실험용/Values.py`,
+`실험용/stock program_ver_naver007KOSPI.ipynb`, and historical workbook
+`kospi20220823.xlsx`.
+
+Gate B recorded, without correcting, three material discrepancies: standalone
+`Values.py::EPSGrowthYOY` lacks `return A` while the selected notebook returns the value; the
+legacy PBR/ROE labels use the positional total-assets denominator; and share-count display/EPS indices
+do not match the indices used by the labeled share-count-change helpers.
+
+### 18.2 Gate C frozen baseline
+
+Committed fixture:
+
+- `tests/fixtures/domestic_fundamental_factors/input_fundamentals.csv`;
+- `tests/fixtures/domestic_fundamental_factors/expected_factors.csv`;
+- `tests/fixtures/domestic_fundamental_factors/metadata.json`.
+
+Source-family provenance is verified while the exact generating notebook version remains unresolved.
+
+Five representative workbook rows freeze twelve primary-path calculations: PER/PBR/PCR/PSR,
+legacy ROE/GP/A, sales QoQ/YoY, net-income QoQ/YoY, trailing operating cash flow, and trailing net
+income.
+
+Fixture SHA-256:
+
+- input: `2899935bc726c71aa1064c129baeb1d0e7cdb6c0f97b6bdc38490d1dd0703fad`;
+- expected: `d443f163fcad72931b6abee0b28bdaf40fb752cfe745c7beccad874c01532a45`.
+
+The five-row replay has maximum absolute residual `2.2737367544323206e-13` and maximum
+scale-adjusted relative residual `4.4368519110436454e-16`. Frozen replay policy is
+`rel_tol=1e-12`, `abs_tol=1e-12`.
+
+EPS growth, share-count changes, annual fallback paths, live acquisition, and point-in-time filing
+availability remain outside Gate C.
+
+### 18.3 Current migration state
+
+- Gate A: complete for ninth-target selection;
+- Gate B: complete;
+- Gate C: **complete**;
+- Gate D: next;
+- Gate E/F/G: not started.
+
+Gate D must explicitly decide how to treat the legacy PBR/ROE label-formula mismatch before any
+production implementation.
+
+### 18.4 Gate D classification — ninth target
+
+Gate D classification:
+
+- **KEEP SEMANTICS / REIMPLEMENT**
+  - sales QoQ / YoY;
+  - net-income QoQ / YoY;
+  - trailing operating cash flow;
+  - trailing net income;
+  - PER / PCR / PSR / GP/A;
+  - the numerical formula behind legacy `PBR`: `MarketCap / TotalAssets`;
+  - the numerical formula behind legacy `ROE`: `100 * TrailingNetIncome / TotalAssets`.
+- **REDESIGN**
+  - replace positional `fin_elementN*` plus global `stock_tvalue` with named, unit-explicit,
+    target-specific input data;
+  - replace mixed float/`"NA"` output behavior with an explicitly validated finite-numeric supported domain;
+  - rename legacy `PBR` compatibility output to `LegacyMarketCapToAssetsRatio`;
+  - rename legacy `ROE` compatibility output to `LegacyTrailingNetIncomeToAssetsPercent`.
+- **DEFER**
+  - conventional PBR/ROE;
+  - EPS growth;
+  - share-count changes;
+  - annual fallback;
+  - isolated `Values.py::EPSGrowthYOY` missing-return fix;
+  - live web acquisition;
+  - point-in-time filing policy;
+  - exact notebook-version provenance;
+  - generic/shared factor abstraction.
+- **DROP**
+  - none at project-wide scope.
+
+The Gate C fixture remains immutable. Historical `LegacyPBR` / `LegacyROEPercent` columns stay as
+regression-oracle identities and map to explicitly named renewal compatibility fields.
+
+Gate E acceptance requires a target-specific pure calculator, 5-row x 12-output fixture regression,
+unchanged `rel_tol=1e-12` / `abs_tol=1e-12`, explicit typed/unit-bearing boundaries, no network or
+global state in the core calculation, explicit rejection of non-finite/required-zero-denominator inputs,
+focused formula tests, and no shared factor framework.
+
+**Gate D complete. Gate E next.**
+
+### 18.5 Gate E implementation status
+
+Gate E is **implemented**.
+
+Added production:
+
+- `src/stockexercise/domestic_fundamental_factors.py`.
+
+Added tests:
+
+- `tests/test_domestic_fundamental_factors.py`;
+- `tests/test_domestic_fundamental_factors_regression.py`.
+
+The implementation matches Gate D: named/unit-explicit inputs, a pure calculation core, all twelve frozen
+numerical semantics, explicit compatibility names for the historical PBR/ROE behaviors, no conventional
+`pbr`/`roe` public fields, finite numeric validation, required zero-denominator rejection, and no
+network/Selenium/global-state/shared-factor framework.
+
+The Gate C fixture and tolerance are unchanged.
+
+Isolated targeted pytest:
+
+```text
+11 passed in 0.06s
+```
+
+Python compilation passed. Ruff is unavailable in the current execution environment. Complete-repository
+pytest and Ruff remain Gate F work.
+
+Gate E status: **implemented**. Gate F status: **pending**.
+
+### 18.6 Gate F/G closure
+
+Complete local branch validation reported:
+
+```text
+90 passed in 0.98s
+All checks passed!
+```
+
+Closure confirms:
+
+- complete-repository pytest PASS;
+- Ruff PASS;
+- the five-row / twelve-output Gate C regression is included in the passing suite;
+- fixture/tolerance unchanged;
+- no semantic drift between Gate D classification and Gate E implementation;
+- canonical documentation/worklog synchronized.
+
+The ninth domestic-equity fundamental factor calculation slice is complete through Gate G.
+
+Final classification remains unchanged from section 18.4.
+
+Gate A-G status: **complete**.
+
