@@ -18,7 +18,7 @@ Current status:
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 is complete through Gate G; complete current-main validation passed `50 passed in 1.07s` and Ruff `All checks passed!`.
 - **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2`, is complete through Gate G; complete current-main validation passed `61 passed in 1.07s` and Ruff `All checks passed!`.
 - **Seventh target:** `코인전략/트레이딩뷰 모의투자전략 4_170101-` account-state analytics is complete through Gate G; complete validation passed `70 passed in 1.04s` and Ruff `All checks passed!`.
-- **Eighth target:** the fixed-return `Kriskmanagement` path in `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb` is selected; Gate B is complete and Gate C baseline capture is next.
+- **Eighth target:** the fixed-return `Kriskmanagement` path in `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb` has completed Gate C baseline capture; Gate D migration classification is next.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
