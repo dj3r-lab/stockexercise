@@ -1829,7 +1829,7 @@ The eighth migration target is a narrow deterministic path inside:
 - legacy source: `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`;
 - legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
 - source blob: `f4512a46d810cf476b3e4f6f84a95cbecbb17926`;
-- selected cells: 6, 9, 13, 14, and 15.
+- selected cells: 6, 7, 9, 13, 14, and 15.
 
 This path was selected after comparing remaining Gate A candidates. Representative
 domestic-equity notebooks are dominated by live KRX/Selenium/web scraping, while
@@ -1985,3 +1985,61 @@ The next Gate C baseline should freeze:
 Gate C should validate the transformation only. Return provenance and any claim
 that the sequence represents a particular historical TradingView/Upbit strategy
 remain unresolved and outside the compatibility claim.
+
+
+### 24.7 Gate C frozen baseline
+
+Gate C freezes the selected transformation as three fixture files:
+
+```text
+tests/fixtures/upbit_risk_management/input_returns.csv
+tests/fixtures/upbit_risk_management/expected_states.csv
+tests/fixtures/upbit_risk_management/metadata.json
+```
+
+Fixture identities:
+
+- `input_returns.csv`: 65 rows, SHA-256
+  `ac74414ec1089a0c9439f54aba2c97cbf5d86068e74fc100d0f5c6bcba1b54c9`;
+- `expected_states.csv`: 66 rows including the initial state, SHA-256
+  `54b3f9716415dd7c694a80b6a64605993fd4870306a1019cce1ea93e5d53e6f6`.
+
+The exact Gate C dependency chain is:
+
+```text
+cell 6 embedded returns / normalization
+    ↓
+cell 9 Kriskmanagement state transition
+    ├─ cell 13 adjacent managed-return calculation
+    ├─ cell 14 stored total-account path
+    └─ cell 15 summary statistic
+         ↑
+       cell 7 avg/var helper
+```
+
+This corrects the earlier abbreviated Gate B chain, which omitted cell 7 even
+though cell 15 calls `var`.
+
+Independent source replay matched:
+
+- all 66 stored cell-14 `TotalAccount` values exactly;
+- all 65 stored cell-13 managed gross returns exactly;
+- final state:
+  `Cash=5.772139005015864`,
+  `Invested=22.378562058401503`,
+  `TotalAccount=28.150701063417365`;
+- 38 non-negative-return branches and 27 negative-return branches.
+
+Stored cell-15 population standard deviation is
+`0.14927252104811034`. A binary64 replay reproduced that value exactly.
+A separate Python 3.13.5 / NumPy 2.3.5 check produced
+`0.14927252104811037`, an absolute difference of
+`2.7755575615628914e-17`; this is recorded as an environment/math-library
+last-bit effect rather than a state-path divergence.
+
+Historical Python/NumPy versions and the provenance of the 65 embedded returns
+remain unknown. No claim is made that the sequence is a verified historical
+Upbit/TradingView trade record.
+
+**Gate C baseline capture is complete and verified. Gate D migration
+classification is next.**
