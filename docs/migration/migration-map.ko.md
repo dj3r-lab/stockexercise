@@ -1334,3 +1334,35 @@ Gate E에서 가능한 validation:
 
 Gate E는 **implemented** 상태다. Complete repository pytest와 Ruff가 full
 checkout에서 실행될 때까지 Gate F는 pending이다.
+
+### 16.9 Gate F/G closure
+
+Gate E implementation에 대한 complete user-local validation:
+
+```text
+70 passed in 1.04s
+All checks passed!
+```
+
+Closure 결과:
+
+- Gate F complete-repository pytest: PASS;
+- Ruff: PASS;
+- passing suite에 2,237-row full analytics regression 포함;
+- Gate C fixture 변경 없음;
+- regression tolerance 완화 없음;
+- Gate E 이후 production semantic correction 필요 없음;
+- canonical EN/KO documentation과 handoff synchronize 완료.
+
+따라서 일곱 번째 slice는 Gate G까지 완료다.
+
+최종 compatibility classification은 변경하지 않는다.
+
+- **KEEP SEMANTICS / REIMPLEMENT** — Asset;
+- **KEEP SEMANTICS / REIMPLEMENT** — row RunningPeak/Drawdown/MDD;
+- **KEEP WITH FIX** — stale legacy CAGR를 shared `calendar_cagr`로 교체;
+- **REDESIGN** — normalized account-state CSV input boundary;
+- **DEFER** — upstream signal/execution/fee/sizing reconstruction.
+
+Generic account-state analytics, execution, position, TradingView framework는
+도입하지 않았다.
