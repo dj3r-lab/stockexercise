@@ -1844,3 +1844,41 @@ python -m pytest -q
 python -m ruff check .
 ```
 
+## 30. Upbit fixed-return risk-management Gate F complete-repository validation
+
+User-local validation on the complete Gate E checkout:
+
+```text
+............................................................................... [100%]
+79 passed in 1.14s
+All checks passed!
+```
+
+Interpretation:
+
+- complete pytest suite: **PASS**;
+- total tests: **79**;
+- Ruff: **PASS**;
+- the committed Upbit risk-management focused, CSV-adapter, and full fixture
+  regression tests are included;
+- no Gate C fixture modification was required;
+- no regression-tolerance weakening was required;
+- no production state-transition semantic change was required after Gate E.
+
+The complete-suite result confirms the Gate D/Gate E compatibility boundary:
+
+- the fixed 65-input / 66-state / 65-managed-return path remains compatible with
+  the frozen Gate C evidence;
+- branch counts remain 38 non-negative / 27 negative;
+- final state remains
+  `Cash=5.772139005015864`,
+  `Invested=22.378562058401503`,
+  `TotalAccount=28.150701063417365`;
+- historical trade provenance, stale cell-24 MDD, and generic
+  risk-management/portfolio abstractions remain explicitly outside the claim.
+
+**Gate F is validated.**
+
+With implementation, regression evidence, canonical documentation, and handoff
+synchronized, the eighth migration slice is complete through **Gate G**.
+
