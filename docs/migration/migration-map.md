@@ -1526,3 +1526,35 @@ Approved Gate E boundary:
 
 Gate E is the next active gate.
 
+### 17.7 Gate E implementation status
+
+Gate E is **implemented** for the fixed 65-return compatibility boundary.
+
+Added production modules:
+
+- `src/stockexercise/upbit_risk_management.py`;
+- `src/stockexercise/upbit_risk_management_csv.py`.
+
+Added tests:
+
+- `tests/test_upbit_risk_management.py`;
+- `tests/test_upbit_risk_management_csv.py`;
+- `tests/test_upbit_risk_management_regression.py`.
+
+Implemented behavior matches the Gate D decision:
+
+- explicit ordered `Index,ReturnPercent` input boundary;
+- exact initial state and `GrossReturn >= 1` / `< 1` branch semantics;
+- exact cash/invested state-transition arithmetic;
+- structured 66-row state result;
+- 65 adjacent managed gross returns;
+- local population-standard-deviation summary;
+- no stale cell-24 MDD, no notebook display side effects, and no generic
+  portfolio/risk-management abstraction.
+
+Independent committed-fixture replay produced mismatch 0 for all 66 states and
+all 65 managed returns, with branch counts 38 / 27 and the exact frozen final
+state. Complete repository pytest and Ruff remain Gate F work.
+
+Gate E status: **implemented**. Gate F status: **pending**.
+
