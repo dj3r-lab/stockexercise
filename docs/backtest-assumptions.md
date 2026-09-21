@@ -764,3 +764,52 @@ Summary requirements:
 - CAGR 0.6907810985258158.
 
 No tolerance weakening is authorized for row-level integer state.
+
+## 21. Seventh-target observed assumptions — TradingView strategy-4 accounting/analytics
+
+Status: **Gate B/C evidence only. No compatibility decision has been approved.**
+
+Observed legacy boundary:
+
+- input to this artifact is already-computed daily account state:
+  `Date / position event / cash / BTC units / BTC price`;
+- upstream market-data acquisition, signal generation, exact execution-price
+  sourcing, and position-sizing logic are not present as formulas in the selected
+  workbook and remain outside the current baseline;
+- the active accounting/analytics period is 2017-01-01 through 2023-02-15
+  (2,237 rows);
+- the workbook also contains 105 trailing date-only rows through 2023-05-31.
+
+Observed analytics semantics:
+
+```text
+Asset             = Cash + BTC * BTCPrice
+RunningPeak       = running MAX(Asset)
+DrawdownPercent   = 100 * (Asset - RunningPeak) / RunningPeak
+RunningMDDPercent = running MIN(DrawdownPercent)
+```
+
+Observed position-state characteristics:
+
+- LONG 172 / CLOSE 171 / NONE 1,894;
+- LONG and CLOSE events alternate;
+- no-event rows keep cash and BTC unchanged;
+- positive BTC holdings are multiples of 0.05 BTC.
+
+Inferred but **not verified as an executable contract**:
+
+- most trade-state transitions are consistent with 0.05% buy and sell fees;
+- most entries are consistent with using available cash and a 0.05-BTC quantity
+  step;
+- exceptions exist, so exact execution-price and sizing semantics remain unknown.
+
+Observed legacy reporting CAGR:
+
+```text
+(F2236 / F2)^(1 / 6.01) - 1 = 0.8417149507
+```
+
+This formula references the 2023-02-13 Asset rather than the final active
+2023-02-15 Asset and hard-codes the annualization period. Gate C freezes this
+reporting behavior as evidence; Gate D must decide whether to preserve, correct,
+redesign, or drop it.
