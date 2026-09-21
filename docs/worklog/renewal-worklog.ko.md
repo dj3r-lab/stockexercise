@@ -1,22 +1,22 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 22:11 KST
-Active gate: none — ninth migration slice complete through Gate G
+Last updated: 2026-09-21 22:19 KST
+Active gate: none — ninth migration slice integrated to main
 Active target: none selected
-Overall status: validated — nine migration slices complete through Gate G; ninth slice awaiting PR/integration only
+Overall status: validated — nine migration slices complete through Gate G and merged to main
 
 Last completed:
+- MERGED: PR #4 `renewal/domestic-fundamental-gate-c` -> `main`.
+- VERIFIED: merge commit `ef89365cf0d9d44d6a7f7446a69685889b54b268`.
 - VERIFIED: user complete local checkout `python -m pytest -q` -> `90 passed in 0.98s`.
 - VERIFIED: user complete local checkout `python -m ruff check .` -> `All checks passed!`.
-- VERIFIED: ninth-target Gate C five-row / twelve-output regression is included in the passing full suite.
-- VERIFIED: frozen fixture and `rel=1e-12`, `abs=1e-12` policy unchanged.
-- VERIFIED: Gate E implementation matches Gate D classification.
-- VERIFIED: no conventional PBR/ROE, EPS/share-count, annual fallback, acquisition, point-in-time filing semantics, or generic factor abstraction were added.
-- VERIFIED: canonical EN/KO data-flow and migration-map documentation synchronized.
-- COMPLETE: ninth domestic-equity fundamental factor calculation migration slice through Gate G.
+- VERIFIED: ninth-target Gate C five-row / twelve-output regression included in the passing full suite.
+- VERIFIED: frozen fixture and `rel=1e-12`, `abs=1e-12` policy unchanged through integration.
+- VERIFIED: Gate D classification, Gate E implementation, and Gate F/G validation were merged without additional semantic changes.
+- COMPLETE: ninth domestic-equity fundamental factor calculation migration slice integrated to `main`.
 
 Current work:
-- None. Feature branch is ready for pull-request review/integration.
+- None.
 
 Blockers:
 - None.
@@ -25,15 +25,17 @@ Open questions:
 - Deferred conventional PBR/ROE, EPS/share-count, annual fallback, acquisition, point-in-time filing semantics, exact notebook provenance, and generic factor abstraction remain future work.
 
 Next action:
-- Review the feature-branch diff, create a pull request from `renewal/domestic-fundamental-gate-c` into `main`, review the PR, and merge only after explicit user authorization.
+- Inspect remaining Gate A candidates and select the tenth migration target before starting a new Gate B trace.
 
 Relevant evidence:
+- PR: #4.
+- Merge commit: `ef89365cf0d9d44d6a7f7446a69685889b54b268`.
 - Validation: `90 passed in 0.98s`; Ruff `All checks passed!`.
 - Code: `src/stockexercise/domestic_fundamental_factors.py`.
 - Tests: `tests/test_domestic_fundamental_factors.py`; `tests/test_domestic_fundamental_factors_regression.py`.
 - Fixtures: `tests/fixtures/domestic_fundamental_factors/`.
 - Documentation: `docs/data-flow.*`, section 25; `docs/migration/migration-map.*`, section 18.
-- Git branch: `renewal/domestic-fundamental-gate-c`.
+- Git: `main@ef89365cf0d9d44d6a7f7446a69685889b54b268`.
 
 ---
 
@@ -5337,4 +5339,73 @@ Feature branch is ready for pull-request review/integration. Do not merge or del
 - Data flow: section 25.10
 - Migration map: section 18.6
 - Git: `renewal/domestic-fundamental-gate-c`
+
+## WL-20260921-16 — Ninth-slice PR merge and main integration closure
+
+**Time:** 2026-09-21 22:19 KST  
+**Status:** validated  
+**Gate:** post-Gate-G integration closure  
+
+### Objective
+
+Gate A-G까지 완료된 ninth domestic-equity fundamental factor slice를 PR #4를 통해 `main`에 통합하고, merge identity와 validation evidence를 canonical handoff에 반영한다.
+
+### Pre-merge evidence
+
+- PR: #4
+- Base: `main`
+- Head: `renewal/domestic-fundamental-gate-c`
+- Reviewed head SHA: `75ab20f23a6f35899d9822a8e5828792eda39c1a`
+- GitHub mergeable: true
+- Changed files: 11
+- User validation:
+  - `90 passed in 0.98s`
+  - Ruff `All checks passed!`
+
+### Merge performed
+
+PR #4 was merged with expected-head protection against the reviewed head SHA.
+
+GitHub merge result:
+
+```text
+merged: true
+merge commit: ef89365cf0d9d44d6a7f7446a69685889b54b268
+message: Pull Request successfully merged
+```
+
+### Result
+
+- VERIFIED: `main` HEAD became `ef89365cf0d9d44d6a7f7446a69685889b54b268`.
+- VERIFIED: ninth-slice production code, tests, fixtures, and canonical docs are now on `main`.
+- VERIFIED: no post-review semantic modification was introduced before merge.
+- VERIFIED: Gate C frozen baseline and Gate D classification remain unchanged.
+- COMPLETE: ninth migration slice integrated to `main`.
+
+### Validation
+
+No new executable behavior was introduced after the already validated PR head. The acceptance evidence remains:
+
+```text
+python -m pytest -q
+90 passed in 0.98s
+
+python -m ruff check .
+All checks passed!
+```
+
+A fresh post-merge local full-suite rerun has not yet been performed; the merge commit contains the reviewed and validated PR head plus the merge commit itself.
+
+### Next action
+
+Inspect remaining Gate A candidates and select the tenth migration target.
+
+### References
+
+- PR: #4
+- Merge commit: `ef89365cf0d9d44d6a7f7446a69685889b54b268`
+- Code: `src/stockexercise/domestic_fundamental_factors.py`
+- Tests: `tests/test_domestic_fundamental_factors*.py`
+- Fixtures: `tests/fixtures/domestic_fundamental_factors/`
+- Git: `main@ef89365cf0d9d44d6a7f7446a69685889b54b268`
 
