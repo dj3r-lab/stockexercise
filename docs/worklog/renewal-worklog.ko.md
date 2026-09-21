@@ -1,39 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 09:36 KST
-Active gate: Gate D — Migration decision
+Last updated: 2026-09-21 09:42 KST
+Active gate: Gate E — Small implementation slice
 Active target: tradingview_strategy4_accounting_analytics
-Overall status: validated — seventh target Gate C baseline captured; Gate D pending
+Overall status: validated — Gate D classification complete; Gate E not started
 
 Last completed:
-- VERIFIED: Gate B scoped the selected strategy-4 artifact to a stored account-state plus downstream analytics workbook; upstream signal/execution logic remains outside the verified boundary.
-- VERIFIED: Gate C froze 2,237 active rows from 2017-01-01 through 2023-02-15.
-- VERIFIED: event counts are LONG 172 / CLOSE 171 / NONE 1,894.
-- VERIFIED: state_input.csv and expected_analytics.csv were created with stable SHA-256 identities.
-- VERIFIED: Asset/running peak/drawdown/MDD formula replay matches stored legacy values within serialization-level floating residuals.
-- VERIFIED: legacy CAGR value/formula is preserved as evidence only; it is not approved renewal semantics.
-- VERIFIED: canonical EN/KO data-flow, validation, backtest-assumptions, migration-map, legacy-inventory, and README records were synchronized on the Gate C branch.
+- VERIFIED: Gate D classified all five seventh-target components.
+- VERIFIED: Asset = Cash + BTC * BTCPrice is KEEP SEMANTICS / REIMPLEMENT.
+- VERIFIED: row-level RunningPeak / DrawdownPercent / RunningMDDPercent are KEEP SEMANTICS / REIMPLEMENT with no row rounding.
+- VERIFIED: legacy stale CAGR reporting is KEEP WITH FIX; canonical renewal CAGR uses shared calendar_cagr over first/last active rows.
+- VERIFIED: account-state ingestion is REDESIGN to a narrow normalized Date,Event,Cash,BTC,BTCPrice CSV boundary.
+- VERIFIED: unrecovered upstream signal/execution/fee/sizing logic is DEFER; no upstream compatibility claim.
+- VERIFIED: Gate E acceptance contract and fixed tolerances are documented before implementation.
+- VERIFIED: architecture, migration map, assumptions, data flow, README, and work log are synchronized on the Gate D branch.
 
 Current work:
-- PLANNED: classify the seventh target component-by-component in Gate D.
+- PLANNED: implement the narrow TradingView strategy-4 analytics core, CSV adapter, focused tests, and 2,237-row regression.
 
 Blockers:
-- None for the current accounting/analytics slice.
+- None.
 
 Open questions:
-- Whether Asset and running drawdown/MDD should reuse existing shared metric primitives or remain a narrow adapter/core.
-- Whether the stale/hard-coded legacy CAGR should be KEEP WITH FIX, REDESIGN, or DROP for the compatibility slice.
-- How to represent the unrecovered upstream signal/execution boundary without implying unsupported compatibility.
-- Exact upstream execution-price and position-sizing semantics remain unknown.
+- Gate E implementation details may expose edge cases in input validation, but no semantic decision is currently blocked.
+- Upstream signal/execution semantics remain intentionally deferred.
 
 Next action:
-- Perform Gate D classification for Asset, running peak/drawdown/MDD, legacy CAGR reporting, the account-state adapter boundary, and unrecovered upstream semantics.
+- Implement src/stockexercise/tradingview_strategy4_analytics.py and its CSV adapter/tests against the frozen Gate C fixtures without changing the approved Gate D contract.
 
 Relevant evidence:
-- Code: no production implementation yet.
+- Code: existing src/stockexercise/metrics.py calendar_cagr; no seventh-target production code yet.
 - Tests: tests/fixtures/tradingview_strategy4_accounting_analytics/.
-- Documentation: docs/data-flow.*, docs/validation.*, docs/backtest-assumptions.*, docs/migration/migration-map.*, docs/migration/legacy-inventory.*.
-- Git: work branch renewal/tradingview-strategy4-gate-c; base 32581cd14fe5694bce9bb8e13cead84162e70c98; legacy revision 7574aea6b09207b9704261338c3da10071d9cc95.
+- Documentation: docs/architecture.*, docs/data-flow.*, docs/backtest-assumptions.*, docs/migration/migration-map.*, docs/validation.*.
+- Git: work branch renewal/tradingview-strategy4-gate-d; parent branch renewal/tradingview-strategy4-gate-c.
 
 ---
 
@@ -3894,4 +3893,113 @@ Gate D에서 Asset, running peak/drawdown/MDD, legacy CAGR reporting, account-st
 - Tests: tests/fixtures/tradingview_strategy4_accounting_analytics/
 - Docs: docs/data-flow.*, docs/validation.*, docs/backtest-assumptions.*, docs/migration/migration-map.*, docs/migration/legacy-inventory.*
 - Git: branch renewal/tradingview-strategy4-gate-c; base 32581cd14fe5694bce9bb8e13cead84162e70c98; legacy source revision 7574aea6b09207b9704261338c3da10071d9cc95.
+
+## WL-20260921-02 — TradingView strategy-4 Gate D migration classification
+
+**Time:** 2026-09-21 09:42 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Gate C frozen baseline을 기준으로 일곱 번째 target의 accounting/analytics, reporting, input boundary, upstream unknown을 component별로 classification하고 Gate E acceptance contract를 implementation 전에 고정한다.
+
+### Starting point
+
+- Gate B/C 완료.
+- 2,237-row state/analytics baseline과 source provenance가 frozen.
+- Existing shared metrics는 calendar_cagr와 summary-only running_peak_mdd.
+- Legacy CAGR는 stale endpoint 및 hard-coded period를 사용하는 것으로 확인됨.
+
+### Scope inspected
+
+- Gate C fixtures and metadata;
+- src/stockexercise/metrics.py and tests/test_metrics.py;
+- existing six-slice architecture and shared-metric evidence;
+- docs/architecture.*, docs/migration/migration-map.*, docs/backtest-assumptions.*, docs/data-flow.*;
+- Operating Standard Gate D/shared-abstraction rules.
+
+### Work performed
+
+- Asset calculation: KEEP SEMANTICS / REIMPLEMENT.
+- Row-level running peak/drawdown/MDD: KEEP SEMANTICS / REIMPLEMENT.
+- Legacy CAGR reporting: KEEP WITH FIX.
+- Account-state input boundary: REDESIGN.
+- Unrecovered upstream signal/execution logic: DEFER.
+- Shared-abstraction review completed.
+- Gate E file boundary, input contract, expected row formulas, corrected CAGR, and regression tolerances fixed before implementation.
+
+### Result
+
+Approved Gate E boundary:
+
+normalized Date,Event,Cash,BTC,BTCPrice CSV
+  -> strategy4 analytics adapter
+  -> typed account-state sequence
+  -> row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent
+  -> shared calendar_cagr summary
+
+Corrected canonical CAGR:
+
+0.8203877816202603
+
+Legacy 0.8417149507 remains evidence only.
+
+Regression contract:
+
+- exactly 2,237 rows;
+- dates exact;
+- input state preserved;
+- row analytics pytest.approx(rel=0, abs=1e-9);
+- corrected CAGR abs=1e-12;
+- no fixture/tolerance weakening authorized.
+
+### Decisions
+
+1. KEEP SEMANTICS / REIMPLEMENT — Asset.
+2. KEEP SEMANTICS / REIMPLEMENT — row RunningPeak/Drawdown/MDD.
+3. KEEP WITH FIX — stale legacy CAGR -> calendar_cagr(first/last active rows).
+4. REDESIGN — legacy OLE/CSV encoding ingestion -> normalized narrow CSV adapter.
+5. DEFER — upstream signal/execution/fee/sizing reconstruction.
+
+Shared running_peak_mdd is not expanded because it returns a rounded final summary and the seventh target requires an unrounded row path. No generic analytics/account-state/execution framework is introduced.
+
+### Validation
+
+- Corrected CAGR independently recomputed from frozen first/last active state: 0.8203877816202603.
+- Gate C maximum row replay residual remains below 5e-10, supporting predeclared abs=1e-9 row tolerance.
+- EN/KO canonical decision records synchronized.
+- No production code or Gate C fixture changed in Gate D.
+
+### Documentation impact
+
+Updated:
+- README.md / README.ko.md;
+- docs/architecture.md / .ko.md;
+- docs/data-flow.md / .ko.md;
+- docs/backtest-assumptions.md / .ko.md;
+- docs/migration/migration-map.md / .ko.md;
+- docs/worklog/renewal-worklog.ko.md.
+
+### Compatibility
+
+Behavioral compatibility is required only for the frozen row analytics path. Legacy CAGR is an intentional corrected difference. Upstream signal/execution compatibility remains explicitly unclaimed.
+
+### Risks / unknowns
+
+- Upstream TradingView strategy/execution provenance remains unknown and deferred.
+- Gate E must not accidentally treat event labels as signal-generation instructions; they are preserved account-state metadata.
+- Existing summary-only shared MDD helper must not impose two-decimal row rounding on this path.
+
+### Next action
+
+Gate E에서 named analytics core + normalized CSV adapter + focused tests + full 2,237-row regression을 구현한다.
+
+### References
+
+- Gate C fixtures: tests/fixtures/tradingview_strategy4_accounting_analytics/
+- Migration decision: docs/migration/migration-map.*, section 16.6-16.7
+- Approved assumptions: docs/backtest-assumptions.*, section 22
+- Architecture: docs/architecture.*
+- Existing shared metric: src/stockexercise/metrics.py
 
