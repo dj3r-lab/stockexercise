@@ -76,8 +76,11 @@ Asset/running-peak/drawdown/MDD analytics. Upstream signal generation, exact
 execution-price sourcing, and sizing remain unresolved by design. Gate D is now
 complete: row analytics are preserved, stale CAGR reporting is intentionally
 corrected with shared `calendar_cagr`, and upstream signal/execution semantics
-remain deferred. Gate E is pending, so this seventh target is **not** yet a
-completed compatibility slice.
+remain deferred. Gate E is now implemented with a narrow analytics core, normalized CSV adapter,
+focused tests, and a 2,237-row regression test. Focused validation passes and an
+independent full-fixture replay has zero mismatches. Complete repository
+pytest/Ruff remain Gate F work, so this seventh target is **not** yet a completed
+compatibility slice.
 
 ## Goals
 
