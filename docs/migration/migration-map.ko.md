@@ -1871,3 +1871,42 @@ Gate E acceptance requires 2,107 inputs -> 2,098 outputs, exact date/numeric ora
 
 **Gate D complete. Gate E next.**
 
+### 19.5 Gate E implementation status
+
+Gate E는 **implemented** 상태다.
+
+Added production:
+
+- `src/stockexercise/small_cap_market_timing.py`.
+
+Added tests:
+
+- `tests/test_small_cap_market_timing.py`;
+- `tests/test_small_cap_market_timing_regression.py`.
+
+Implementation matches Gate D:
+
+- chronological named observations;
+- pure current-inclusive MA3/5/10 signal core;
+- primary legacy current-first accumulation order;
+- one `BUY_CONDITION` / `SELL_CONDITION` compatibility state;
+- explicit minimum-length/date-order/finite-close validation;
+- no raw provider parser, browser/network, wall-clock state, execution behavior, or shared framework.
+
+Gate C fixtures remain unchanged.
+
+Validation:
+
+```text
+focused pytest       8 passed in 0.09s
+Python compile       PASS
+full oracle rows     2098
+exact mismatches     0
+BUY_CONDITION        1500
+SELL_CONDITION        598
+```
+
+Complete-repository pytest and Ruff remain Gate F work.
+
+**Gate E implemented. Gate F next.**
+
