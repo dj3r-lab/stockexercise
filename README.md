@@ -45,15 +45,20 @@ Seven migration slices are now complete through Gate G:
    - LONG 172 / CLOSE 171 / NONE 1,894;
    - stale legacy CAGR intentionally corrected to shared calendar CAGR;
    - upstream signal/execution/fee/sizing remains explicitly deferred.
+8. **Upbit fixed-return risk-management compatibility**
+   - full 65-input / 66-state / 65-managed-return regression;
+   - non-negative 38 / negative 27 branches;
+   - final TotalAccount 28.150701063417365;
+   - historical return provenance and stale notebook MDD remain deferred.
 
 The current repository validation result is:
 
 ```text
-70 passed in 1.04s
+79 passed in 1.14s
 All checks passed!
 ```
 
-Across the seven completed slices, the repeatedly evidenced shared calculation
+Across the eight completed slices, the repeatedly evidenced shared calculation
 boundary remains the metrics layer, especially running-peak MDD and approved
 calendar CAGR usage. Execution, portfolio accounting, multi-series alignment,
 and monetary precision remain strategy-specific.
@@ -80,16 +85,16 @@ accounting/analytics workbook, is complete through Gate G. The narrow
 Asset/running-peak/drawdown/MDD path, intentionally replaces the stale legacy
 CAGR with shared `calendar_cagr`, and keeps upstream signal/execution/fee/sizing
 semantics explicitly deferred. Complete repository validation passes with
-`70 passed in 1.04s` and Ruff `All checks passed!`.
+`79 passed in 1.14s` and Ruff `All checks passed!`.
 
 The eighth selected target, the fixed-return `Kriskmanagement` transformation
-inside the legacy Upbit/TradingView notebook, is implemented through Gate E.
-The target-specific `upbit_risk_management` core reproduces the frozen
-65-input / 66-state / 65-managed-return path with independent fixture replay
-mismatch 0 and preserves the 38 / 27 branch split. Historical trade provenance,
-stale notebook MDD output, and generic risk-management abstractions remain
-explicitly outside the compatibility claim. Complete repository pytest and Ruff
-are still pending Gate F.
+inside the legacy Upbit/TradingView notebook, is complete through Gate G. The
+target-specific `upbit_risk_management` core reproduces the frozen 65-input /
+66-state / 65-managed-return path and preserves the 38 / 27 branch split.
+Complete repository validation passes with `79 passed in 1.14s` and Ruff
+`All checks passed!`. Historical trade provenance, stale notebook MDD output,
+and generic risk-management abstractions remain explicitly outside the
+compatibility claim.
 
 ## Goals
 
@@ -137,7 +142,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-The seven implemented migration slices intentionally retain different execution, sizing,
+The eight implemented migration slices intentionally retain different execution, sizing,
 accounting, alignment, and precision semantics. Shared abstractions are limited
 to behavior that repeated migration evidence has actually justified.
 
@@ -154,7 +159,7 @@ python -m ruff check .
 Latest completed validation:
 
 ```text
-70 passed in 1.04s
+79 passed in 1.14s
 All checks passed!
 ```
 
