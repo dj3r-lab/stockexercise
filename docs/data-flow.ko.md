@@ -2022,3 +2022,53 @@ record라는 claim은 하지 않는다.
 
 **Gate C baseline capture 및 verification 완료. 다음 단계는 Gate D migration
 classification이다.**
+
+### 24.8 Gate E implementation flow
+
+Gate D에서 승인한 fixed-return transformation을 named target-specific
+compatibility module로 Gate E에서 구현했다.
+
+```text
+tests/fixtures/upbit_risk_management/input_returns.csv
+    ↓ load_upbit_risk_management_csv
+list[UpbitRiskManagementInput]
+    ↓
+run_upbit_risk_management
+    ↓
+UpbitRiskManagementResult
+    ├─ structured state 66 rows
+    ├─ managed gross return 65개
+    ├─ branch count 38 / 27
+    └─ population standard deviation summary
+```
+
+Production file:
+
+- `src/stockexercise/upbit_risk_management.py`;
+- `src/stockexercise/upbit_risk_management_csv.py`.
+
+CSV boundary는 `Index,ReturnPercent`를 요구하며 exact fixture order를 보존하고
+index가 1부터 contiguous하게 증가하도록 검증하며 non-finite return을 reject한다.
+Date, symbol, market, execution, provenance field는 새로 만들지 않는다.
+
+Core는 Gate D에서 승인한 initial state와 branch equation을 보존하고 notebook
+display output 대신 structured row를 반환한다. Population-standard-deviation
+calculation은 named compatibility slice 내부에 유지한다. Generic portfolio,
+risk-management, statistics, execution, TradingView abstraction은 도입하지 않았다.
+
+Committed Gate C fixture에 대한 independent replay 결과:
+
+```text
+input rows                 65
+state rows                 66
+state mismatches            0
+managed-return mismatches   0
+non-negative branches      38
+negative branches          27
+final TotalAccount          28.150701063417365
+```
+
+Committed Gate E test는 branch equation, `GrossReturn == 1` boundary,
+input validation, CSV ordering, full fixture regression을 포함한다.
+Complete repository pytest와 Ruff는 Gate F 작업으로 남긴다.
+
