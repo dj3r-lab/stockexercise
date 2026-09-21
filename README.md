@@ -82,6 +82,15 @@ CAGR with shared `calendar_cagr`, and keeps upstream signal/execution/fee/sizing
 semantics explicitly deferred. Complete repository validation passes with
 `70 passed in 1.04s` and Ruff `All checks passed!`.
 
+The eighth selected target, the fixed-return `Kriskmanagement` transformation
+inside the legacy Upbit/TradingView notebook, is implemented through Gate E.
+The target-specific `upbit_risk_management` core reproduces the frozen
+65-input / 66-state / 65-managed-return path with independent fixture replay
+mismatch 0 and preserves the 38 / 27 branch split. Historical trade provenance,
+stale notebook MDD output, and generic risk-management abstractions remain
+explicitly outside the compatibility claim. Complete repository pytest and Ruff
+are still pending Gate F.
+
 ## Goals
 
 - Preserve or deliberately replace economically meaningful legacy behavior.
