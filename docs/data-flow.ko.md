@@ -3078,3 +3078,51 @@ Gate C fixtures were not modified.
 
 **Gate E status: implemented. Next active gate: Gate F — Validation and regression.**
 
+### 26.12 Gate F/G validation closure
+
+사용자 complete local checkout에서 branch 전체 validation을 수행했다.
+
+```text
+python -m pytest -q
+99 passed in 1.01s
+
+python -m ruff check .
+All checks passed!
+```
+
+이 결과는 ninth-slice integration 이후의 90-test baseline에 이번 tenth slice의 9 tests가 추가되어
+총 99 tests가 모두 통과했음을 의미한다.
+
+Gate F acceptance:
+
+- complete repository pytest: PASS;
+- Ruff: PASS;
+- focused boundary tests와 full 2,098-row Gate C regression이 passing suite에 포함;
+- Gate C fixtures 변경 없음;
+- Gate D에서 deferred/drop한 live acquisition, raw provider parsing, execution/portfolio semantics,
+  shared abstraction이 production core에 유입되지 않음;
+- one-state compatibility representation과 validation boundary가 Gate D decision과 일치함.
+
+Gate G reconciliation:
+
+- Gate B source trace, Gate C frozen baseline, Gate D classification, Gate E implementation, Gate F validation
+  사이 semantic drift 없음;
+- EN/KO data-flow, migration-map, inventory, work log sync 완료;
+- deferred acquisition/timezone/execution/provenance items는 그대로 유지;
+- feature branch는 PR/review/integration 준비 상태.
+
+따라서 **KOSPI/KOSDAQ Small composite market-timing tenth migration slice를 Gate G까지 완료**한다.
+
+Final classification remains:
+
+- **KEEP SEMANTICS / REIMPLEMENT** — same-date combined close, current-inclusive MA3/5/10, current-first
+  accumulation, nine-observation warm-up, BUY/SELL threshold semantics, equality on BUY side;
+- **REDESIGN** — chronological named observations, one `BUY_CONDITION` / `SELL_CONDITION` state,
+  explicit minimum-length/date-order/finite-value validation;
+- **DEFER** — raw legacy CSV production adapter, independent-series alignment adapter, live acquisition,
+  provider DOM parsing, timezone/session-close/freshness semantics, original download provenance, execution
+  timing, downstream portfolio logic, generic/shared abstraction;
+- **DROP** — wall-clock diagnostic print and ad-hoc stdout/debug formatting.
+
+Tenth target status: **complete through Gate G; awaiting PR/integration only**.
+
