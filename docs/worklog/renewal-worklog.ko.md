@@ -1,43 +1,37 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 22:47 KST
-Active gate: Gate D — Migration classification
+Last updated: 2026-09-21 22:52 KST
+Active gate: Gate E — Small implementation slice
 Active target: KOSPI/KOSDAQ Small composite market-timing signal
-Overall status: in progress — tenth-target Gate C full historical signal baseline frozen; Gate D classification pending
+Overall status: in progress — tenth-target Gate D classification complete; implementation not yet started
 
 Last completed:
-- VERIFIED: Gate B source trace for both market-timer notebook variants complete.
-- FROZEN: exact byte identities for archived KOSPI/KOSDAQ Small source CSVs.
-- FROZEN: strict source parsing and same-date alignment contract.
-- FROZEN: `tests/fixtures/small_cap_market_timing/aligned_closes.csv` with 2,107 rows, 2014-03-10 through 2022-09-30.
-- FROZEN: `tests/fixtures/small_cap_market_timing/expected_signals.csv` with 2,098 rows, 2014-03-21 through 2022-09-30.
-- VERIFIED: expected oracle counts = BUY 1,500 / DON'T BUY 598 / SELL 598 / DON'T SELL 1,500.
-- FROZEN: legacy current-first MA3/MA5/MA10 summation order and current-inclusive windows.
-- VERIFIED: fixture files were read back from the feature branch with expected row counts and first/last rows.
-- VERIFIED: no production implementation or executable test was added in Gate C.
+- DECIDED KEEP SEMANTICS: same-date combined close, current-inclusive MA3/MA5/MA10, current-first binary64 summation, nine-observation warm-up, BUY >= any MA, SELL < all MAs, equality on BUY side.
+- DECIDED REDESIGN: positional arrays -> chronological named observation records.
+- DECIDED REDESIGN: duplicate legacy label pair -> one `BUY_CONDITION` / `SELL_CONDITION` compatibility state.
+- DECIDED REDESIGN: missing/non-finite implicit behavior -> explicit supported-domain validation.
+- DECIDED: supported Gate E input requires at least 10 observations, strictly increasing unique dates, finite numeric closes.
+- DEFERRED: raw legacy CSV parser productionization, independent-series alignment adapter, live acquisition, Selenium/provider DOM parsing, timezone/session-close/freshness semantics, execution timing, downstream portfolio logic, generic abstraction.
+- DROPPED from renewal core: `datetime.now()` diagnostic print and ad-hoc stdout/debug formatting.
+- VERIFIED: Gate C fixtures remain unchanged.
 
 Current work:
-- Gate D migration classification.
+- None; Gate E implementation slice is ready.
 
 Blockers:
-- None for classifying the frozen finite historical signal path.
+- None for the approved finite normalized-input calculation slice.
 
 Open questions:
-- Original source CSV acquisition/download provenance remains unresolved.
-- Missing/non-finite behavior is not represented in the baseline.
-- Execution timing after signal generation remains unresolved.
-- Gate D must decide whether two complementary labels remain compatibility outputs or become one regime state.
-- Production ownership of archived-file parsing/alignment versus pure signal calculation remains undecided.
+- Deferred acquisition/timezone/execution semantics remain future work.
+- Original archived source-download provenance remains unresolved.
 
 Next action:
-- Classify signal arithmetic, parsing/alignment, label representation, live acquisition, and unresolved edge behavior under KEEP SEMANTICS / REDESIGN / DEFER / DROP before implementation.
+- Implement the target-specific pure market-timing calculator and focused/full-oracle regression tests without changing frozen Gate C fixtures.
 
 Relevant evidence:
-- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`.
-- Source identities: KOSPI blob `6da3c27db2a871725691c1ae7eafa5f485379787`, KOSDAQ blob `7c78ac287b8cc8dec6719483d5397dd47a3cab53`.
 - Fixtures: `tests/fixtures/small_cap_market_timing/`.
-- Data flow: `docs/data-flow.*`, section 26.
-- Migration map: `docs/migration/migration-map.*`, section 19.
+- Data flow / Gate D: `docs/data-flow.*`, sections 26.9-26.10.
+- Migration map / Gate D: `docs/migration/migration-map.*`, section 19.4.
 - Git branch: `renewal/small-cap-market-timing-gate-b`.
 
 ---
@@ -5659,5 +5653,110 @@ Classify the frozen signal semantics, input/parsing boundary, label representati
 - Fixtures: `tests/fixtures/small_cap_market_timing/`
 - Data flow: section 26.8
 - Migration map: section 19
+- Git: `renewal/small-cap-market-timing-gate-b`
+
+## WL-20260921-19 — Tenth-target Gate D migration classification
+
+**Time:** 2026-09-21 22:52 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Gate C에서 동결한 full market-timing baseline을 구현 전에 signal arithmetic, representation, input boundary,
+archived parsing, live acquisition, and unresolved behavior별로 분류하고 Gate E acceptance를 확정한다.
+
+### Evidence considered
+
+- Full 2,107-row normalized input fixture.
+- Full 2,098-row expected signal oracle.
+- Both legacy market-timer notebook variants.
+- Gate C source/parsing/signal metadata.
+- Verified 1,500 BUY / 598 SELL finite-domain distribution.
+
+### Classification
+
+**KEEP SEMANTICS / REIMPLEMENT**
+
+- same-date combined close;
+- current-inclusive MA3/MA5/MA10;
+- current-first binary64 summation;
+- nine-observation warm-up;
+- BUY >= any moving average;
+- SELL < all moving averages;
+- equality on BUY side.
+
+**REDESIGN**
+
+- positional arrays -> explicit chronological observation records;
+- two redundant legacy label columns -> one `BUY_CONDITION` / `SELL_CONDITION` state;
+- missing/non-finite implicit behavior -> explicit validation;
+- supported production input = >=10 observations, strictly increasing unique dates, finite numeric closes.
+
+The one-state redesign is justified only for the supported finite domain where Gate C proves the two legacy
+conditions are complementary. It does not define order execution semantics.
+
+**DEFER**
+
+- production raw archived CSV parser;
+- production join/alignment of independent KOSPI/KOSDAQ series;
+- live provider/browser acquisition;
+- provider DOM parsing;
+- timezone/session-close/freshness policy;
+- original source-download provenance;
+- execution timing/fill semantics;
+- downstream selection/portfolio logic;
+- generic market-regime/time-series abstraction.
+
+**DROP**
+
+- wall-clock diagnostic printing;
+- ad-hoc stdout/debug result formatting.
+
+### Compatibility impact
+
+Frozen numerical/decision semantics are preserved. Intentional interface differences are normalized named
+inputs, explicit validation, and collapsing a complementary two-column legacy label pair into one compatibility
+state.
+
+The frozen `LegacyBuyLabel` / `LegacySellLabel` oracle columns remain immutable. Regression maps them to
+the renewal state rather than rewriting the fixture.
+
+### Gate E acceptance
+
+- target-specific pure module;
+- 2,107 frozen observations -> 2,098 outputs;
+- exact date + parsed-float numeric regression against all frozen rows;
+- deterministic mapping of legacy pairs to one state;
+- state counts 1,500 BUY_CONDITION / 598 SELL_CONDITION;
+- focused tests for equality boundary, warm-up/length validation, ordering/duplicate validation, non-finite input;
+- no raw provider parser/network/browser/global state;
+- no shared framework;
+- Gate C fixtures unchanged.
+
+If exact numeric regression fails because of runtime/platform arithmetic, Gate C evidence must be revisited
+rather than silently widening tolerance.
+
+### Documentation impact
+
+Updated:
+
+- `docs/data-flow.ko.md` / `docs/data-flow.md`;
+- `docs/migration/migration-map.ko.md` / `docs/migration/migration-map.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Result
+
+Gate D complete. Gate E active.
+
+### Next action
+
+Implement the target-specific pure calculator and focused/full-oracle regression tests.
+
+### References
+
+- Fixtures: `tests/fixtures/small_cap_market_timing/`
+- Data flow: sections 26.9-26.10
+- Migration map: section 19.4
 - Git: `renewal/small-cap-market-timing-gate-b`
 
