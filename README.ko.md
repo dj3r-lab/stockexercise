@@ -73,8 +73,10 @@ account state 2,237 active row와 expected Asset/running-peak/drawdown/MDD analy
 freeze했다. Upstream signal generation, exact execution-price sourcing, sizing은
 의도적으로 unresolved 상태로 유지한다. Gate D는 완료되었으며 row analytics는
 보존하고 stale CAGR reporting은 shared `calendar_cagr`로 의도적으로 수정하며,
-upstream signal/execution semantics는 deferred로 분류했다. Gate E가 pending이므로
-일곱 번째 target은 아직 completed compatibility slice가 아니다.
+upstream signal/execution semantics는 deferred로 분류했다. Gate E는 narrow analytics core, normalized CSV adapter, focused test,
+2,237-row regression test까지 구현했다. Focused validation은 통과했고 independent
+full-fixture replay도 mismatch 0이다. Complete repository pytest/Ruff는 Gate F
+작업으로 남아 있으므로 일곱 번째 target은 아직 completed compatibility slice가 아니다.
 
 ## 목표
 
