@@ -1099,3 +1099,86 @@ Therefore the sixth `etf_volatility_breakout` compatibility slice is validated
 and complete through Gate G. Deferred items remain deferred: corrected
 `open == high` liquidation and broader generic volatility-breakout
 OHLC/signal/execution/accounting abstractions.
+
+## 16. Seventh selected target — TradingView strategy-4 accounting/analytics
+
+Selected evidence:
+
+```text
+코인전략/트레이딩뷰 모의투자전략 4_170101-.cell
+코인전략/트레이딩뷰 모의투자전략 4_170101-.csv
+legacy revision 7574aea6b09207b9704261338c3da10071d9cc95
+```
+
+### 16.1 Selection boundary
+
+The target is intentionally scoped to the accounting/analytics workbook, not the
+entire upstream TradingView strategy. Gate B established that Date, position,
+cash, BTC units, and BTC price are stored values, while Asset/peak/drawdown/MDD
+are workbook formulas. The executable upstream signal/execution source is not
+established by this artifact.
+
+### 16.2 Gate B result
+
+Verified:
+
+- OLE/BIFF workbook with 2,342 consecutive calendar-date rows;
+- 2,237 active state/analytics rows through 2023-02-15;
+- 105 trailing date-only rows;
+- LONG 172 / CLOSE 171 / NONE 1,894;
+- downstream analytics formulas recovered and replayed;
+- workbook/CSV state relation cross-checked across all rows.
+
+Unresolved:
+
+- signal-generation logic;
+- exact execution-price source;
+- exact sizing rule;
+- original TradingView symbol/timeframe/provider contract;
+- whether the stale/hard-coded CAGR behavior is intentional.
+
+### 16.3 Gate C result
+
+Frozen baseline:
+
+```text
+tests/fixtures/tradingview_strategy4_accounting_analytics/
+├── state_input.csv
+├── expected_analytics.csv
+└── metadata.json
+```
+
+Fixture SHA-256:
+
+- state input:
+  `a8ff17bda77a0a404c0095762c2be8cd7e27ecc3021d216ae2144b7e40001bd6`;
+- expected analytics:
+  `ba589e950a4eb316c2ea9a6f57a11a2386403048fb0ea8f8ffb4c2071742236c`.
+
+Gate C freezes precomputed account state plus downstream analytics only. The
+legacy CAGR value/formula is retained as reporting evidence, not approved
+renewal semantics.
+
+### 16.4 Current migration status
+
+```text
+Gate A  complete for target selection
+Gate B  complete
+Gate C  complete / baseline captured
+Gate D  pending
+Gate E  not started
+Gate F  not started
+Gate G  not started
+```
+
+No KEEP/FIX/REDESIGN/DROP decision has been made yet.
+
+### 16.5 Next decision
+
+Gate D must classify separately:
+
+- Asset calculation;
+- running-peak drawdown/MDD calculation;
+- the stale/hard-coded CAGR reporting formula;
+- event/account-state adapter boundary;
+- unrecovered upstream signal/execution semantics.
