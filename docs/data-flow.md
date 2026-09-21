@@ -2873,3 +2873,116 @@ canonical fixture metadata.
 
 **Tenth-target Gate C is complete. Next active gate: Gate D — migration classification.**
 
+### 26.9 Gate D migration decision
+
+Gate D classifies the frozen signal arithmetic, representation, input boundary, archived parsing, live
+acquisition, and unresolved edge behavior separately.
+
+#### KEEP SEMANTICS / REIMPLEMENT
+
+The following numerical/decision semantics are frozen by the full 2,098-row Gate C oracle and will be
+reimplemented unchanged:
+
+- same-date KOSPI Small close + KOSDAQ Small close -> `CombinedClose`;
+- current-inclusive MA3 / MA5 / MA10;
+- legacy current-first binary64 summation order;
+- first signal after nine warm-up observations;
+- BUY condition:
+  `Current >= MA3 or Current >= MA5 or Current >= MA10`;
+- SELL condition:
+  `Current < MA3 and Current < MA5 and Current < MA10`;
+- equality belongs to the BUY side.
+
+Within the finite historical Gate C domain, the BUY and SELL conditions are exactly complementary.
+
+#### REDESIGN
+
+Legacy positional arrays and the duplicated pair of string labels are replaced with an explicit normalized
+boundary.
+
+Proposed Gate E shape:
+
+```text
+SmallCapMarketTimingObservation
+(date, kospi_small_close, kosdaq_small_close)
+        ↓
+calculate_small_cap_market_timing
+        ↓
+SmallCapMarketTimingResult
+(date, combined_close, ma3, ma5, ma10, state)
+```
+
+Production does not expose both legacy string columns. It uses one explicit compatibility state:
+
+```text
+Legacy pair                       Renewal state
+BUY / DON'T SELL        ->        BUY_CONDITION
+DON'T BUY / SELL        ->        SELL_CONDITION
+```
+
+These state names represent legacy signal conditions only; they do not define order submission or execution
+timing.
+
+The input boundary is also redesigned:
+
+- each calculator row already contains same-date KOSPI/KOSDAQ closes;
+- dates must be strictly chronological ascending and unique;
+- closes must be finite real numbers;
+- at least ten observations are required; fewer observations are explicitly rejected;
+- negative closes are not newly prohibited because the legacy source had no positivity validation and Gate C
+  proves only the finite historical domain.
+
+Missing/non-finite values are explicitly rejected rather than emulating legacy implicit comparison behavior.
+This validation is a renewal supported-domain definition, not a claim of historical compatibility.
+
+#### DEFER
+
+The following are outside this Gate E production slice:
+
+- promotion of the raw archived seven-field CSV parser into a production adapter;
+- production joining/alignment of independent KOSPI/KOSDAQ series;
+- SamsungPOP / Investing.com live acquisition;
+- Selenium/browser lifecycle and provider DOM parsing;
+- timezone/session-close interpretation;
+- stale-page/download freshness semantics;
+- recovery of original archived CSV download/generation provenance;
+- order timing/fill/execution semantics after signal generation;
+- downstream stock selection, portfolio sizing, and accounting;
+- generic/shared market-regime or time-series abstractions.
+
+The Gate C raw parsing contract remains canonical fixture/provenance evidence, but is not promoted into the
+Gate E core production API. Gate E regression starts from normalized `aligned_closes.csv`.
+
+#### DROP
+
+The following observed legacy side effects do not affect the calculation semantics and will not be preserved
+in the renewal core:
+
+- `datetime.now()` diagnostic printing;
+- ad-hoc stdout/debug formatting of BUY/SELL results.
+
+Live acquisition itself is DEFER, not DROP.
+
+### 26.10 Gate E acceptance direction
+
+Gate E will implement only a target-specific pure module, not a shared market-regime framework.
+
+Required acceptance:
+
+1. 2,107 `aligned_closes.csv` rows produce exactly 2,098 results;
+2. result date, combined close, MA3/MA5/MA10 regress against `expected_signals.csv`;
+3. historical label pairs map deterministically to
+   `BUY_CONDITION` / `SELL_CONDITION`;
+4. full-oracle distribution is 1,500 BUY_CONDITION / 598 SELL_CONDITION;
+5. current-inclusive windows and current-first addition order are preserved;
+6. strictly increasing unique dates, finite closes, and minimum ten observations are validated;
+7. raw legacy CSV/provider parsing, Selenium/network, and wall-clock state do not enter the core module;
+8. frozen Gate C fixtures are not modified;
+9. fixture regression and focused formula/boundary tests are added;
+10. Gate F runs the complete repository pytest suite and Ruff.
+
+Frozen numeric values initially require parsed-float exact regression. If exact comparison fails because of a
+runtime/platform difference, Gate C evidence must be revisited rather than silently widening tolerance.
+
+**Gate D is complete. Next active gate: Gate E — Small implementation slice.**
+
