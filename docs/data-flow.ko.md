@@ -2872,3 +2872,117 @@ fixture metadata로 보존한다.
 
 **Tenth-target Gate C is complete. Next active gate: Gate D — migration classification.**
 
+### 26.9 Gate D migration decision
+
+Gate D는 frozen signal arithmetic, representation, input boundary, archived parsing, live acquisition,
+그리고 unresolved edge behavior를 분리해서 classification한다.
+
+#### KEEP SEMANTICS / REIMPLEMENT
+
+다음 numerical/decision semantics는 Gate C full 2,098-row oracle로 동결되었으므로 그대로
+reimplement한다.
+
+- same-date KOSPI Small close + KOSDAQ Small close -> `CombinedClose`;
+- current observation을 포함하는 MA3 / MA5 / MA10;
+- legacy current-first binary64 summation order;
+- warm-up 9 observations 이후 첫 signal 생성;
+- BUY condition:
+  `Current >= MA3 or Current >= MA5 or Current >= MA10`;
+- SELL condition:
+  `Current < MA3 and Current < MA5 and Current < MA10`;
+- equality는 BUY side에 포함된다.
+
+Gate C의 finite historical domain에서는 BUY/SELL condition이 정확히 상보적이다.
+
+#### REDESIGN
+
+Legacy positional arrays와 duplicated string-label pair는 explicit normalized boundary로 변경한다.
+
+Proposed Gate E shape:
+
+```text
+SmallCapMarketTimingObservation
+(date, kospi_small_close, kosdaq_small_close)
+        ↓
+calculate_small_cap_market_timing
+        ↓
+SmallCapMarketTimingResult
+(date, combined_close, ma3, ma5, ma10, state)
+```
+
+Production state는 두 legacy string columns를 중복 노출하지 않고 하나의 explicit compatibility
+state로 표현한다.
+
+```text
+Legacy pair                       Renewal state
+BUY / DON'T SELL        ->        BUY_CONDITION
+DON'T BUY / SELL        ->        SELL_CONDITION
+```
+
+이 state 이름은 legacy condition을 나타낼 뿐이며 실제 주문 instruction 또는 execution timing을
+뜻하지 않는다.
+
+Input boundary도 redesign한다.
+
+- calculator는 이미 same-date로 정규화된 한 row 안에서 KOSPI/KOSDAQ close를 받는다;
+- date는 strict chronological ascending, unique해야 한다;
+- close는 finite real number여야 한다;
+- 최소 10 observations가 필요하며 부족하면 explicit validation error;
+- negative close의 의미를 새로 제한하지 않는다. Legacy source가 positivity validation을 하지 않았고
+  Gate C는 finite historical values만 증명했기 때문이다.
+
+Missing/non-finite 값을 legacy의 implicit comparison behavior로 흉내내지 않고 explicit reject한다.
+이 validation behavior는 historical compatibility claim이 아니라 supported renewal-domain definition이다.
+
+#### DEFER
+
+다음은 이번 Gate E production slice에서 구현하지 않는다.
+
+- raw archived seven-field CSV parser의 production adapter화;
+- independent KOSPI/KOSDAQ series를 production code에서 join/alignment하는 adapter;
+- SamsungPOP / Investing.com live acquisition;
+- Selenium/browser lifecycle 및 provider DOM parsing;
+- timezone/session-close interpretation;
+- stale-page/download freshness semantics;
+- original archived CSV download/generation provenance recovery;
+- signal 발생 후 주문 시점/체결/execution semantics;
+- downstream stock selection, portfolio sizing, portfolio accounting;
+- generic/shared market-regime or time-series abstraction.
+
+Gate C raw parsing contract는 baseline provenance를 재현하기 위한 canonical fixture contract로 유지하지만,
+Gate E core production API의 책임으로 승격하지 않는다. Gate E regression은 normalized
+`aligned_closes.csv`에서 시작한다.
+
+#### DROP
+
+다음 legacy side effect는 계산 semantics와 무관함이 source에서 직접 확인되므로 renewal core에서
+보존하지 않는다.
+
+- `datetime.now()` diagnostic print;
+- BUY/SELL 결과를 위한 ad-hoc stdout formatting/debug print.
+
+Live acquisition 자체는 DROP이 아니라 DEFER다.
+
+### 26.10 Gate E acceptance direction
+
+Gate E는 target-specific pure module만 구현한다. Shared market-regime framework는 만들지 않는다.
+
+Required acceptance:
+
+1. `aligned_closes.csv` 2,107 rows를 입력하여 exactly 2,098 results를 생성한다;
+2. result date, combined close, MA3/MA5/MA10을 `expected_signals.csv`와 regression한다;
+3. historical label pair를
+   `BUY_CONDITION` / `SELL_CONDITION`에 deterministic mapping한다;
+4. full oracle distribution은 1,500 BUY_CONDITION / 598 SELL_CONDITION이어야 한다;
+5. current-inclusive MA windows 및 current-first addition order를 유지한다;
+6. strictly increasing unique dates, finite numeric closes, minimum 10 observations를 validate한다;
+7. raw legacy CSV/provider parsing, Selenium/network, wall-clock state를 core module에 넣지 않는다;
+8. frozen Gate C fixtures를 수정하지 않는다;
+9. fixture regression과 focused formula/boundary tests를 둔다;
+10. Gate F에서 complete repository pytest와 Ruff를 수행한다.
+
+Frozen numeric values는 우선 parsed-float exact regression을 요구한다. Gate E에서 exact comparison이
+runtime/platform 차이로 실패할 경우 tolerance를 임의로 넓히지 않고 Gate C evidence를 다시 검토한다.
+
+**Gate D is complete. Next active gate: Gate E — Small implementation slice.**
+
