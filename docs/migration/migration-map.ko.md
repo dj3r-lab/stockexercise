@@ -1833,3 +1833,41 @@ trade execution timing, downstream portfolio logic, one-state API redesign.
 Gate D는 특히 two complementary legacy labels를 그대로 보존할지 하나의 regime state로 redesign할지,
 그리고 parsing/alignment를 production boundary에 어디까지 포함할지 결정해야 한다.
 
+### 19.4 Gate D classification — 열 번째 target
+
+- **KEEP SEMANTICS / REIMPLEMENT**
+  - same-date combined close;
+  - current-inclusive MA3/MA5/MA10;
+  - current-first binary64 addition order;
+  - nine-observation warm-up;
+  - BUY `>= any MA`;
+  - SELL `< all MAs`;
+  - equality -> BUY side.
+- **REDESIGN**
+  - positional arrays -> chronological `SmallCapMarketTimingObservation` records;
+  - duplicate two-label output -> one compatibility state:
+    `BUY_CONDITION` or `SELL_CONDITION`;
+  - non-finite/missing implicit behavior -> explicit validation;
+  - minimum ten observations, strict increasing unique dates, finite closes as supported production domain.
+- **DEFER**
+  - raw legacy CSV parser as production adapter;
+  - independent-series join/alignment adapter;
+  - live SamsungPOP/Investing.com acquisition;
+  - Selenium/provider DOM parsing;
+  - timezone/session-close/freshness semantics;
+  - source-download provenance recovery;
+  - order execution timing;
+  - downstream selection/portfolio logic;
+  - generic market-regime/time-series abstraction.
+- **DROP**
+  - `datetime.now()` diagnostic output;
+  - ad-hoc stdout/debug signal formatting.
+
+Gate E core begins from normalized `aligned_closes.csv`; raw parsing contract remains Gate C provenance
+evidence.
+
+Gate E acceptance requires 2,107 inputs -> 2,098 outputs, exact date/numeric oracle regression,
+1,500/598 state counts, focused boundary tests, no network/browser/global state, and unchanged fixtures.
+
+**Gate D complete. Gate E next.**
+
