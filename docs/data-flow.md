@@ -1816,3 +1816,170 @@ rows producing non-positive/non-finite Asset.
 No source spreadsheet reader, pandas dependency, TradingView network call, signal
 generator, execution engine, or inferred fee/sizing rule is part of this runtime
 path.
+
+ 
+## 24. Eighth target Gate B — Upbit trade-return risk-management experiment
+
+### 24.1 Selected source boundary
+
+The eighth migration target is a narrow deterministic path inside:
+
+- legacy source: `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`;
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- source blob: `f4512a46d810cf476b3e4f6f84a95cbecbb17926`;
+- selected cells: 6, 9, 13, 14, and 15.
+
+This path was selected after comparing remaining Gate A candidates. Representative
+domestic-equity notebooks are dominated by live KRX/Selenium/web scraping, while
+the inspected Pine Script depends on TradingView lower-timeframe execution and
+has no verified archived-output provenance. The selected notebook path instead
+contains a fixed 65-element return sequence and a pure state transition with
+stored deterministic output.
+
+The target is **not** the whole notebook. Random simulations, plotting, stale
+interactive state, and unrelated exploratory cells remain outside the initial
+migration boundary.
+
+### 24.2 Input and normalization
+
+Cell 6 defines 65 ordered percentage returns:
+
+```text
+a = [r_1, r_2, ..., r_65]
+```
+
+and converts them to gross return multipliers:
+
+```text
+g_t = 1 + r_t / 100
+```
+
+The selected path has no date, symbol, OHLCV, order, fee, or market-calendar
+input. Sequence order is therefore the only explicit time-like ordering.
+
+The notebook does not document the provenance of the 65 percentage returns.
+They are verified as embedded source data for this experiment, but they MUST NOT
+be described as a verified historical trade record without additional evidence.
+
+### 24.3 `Kriskmanagement` state transition
+
+Cell 9 defines three state series:
+
+- `C`: cash-like state;
+- `I`: invested/risk-bearing state;
+- `B = C + I`: total account state.
+
+Initial state:
+
+```text
+C_0 = 0.5
+I_0 = 0.5
+B_0 = 1.0
+```
+
+For gross return `g_t >= 1`:
+
+```text
+I_{t+1} = I_t * (g_t + 1) / 2
+C_{t+1} = C_t + I_t * (g_t - 1) / 2
+```
+
+For gross return `g_t < 1`:
+
+```text
+C_{t+1} = C_t / 2
+I_{t+1} = C_{t+1} + g_t * I_t
+```
+
+Both branches satisfy the same pre-reallocation total-account identity:
+
+```text
+B_{t+1} = C_t + g_t * I_t
+```
+
+Because `g_t = 1 + r_t / 100`, the branch condition is equivalent to
+non-negative versus negative percentage return. The name
+`Kriskmanagement` is preserved as legacy evidence; the notebook does not provide
+enough evidence to assign a stronger economic interpretation to the policy.
+
+No transaction fee, slippage, financing, borrowing, leverage limit, price
+rounding, or execution-price convention appears in this selected state
+transition.
+
+### 24.4 Downstream managed-return path and reproducibility evidence
+
+Cell 13 calls:
+
+```text
+rK0 = Kriskmanagement(a2)[0]
+```
+
+and derives one managed gross return per input observation from adjacent total
+account states:
+
+```text
+rK_t = B_t / B_{t-1}
+```
+
+Observed dimensions:
+
+- input percentage returns: 65;
+- normalized gross returns: 65;
+- `B`, `C`, and `I` state paths: 66 values each, including the initial state;
+- managed gross-return path `rK`: 65 values.
+
+Independent replay of cell 6 input through cell 9 matched all 66 values printed
+by stored cell 14 with maximum absolute difference `0`. The final total account
+state is:
+
+```text
+B_65 = 28.150701063417365
+```
+
+Cell 15 computes the population standard deviation of the 65 managed gross
+returns using the notebook's `var` helper and stores:
+
+```text
+0.14927252104811034
+```
+
+The independent replay reproduces that value exactly at the stored float
+representation.
+
+### 24.5 Notebook-state hazard
+
+The notebook contains materially inconsistent interactive state and MUST NOT be
+treated as a top-to-bottom executable baseline without an explicit dependency
+boundary.
+
+In particular:
+
+- cell 5 defines a different 64-element `a` sequence that omits the initial
+  `-1.51%` observation and independently creates variables named `C`, `I`, `B`,
+  and `r`;
+- cell 6 later restores the 65-element sequence and creates `a2`;
+- cell 9 defines the selected conditional `Kriskmanagement` function;
+- cell 13 derives the selected managed path from `Kriskmanagement(a2)`;
+- cell 14 prints that selected managed total path;
+- cell 24 evaluates `MDD(B)`, but `B` refers to the earlier cell-5 object rather
+  than the cell-13 `rK0` path.
+
+Stored execution counts confirm non-linear notebook execution. Therefore the
+cell-24 MDD output, the cell-5 account path, and other stale-variable outputs are
+not part of the eighth target's compatibility boundary.
+
+### 24.6 Gate B conclusion and Gate C boundary
+
+Gate B is complete for the selected `Kriskmanagement` transformation boundary.
+
+The next Gate C baseline should freeze:
+
+1. the exact 65 percentage returns from cell 6;
+2. normalized gross returns or a deterministic normalization rule;
+3. all 66 `C`, `I`, and `B` states from cell 9;
+4. the 65 adjacent managed gross returns;
+5. source revision/blob identity and notebook cell identity.
+
+Gate C should validate the transformation only. Return provenance and any claim
+that the sequence represents a particular historical TradingView/Upbit strategy
+remain unresolved and outside the compatibility claim.
