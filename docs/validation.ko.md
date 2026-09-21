@@ -1754,3 +1754,79 @@ portfolio/risk-management abstraction을 입증하지 않는다.
 
 Implementation 전에 Gate D에서 state transition, embedded input boundary,
 helper statistic, 제외한 stale notebook behavior를 classification해야 한다.
+
+## 29. Upbit fixed-return risk-management Gate E implementation check
+
+Gate E implementation file:
+
+```text
+src/stockexercise/upbit_risk_management.py
+src/stockexercise/upbit_risk_management_csv.py
+tests/test_upbit_risk_management.py
+tests/test_upbit_risk_management_csv.py
+tests/test_upbit_risk_management_regression.py
+```
+
+### 29.1 Independent full-fixture replay
+
+Committed Gate C input/expected-state fixture를 Gate E에서 승인한 equation으로
+독립 replay했다.
+
+결과:
+
+```text
+inputs                         65
+states                         66
+non-negative branches          38
+negative branches              27
+state mismatch rows             0
+managed-return mismatch rows    0
+maximum Cash residual           0
+maximum Invested residual       0
+maximum TotalAccount residual   0
+maximum managed-return residual 0
+```
+
+Final state:
+
+```text
+Step                 65
+Cash                 5.772139005015864
+Invested            22.378562058401503
+TotalAccount        28.150701063417365
+ManagedGrossReturn   1.5225692750450512
+```
+
+Replayed population standard deviation은 stored
+`0.14927252104811034`에 대해 Gate D에서 사전 고정한 `abs=1e-15`
+contract 안에 있다. 이미 확인한 cross-environment last-bit variation은 이
+tolerance보다 충분히 작다.
+
+### 29.2 Static implementation check
+
+- 새 source/test 5개 파일 모두 commit됨;
+- 새 Python file의 observed maximum line length는 88자로 repository Ruff
+  100-character limit 이내;
+- regression test가 fixed 65-input / 66-state / 65-managed-return contract,
+  exact 38/27 branch count, frozen final state, predeclared population-standard-
+  deviation tolerance를 encode함;
+- Gate C fixture 변경 없음;
+- 새 runtime dependency 추가 없음.
+
+### 29.3 Complete-suite boundary
+
+현재 connector environment에서는 complete repository pytest와 Ruff를
+**실행하지 않았다**. 따라서:
+
+- Gate E implementation은 존재함;
+- independent fixture replay mismatch 0으로 통과;
+- committed focused/CSV/regression test 존재;
+- Gate F complete-repository validation은 pending.
+
+Complete checkout에서 필요한 Gate F command:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
