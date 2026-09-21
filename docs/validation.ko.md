@@ -1646,3 +1646,111 @@ Complete-suite 결과는 Gate D/Gate E boundary를 확인한다.
 
 Implementation, regression evidence, canonical documentation, handoff를
 synchronize했으므로 일곱 번째 migration slice는 **Gate G까지 완료**다.
+
+
+## 28. Upbit fixed-return risk-management Gate C baseline
+
+### 28.1 Source identity와 scope
+
+Legacy reference:
+
+- revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`;
+- notebook blob: `f4512a46d810cf476b3e4f6f84a95cbecbb17926`;
+- selected cells: 6, 7, 9, 13, 14, 15.
+
+Baseline은 fixed-return `Kriskmanagement` transformation만 포함한다.
+Notebook의 별도 64-return experiment, stale-variable `MDD(B)` output, random
+simulation, plot, 65개 embedded return의 historical provenance에 대한
+unsupported claim은 제외한다.
+
+Cell 15가 cell 7의 `var` helper를 호출하므로 cell 7도 정확한 dependency
+chain에 포함된다. 이는 해당 helper를 생략했던 Gate B의 축약 chain을 정정한다.
+
+### 28.2 Frozen fixture
+
+```text
+tests/fixtures/upbit_risk_management/input_returns.csv
+tests/fixtures/upbit_risk_management/expected_states.csv
+tests/fixtures/upbit_risk_management/metadata.json
+```
+
+| Fixture | Rows | Git blob | SHA-256 |
+|---|---:|---|---|
+| `input_returns.csv` | 65 | `4cf3adc683c71b4e2791aefb824e76251f291ec9` | `ac74414ec1089a0c9439f54aba2c97cbf5d86068e74fc100d0f5c6bcba1b54c9` |
+| `expected_states.csv` | 66 | `61ce6378bb88a6f3337aab9284123cad668aa95b` | `54b3f9716415dd7c694a80b6a64605993fd4870306a1019cce1ea93e5d53e6f6` |
+| `metadata.json` | n/a | `f24b4ce750178122d53fff9c1d923e50b0bcc1f4` | provenance 및 comparison contract |
+
+Input에는 date나 symbol field가 없다. Sequence order가 유일하게 명시된
+ordering이다. Historical Python/NumPy version과 embedded return sequence의
+provenance는 미확인이다.
+
+### 28.3 Frozen state transition
+
+Initial state:
+
+```text
+Cash         0.5
+Invested     0.5
+TotalAccount 1.0
+```
+
+65개 observation의 branch count:
+
+```text
+GrossReturn >= 1 : 38 rows
+GrossReturn <  1 : 27 rows
+```
+
+Fixture는 initial state를 포함한 66 state와 인접 state에서 계산한 65 managed
+gross return을 모두 freeze한다.
+
+Final state:
+
+```text
+Step                 65
+Cash                 5.772139005015864
+Invested            22.378562058401503
+TotalAccount        28.150701063417365
+ManagedGrossReturn   1.5225692750450512
+```
+
+### 28.4 Stored-output comparison
+
+선택한 source semantics를 independent replay한 결과:
+
+```text
+stored cell-14 TotalAccount values       66
+maximum absolute difference               0
+
+stored cell-13 ManagedGrossReturn values 65
+maximum absolute difference               0
+```
+
+Stored cell-15 population standard deviation:
+
+```text
+0.14927252104811034
+```
+
+Binary64 replay에서는 stored value를 exact하게 재현했다. 별도 Python 3.13.5 /
+NumPy 2.3.5 check에서는 다음 값이 나왔다.
+
+```text
+0.14927252104811037
+absolute difference = 2.7755575615628914e-17
+```
+
+이 last-bit 차이는 environment/math-library sensitivity로 기록한다. Frozen
+state path와 managed-return path의 exact match에는 영향을 주지 않는다.
+
+### 28.5 Gate C 결론
+
+**Gate C baseline capture 및 verification 완료.**
+
+이 baseline은 선택한 transformation의 numerical/behavioral evidence만
+확립한다. Historical trade provenance, Upbit execution model, project-wide
+portfolio/risk-management abstraction을 입증하지 않는다.
+
+Implementation 전에 Gate D에서 state transition, embedded input boundary,
+helper statistic, 제외한 stale notebook behavior를 classification해야 한다.
