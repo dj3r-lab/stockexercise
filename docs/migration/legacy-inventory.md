@@ -159,7 +159,7 @@ Gate A has sufficient evidence for a high-level inventory, but the following rem
 - provenance, schema, timestamp semantics, and generation method for `코스피 코스닥 정보/`;
 - exact semantics of `.cell` files under `코인전략/` other than the selected strategy-4 accounting/analytics workbook;
 - exact historical dependency versions;
-- which remaining legacy results are suitable as reproducible Gate C baselines beyond the selected strategy-4 workbook.
+- which additional remaining legacy results beyond the selected eighth-target `Kriskmanagement` path are suitable as reproducible Gate C baselines.
 
 These unresolved items should be investigated only when they become relevant to a Gate B migration target.
 
