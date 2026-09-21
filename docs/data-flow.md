@@ -3073,3 +3073,48 @@ The Gate C fixtures were not modified.
 
 **Gate E status: implemented. Next active gate: Gate F — Validation and regression.**
 
+### 26.12 Gate F/G validation closure
+
+The user ran complete validation on a local checkout of the branch:
+
+```text
+python -m pytest -q
+99 passed in 1.01s
+
+python -m ruff check .
+All checks passed!
+```
+
+The complete repository suite increased from the 90-test baseline after the ninth-slice integration to
+99 tests with the nine tests added by this tenth slice, and all tests passed.
+
+Gate F acceptance:
+
+- complete repository pytest: PASS;
+- Ruff: PASS;
+- focused boundary tests and the full 2,098-row Gate C regression are included in the passing suite;
+- Gate C fixtures remain unchanged;
+- no deferred/dropped live acquisition, raw provider parsing, execution/portfolio semantics, or shared
+  abstraction entered the production core;
+- the one-state compatibility representation and validation boundary match the Gate D decision.
+
+Gate G reconciliation confirms no semantic drift across Gate B source tracing, Gate C baseline, Gate D
+classification, Gate E implementation, and Gate F validation. Canonical EN/KO data-flow, migration-map,
+inventory, and work-log documentation are synchronized. Deferred acquisition/timezone/execution/provenance
+items remain deferred.
+
+The **KOSPI/KOSDAQ Small composite market-timing tenth migration slice is complete through Gate G**.
+
+Final classification remains:
+
+- **KEEP SEMANTICS / REIMPLEMENT** — same-date combined close, current-inclusive MA3/5/10, current-first
+  accumulation, nine-observation warm-up, BUY/SELL threshold semantics, equality on the BUY side;
+- **REDESIGN** — chronological named observations, one `BUY_CONDITION` / `SELL_CONDITION` state,
+  explicit minimum-length/date-order/finite-value validation;
+- **DEFER** — raw legacy CSV production adapter, independent-series alignment adapter, live acquisition,
+  provider DOM parsing, timezone/session-close/freshness semantics, original download provenance, execution
+  timing, downstream portfolio logic, generic/shared abstraction;
+- **DROP** — wall-clock diagnostic print and ad-hoc stdout/debug formatting.
+
+Tenth target status: **complete through Gate G; awaiting PR/integration only**.
+
