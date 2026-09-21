@@ -57,7 +57,7 @@ GitHub snapshot은 이 작업공간의 sanitized subset이다. 로컬 조사 결
 | `실험용/DownloadingKOSPIList.py` | Selenium으로 KRX 상장법인 table을 다운로드하고, 다운로드한 table을 Excel로 변환한 뒤 후속 처리용 KOSPI identifier를 준비함. | `pandas`, `selenium`, `BeautifulSoup`, `requests`, local ChromeDriver, hard-coded machine-specific filesystem path. | `inspected` |
 | `실험용/Values.py` | 기업 재무제표 데이터를 scraping하고, 성장률 및 valuation/factor 관련 값을 계산하며, 기업별 field를 누적함. | `pandas`, `selenium`, `BeautifulSoup`, `requests`, HTML parser dependency, browser automation, global/intermediate state. | `inspected` |
 | `stock program_ver*.ipynb` | 여러 버전으로 존재하는 초기 KOSPI/KOSDAQ research/data-processing notebook family. | Notebook output이 크며 버전별 정확한 역할은 서로 다를 수 있음. | 개별 파일 `not inspected` |
-| `실험용/stock program_ver_naver*.ipynb` | 국내주식 data/fundamental processing과 관련된 후속 notebook family. | 여러 KOSPI/KOSDAQ variant와 version이 존재. | 개별 파일 `not inspected` |
+| `실험용/stock program_ver_naver*.ipynb` | 국내주식 data/fundamental-processing 후속 family. `stock program_ver_naver007KOSPI.ipynb`를 여덟 번째 migration target으로 선정했고 targeted Gate A inspection에서 KRX universe acquisition, Naver/WiseReport financial scraping, factor-field 계산, dated `kospiYYYYMMDD.xlsx` persistence를 확인했다. | Live KRX/Naver/WiseReport dependency, Selenium/requests/BeautifulSoup, hard-coded parser index, 18:31 time gate, machine-specific path. KOSDAQ sibling과 earlier version은 partially inspected 상태. | selected KOSPI target `Gate A selected`; family partially inspected |
 | `실험용/변동성돌파/` | ETF/BTC dataset, backtest output, notebook, GUI/broker experiment, backup material을 포함한 변동성 돌파 연구 영역. BTC `k=0.2`는 이미 migration했고 ETF cell 2를 여섯 번째 target으로 확정. Representative case는 KODEX 반도체 full-period `k=0.2`. | ETF Gate B/C/D/E/F/G 완료. Full 4,181-row exact state regression이 complete current-main validation `61 passed in 1.07s`, Ruff `All checks passed!`에 포함됨. Corrected `open == high` execution과 broader generic abstraction은 deferred 유지. | `migrated / validated` |
 | `실험용/달러+퀀트 백테스트_코드만.ipynb` 및 관련 파일 | USD/quant portfolio backtest experiment family. Code cell 0은 다섯 번째 migration target. | Gate B/C/D/E/F/G 완료. Full 3,897-row regression이 complete current-main validation `50 passed in 1.07s`, Ruff `All checks passed!`에 포함됨. Corrected accounting과 generic portfolio/rebalancing abstraction은 deferred 유지. | `migrated / validated` |
 | `실험용/양방향백테스트_코드만.ipynb` | leverage/inverse 두 상품 양방향 breakout experiment family. Cell 0을 네 번째 compatibility slice로 migration. | Gate B/C/D/E/F/G 완료; 4,717-row source-derived state regression 검증, final repository result `37 passed in 0.43s`, Ruff clean. | `migrated / validated` |
@@ -154,7 +154,7 @@ GitHub snapshot은 이 작업공간의 sanitized subset이다. 로컬 조사 결
 
 Gate A 수준의 high-level inventory를 만들기에는 충분한 근거가 확보되었지만, 다음 사항은 이후의 targeted inspection을 위해 의도적으로 미해결 상태로 둔다.
 
-- 국내주식 workflow의 정확한 entry point;
+- selected `stock program_ver_naver007KOSPI.ipynb` representative case 밖의 국내주식 workflow exact entry point;
 - `stock program_ver*` notebook family의 버전별 semantics;
 - `코스피 코스닥 정보/`의 provenance, schema, timestamp semantics, generation method;
 - selected strategy-4 accounting/analytics workbook을 제외한 `코인전략/` `.cell` 파일의 정확한 semantics;
