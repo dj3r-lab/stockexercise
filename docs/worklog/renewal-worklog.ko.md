@@ -1,11 +1,13 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 12:21 KST
+Last updated: 2026-09-21 12:41 KST
 Active gate: none — eighth migration slice complete through Gate G
 Active target: none selected
-Overall status: validated — eight migration slices complete through Gate G; next migration target not yet selected
+Overall status: validated — eight migration slices complete through Gate G and merged to main; next migration target not yet selected
 
 Last completed:
+- VERIFIED: PR #3 `Renewal: Upbit risk-management compatibility through Gate G` merged to `main` as `4156774afc81b550e36a5eb07d90538b013faf36`.
+- VERIFIED: merge commit adds no file delta beyond the validated feature head; `main` is exactly one merge commit ahead of `renewal/upbit-risk-management-gate-c` with zero changed files.
 - VERIFIED: user-local complete repository pytest PASS — `79 passed in 1.14s`.
 - VERIFIED: user-local Ruff PASS — `All checks passed!`.
 - VERIFIED: eighth-slice focused, CSV-adapter, and full fixture regression tests are included in the passing complete suite.
@@ -37,7 +39,7 @@ Relevant evidence:
 - Validation: `docs/validation.*`, sections 29-30.
 - Data flow: `docs/data-flow.*`, sections 24.8-24.9.
 - Migration closure: `docs/migration/migration-map.*`, sections 17.7-17.8.
-- Git: branch `renewal/upbit-risk-management-gate-c`.
+- Git: merged PR #3; main merge commit `4156774afc81b550e36a5eb07d90538b013faf36`; source branch `renewal/upbit-risk-management-gate-c`.
 
 ---
 
@@ -4822,4 +4824,93 @@ Gate A inventory에서 ninth migration target을 선정하고 Gate B as-is trace
 - Fixtures: `tests/fixtures/upbit_risk_management/`
 - Validation: `docs/validation.*`, section 30
 - Migration closure: `docs/migration/migration-map.*`, section 17.8
+
+## WL-20260921-10 — Eighth-slice PR merge and main integration closure
+
+**Time:** 2026-09-21 12:41 KST  
+**Status:** validated  
+**Gate:** Gate G — Documentation and handoff / repository integration  
+
+### Objective
+
+Gate F/G까지 검증 완료된 여덟 번째 migration slice의 PR #3을 `main`에 merge하고, repository integration 결과를 canonical handoff에 기록한다.
+
+### Starting point
+
+- PR #3 ready for review.
+- PR head: `707ae441bb04d1307621de0f28bf7df4c8f97d49`.
+- Base `main`: `08cbc0bb772228de78d75e705dcc90dc68e727cb`.
+- Branch synchronization: behind 0.
+- GitHub mergeability: true.
+- Complete local validation: `79 passed in 1.14s`.
+- Ruff: `All checks passed!`.
+
+### Work performed
+
+- PR #3을 merge method `merge`로 `main`에 병합했다.
+- Expected head SHA를 고정하여 head movement가 없는 상태에서 merge했다.
+- Merge result를 다시 조회했다.
+- Feature head 대비 merged `main`을 비교하여 merge commit 외 추가 file delta가 없는지 확인했다.
+- Current Handoff Snapshot을 merged-to-main 상태로 갱신했다.
+
+### Result
+
+- VERIFIED: PR #3 merged successfully.
+- VERIFIED: PR state = closed / merged.
+- VERIFIED: merge commit = `4156774afc81b550e36a5eb07d90538b013faf36`.
+- VERIFIED: `main` is one commit ahead of the feature head and zero files differ.
+- VERIFIED: validated Gate E/F code and documentation tree is unchanged by the merge commit.
+- VERIFIED: eighth migration slice is now integrated into `main`.
+
+### Validation
+
+Pre-merge complete checkout validation remains the applicable code validation because the merge commit introduces no file delta relative to the validated feature head:
+
+```text
+python -m pytest -q
+79 passed in 1.14s
+
+python -m ruff check .
+All checks passed!
+```
+
+Post-merge graph verification:
+
+```text
+feature -> main
+ahead_by: 1
+behind_by: 0
+changed files: 0
+```
+
+### Documentation impact
+
+Updated:
+- `docs/worklog/renewal-worklog.ko.md`.
+
+No other canonical documentation change is required because README, architecture, data-flow, validation, migration map, and inventory already describe the merged Gate G state and the merge itself does not change runtime or financial semantics.
+
+### Compatibility
+
+No compatibility change.
+
+The merge integrates the already validated eighth-slice tree into `main` without modifying its production or regression behavior.
+
+### Risks / unknowns
+
+Unchanged:
+- provenance of the 65 embedded returns remains unknown;
+- corrected managed-path MDD remains deferred;
+- historical dependency versions remain unknown;
+- no generic portfolio/risk-management abstraction is approved.
+
+### Next action
+
+Inspect remaining Gate A candidates, select the ninth migration target, and start Gate B as-is tracing.
+
+### References
+
+- PR #3: `Renewal: Upbit risk-management compatibility through Gate G`
+- Feature head: `707ae441bb04d1307621de0f28bf7df4c8f97d49`
+- Main merge commit: `4156774afc81b550e36a5eb07d90538b013faf36`
 
