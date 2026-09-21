@@ -1910,3 +1910,27 @@ Complete-repository pytest and Ruff remain Gate F work.
 
 **Gate E implemented. Gate F next.**
 
+### 19.6 Gate F/G closure
+
+사용자 complete local checkout validation:
+
+```text
+99 passed in 1.01s
+All checks passed!
+```
+
+Closure 결과:
+
+- complete-repository pytest PASS;
+- Ruff PASS;
+- focused tests + 2,098-row full Gate C regression passing suite 포함;
+- frozen fixtures unchanged;
+- Gate D classification과 Gate E implementation 사이 semantic drift 없음;
+- deferred/drop 범위 유지;
+- canonical documentation/worklog sync 완료.
+
+따라서 열 번째 KOSPI/KOSDAQ Small composite market-timing slice를 Gate G까지 완료한다.
+
+Gate A-G status: **complete**.  
+Integration status: **feature branch ready for PR/review**.
+
