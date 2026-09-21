@@ -2043,3 +2043,54 @@ Upbit/TradingView trade record.
 
 **Gate C baseline capture is complete and verified. Gate D migration
 classification is next.**
+
+### 24.8 Gate E implementation flow
+
+Gate E implements the Gate-D-approved fixed-return transformation as a named,
+target-specific compatibility module:
+
+```text
+tests/fixtures/upbit_risk_management/input_returns.csv
+    ↓ load_upbit_risk_management_csv
+list[UpbitRiskManagementInput]
+    ↓
+run_upbit_risk_management
+    ↓
+UpbitRiskManagementResult
+    ├─ 66 structured state rows
+    ├─ 65 managed gross returns
+    ├─ 38 / 27 branch counts
+    └─ population standard deviation summary
+```
+
+Production files:
+
+- `src/stockexercise/upbit_risk_management.py`;
+- `src/stockexercise/upbit_risk_management_csv.py`.
+
+The CSV boundary requires `Index,ReturnPercent`, preserves the exact fixture
+order, requires contiguous indices beginning at 1, and rejects non-finite
+returns. It does not add date, symbol, market, execution, or provenance fields.
+
+The core preserves the Gate-D-approved initial state and branch equations,
+returns structured rows rather than notebook display output, and keeps the
+population-standard-deviation calculation local to the named compatibility
+slice. No generic portfolio, risk-management, statistics, execution, or
+TradingView abstraction is introduced.
+
+Independent replay against the committed Gate C fixtures produced:
+
+```text
+input rows                 65
+state rows                 66
+state mismatches            0
+managed-return mismatches   0
+non-negative branches      38
+negative branches          27
+final TotalAccount          28.150701063417365
+```
+
+The committed Gate E tests cover branch equations, the `GrossReturn == 1`
+boundary, input validation, CSV ordering, and the full fixture regression.
+Complete repository pytest and Ruff remain Gate F work.
+
