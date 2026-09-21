@@ -2276,3 +2276,119 @@ the legacy PBR/ROE label-formula mismatch.
 **Gate C for the ninth target is complete.** Gate D is next and must classify the preserved legacy
 PBR/ROE behavior and the observed source-family discrepancies before implementation.
 
+### 25.7 Gate D migration decision
+
+Gate D classifies the frozen twelve-output primary path separately by numerical semantics, public naming,
+input boundary, and unresolved legacy behavior.
+
+#### KEEP SEMANTICS / REIMPLEMENT
+
+The following numerical semantics are independently reproduced by the Gate C historical workbook and
+will be reimplemented without changing their formulas:
+
+- sales QoQ / YoY;
+- net-income QoQ / YoY;
+- trailing operating cash flow;
+- trailing net income;
+- PER;
+- PCR;
+- PSR;
+- GP/A;
+- the numerical formula stored under legacy `PBR`: `MarketCap / TotalAssets`;
+- the numerical formula stored under legacy `ROE`: `100 * TrailingNetIncome / TotalAssets`.
+
+For the last two items, only the numerical behavior is preserved. The renewal public API will not call
+those values conventional PBR or ROE.
+
+#### REDESIGN
+
+The legacy positional/global-state boundary is replaced with an explicit target-specific input contract.
+
+```text
+legacy
+fin_elementN1 / N2 / N3 positional arrays
++ global stock_tvalue
++ mixed float / "NA" outputs
+
+renewal Gate E boundary
+named numeric fields with explicit units
+    ↓
+pure target-specific calculation
+    ↓
+structured numeric result
+```
+
+The misleading legacy labels are separated as follows:
+
+- legacy `PBR` numerical behavior -> **`LegacyMarketCapToAssetsRatio`**;
+- legacy `ROE` numerical behavior -> **`LegacyTrailingNetIncomeToAssetsPercent`**.
+
+The Gate C fixture retains the historical oracle column names `LegacyPBR` and `LegacyROEPercent`.
+Gate E regression maps those columns to the explicit renewal compatibility fields; the frozen fixture
+is not rewritten.
+
+The supported Gate E domain is limited to the **finite numeric primary-path inputs with non-zero required
+denominators** demonstrated by Gate C. The renewal production API will not propagate the legacy mixed
+string sentinel `"NA"`. Missing inputs or undefined denominators are outside the proven compatibility
+domain and will be explicitly rejected rather than silently assigned invented semantics.
+
+#### DEFER
+
+The following items lack sufficient evidence or require a separate migration target:
+
+- conventional PBR, because the required book/equity denominator and timing semantics are not frozen;
+- conventional ROE, because the required equity denominator and denominator convention are not frozen;
+- EPS QoQ / YoY growth;
+- the two labeled share-count-change outputs;
+- annual fallback paths;
+- an isolated fix for the missing return in `Values.py::EPSGrowthYOY`;
+- live KRX KIND / WiseReport / Naver acquisition;
+- filing publication date, availability lag, and revision/restatement policy;
+- recovery of the exact generating naver notebook version;
+- a generic or project-wide factor/fundamental-data abstraction.
+
+The missing `return A` in standalone `Values.py::EPSGrowthYOY` is a verified code discrepancy, but
+the exact raw-input path is not covered by this Gate C baseline. It is therefore **DEFER**, not an
+immediate KEEP WITH FIX; a future EPS slice must establish its own baseline first.
+
+#### DROP
+
+No component is classified as project-wide DROP in this Gate D. Machine-specific Selenium orchestration
+and notebook scheduling are outside the current calculation slice, but there is insufficient evidence to
+declare them obsolete before a separate acquisition migration.
+
+### 25.8 Gate E acceptance direction
+
+Gate E will implement a ninth-target-specific pure calculation slice rather than a new shared framework.
+
+Expected shape:
+
+```text
+DomesticFundamentalFactorInput
+    ↓
+calculate_domestic_fundamental_factors
+    ↓
+DomesticFundamentalFactorResult
+```
+
+Acceptance evidence must show:
+
+1. all twelve frozen outputs are reproduced for the committed five-row Gate C fixture;
+2. Gate C comparison policy remains `rel_tol=1e-12`, `abs_tol=1e-12`;
+3. the compatibility outputs use explicit names
+   `LegacyMarketCapToAssetsRatio` and
+   `LegacyTrailingNetIncomeToAssetsPercent`, not conventional PBR/ROE public names;
+4. positional HTML indices, Selenium, Naver/WiseReport requests, global state, and machine-specific paths
+   do not enter the core calculation module;
+5. non-finite inputs and required zero denominators are rejected by explicit validation, without claiming
+   historical compatibility for that unproven domain;
+6. focused formula-level tests accompany fixture regression;
+7. no project-wide/shared factor abstraction is introduced;
+8. Gate F runs the complete repository pytest suite and Ruff after implementation.
+
+Allowed intentional differences are explicit named inputs/results, removal of hidden/global state,
+explicit validation, and corrected **naming** of the two misleading legacy labels. Frozen numerical
+semantics themselves are not changed.
+
+**Gate D is complete. The next active gate is Gate E — Small implementation slice.**
+
