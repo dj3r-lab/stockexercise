@@ -1,45 +1,45 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 12:41 KST
-Active gate: none — eighth migration slice complete through Gate G
-Active target: none selected
-Overall status: validated — eight migration slices complete through Gate G and merged to main; next migration target not yet selected
+Last updated: 2026-09-21 21:35 KST
+Active gate: Gate C — Baseline capture
+Active target: domestic-equity fundamental factor calculation
+Overall status: in progress — Gate B as-is tracing complete; `kospi20220823.xlsx` selected as Gate C baseline candidate
 
 Last completed:
-- VERIFIED: PR #3 `Renewal: Upbit risk-management compatibility through Gate G` merged to `main` as `4156774afc81b550e36a5eb07d90538b013faf36`.
-- VERIFIED: merge commit adds no file delta beyond the validated feature head; `main` is exactly one merge commit ahead of `renewal/upbit-risk-management-gate-c` with zero changed files.
-- VERIFIED: user-local complete repository pytest PASS — `79 passed in 1.14s`.
-- VERIFIED: user-local Ruff PASS — `All checks passed!`.
-- VERIFIED: eighth-slice focused, CSV-adapter, and full fixture regression tests are included in the passing complete suite.
-- VERIFIED: no Gate C fixture modification, tolerance weakening, or post-Gate-E state-transition semantic change was required.
-- VERIFIED: fixed 65-input / 66-state / 65-managed-return compatibility path remains intact with branch counts 38 non-negative / 27 negative.
-- VERIFIED: eighth migration slice is complete through Gate G.
-- VERIFIED: README, validation, migration map, inventory, data-flow, and work log are reconciled to eight completed slices and latest 79-test validation.
+- VERIFIED: desktop complete-repository validation PASS — `79 passed in 1.82s`; Ruff `All checks passed!`.
+- VERIFIED: ninth target selected as domestic-equity fundamental/factor calculation, with live acquisition intentionally outside the initial slice.
+- VERIFIED: `Values.py` and `stock program_ver_naver007KOSPI.ipynb` helper/data-flow mapping traced.
+- VERIFIED: 11/12 shared helpers are materially identical; standalone `Values.py::EPSGrowthYOY` lacks `return A`.
+- VERIFIED: legacy PBR/ROE labels use the positional total-assets field as denominator; migration treatment deferred to Gate D.
+- VERIFIED: `kospi20220823.xlsx` schema and date-based naming match the `stock program_ver_naver*` KOSPI family at family-level provenance.
+- VERIFIED: reconstructable primary-path formulas replay against `kospi20220823.xlsx` with zero observed mismatches across all applicable rows.
+- VERIFIED: `kospi211005.xlsx` belongs to the broader older quarterly schema family and `kospi_finance7.xlsx` to an annual schema, so neither is selected for this Gate C target.
 
 Current work:
-- None.
+- Gate C baseline definition from `kospi20220823.xlsx`.
 
 Blockers:
-- None for the completed eighth slice.
+- No blocker for the reconstructable primary-path factor subset.
+- Exact generating naver notebook version is not recoverable from the sanitized one-commit legacy history.
+- EPS-growth/share-count-change inputs and annual fallback raw inputs are not fully persisted in `kospi20220823.xlsx`.
 
 Open questions:
-- Provenance of the 65 embedded percentage returns remains unknown and must not be represented as verified historical trade data.
-- Corrected MDD for the selected managed path remains deferred.
-- Historical Python/NumPy versions remain unknown.
-- No project-wide portfolio/risk-management abstraction is approved.
-- Remaining crypto/TradingView and domestic-equity/fundamental candidates require target-specific inspection before further migration.
+- Gate D treatment of legacy-labeled PBR/ROE formulas using total assets.
+- Semantic meaning of positional indices `N2[154:156]` used by labeled share-count-change outputs.
+- Exact historical Python/pandas/xlsxwriter/Selenium versions.
+- Point-in-time filing availability and revision/restatement timing are not represented in the historical workbook.
+- Whether later work should recover annual fallback/share-count provenance from local-only archives.
 
 Next action:
-- Inspect remaining Gate A candidates, select the ninth migration target, and start Gate B as-is tracing.
+- Extract a small deterministic fixture from `kospi20220823.xlsx` for the twelve independently reconstructable primary-path calculations and freeze exact input/output fields plus source identifiers.
 
 Relevant evidence:
-- Production: `src/stockexercise/upbit_risk_management.py`; `src/stockexercise/upbit_risk_management_csv.py`.
-- Tests: complete repository `79 passed in 1.14s`; Ruff `All checks passed!`.
-- Fixtures: `tests/fixtures/upbit_risk_management/`.
-- Validation: `docs/validation.*`, sections 29-30.
-- Data flow: `docs/data-flow.*`, sections 24.8-24.9.
-- Migration closure: `docs/migration/migration-map.*`, sections 17.7-17.8.
-- Git: merged PR #3; main merge commit `4156774afc81b550e36a5eb07d90538b013faf36`; source branch `renewal/upbit-risk-management-gate-c`.
+- Legacy revision: `stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95`.
+- Legacy sources: `실험용/Values.py`; `실험용/stock program_ver_naver007KOSPI.ipynb`.
+- Baseline candidate: `kospi20220823.xlsx` blob `a76d6e011aabecfa5adab229214ed2df0d7a789d`.
+- Comparison workbooks: `kospi211005.xlsx`; `kospi_finance7.xlsx`.
+- Documentation: `docs/data-flow.*`, section 25.
+- Git: branch `renewal/domestic-fundamental-gate-c`.
 
 ---
 
@@ -4913,4 +4913,91 @@ Inspect remaining Gate A candidates, select the ninth migration target, and star
 - PR #3: `Renewal: Upbit risk-management compatibility through Gate G`
 - Feature head: `707ae441bb04d1307621de0f28bf7df4c8f97d49`
 - Main merge commit: `4156774afc81b550e36a5eb07d90538b013faf36`
+
+## WL-20260921-11 — Ninth-target Gate B trace and Gate C candidate selection
+
+**Time:** 2026-09-21 21:35 KST  
+**Status:** in progress  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+국내주식 fundamental/factor calculation을 ninth migration target으로 확정하고, legacy 계산 flow와 historical workbook provenance를 대조하여 재현 가능한 Gate C baseline candidate를 선정한다.
+
+### Starting point
+
+- Eight migration slices complete through Gate G and merged to `main`.
+- Desktop checkout synchronized and validated with `79 passed in 1.82s`; Ruff `All checks passed!`.
+- Ninth target candidate was the domestic-equity fundamental/factor calculation boundary.
+- Candidate historical workbooks had not yet been schema/provenance checked.
+
+### Scope inspected
+
+- Legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`.
+- `실험용/Values.py`.
+- `실험용/stock program_ver_naver007KOSPI.ipynb` plus adjacent `stock program_ver_naver*` and root `stock program_ver*` KOSPI variants.
+- Binary XLSX structure of `kospi20220823.xlsx`, `kospi211005.xlsx`, and `kospi_finance7.xlsx`.
+- Current `docs/data-flow.*` and work-log handoff state.
+
+### Work performed
+
+- Traced annual/quarterly WiseReport positional arrays, Naver market-cap construction, factor helpers, output-field mapping, and persistence flow.
+- Compared helper definitions between `Values.py` and the selected notebook.
+- Detected the missing `return A` in standalone `Values.py::EPSGrowthYOY`.
+- Detected that legacy PBR/ROE labels use the positional total-assets denominator.
+- Compared historical workbook sheet names, dimensions, and column schemas against source families.
+- Independently replayed twelve primary-path calculations from `kospi20220823.xlsx` exported raw fields over all applicable rows.
+
+### Result
+
+- VERIFIED: `kospi20220823.xlsx` is attributable to the naver KOSPI source family at family-level provenance.
+- VERIFIED: exact generating naver notebook version remains unresolved because multiple versions share the persistence/schema pattern and original history is absent.
+- VERIFIED: `kospi211005.xlsx` matches the older broad quarterly schema rather than the selected naver factor boundary.
+- VERIFIED: `kospi_finance7.xlsx` uses an annual `-5yr ... -1yr` schema and is outside this target.
+- VERIFIED: all reconstructable formula comparisons matched: PER 756/756, PBR 767/767, PCR 754/754, PSR 755/755, ROE 756/756, GP/A 755/755, sales QoQ 760/760, sales YoY 752/752, net-income QoQ 760/760, net-income YoY 753/753, trailing OCF 754/754, trailing net income 756/756.
+- SELECTED: `kospi20220823.xlsx` as the Gate C baseline candidate.
+
+### Decisions
+
+- Initial Gate C fixture will cover only the twelve calculations independently reconstructable from exported raw fields.
+- EPS growth, share-count changes, annual fallback paths, live acquisition, and point-in-time filing semantics are deferred rather than inferred.
+- PBR/ROE label/formula conflicts are preserved as observed evidence until Gate D.
+
+### Validation
+
+Exploratory full-sheet replay used a scale-aware `1e-9` comparison threshold solely to check workbook/source consistency; zero mismatches were observed in every applicable calculation set. The eventual committed Gate C fixture must encode its own justified comparison policy.
+
+### Documentation impact
+
+Updated canonical data-flow documentation:
+
+- `docs/data-flow.ko.md`, section 25;
+- `docs/data-flow.md`, section 25.
+
+Updated operational handoff:
+
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Compatibility
+
+No production behavior changed. No fixture or implementation has been created yet. The work establishes the observed legacy boundary and candidate baseline only.
+
+### Risks / unknowns
+
+- Exact notebook version provenance remains unresolved.
+- Historical dependency versions remain unknown.
+- EPS/share-count and annual fallback inputs are not fully persisted in the selected workbook.
+- Fundamental availability/publication timing cannot be reconstructed from the workbook alone.
+- Conventional financial meaning of legacy PBR/ROE labels conflicts with observed formulas and requires Gate D classification.
+
+### Next action
+
+`kospi20220823.xlsx`에서 twelve primary-path calculations용 작은 deterministic input/output fixture를 추출하고 source revision/blob identity와 field contract를 동결한다.
+
+### References
+
+- Code: legacy `실험용/Values.py`; `실험용/stock program_ver_naver007KOSPI.ipynb`
+- Tests: exploratory historical-workbook replay described in `docs/data-flow.*` section 25.4
+- Docs: `docs/data-flow.*`, section 25
+- Git: `renewal/domestic-fundamental-gate-c`
 
