@@ -2377,3 +2377,52 @@ Allowed intentional differences are therefore explicit named inputs/results, rem
 
 **Gate D는 완료되었다. 다음 active gate는 Gate E — Small implementation slice다.**
 
+### 25.9 Gate E implementation status
+
+Gate D에서 승인한 target-specific pure calculation slice를 구현했다.
+
+Production module:
+
+- `src/stockexercise/domestic_fundamental_factors.py`.
+
+Main API:
+
+```text
+DomesticFundamentalFactorInput
+    ↓ calculate_domestic_fundamental_factors
+DomesticFundamentalFactorResult
+```
+
+Implementation characteristics:
+
+- input은 market cap, 5-quarter sales/net-income series, 4-quarter OCF/gross-profit series, current total assets를 explicit field와 unit-bearing name으로 받는다;
+- legacy positional `fin_elementN*`, global `stock_tvalue`, Selenium/network request, machine-specific path는 core에 없다;
+- frozen numerical semantics는 sales/net-income growth, trailing OCF/net income, PER/PCR/PSR/GP-A와 two legacy asset-based ratios를 재현한다;
+- historical `PBR` behavior는 `legacy_market_cap_to_assets_ratio`로, historical `ROE` behavior는 `legacy_trailing_net_income_to_assets_percent`로 노출한다;
+- result에 conventional `pbr` / `roe` field는 만들지 않았다;
+- finite numeric input만 허용하며, required denominator가 0인 경우 explicit `ValueError`로 reject한다;
+- legacy mixed `"NA"` sentinel은 production result에 도입하지 않았다;
+- historical helper들의 floating-point addition order가 다른 부분은 fixture compatibility를 위해 필요한 범위에서 그대로 반영했다.
+
+Added tests:
+
+- `tests/test_domestic_fundamental_factors.py`;
+- `tests/test_domestic_fundamental_factors_regression.py`.
+
+Focused test는 formula-level behavior, explicit legacy naming, non-finite/non-numeric input rejection,
+required zero-denominator rejection을 검증한다. Regression test는 Gate C five-row fixture의
+12 outputs를 `rel=1e-12`, `abs=1e-12`로 검증하며 frozen fixture/tolerance를 변경하지 않는다.
+
+Isolated targeted validation에서 branch와 동일한 production module/test contents 및 frozen fixture를
+사용해 다음을 확인했다.
+
+```text
+11 passed in 0.06s
+```
+
+Python compile check도 통과했다. 현재 실행 환경에는 Ruff module/command가 없어 focused Ruff는
+실행하지 못했다. Complete repository pytest와 Ruff는 Gate F에서 사용자 local checkout 또는
+동등한 complete checkout으로 수행해야 한다.
+
+따라서 Gate E 상태는 **implemented**이며 다음 active gate는 Gate F — Validation and regression이다.
+
