@@ -1,37 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 09:59 KST
-Active gate: Gate F — Validation and regression
-Active target: tradingview_strategy4_accounting_analytics
-Overall status: implemented — Gate E complete; complete repository validation pending
+Last updated: 2026-09-21 10:09 KST
+Active gate: none — seventh migration slice complete through Gate G
+Active target: none selected
+Overall status: validated — seven migration slices complete through Gate G; next migration target not yet selected
 
 Last completed:
-- VERIFIED: Gate E implemented the narrow TradingView strategy-4 analytics core and normalized CSV adapter.
-- VERIFIED: focused core/adapter tests passed: 8 passed in 0.06s.
-- VERIFIED: committed 2,237-row regression test encodes the Gate D acceptance contract.
-- VERIFIED: independent full-fixture replay over committed Gate C fixtures produced mismatch 0.
-- VERIFIED: row residuals remain within the predeclared abs=1e-9 tolerance and corrected CAGR equals 0.8203877816202603 exactly.
-- VERIFIED: py_compile passed for the two production modules and three new test modules.
-- VERIFIED: new Python files have zero lines above 100 characters.
-- VERIFIED: Gate C fixture blobs remained unchanged.
+- VERIFIED: user-local complete Gate E checkout pytest suite passed 70 passed in 1.04s.
+- VERIFIED: Ruff passed with All checks passed!.
+- VERIFIED: committed 2,237-row TradingView strategy-4 full analytics regression is included in the passing suite.
+- VERIFIED: no tolerance relaxation, Gate C fixture modification, or post-Gate-E production semantic change was required.
+- VERIFIED: seventh slice preserves the row Asset/running-peak/drawdown/MDD baseline and intentionally uses corrected shared calendar_cagr.
+- VERIFIED: upstream TradingView signal/execution/fee/sizing semantics remain explicitly deferred and unclaimed.
+- VERIFIED: canonical README, validation, migration map, inventory, and work log are reconciled to seven completed slices.
 
 Current work:
-- PLANNED: run complete repository pytest and Ruff on a full current checkout for Gate F.
+- PLANNED: select the next migration target from the remaining Gate A inventory before starting a new Gate B trace.
 
 Blockers:
-- Current sandbox does not contain a complete repository checkout and does not have Ruff installed.
+- None.
 
 Open questions:
-- No semantic blocker. Upstream signal/execution/fee/sizing semantics remain intentionally deferred.
+- Which remaining legacy workflow should be selected next based on determinism, financial/research value, baseline availability, and architectural evidence.
+- Domestic-equity/fundamental workflows and the remaining crypto/TradingView family are still partially inspected.
+- Deferred corrected execution/accounting semantics from earlier slices remain separate future work.
 
 Next action:
-- On a complete checkout of renewal/tradingview-strategy4-gate-e, run python -m pytest -q and python -m ruff check . and record the exact output.
+- Inspect remaining Gate A candidates, select the eighth migration target, and start Gate B as-is tracing.
 
 Relevant evidence:
 - Code: src/stockexercise/tradingview_strategy4_analytics.py; src/stockexercise/tradingview_strategy4_analytics_csv.py.
-- Tests: tests/test_tradingview_strategy4_analytics*.py; tests/fixtures/tradingview_strategy4_accounting_analytics/.
-- Documentation: docs/architecture.*, docs/data-flow.*, docs/backtest-assumptions.*, docs/validation.*, docs/migration/migration-map.*, docs/migration/legacy-inventory.*.
-- Git: branch renewal/tradingview-strategy4-gate-e; parent renewal/tradingview-strategy4-gate-d.
+- Tests: 70 passed in 1.04s; Ruff All checks passed!; tests/fixtures/tradingview_strategy4_accounting_analytics/.
+- Documentation: docs/validation.* section 27; docs/migration/migration-map.* section 16.9; README.*; docs/migration/legacy-inventory.*.
+- Git: closure branch renewal/tradingview-strategy4-gate-fg; parent renewal/tradingview-strategy4-gate-e.
 
 ---
 
@@ -4125,4 +4126,113 @@ Complete checkout에서 python -m pytest -q 및 python -m ruff check . 실행 �
 - Fixture: tests/fixtures/tradingview_strategy4_accounting_analytics/
 - Validation: docs/validation.*, section 26
 - Migration decision/status: docs/migration/migration-map.*, section 16.6-16.8
+
+## WL-20260921-04 — TradingView strategy-4 Gate F/G validation and handoff closure
+
+**Time:** 2026-09-21 10:09 KST  
+**Status:** validated  
+**Gate:** Gate F — Validation and regression / Gate G — Documentation and handoff  
+
+### Objective
+
+Gate E implementation을 complete local checkout에서 전체 regression과 Ruff로 검증하고, 결과를 canonical records와 handoff에 반영하여 일곱 번째 migration slice를 종료한다.
+
+### Starting point
+
+- Gate E implementation 완료.
+- Focused tests 8 passed in 0.06s.
+- Independent 2,237-row fixture replay mismatch 0.
+- Complete repository pytest/Ruff만 Gate F로 남아 있었다.
+
+### Scope inspected
+
+- User-local pytest output;
+- User-local Ruff output;
+- Gate E implementation and regression test;
+- docs/validation.*;
+- docs/migration/migration-map.*;
+- README.*;
+- docs/migration/legacy-inventory.*;
+- docs/worklog/renewal-worklog.ko.md.
+
+### Work performed
+
+User-local complete validation evidence:
+
+70 passed in 1.04s
+All checks passed!
+
+- Gate F complete-suite result를 validation docs에 기록.
+- Migration map에서 Gate F/G closure를 기록.
+- README를 seven completed slices / latest 70-test validation 상태로 갱신.
+- Legacy inventory에서 selected strategy-4 target을 migrated / validated로 전환.
+- Current Handoff Snapshot을 active target 없음 / 다음 Gate A target 선정 상태로 전환.
+
+### Result
+
+- VERIFIED: complete pytest suite PASS.
+- VERIFIED: total tests = 70.
+- VERIFIED: Ruff PASS.
+- VERIFIED: committed 2,237-row full analytics regression included.
+- VERIFIED: no tolerance weakening.
+- VERIFIED: no Gate C fixture modification.
+- VERIFIED: no post-Gate-E production financial-semantic change required.
+- VERIFIED: Gate F complete.
+- VERIFIED: Gate G documentation/handoff complete.
+- VERIFIED: seven migration slices are now complete through Gate G.
+
+### Decisions
+
+None.
+
+Gate D decisions remain unchanged:
+- preserve row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent;
+- corrected shared calendar_cagr is canonical renewal reporting;
+- stale legacy CAGR remains evidence only;
+- upstream TradingView signal/execution/fee/sizing remains deferred.
+
+### Validation
+
+Complete local checkout:
+
+python -m pytest -q
+...................................................................... [100%]
+70 passed in 1.04s
+
+python -m ruff check .
+All checks passed!
+
+### Documentation impact
+
+Updated and synchronized:
+- README.md / README.ko.md;
+- docs/validation.md / docs/validation.ko.md;
+- docs/migration/migration-map.md / docs/migration/migration-map.ko.md;
+- docs/migration/legacy-inventory.md / docs/migration/legacy-inventory.ko.md;
+- docs/worklog/renewal-worklog.ko.md.
+
+### Compatibility
+
+No compatibility change after Gate E.
+
+The seventh slice closes with row-level behavioral compatibility under the fixed Gate D tolerance, intentional corrected CAGR reporting, and no upstream signal/execution compatibility claim.
+
+### Risks / unknowns
+
+- Remaining crypto/TradingView artifacts are still only partially inspected.
+- Domestic-equity/fundamental entry-point and provenance questions remain unresolved.
+- Earlier deferred corrected/live-oriented execution/accounting semantics remain separate future work.
+
+### Next action
+
+Gate A inventory에서 eighth migration target을 선정하고 새 Gate B as-is trace를 시작한다.
+
+### References
+
+- Production: src/stockexercise/tradingview_strategy4_analytics.py; src/stockexercise/tradingview_strategy4_analytics_csv.py
+- Tests: 70 passed in 1.04s; Ruff All checks passed!
+- Fixture: tests/fixtures/tradingview_strategy4_accounting_analytics/
+- Validation: docs/validation.*, section 27
+- Migration closure: docs/migration/migration-map.*, section 16.9
+- Git: branch renewal/tradingview-strategy4-gate-fg; parent renewal/tradingview-strategy4-gate-e
 
