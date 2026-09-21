@@ -69,6 +69,13 @@ passes with `61 passed in 1.07s` and Ruff `All checks passed!`. Corrected
 `open == high` execution and broader volatility-breakout execution/accounting
 abstractions remain intentionally deferred.
 
+The seventh selected target is the legacy TradingView strategy-4
+accounting/analytics workbook. Gate B and Gate C are complete on a narrow evidence
+boundary: 2,237 active rows of precomputed account state are frozen with expected
+Asset/running-peak/drawdown/MDD analytics. Upstream signal generation, exact
+execution-price sourcing, and sizing remain unresolved; Gate D is pending. This
+seventh target is therefore **not** yet a completed compatibility slice.
+
 ## Goals
 
 - Preserve or deliberately replace economically meaningful legacy behavior.
