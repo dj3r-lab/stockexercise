@@ -1,41 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 23:01 KST
-Active gate: Gate F — Validation and regression
-Active target: KOSPI/KOSDAQ Small composite market-timing signal
-Overall status: implemented — tenth-target Gate E pure calculator and tests committed; complete-repository validation pending
+Last updated: 2026-09-21 23:10 KST
+Active gate: none — tenth migration slice complete through Gate G
+Active target: none selected
+Overall status: validated — ten migration slices complete through Gate G; tenth slice awaiting PR/integration only
 
 Last completed:
-- IMPLEMENTED: `src/stockexercise/small_cap_market_timing.py`.
-- IMPLEMENTED: `SmallCapMarketTimingObservation`, `SmallCapMarketTimingResult`, and `calculate_small_cap_market_timing`.
-- IMPLEMENTED: one-state `BUY_CONDITION` / `SELL_CONDITION` compatibility representation.
-- IMPLEMENTED: minimum-ten, strict increasing unique date, date-type, and finite numeric close validation.
-- IMPLEMENTED: focused boundary tests and full 2,098-row Gate C oracle regression test.
-- VERIFIED: isolated focused pytest -> `8 passed in 0.09s`.
-- VERIFIED: Python compile check PASS.
-- VERIFIED: direct full committed-oracle replay -> 2,098 rows, exact mismatches 0, states 1,500 BUY_CONDITION / 598 SELL_CONDITION.
-- VERIFIED: source/test files have no lines over repository Ruff line-length 100.
-- VERIFIED: Gate C fixture blobs remain unchanged.
-- NOT RUN: complete-repository pytest and Ruff in the current environment.
+- VERIFIED: user complete local checkout `python -m pytest -q` -> `99 passed in 1.01s`.
+- VERIFIED: user complete local checkout `python -m ruff check .` -> `All checks passed!`.
+- VERIFIED: tenth-target focused boundary tests and full 2,098-row Gate C regression are included in the passing full suite.
+- VERIFIED: Gate C frozen fixtures remain unchanged.
+- VERIFIED: Gate D classification and Gate E implementation reconcile with no semantic drift.
+- VERIFIED: deferred/drop boundaries remain intact.
+- COMPLETE: tenth KOSPI/KOSDAQ Small composite market-timing migration slice through Gate G.
 
 Current work:
-- Gate F complete-repository validation.
+- None. Feature branch is ready for pull-request review/integration.
 
 Blockers:
-- Current execution environment does not provide the complete private repository checkout or Ruff.
+- None.
 
 Open questions:
-- Deferred acquisition/timezone/execution semantics remain future work.
 - Original archived source-download provenance remains unresolved.
+- Live acquisition, timezone/session-close/freshness, execution timing, downstream portfolio integration, and generic abstraction remain deferred.
 
 Next action:
-- On a complete branch checkout, run `python -m pytest -q` and `python -m ruff check .`; if both pass, record Gate F/G closure without changing the frozen fixtures.
+- Review the feature-branch diff, create a pull request from `renewal/small-cap-market-timing-gate-b` into `main`, review the PR, and merge only after explicit user authorization.
 
 Relevant evidence:
+- Validation: `99 passed in 1.01s`; Ruff `All checks passed!`.
 - Code: `src/stockexercise/small_cap_market_timing.py`.
 - Tests: `tests/test_small_cap_market_timing.py`; `tests/test_small_cap_market_timing_regression.py`.
 - Fixtures: `tests/fixtures/small_cap_market_timing/`.
-- Documentation: `docs/data-flow.*`, section 26.11; `docs/migration/migration-map.*`, section 19.5.
+- Documentation: `docs/data-flow.*`, section 26; `docs/migration/migration-map.*`, section 19.
 - Git branch: `renewal/small-cap-market-timing-gate-b`.
 
 ---
@@ -5876,5 +5873,65 @@ Gate F에서 complete checkout 기준 `python -m pytest -q`와 `python -m ruff c
 - Fixtures: `tests/fixtures/small_cap_market_timing/`
 - Data flow: section 26.11
 - Migration map: section 19.5
+- Git: `renewal/small-cap-market-timing-gate-b`
+
+## WL-20260921-21 — Tenth-target Gate F/G validation closure
+
+**Time:** 2026-09-21 23:10 KST  
+**Status:** validated  
+**Gate:** Gate F / Gate G — Validation, regression, documentation closure  
+
+### Objective
+
+User complete local checkout에서 tenth-target implementation을 full-suite와 Ruff로 검증하고,
+canonical evidence를 기록하여 slice를 Gate G까지 종료한다.
+
+### User validation evidence
+
+```text
+python -m pytest -q
+99 passed in 1.01s
+
+python -m ruff check .
+All checks passed!
+```
+
+### Result
+
+- VERIFIED: complete repository pytest PASS.
+- VERIFIED: Ruff PASS.
+- VERIFIED: prior 90-test baseline + 9 tenth-slice tests = 99 passing tests.
+- VERIFIED: full 2,098-row Gate C regression and focused boundary tests are included.
+- VERIFIED: frozen Gate C fixture files unchanged.
+- VERIFIED: no deferred live/provider/execution/portfolio/shared-framework semantics were introduced.
+- VERIFIED: one-state compatibility representation and explicit validation match Gate D.
+
+### Gate G reconciliation
+
+- Gate B source trace -> Gate C oracle -> Gate D classification -> Gate E implementation -> Gate F validation
+  reconciled with no semantic drift.
+- EN/KO data-flow synchronized.
+- EN/KO migration-map synchronized.
+- EN/KO inventory synchronized.
+- Work-log handoff updated to slice-complete state.
+- Deferred and dropped boundaries retained.
+
+### Final status
+
+Tenth KOSPI/KOSDAQ Small composite market-timing migration slice: **complete through Gate G**.
+
+### Next action
+
+Feature branch is ready for pull-request review/integration. Do not merge or delete the branch without explicit
+user authorization.
+
+### References
+
+- Validation: `99 passed in 1.01s`; Ruff `All checks passed!`
+- Code: `src/stockexercise/small_cap_market_timing.py`
+- Tests: `tests/test_small_cap_market_timing*.py`
+- Fixtures: `tests/fixtures/small_cap_market_timing/`
+- Data flow: section 26.12
+- Migration map: section 19.6
 - Git: `renewal/small-cap-market-timing-gate-b`
 
