@@ -2217,3 +2217,62 @@ The initial deterministic fixture boundary will not treat the entire workbook as
 EPS growth, share-count changes, annual fallback semantics, live KRX/WiseReport/Naver acquisition, and point-in-time filing availability remain explicitly deferred.
 
 **Gate B as-is tracing and Gate C candidate selection are complete. The next action is to extract a small deterministic fixture from `kospi20220823.xlsx` and freeze the exact input/output contract and source identifiers.**
+
+### 25.6 Gate C frozen baseline
+
+Gate C freezes five representative rows from `kospi20220823.xlsx` as a deterministic fixture.
+
+Committed fixture:
+
+```text
+tests/fixtures/domestic_fundamental_factors/input_fundamentals.csv
+tests/fixtures/domestic_fundamental_factors/expected_factors.csv
+tests/fixtures/domestic_fundamental_factors/metadata.json
+```
+
+Selected workbook rows are LG Energy Solution (`373220`, row 6), Hyundai Heavy Industries
+(`329180`, row 13), Iljin Hysolus (`271940`, row 15), Lotte Rental (`089860`, row 18), and
+Krafton (`259960`, row 20).
+
+The input fixture preserves only market capitalization and quarterly raw financial values needed by
+the selected calculations. The expected fixture freezes twelve legacy outputs: legacy
+PER/PBR/PCR/PSR, legacy ROE percent, GP/A ratio, sales QoQ/YoY, net-income QoQ/YoY, trailing
+operating cash flow, and trailing net income.
+
+Fixture identity:
+
+```text
+input_fundamentals.csv
+  git blob 007eba747feb56724e736b03ea8468439249d10d
+  sha256   2899935bc726c71aa1064c129baeb1d0e7cdb6c0f97b6bdc38490d1dd0703fad
+
+expected_factors.csv
+  git blob 6360e8040445de4c85b41bfd352b36b3f090224e
+  sha256   d443f163fcad72931b6abee0b28bdaf40fb752cfe745c7beccad874c01532a45
+```
+
+Legacy evidence identity:
+
+```text
+revision 7574aea6b09207b9704261338c3da10071d9cc95
+workbook kospi20220823.xlsx
+blob     a76d6e011aabecfa5adab229214ed2df0d7a789d
+sheet    저장
+range    A1:BE769
+```
+
+Across the five-row replay, the maximum absolute difference between the frozen historical values and
+source-formula recomputation is `2.2737367544323206e-13`; the maximum scale-adjusted relative
+difference is `4.4368519110436454e-16`. Gate C metadata therefore freezes binary64 replay
+acceptance at `rel_tol=1e-12`, `abs_tol=1e-12`.
+
+This tolerance exists only for decimal-workbook serialization and binary64 operation-order effects;
+it is not permission for business-semantic drift.
+
+The baseline continues to exclude EPS growth, labeled share-count changes, annual fallback branches,
+live KRX/WiseReport/Naver acquisition, filing availability/restatement timing, and any correction of
+the legacy PBR/ROE label-formula mismatch.
+
+**Gate C for the ninth target is complete.** Gate D is next and must classify the preserved legacy
+PBR/ROE behavior and the observed source-family discrepancies before implementation.
+
