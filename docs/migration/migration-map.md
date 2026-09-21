@@ -1643,3 +1643,44 @@ availability remain outside Gate C.
 Gate D must explicitly decide how to treat the legacy PBR/ROE label-formula mismatch before any
 production implementation.
 
+### 18.4 Gate D classification — ninth target
+
+Gate D classification:
+
+- **KEEP SEMANTICS / REIMPLEMENT**
+  - sales QoQ / YoY;
+  - net-income QoQ / YoY;
+  - trailing operating cash flow;
+  - trailing net income;
+  - PER / PCR / PSR / GP/A;
+  - the numerical formula behind legacy `PBR`: `MarketCap / TotalAssets`;
+  - the numerical formula behind legacy `ROE`: `100 * TrailingNetIncome / TotalAssets`.
+- **REDESIGN**
+  - replace positional `fin_elementN*` plus global `stock_tvalue` with named, unit-explicit,
+    target-specific input data;
+  - replace mixed float/`"NA"` output behavior with an explicitly validated finite-numeric supported domain;
+  - rename legacy `PBR` compatibility output to `LegacyMarketCapToAssetsRatio`;
+  - rename legacy `ROE` compatibility output to `LegacyTrailingNetIncomeToAssetsPercent`.
+- **DEFER**
+  - conventional PBR/ROE;
+  - EPS growth;
+  - share-count changes;
+  - annual fallback;
+  - isolated `Values.py::EPSGrowthYOY` missing-return fix;
+  - live web acquisition;
+  - point-in-time filing policy;
+  - exact notebook-version provenance;
+  - generic/shared factor abstraction.
+- **DROP**
+  - none at project-wide scope.
+
+The Gate C fixture remains immutable. Historical `LegacyPBR` / `LegacyROEPercent` columns stay as
+regression-oracle identities and map to explicitly named renewal compatibility fields.
+
+Gate E acceptance requires a target-specific pure calculator, 5-row x 12-output fixture regression,
+unchanged `rel_tol=1e-12` / `abs_tol=1e-12`, explicit typed/unit-bearing boundaries, no network or
+global state in the core calculation, explicit rejection of non-finite/required-zero-denominator inputs,
+focused formula tests, and no shared factor framework.
+
+**Gate D complete. Gate E next.**
+
