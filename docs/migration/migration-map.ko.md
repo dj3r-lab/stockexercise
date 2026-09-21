@@ -1687,3 +1687,41 @@ Gate E acceptance:
 
 **Gate D complete. Gate E next.**
 
+### 18.5 Gate E implementation status
+
+Gate E를 **implemented** 상태로 완료했다.
+
+Added production:
+
+- `src/stockexercise/domestic_fundamental_factors.py`.
+
+Added tests:
+
+- `tests/test_domestic_fundamental_factors.py`;
+- `tests/test_domestic_fundamental_factors_regression.py`.
+
+Implementation은 Gate D classification과 일치한다.
+
+- named/unit-explicit input;
+- pure calculation core;
+- 12 frozen numerical semantics;
+- legacy PBR -> `legacy_market_cap_to_assets_ratio`;
+- legacy ROE -> `legacy_trailing_net_income_to_assets_percent`;
+- conventional `pbr` / `roe` public fields 없음;
+- finite numeric input validation;
+- required zero-denominator explicit reject;
+- no network/Selenium/global state/shared factor framework.
+
+Gate C fixture와 tolerance는 변경하지 않았다.
+
+Isolated targeted pytest:
+
+```text
+11 passed in 0.06s
+```
+
+Python compile check는 PASS. Current execution environment에는 Ruff가 없어 lint는 아직 미실행이다.
+Complete repository pytest/Ruff는 Gate F pending.
+
+Gate E status: **implemented**. Gate F status: **pending**.
+
