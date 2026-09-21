@@ -1660,3 +1660,111 @@ The complete-suite result confirms the Gate D/Gate E boundary:
 
 With implementation, regression evidence, canonical documentation, and handoff
 synchronized, the seventh migration slice is complete through **Gate G**.
+
+
+## 28. Upbit fixed-return risk-management Gate C baseline
+
+### 28.1 Source identity and scope
+
+Legacy reference:
+
+- revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`;
+- notebook blob: `f4512a46d810cf476b3e4f6f84a95cbecbb17926`;
+- selected cells: 6, 7, 9, 13, 14, 15.
+
+The baseline covers only the fixed-return `Kriskmanagement` transformation.
+It excludes the notebook's alternate 64-return experiment, stale-variable
+`MDD(B)` output, random simulations, plots, and any unsupported claim about the
+historical provenance of the 65 embedded returns.
+
+Cell 7 is part of the exact dependency chain because cell 15 calls its `var`
+helper. This corrects the abbreviated Gate B chain that omitted that helper.
+
+### 28.2 Frozen fixtures
+
+```text
+tests/fixtures/upbit_risk_management/input_returns.csv
+tests/fixtures/upbit_risk_management/expected_states.csv
+tests/fixtures/upbit_risk_management/metadata.json
+```
+
+| Fixture | Rows | Git blob | SHA-256 |
+|---|---:|---|---|
+| `input_returns.csv` | 65 | `4cf3adc683c71b4e2791aefb824e76251f291ec9` | `ac74414ec1089a0c9439f54aba2c97cbf5d86068e74fc100d0f5c6bcba1b54c9` |
+| `expected_states.csv` | 66 | `61ce6378bb88a6f3337aab9284123cad668aa95b` | `54b3f9716415dd7c694a80b6a64605993fd4870306a1019cce1ea93e5d53e6f6` |
+| `metadata.json` | n/a | `f24b4ce750178122d53fff9c1d923e50b0bcc1f4` | provenance and comparison contract |
+
+The input has no date or symbol field. Sequence order is the only explicit
+ordering. Historical Python/NumPy versions and the provenance of the embedded
+return sequence are unknown.
+
+### 28.3 Frozen state transition
+
+Initial state:
+
+```text
+Cash         0.5
+Invested     0.5
+TotalAccount 1.0
+```
+
+The 65 observations exercise:
+
+```text
+GrossReturn >= 1 : 38 rows
+GrossReturn <  1 : 27 rows
+```
+
+The fixture freezes all 66 states, including the initial state, and the 65
+adjacent managed gross returns.
+
+Final state:
+
+```text
+Step                 65
+Cash                 5.772139005015864
+Invested            22.378562058401503
+TotalAccount        28.150701063417365
+ManagedGrossReturn   1.5225692750450512
+```
+
+### 28.4 Stored-output comparison
+
+Independent replay of the selected source semantics produced:
+
+```text
+stored cell-14 TotalAccount values       66
+maximum absolute difference               0
+
+stored cell-13 ManagedGrossReturn values 65
+maximum absolute difference               0
+```
+
+Stored cell-15 population standard deviation:
+
+```text
+0.14927252104811034
+```
+
+A binary64 replay reproduced that stored value exactly. A separate check using
+Python 3.13.5 / NumPy 2.3.5 produced:
+
+```text
+0.14927252104811037
+absolute difference = 2.7755575615628914e-17
+```
+
+This last-bit difference is recorded as environment/math-library sensitivity.
+It does not change the exact frozen state path or managed-return path.
+
+### 28.5 Gate C conclusion
+
+**Gate C baseline capture is complete and verified.**
+
+The baseline establishes numerical/behavioral evidence for the selected
+transformation only. It does not establish historical trade provenance, an
+Upbit execution model, or a project-wide portfolio/risk-management abstraction.
+
+Gate D must classify the state transition, embedded input boundary, helper
+statistics, and excluded stale notebook behavior before implementation begins.
