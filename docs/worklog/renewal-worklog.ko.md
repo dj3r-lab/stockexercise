@@ -1,37 +1,41 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 22:52 KST
-Active gate: Gate E — Small implementation slice
+Last updated: 2026-09-21 23:01 KST
+Active gate: Gate F — Validation and regression
 Active target: KOSPI/KOSDAQ Small composite market-timing signal
-Overall status: in progress — tenth-target Gate D classification complete; implementation not yet started
+Overall status: implemented — tenth-target Gate E pure calculator and tests committed; complete-repository validation pending
 
 Last completed:
-- DECIDED KEEP SEMANTICS: same-date combined close, current-inclusive MA3/MA5/MA10, current-first binary64 summation, nine-observation warm-up, BUY >= any MA, SELL < all MAs, equality on BUY side.
-- DECIDED REDESIGN: positional arrays -> chronological named observation records.
-- DECIDED REDESIGN: duplicate legacy label pair -> one `BUY_CONDITION` / `SELL_CONDITION` compatibility state.
-- DECIDED REDESIGN: missing/non-finite implicit behavior -> explicit supported-domain validation.
-- DECIDED: supported Gate E input requires at least 10 observations, strictly increasing unique dates, finite numeric closes.
-- DEFERRED: raw legacy CSV parser productionization, independent-series alignment adapter, live acquisition, Selenium/provider DOM parsing, timezone/session-close/freshness semantics, execution timing, downstream portfolio logic, generic abstraction.
-- DROPPED from renewal core: `datetime.now()` diagnostic print and ad-hoc stdout/debug formatting.
-- VERIFIED: Gate C fixtures remain unchanged.
+- IMPLEMENTED: `src/stockexercise/small_cap_market_timing.py`.
+- IMPLEMENTED: `SmallCapMarketTimingObservation`, `SmallCapMarketTimingResult`, and `calculate_small_cap_market_timing`.
+- IMPLEMENTED: one-state `BUY_CONDITION` / `SELL_CONDITION` compatibility representation.
+- IMPLEMENTED: minimum-ten, strict increasing unique date, date-type, and finite numeric close validation.
+- IMPLEMENTED: focused boundary tests and full 2,098-row Gate C oracle regression test.
+- VERIFIED: isolated focused pytest -> `8 passed in 0.09s`.
+- VERIFIED: Python compile check PASS.
+- VERIFIED: direct full committed-oracle replay -> 2,098 rows, exact mismatches 0, states 1,500 BUY_CONDITION / 598 SELL_CONDITION.
+- VERIFIED: source/test files have no lines over repository Ruff line-length 100.
+- VERIFIED: Gate C fixture blobs remain unchanged.
+- NOT RUN: complete-repository pytest and Ruff in the current environment.
 
 Current work:
-- None; Gate E implementation slice is ready.
+- Gate F complete-repository validation.
 
 Blockers:
-- None for the approved finite normalized-input calculation slice.
+- Current execution environment does not provide the complete private repository checkout or Ruff.
 
 Open questions:
 - Deferred acquisition/timezone/execution semantics remain future work.
 - Original archived source-download provenance remains unresolved.
 
 Next action:
-- Implement the target-specific pure market-timing calculator and focused/full-oracle regression tests without changing frozen Gate C fixtures.
+- On a complete branch checkout, run `python -m pytest -q` and `python -m ruff check .`; if both pass, record Gate F/G closure without changing the frozen fixtures.
 
 Relevant evidence:
+- Code: `src/stockexercise/small_cap_market_timing.py`.
+- Tests: `tests/test_small_cap_market_timing.py`; `tests/test_small_cap_market_timing_regression.py`.
 - Fixtures: `tests/fixtures/small_cap_market_timing/`.
-- Data flow / Gate D: `docs/data-flow.*`, sections 26.9-26.10.
-- Migration map / Gate D: `docs/migration/migration-map.*`, section 19.4.
+- Documentation: `docs/data-flow.*`, section 26.11; `docs/migration/migration-map.*`, section 19.5.
 - Git branch: `renewal/small-cap-market-timing-gate-b`.
 
 ---
@@ -5758,5 +5762,119 @@ Implement the target-specific pure calculator and focused/full-oracle regression
 - Fixtures: `tests/fixtures/small_cap_market_timing/`
 - Data flow: sections 26.9-26.10
 - Migration map: section 19.4
+- Git: `renewal/small-cap-market-timing-gate-b`
+
+## WL-20260921-20 — Tenth-target Gate E implementation
+
+**Time:** 2026-09-21 23:01 KST  
+**Status:** implemented  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Gate D에서 승인한 normalized finite-input market-timing semantics를 target-specific pure Python module로 구현하고 focused/full-oracle tests를 추가한다.
+
+### Work performed
+
+- `SmallCapMarketTimingObservation` dataclass 추가.
+- `SmallCapMarketTimingResult` dataclass 추가.
+- `SmallCapMarketTimingState` compatibility state 추가.
+- `calculate_small_cap_market_timing` 구현.
+- Primary legacy notebook `마켓타이머ver2.ipynb`의 current-first MA accumulation order 구현.
+- 최소 길이/date ordering/date type/finite numeric validation 구현.
+- Focused boundary tests 추가.
+- Full 2,098-row Gate C oracle regression test 추가.
+- Frozen Gate C fixtures는 수정하지 않음.
+
+### Result
+
+Production:
+
+```text
+src/stockexercise/small_cap_market_timing.py
+```
+
+Tests:
+
+```text
+tests/test_small_cap_market_timing.py
+tests/test_small_cap_market_timing_regression.py
+```
+
+No raw legacy CSV production parser, independent-series alignment adapter, Selenium/network integration,
+wall-clock behavior, trade execution logic, portfolio logic, or shared market-regime framework was added.
+
+### Validation
+
+Isolated focused Python validation using branch-identical module/test contents:
+
+```text
+8 passed in 0.09s
+```
+
+Python compile check: PASS.
+
+Direct replay using the committed Gate C branch fixtures:
+
+```text
+input rows         2107
+oracle rows        2098
+result rows        2098
+exact mismatches      0
+BUY_CONDITION       1500
+SELL_CONDITION       598
+```
+
+Static line-length check:
+
+```text
+module max line      88
+focused test max     92
+regression max       76
+repository limit    100
+```
+
+Ruff: **not run** because unavailable in the isolated execution environment.
+
+Complete repository pytest: **not run** because the current environment does not provide a complete private repository checkout.
+
+### Compatibility
+
+Preserved:
+
+- same-date combined close;
+- current-inclusive MA3/5/10;
+- primary legacy current-first accumulation;
+- BUY/SELL threshold semantics;
+- equality on BUY side;
+- full Gate C finite historical output.
+
+Intentional Gate-D-approved interface differences:
+
+- named chronological observations instead of positional page arrays;
+- one compatibility state instead of two redundant strings;
+- explicit validation for unsupported input domain;
+- no stdout/wall-clock side effects.
+
+### Documentation impact
+
+Updated:
+
+- `docs/data-flow.ko.md` / `docs/data-flow.md`;
+- `docs/migration/migration-map.ko.md` / `docs/migration/migration-map.md`;
+- `docs/migration/legacy-inventory.ko.md` / `docs/migration/legacy-inventory.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Next action
+
+Gate F에서 complete checkout 기준 `python -m pytest -q`와 `python -m ruff check .`를 실행하고 PASS 시 Gate F/G closure를 기록한다.
+
+### References
+
+- Code: `src/stockexercise/small_cap_market_timing.py`
+- Tests: `tests/test_small_cap_market_timing*.py`
+- Fixtures: `tests/fixtures/small_cap_market_timing/`
+- Data flow: section 26.11
+- Migration map: section 19.5
 - Git: `renewal/small-cap-market-timing-gate-b`
 
