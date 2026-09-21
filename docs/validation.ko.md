@@ -1830,3 +1830,41 @@ python -m pytest -q
 python -m ruff check .
 ```
 
+## 30. Upbit fixed-return risk-management Gate F complete-repository validation
+
+Complete Gate E checkout에서 사용자가 수행한 local validation:
+
+```text
+............................................................................... [100%]
+79 passed in 1.14s
+All checks passed!
+```
+
+해석:
+
+- complete pytest suite: **PASS**;
+- total tests: **79**;
+- Ruff: **PASS**;
+- committed Upbit risk-management focused test, CSV-adapter test, full fixture
+  regression test가 passing suite에 포함됨;
+- Gate C fixture 변경 없음;
+- regression tolerance 완화 없음;
+- Gate E 이후 production state-transition semantic 변경 필요 없음.
+
+Complete-suite 결과는 Gate D/Gate E compatibility boundary를 확인한다.
+
+- fixed 65-input / 66-state / 65-managed-return path는 frozen Gate C evidence와
+  계속 compatible함;
+- branch count는 38 non-negative / 27 negative 유지;
+- final state는
+  `Cash=5.772139005015864`,
+  `Invested=22.378562058401503`,
+  `TotalAccount=28.150701063417365` 유지;
+- historical trade provenance, stale cell-24 MDD, generic
+  risk-management/portfolio abstraction은 명시적으로 compatibility claim 밖.
+
+**Gate F를 validated 처리한다.**
+
+Implementation, regression evidence, canonical documentation, handoff가
+동기화되었으므로 여덟 번째 migration slice를 **Gate G까지 완료**한다.
+
