@@ -1739,3 +1739,88 @@ Final classification remains unchanged from section 18.4.
 
 Gate A-G status: **complete**.
 
+## 19. Tenth selected target — KOSPI/KOSDAQ Small composite market-timing signal
+
+### 19.1 Gate B result
+
+Selected boundary:
+
+```text
+same-date KOSPI Small + KOSDAQ Small closes
+    -> combined close
+    -> current-inclusive MA3 / MA5 / MA10
+    -> legacy BUY / SELL labels
+```
+
+Primary legacy evidence:
+
+- `실험용/마켓타이머ver2.ipynb` blob `44880f0b168f117833f91811144231cdba8230ba`;
+- `실험용/마켓타이머.ipynb` blob `1c866c4470c2bf20b9363252f2677fa350dd57a3`.
+
+The two notebooks use different live acquisition providers/parsers but the same downstream signal formula.
+
+### 19.2 Gate C frozen baseline
+
+Committed fixture:
+
+- `tests/fixtures/small_cap_market_timing/aligned_closes.csv`;
+- `tests/fixtures/small_cap_market_timing/expected_signals.csv`;
+- `tests/fixtures/small_cap_market_timing/metadata.json`.
+
+Source identity:
+
+```text
+KOSPI Small source
+blob   6da3c27db2a871725691c1ae7eafa5f485379787
+sha256 a23178d39e2dd8993e49a7b2d657ace75d13fde248ca4b503c6cf048fb1b0153
+
+KOSDAQ Small source
+blob   7c78ac287b8cc8dec6719483d5397dd47a3cab53
+sha256 246e9c57c055c628528465a904c0cc6a835dfdb133b202c8ae67bce92310b8bb
+```
+
+Frozen normalized input:
+
+```text
+aligned_closes.csv
+rows   2107
+range  2014-03-10 .. 2022-09-30
+sha256 dc86dbf81f2bd2bc87aa4728979e8a5cab772a8981749a1fe033c772dca144b0
+```
+
+Frozen expected oracle:
+
+```text
+expected_signals.csv
+rows   2098
+range  2014-03-21 .. 2022-09-30
+sha256 0f67ea6c226c4982003898712e0eb3a76bb8634cdbb8ee6419d21494b0e02030
+
+BUY          1500
+DON'T BUY     598
+SELL          598
+DON'T SELL   1500
+```
+
+The parsing contract freezes strict seven-field quoted rows, date-space removal, close comma
+removal/binary64 parsing, strict newest-first source order, duplicate rejection, same-date alignment, and
+oldest-first normalized fixture order.
+
+The signal contract includes the current observation in MA3/5/10 and preserves the legacy current-first
+floating-point summation order.
+
+Excluded: live browser acquisition, provider DOM parsing, datetime output, missing/non-finite semantics,
+trade execution timing, downstream portfolio logic, and one-state API redesign.
+
+### 19.3 Current migration state
+
+- Gate A: complete;
+- Gate B: complete;
+- Gate C: **complete**;
+- Gate D: next;
+- Gate E/F/G: not started.
+
+Gate D must decide in particular whether the two complementary legacy labels remain public compatibility
+outputs or are redesigned into one regime state, and how much of parsing/alignment belongs in the
+production boundary.
+
