@@ -1,43 +1,41 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 11:03 KST
-Active gate: Gate D — Migration decision
+Last updated: 2026-09-21 12:07 KST
+Active gate: Gate E — Small implementation slice
 Active target: `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb` — fixed-return `Kriskmanagement` path
-Overall status: in progress — eighth target Gate C baseline captured and verified; Gate D classification pending
+Overall status: in progress — eighth target Gate D classification complete; Gate E implementation not started
 
 Last completed:
-- VERIFIED: Gate C fixtures committed under `tests/fixtures/upbit_risk_management/`.
-- VERIFIED: exact 65-return input fixture SHA-256 = `ac74414ec1089a0c9439f54aba2c97cbf5d86068e74fc100d0f5c6bcba1b54c9`.
-- VERIFIED: 66-row state fixture SHA-256 = `54b3f9716415dd7c694a80b6a64605993fd4870306a1019cce1ea93e5d53e6f6`.
-- VERIFIED: all 66 frozen TotalAccount values exactly match stored cell-14 output.
-- VERIFIED: all 65 frozen ManagedGrossReturn values exactly match stored cell-13 output.
-- VERIFIED: final state is Cash `5.772139005015864`, Invested `22.378562058401503`, TotalAccount `28.150701063417365`.
-- VERIFIED: exact dependency chain includes cell 7 `avg/var` helper for cell 15; this corrects the abbreviated Gate B chain.
-- VERIFIED: stored cell-15 std `0.14927252104811034` is reproduced by binary64 replay; Python 3.13.5 / NumPy 2.3.5 differs only by `2.7755575615628914e-17`.
-- VERIFIED: canonical data-flow, validation, inventory, and work log are reconciled to Gate C completion.
+- VERIFIED: eighth-target Gate D classification is recorded in synchronized `docs/migration/migration-map.md` / `.ko.md`.
+- VERIFIED: cell-6 embedded return list is classified REDESIGN into an explicit ordered return-input boundary.
+- VERIFIED: percentage-to-gross normalization, initial state, exact `Kriskmanagement` branch/state equations, total-account identity, adjacent managed-return calculation, and population-standard-deviation semantics are classified KEEP SEMANTICS / REIMPLEMENT.
+- VERIFIED: notebook display side effects and stale cell-24 `MDD(B)` are DROP for this slice.
+- VERIFIED: return provenance, corrected managed-path MDD, unrelated exploratory paths, and any generic portfolio/risk-management abstraction remain DEFER.
+- VERIFIED: no KEEP WITH FIX decision is made because Gate B/C evidence establishes no intended corrected state-transition rule.
+- VERIFIED: Gate E acceptance direction fixes the state/managed-return regression boundary and a population-standard-deviation tolerance of `abs=1e-15`.
 
 Current work:
-- PLANNED: classify the eighth-target components under Gate D before any implementation.
+- PLANNED: implement the smallest named compatibility core and explicit ordered return-input adapter/contract under the Gate D boundary.
 
 Blockers:
-- None for Gate D classification.
+- None for Gate E implementation.
 
 Open questions:
 - Provenance of the 65 embedded percentage returns remains unknown and must not be represented as verified historical trade data.
-- Historical Python/NumPy versions remain unknown; only the cell-15 last-bit summary value shows environment-level sensitivity.
-- Whether the asymmetric `Kriskmanagement` reallocation rule should be preserved as compatibility behavior or intentionally redesigned must be decided from evidence, not from the function name.
-- No project-wide portfolio/risk-management abstraction is yet justified.
+- Historical Python/NumPy versions remain unknown; the cell-15 summary has only last-bit environment sensitivity.
+- Corrected MDD for the selected managed path remains deferred because the selected source has no dependency-coherent stored MDD baseline.
+- No project-wide portfolio/risk-management abstraction is approved.
 
 Next action:
-- Classify the eighth-target input boundary, `Kriskmanagement` state transition, managed-return calculation, helper summary statistic, and stale notebook outputs as KEEP SEMANTICS / REIMPLEMENT, KEEP WITH FIX, REDESIGN, DROP, or DEFER in `docs/migration/migration-map.*`.
+- Implement a narrow eighth-target compatibility module plus focused tests and a full 65-input / 66-state / 65-managed-return regression against `tests/fixtures/upbit_risk_management/`.
 
 Relevant evidence:
 - Legacy source: `stockexercise-legacy/코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb` at revision `7574aea6b09207b9704261338c3da10071d9cc95`, blob `f4512a46d810cf476b3e4f6f84a95cbecbb17926`.
 - Tests/fixtures: `tests/fixtures/upbit_risk_management/`.
 - Validation: `docs/validation.md` / `docs/validation.ko.md`, section 28.
 - Data flow: `docs/data-flow.md` / `docs/data-flow.ko.md`, section 24.
-- Inventory: `docs/migration/legacy-inventory.md` / `docs/migration/legacy-inventory.ko.md`.
-- Git: branch `renewal/upbit-risk-management-gate-c`, based on `renewal/upbit-risk-management-gate-b`.
+- Migration decision: `docs/migration/migration-map.md` / `.ko.md`, section 17.
+- Git: branch `renewal/upbit-risk-management-gate-c`; Gate D documentation commits `6bd53a26647b380955c77771f754db7e3b131a4d`, `1ee57687c015772b42d07fae04f46c4f316e026b`.
 
 ---
 
@@ -4477,3 +4475,107 @@ Gate C now provides the locked regression evidence against which a future Gate E
 - Data flow: `docs/data-flow.*`, section 24
 - Inventory: `docs/migration/legacy-inventory.*`
 - Git: `renewal/upbit-risk-management-gate-c`
+
+## WL-20260921-07 — Upbit risk-management Gate D migration classification
+
+**Time:** 2026-09-21 12:07 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Gate C에서 freeze한 여덟 번째 target evidence를 기준으로 input boundary, `Kriskmanagement` state transition, managed-return calculation, helper statistic, stale notebook output을 migration classification하고 Gate E acceptance boundary를 확정한다.
+
+### Starting point
+
+- Gate B/C 완료.
+- Exact 65-return input, 66-row state path, 65 managed gross return이 fixture로 고정되어 있었다.
+- Stored cell-14 / cell-13 output은 source replay와 exact match였다.
+- Cell-15 population standard deviation은 binary64 replay에서 exact match하며 current Python/NumPy에서 약 `2.78e-17` last-bit 차이가 있었다.
+- Cell-24 `MDD(B)`는 selected managed path가 아니라 stale cell-5 `B`를 참조한다고 확인되어 있었다.
+- Migration classification과 Gate E acceptance rule은 아직 없었다.
+
+### Scope inspected
+
+- `docs/data-flow.md` / `.ko.md`, section 24;
+- `docs/validation.md` / `.ko.md`, section 28;
+- `tests/fixtures/upbit_risk_management/metadata.json`;
+- `docs/migration/migration-map.md` / `.ko.md`;
+- Operating Standard Gate D / architecture / testing requirements;
+- Work Log Standard status/update requirements.
+
+### Work performed
+
+- Cell-6 embedded input 구조를 **REDESIGN**하여 explicit ordered return-input boundary로 정의했다.
+- Percentage-to-gross normalization, initial state, `Kriskmanagement` branch condition/equation, total-account identity, adjacent managed-return calculation을 **KEEP SEMANTICS / REIMPLEMENT**로 분류했다.
+- Cell-7 helper의 population-standard-deviation 역할은 semantics만 local하게 **KEEP SEMANTICS / REIMPLEMENT**하고 project-wide utility로 승격하지 않기로 했다.
+- Cell-14 notebook print/display side effect를 runtime behavior에서 **DROP**했다.
+- Stale cell-24 `MDD(B)`를 selected coherent path와 다른 state를 참조하는 output으로 확인하여 이 slice에서 **DROP**했다.
+- Selected managed path의 corrected MDD, embedded-return historical provenance, alternate 64-return/random/plot path, generic portfolio/risk-management abstraction을 **DEFER**했다.
+- `KEEP WITH FIX`는 사용하지 않았다. 비대칭 state transition이 unusual하다는 사실만으로 verified defect를 주장할 evidence가 없기 때문이다.
+- Gate E regression boundary와 population standard deviation `abs=1e-15` tolerance를 implementation 이전에 고정했다.
+- Canonical EN/KO migration-map pair에 section 17을 동기화하여 기록했다.
+
+### Result
+
+- VERIFIED: Gate D complete.
+- VERIFIED: Gate E는 named narrow compatibility core로 제한된다.
+- VERIFIED: 65 input / 66 state / 65 managed-return path가 compatibility target이다.
+- VERIFIED: final state `Cash=5.772139005015864`, `Invested=22.378562058401503`, `TotalAccount=28.150701063417365`를 보존해야 한다.
+- VERIFIED: branch count 38 non-negative / 27 negative를 보존해야 한다.
+- VERIFIED: historical-trade provenance, execution semantics, stale MDD, generic risk-management abstraction은 compatibility claim 밖이다.
+- VERIFIED: next active gate is Gate E.
+
+### Decisions
+
+- **REDESIGN:** embedded notebook input -> explicit ordered return-input boundary.
+- **KEEP SEMANTICS / REIMPLEMENT:** normalization, initial state, exact branch/state equations, total identity, managed returns, local population-standard-deviation semantics.
+- **DROP:** notebook display side effects; stale cell-24 `MDD(B)`.
+- **DEFER:** return provenance; corrected managed-path MDD; unrelated exploratory cells; generic portfolio/risk-management abstraction.
+- **KEEP WITH FIX:** None.
+
+### Validation
+
+- Gate D classification을 Gate B/C verified evidence와 item-by-item 대조했다.
+- EN/KO migration-map section 17의 classification, compatibility boundary, shared-abstraction review, Gate E acceptance direction을 의미상 동기화했다.
+- Gate C fixture 또는 tolerance를 변경하지 않았다.
+- Production code는 변경하지 않았다.
+- Pytest/Ruff는 이번 documentation-only Gate D task에서 실행 대상이 아니다.
+
+### Documentation impact
+
+Updated and synchronized:
+- `docs/migration/migration-map.md`;
+- `docs/migration/migration-map.ko.md`.
+
+Updated operational record:
+- `docs/worklog/renewal-worklog.ko.md`.
+
+No architecture, data-flow, validation, backtest-assumption update is required because this task does not change observed flow, baseline evidence, implemented architecture, or trading/execution assumptions. The new durable migration classification is canonically owned by the migration map.
+
+### Compatibility
+
+No implementation compatibility claim yet.
+
+Gate D now defines the future Gate E compatibility target as the frozen deterministic transformation only. It explicitly excludes historical provenance claims, market execution semantics, stale notebook outputs, and generic framework claims.
+
+### Risks / unknowns
+
+- Embedded-return historical provenance unknown.
+- Historical Python/NumPy versions unknown.
+- Population standard deviation has documented last-bit environment sensitivity.
+- Corrected managed-path MDD remains undefined by the selected source baseline.
+- No evidence yet justifies a shared portfolio/risk-management abstraction.
+
+### Next action
+
+Gate E에서 explicit ordered return-input boundary와 pure `Kriskmanagement` compatibility core를 구현하고 focused tests 및 full fixture regression을 추가한다.
+
+### References
+
+- Fixtures: `tests/fixtures/upbit_risk_management/`
+- Validation: `docs/validation.*`, section 28
+- Data flow: `docs/data-flow.*`, section 24
+- Migration decision: `docs/migration/migration-map.*`, section 17
+- Git: `6bd53a26647b380955c77771f754db7e3b131a4d`, `1ee57687c015772b42d07fae04f46c4f316e026b`
+
