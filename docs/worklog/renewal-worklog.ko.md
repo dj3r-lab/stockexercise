@@ -1,39 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 22:04 KST
-Active gate: Gate F — Validation and regression
-Active target: domestic-equity fundamental factor calculation
-Overall status: implemented — Gate E target-specific calculator and tests committed; complete-repository validation pending
+Last updated: 2026-09-21 22:11 KST
+Active gate: none — ninth migration slice complete through Gate G
+Active target: none selected
+Overall status: validated — nine migration slices complete through Gate G; ninth slice awaiting PR/integration only
 
 Last completed:
-- IMPLEMENTED: `src/stockexercise/domestic_fundamental_factors.py`.
-- IMPLEMENTED: explicit `DomesticFundamentalFactorInput` and `DomesticFundamentalFactorResult`.
-- IMPLEMENTED: Gate-D-approved 12-output primary-path numerical semantics.
-- IMPLEMENTED: misleading historical labels are exposed only as `legacy_market_cap_to_assets_ratio` and `legacy_trailing_net_income_to_assets_percent`; no conventional `pbr`/`roe` fields added.
-- IMPLEMENTED: finite/non-numeric validation and required zero-denominator rejection.
-- IMPLEMENTED: focused formula/validation tests plus five-row Gate C regression test.
-- VERIFIED: isolated targeted pytest PASS — `11 passed in 0.06s`.
-- VERIFIED: Python compile check PASS.
-- NOT RUN: Ruff in the current execution environment because Ruff is not installed.
-- VERIFIED: Gate C fixtures and `rel=1e-12`, `abs=1e-12` policy were not modified.
+- VERIFIED: user complete local checkout `python -m pytest -q` -> `90 passed in 0.98s`.
+- VERIFIED: user complete local checkout `python -m ruff check .` -> `All checks passed!`.
+- VERIFIED: ninth-target Gate C five-row / twelve-output regression is included in the passing full suite.
+- VERIFIED: frozen fixture and `rel=1e-12`, `abs=1e-12` policy unchanged.
+- VERIFIED: Gate E implementation matches Gate D classification.
+- VERIFIED: no conventional PBR/ROE, EPS/share-count, annual fallback, acquisition, point-in-time filing semantics, or generic factor abstraction were added.
+- VERIFIED: canonical EN/KO data-flow and migration-map documentation synchronized.
+- COMPLETE: ninth domestic-equity fundamental factor calculation migration slice through Gate G.
 
 Current work:
-- Gate F complete-repository validation.
+- None. Feature branch is ready for pull-request review/integration.
 
 Blockers:
-- Current tool execution environment does not contain Ruff and does not provide the full repository checkout needed to claim complete-suite validation.
+- None.
 
 Open questions:
-- Deferred conventional PBR/ROE, EPS/share-count, annual fallback, acquisition, and point-in-time fundamental semantics remain outside this slice.
+- Deferred conventional PBR/ROE, EPS/share-count, annual fallback, acquisition, point-in-time filing semantics, exact notebook provenance, and generic factor abstraction remain future work.
 
 Next action:
-- On a complete branch checkout, run `python -m pytest -q` and `python -m ruff check .`; if both pass without fixture/tolerance changes, reconcile validation/docs and close Gate F/G.
+- Review the feature-branch diff, create a pull request from `renewal/domestic-fundamental-gate-c` into `main`, review the PR, and merge only after explicit user authorization.
 
 Relevant evidence:
+- Validation: `90 passed in 0.98s`; Ruff `All checks passed!`.
 - Code: `src/stockexercise/domestic_fundamental_factors.py`.
 - Tests: `tests/test_domestic_fundamental_factors.py`; `tests/test_domestic_fundamental_factors_regression.py`.
 - Fixtures: `tests/fixtures/domestic_fundamental_factors/`.
-- Documentation: `docs/data-flow.*`, section 25.9; `docs/migration/migration-map.*`, section 18.5.
+- Documentation: `docs/data-flow.*`, section 25; `docs/migration/migration-map.*`, section 18.
 - Git branch: `renewal/domestic-fundamental-gate-c`.
 
 ---
@@ -5281,5 +5280,61 @@ Gate F에서 complete checkout 기준 `python -m pytest -q` 및 `python -m ruff 
 - Fixtures: `tests/fixtures/domestic_fundamental_factors/`
 - Data flow: section 25.9
 - Migration map: section 18.5
+- Git: `renewal/domestic-fundamental-gate-c`
+
+## WL-20260921-15 — Ninth-target Gate F/G validation closure
+
+**Time:** 2026-09-21 22:11 KST  
+**Status:** validated  
+**Gate:** Gate F / Gate G — Validation, regression, documentation closure  
+
+### Objective
+
+User complete local checkout에서 ninth-target implementation을 full-suite와 Ruff로 검증하고, acceptance evidence를 canonical docs/worklog에 기록하여 slice를 Gate G까지 종료한다.
+
+### User validation evidence
+
+```text
+python -m pytest -q
+90 passed in 0.98s
+
+python -m ruff check .
+All checks passed!
+```
+
+### Result
+
+- VERIFIED: complete repository pytest PASS.
+- VERIFIED: Ruff PASS.
+- VERIFIED: prior 79-test baseline + 11 newly added targeted/regression tests = 90 passing tests.
+- VERIFIED: Gate C five-row / twelve-output regression passes as part of the full suite.
+- VERIFIED: fixture and comparison tolerance unchanged.
+- VERIFIED: no Gate-D-deferred semantics were introduced.
+- VERIFIED: production core remains pure and independent of network/Selenium/global state.
+
+### Gate G reconciliation
+
+- Gate D classification and Gate E implementation reconciled with no semantic drift.
+- Data-flow EN/KO documentation synchronized.
+- Migration-map EN/KO documentation synchronized.
+- Work-log handoff updated to slice-complete state.
+- Deferred boundaries retained.
+
+### Final status
+
+Ninth domestic-equity fundamental factor calculation migration slice: **complete through Gate G**.
+
+### Next action
+
+Feature branch is ready for pull-request review/integration. Do not merge or delete the branch without explicit user authorization.
+
+### References
+
+- Validation: `90 passed in 0.98s`; Ruff `All checks passed!`
+- Code: `src/stockexercise/domestic_fundamental_factors.py`
+- Tests: `tests/test_domestic_fundamental_factors*.py`
+- Fixtures: `tests/fixtures/domestic_fundamental_factors/`
+- Data flow: section 25.10
+- Migration map: section 18.6
 - Git: `renewal/domestic-fundamental-gate-c`
 
