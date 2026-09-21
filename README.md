@@ -11,7 +11,7 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-Six legacy-compatible migration slices are now complete through Gate G:
+Seven migration slices are now complete through Gate G:
 
 1. **KFAC BTC backtest**
    - full 2,087-row equity regression;
@@ -40,15 +40,20 @@ Six legacy-compatible migration slices are now complete through Gate G:
    - same-row exit/re-entry 1,579;
    - `open == high` two-tick penalty exits 493;
    - final Asset 1,808,437,599 KRW and MDD -19.53%.
+7. **TradingView strategy-4 account-state analytics**
+   - full 2,237-row analytics regression;
+   - LONG 172 / CLOSE 171 / NONE 1,894;
+   - stale legacy CAGR intentionally corrected to shared calendar CAGR;
+   - upstream signal/execution/fee/sizing remains explicitly deferred.
 
 The current repository validation result is:
 
 ```text
-61 passed in 1.07s
+70 passed in 1.04s
 All checks passed!
 ```
 
-Across the six completed slices, the repeatedly evidenced shared calculation
+Across the seven completed slices, the repeatedly evidenced shared calculation
 boundary remains the metrics layer, especially running-peak MDD and approved
 calendar CAGR usage. Execution, portfolio accounting, multi-series alignment,
 and monetary precision remain strategy-specific.
@@ -69,18 +74,13 @@ passes with `61 passed in 1.07s` and Ruff `All checks passed!`. Corrected
 `open == high` execution and broader volatility-breakout execution/accounting
 abstractions remain intentionally deferred.
 
-The seventh selected target is the legacy TradingView strategy-4
-accounting/analytics workbook. Gate B and Gate C are complete on a narrow evidence
-boundary: 2,237 active rows of precomputed account state are frozen with expected
-Asset/running-peak/drawdown/MDD analytics. Upstream signal generation, exact
-execution-price sourcing, and sizing remain unresolved by design. Gate D is now
-complete: row analytics are preserved, stale CAGR reporting is intentionally
-corrected with shared `calendar_cagr`, and upstream signal/execution semantics
-remain deferred. Gate E is now implemented with a narrow analytics core, normalized CSV adapter,
-focused tests, and a 2,237-row regression test. Focused validation passes and an
-independent full-fixture replay has zero mismatches. Complete repository
-pytest/Ruff remain Gate F work, so this seventh target is **not** yet a completed
-compatibility slice.
+The seventh selected target, the legacy TradingView strategy-4
+accounting/analytics workbook, is complete through Gate G. The narrow
+`tradingview_strategy4_accounting_analytics` slice preserves the frozen 2,237-row
+Asset/running-peak/drawdown/MDD path, intentionally replaces the stale legacy
+CAGR with shared `calendar_cagr`, and keeps upstream signal/execution/fee/sizing
+semantics explicitly deferred. Complete repository validation passes with
+`70 passed in 1.04s` and Ruff `All checks passed!`.
 
 ## Goals
 
@@ -128,7 +128,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-The six implemented compatibility cores intentionally retain different execution, sizing,
+The seven implemented migration slices intentionally retain different execution, sizing,
 accounting, alignment, and precision semantics. Shared abstractions are limited
 to behavior that repeated migration evidence has actually justified.
 
@@ -145,7 +145,7 @@ python -m ruff check .
 Latest completed validation:
 
 ```text
-61 passed in 1.07s
+70 passed in 1.04s
 All checks passed!
 ```
 
