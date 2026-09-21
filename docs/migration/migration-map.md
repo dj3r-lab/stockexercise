@@ -1307,3 +1307,45 @@ Regression acceptance:
   pass.
 
 Gate D is complete. Gate E is the next active gate.
+
+### 16.8 Gate E implementation status
+
+Gate E is implemented on the named seventh-target boundary.
+
+Production files:
+
+```text
+src/stockexercise/tradingview_strategy4_analytics.py
+src/stockexercise/tradingview_strategy4_analytics_csv.py
+```
+
+Tests:
+
+```text
+tests/test_tradingview_strategy4_analytics.py
+tests/test_tradingview_strategy4_analytics_csv.py
+tests/test_tradingview_strategy4_analytics_regression.py
+```
+
+Implemented behavior:
+
+- normalized `Date,Event,Cash,BTC,BTCPrice` adapter;
+- strict date/event/numeric boundary validation;
+- row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent;
+- input account state preserved in structured row results;
+- shared `calendar_cagr` used for the corrected summary;
+- no upstream signal/execution reconstruction;
+- no generic analytics/account-state abstraction.
+
+Validation available in Gate E:
+
+- focused tests: `8 passed in 0.06s`;
+- independent 2,237-row fixture replay: mismatch 0;
+- row residuals remain within the fixed `abs=1e-9` contract;
+- corrected CAGR exactly matches `0.8203877816202603`;
+- Python syntax checks pass;
+- new-file line-length scan passes;
+- Ruff unavailable in this sandbox.
+
+Gate E is **implemented**. Gate F remains pending until complete repository pytest
+and Ruff run on the full checkout.
