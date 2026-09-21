@@ -1824,3 +1824,42 @@ Gate D must decide in particular whether the two complementary legacy labels rem
 outputs or are redesigned into one regime state, and how much of parsing/alignment belongs in the
 production boundary.
 
+### 19.4 Gate D classification — tenth target
+
+- **KEEP SEMANTICS / REIMPLEMENT**
+  - same-date combined close;
+  - current-inclusive MA3/MA5/MA10;
+  - current-first binary64 addition order;
+  - nine-observation warm-up;
+  - BUY `>= any MA`;
+  - SELL `< all MAs`;
+  - equality -> BUY side.
+- **REDESIGN**
+  - positional arrays -> chronological `SmallCapMarketTimingObservation` records;
+  - duplicated two-label output -> one compatibility state:
+    `BUY_CONDITION` or `SELL_CONDITION`;
+  - implicit non-finite/missing behavior -> explicit validation;
+  - minimum ten observations, strictly increasing unique dates, and finite closes define the supported
+    production domain.
+- **DEFER**
+  - raw legacy CSV parser as a production adapter;
+  - independent-series join/alignment adapter;
+  - live SamsungPOP/Investing.com acquisition;
+  - Selenium/provider DOM parsing;
+  - timezone/session-close/freshness semantics;
+  - source-download provenance recovery;
+  - execution timing;
+  - downstream selection/portfolio logic;
+  - generic market-regime/time-series abstraction.
+- **DROP**
+  - `datetime.now()` diagnostic output;
+  - ad-hoc stdout/debug signal formatting.
+
+Gate E core starts from normalized `aligned_closes.csv`; the raw parsing contract remains Gate C
+provenance evidence.
+
+Gate E acceptance requires 2,107 inputs -> 2,098 outputs, exact date/numeric oracle regression, 1,500/598
+state counts, focused boundary tests, no network/browser/global state, and unchanged fixtures.
+
+**Gate D complete. Gate E next.**
+
