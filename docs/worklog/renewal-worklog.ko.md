@@ -1,41 +1,43 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 22:19 KST
-Active gate: none — ninth migration slice integrated to main
-Active target: none selected
-Overall status: validated — nine migration slices complete through Gate G and merged to main
+Last updated: 2026-09-21 22:30 KST
+Active gate: Gate C — Baseline capture
+Active target: KOSPI/KOSDAQ Small composite market-timing signal
+Overall status: in progress — tenth-target Gate B as-is tracing complete; Gate C baseline freeze pending
 
 Last completed:
-- MERGED: PR #4 `renewal/domestic-fundamental-gate-c` -> `main`.
-- VERIFIED: merge commit `ef89365cf0d9d44d6a7f7446a69685889b54b268`.
-- VERIFIED: user complete local checkout `python -m pytest -q` -> `90 passed in 0.98s`.
-- VERIFIED: user complete local checkout `python -m ruff check .` -> `All checks passed!`.
-- VERIFIED: ninth-target Gate C five-row / twelve-output regression included in the passing full suite.
-- VERIFIED: frozen fixture and `rel=1e-12`, `abs=1e-12` policy unchanged through integration.
-- VERIFIED: Gate D classification, Gate E implementation, and Gate F/G validation were merged without additional semantic changes.
-- COMPLETE: ninth domestic-equity fundamental factor calculation migration slice integrated to `main`.
+- VERIFIED: tenth target selected as deterministic KOSPI Small + KOSDAQ Small composite market-timing signal.
+- VERIFIED: `실험용/마켓타이머.ipynb` and `실험용/마켓타이머ver2.ipynb` use different live acquisition providers/parsers but the same downstream MA3/MA5/MA10 and BUY/SELL rule.
+- VERIFIED: current observation is included in all three moving averages.
+- VERIFIED: archived `KOSPI Small Sized 내역.csv` has 2,691 rows, `KOSDAQ Small 내역.csv` has 2,107 rows, and all 2,107 KOSDAQ dates have a same-date KOSPI observation.
+- VERIFIED: archived overlap yields 2,098 complete ten-observation signal windows.
+- VERIFIED: exploratory source-rule replay yields 1,500 BUY and 598 SELL observations.
+- CORRECTED: prior inventory statement that no deterministic archived input existed for the market-timer family was too strong; the root historical CSV pair is a viable Gate C candidate.
+- VERIFIED: no production code or fixture was changed in Gate B.
 
 Current work:
-- None.
+- Gate C baseline capture for the archived Small-index pair.
 
 Blockers:
-- None.
+- None for creating a source-rule-derived historical baseline.
+- Exact original generation/download provenance of the archived CSV pair is not recoverable from the sanitized one-commit Git history.
 
 Open questions:
-- Deferred conventional PBR/ROE, EPS/share-count, annual fallback, acquisition, point-in-time filing semantics, exact notebook provenance, and generic factor abstraction remain future work.
+- Whether these CSVs were the exact inputs used by any historical live decision or portfolio run.
+- Provider timezone/session-close semantics.
+- Desired missing/non-finite behavior.
+- Execution timing after signal generation.
+- Whether renewal should represent the two legacy labels as one regime state; Gate D decision pending.
 
 Next action:
-- Inspect remaining Gate A candidates and select the tenth migration target before starting a new Gate B trace.
+- Freeze the exact two CSV identities and parsing contract, then capture a deterministic full 2,098-row source-rule signal baseline for Gate C.
 
 Relevant evidence:
-- PR: #4.
-- Merge commit: `ef89365cf0d9d44d6a7f7446a69685889b54b268`.
-- Validation: `90 passed in 0.98s`; Ruff `All checks passed!`.
-- Code: `src/stockexercise/domestic_fundamental_factors.py`.
-- Tests: `tests/test_domestic_fundamental_factors.py`; `tests/test_domestic_fundamental_factors_regression.py`.
-- Fixtures: `tests/fixtures/domestic_fundamental_factors/`.
-- Documentation: `docs/data-flow.*`, section 25; `docs/migration/migration-map.*`, section 18.
-- Git: `main@ef89365cf0d9d44d6a7f7446a69685889b54b268`.
+- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`.
+- Source: `실험용/마켓타이머ver2.ipynb` blob `44880f0b168f117833f91811144231cdba8230ba`; `실험용/마켓타이머.ipynb` blob `1c866c4470c2bf20b9363252f2677fa350dd57a3`.
+- Candidate input: `KOSPI Small Sized 내역.csv` blob `6da3c27db2a871725691c1ae7eafa5f485379787`; `KOSDAQ Small 내역.csv` blob `7c78ac287b8cc8dec6719483d5397dd47a3cab53`.
+- Documentation: `docs/data-flow.*`, section 26; `docs/migration/legacy-inventory.*`.
+- Git branch: `renewal/small-cap-market-timing-gate-b`.
 
 ---
 
@@ -5408,4 +5410,118 @@ Inspect remaining Gate A candidates and select the tenth migration target.
 - Tests: `tests/test_domestic_fundamental_factors*.py`
 - Fixtures: `tests/fixtures/domestic_fundamental_factors/`
 - Git: `main@ef89365cf0d9d44d6a7f7446a69685889b54b268`
+
+## WL-20260921-17 — Tenth-target market-timing Gate B trace
+
+**Time:** 2026-09-21 22:30 KST  
+**Status:** in progress  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+KOSPI/KOSDAQ Small composite market-timing family의 두 legacy notebook을 대조하여 live acquisition과 deterministic signal calculation을 분리하고, archived historical input candidate가 Gate C로 이어질 수 있는지 검증한다.
+
+### Starting point
+
+- Nine migration slices were complete through Gate G and integrated to `main`.
+- Market-timer family had previously been only preliminarily inspected and inventory stated that no deterministic archived input baseline was available.
+- Tenth target had been selected conceptually but no canonical Gate B trace existed.
+
+### Scope inspected
+
+- Legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`.
+- `실험용/마켓타이머.ipynb`.
+- `실험용/마켓타이머ver2.ipynb`.
+- Stored notebook execution outputs/metadata.
+- `KOSPI Small Sized 내역.csv`.
+- `KOSDAQ Small 내역.csv`.
+- Git path history for the two notebooks and two CSVs.
+- Existing legacy inventory and data-flow documentation.
+
+### Work performed
+
+- Traced both live acquisition implementations and their positional parsing.
+- Proved the two notebook variants share the same downstream composite-close MA3/MA5/MA10 and BUY/SELL logic.
+- Recorded that current observation participates in each moving average.
+- Separated browser/provider behavior from the deterministic calculation boundary.
+- Inspected archived CSV schema, row counts, date ranges, descending ordering, duplicates, and cross-series date alignment.
+- Replayed the source rule across the full archived overlap as an exploratory Gate B consistency check.
+- Corrected the legacy inventory statement that deterministic archived input was absent.
+
+### Result
+
+VERIFIED:
+
+- older notebook: SamsungPOP / positional `#grid_data div` parsing;
+- ver2 notebook: Investing.com / `tr.datatable_row__qHMpQ` parsing;
+- downstream signal formulas are equivalent;
+- archived KOSPI Small rows = 2,691;
+- archived KOSDAQ Small rows = 2,107;
+- duplicate dates = 0 in both;
+- all 2,107 KOSDAQ dates align with KOSPI dates;
+- full ten-observation windows = 2,098;
+- exploratory replay = 1,500 BUY / 598 SELL.
+
+Latest archived current-first example:
+
+```text
+2022-09-30
+Current 4484.24
+MA3     4482.073333333333
+MA5     4543.022
+MA10    4785.206
+BUY     BUY
+SELL    DON'T SELL
+```
+
+### Decisions
+
+Gate B boundary decision only:
+
+- trace and future baseline work will treat close-series alignment and signal calculation separately from Selenium/provider acquisition.
+- No KEEP/REDESIGN/DROP/DEFER migration classification is made yet.
+- No decision is made yet on whether renewal should expose two labels or one regime state.
+
+### Validation
+
+- Direct source-to-source comparison of both notebooks.
+- Stored notebook stdout inspected to confirm live execution/current-first interpretation.
+- Full CSV structural scan and same-date alignment check.
+- Exploratory 2,098-window replay of inspected formula.
+- No production pytest/Ruff run because no executable renewal code changed.
+
+### Documentation impact
+
+Updated canonical documentation:
+
+- `docs/data-flow.ko.md` / `docs/data-flow.md`, section 26;
+- `docs/migration/legacy-inventory.ko.md` / `docs/migration/legacy-inventory.md`.
+
+Updated operational handoff:
+
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Compatibility
+
+No renewal behavior was implemented and no compatibility baseline was frozen. The 2,098-row exploratory replay is evidence that the archived pair can support Gate C, not yet a locked regression oracle.
+
+### Risks / unknowns
+
+- Original CSV generation/download provenance is unavailable from sanitized Git history.
+- Exact relationship between archived CSVs and historical live decisions is unresolved.
+- Timezone/session-close meaning is unresolved.
+- Missing/non-finite behavior and execution timing remain unresolved.
+- Signal representation design remains Gate D work.
+
+### Next action
+
+Freeze exact CSV identities/parsing contract and produce a deterministic full 2,098-row expected signal baseline for Gate C.
+
+### References
+
+- Code: legacy `실험용/마켓타이머.ipynb`; `실험용/마켓타이머ver2.ipynb`
+- Data: legacy `KOSPI Small Sized 내역.csv`; `KOSDAQ Small 내역.csv`
+- Docs: `docs/data-flow.*` section 26; `docs/migration/legacy-inventory.*`
+- Tests: NOT RUN — docs/source-trace only
+- Git: `renewal/small-cap-market-timing-gate-b`
 
