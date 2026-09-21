@@ -1,42 +1,42 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 12:16 KST
-Active gate: Gate F — Validation and regression
-Active target: `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb` — fixed-return `Kriskmanagement` path
-Overall status: implemented — eighth target Gate E implementation committed; complete repository validation pending
+Last updated: 2026-09-21 12:21 KST
+Active gate: none — eighth migration slice complete through Gate G
+Active target: none selected
+Overall status: validated — eight migration slices complete through Gate G; next migration target not yet selected
 
 Last completed:
-- VERIFIED: `src/stockexercise/upbit_risk_management.py` and `upbit_risk_management_csv.py` are committed.
-- VERIFIED: focused core, CSV-adapter, and full-regression test modules are committed.
-- VERIFIED: independent replay against committed Gate C fixtures produced mismatch 0 for all 66 states and all 65 managed gross returns.
-- VERIFIED: branch counts are 38 non-negative / 27 negative.
-- VERIFIED: final state is Cash `5.772139005015864`, Invested `22.378562058401503`, TotalAccount `28.150701063417365`.
-- VERIFIED: population-standard-deviation result satisfies the predeclared `abs=1e-15` contract.
-- VERIFIED: no Gate C fixture/tolerance weakening, no new runtime dependency, and no generic portfolio/risk-management abstraction were introduced.
-- VERIFIED: canonical architecture, data-flow, validation, migration-map, README, and work log are reconciled to Gate E implementation status.
+- VERIFIED: user-local complete repository pytest PASS — `79 passed in 1.14s`.
+- VERIFIED: user-local Ruff PASS — `All checks passed!`.
+- VERIFIED: eighth-slice focused, CSV-adapter, and full fixture regression tests are included in the passing complete suite.
+- VERIFIED: no Gate C fixture modification, tolerance weakening, or post-Gate-E state-transition semantic change was required.
+- VERIFIED: fixed 65-input / 66-state / 65-managed-return compatibility path remains intact with branch counts 38 non-negative / 27 negative.
+- VERIFIED: eighth migration slice is complete through Gate G.
+- VERIFIED: README, validation, migration map, inventory, data-flow, and work log are reconciled to eight completed slices and latest 79-test validation.
 
 Current work:
-- PLANNED: run complete repository pytest and Ruff on a full checkout for Gate F.
+- None.
 
 Blockers:
-- Current connector environment does not provide an executable full private-repository checkout for complete pytest/Ruff.
+- None for the completed eighth slice.
 
 Open questions:
 - Provenance of the 65 embedded percentage returns remains unknown and must not be represented as verified historical trade data.
 - Corrected MDD for the selected managed path remains deferred.
-- Historical Python/NumPy versions remain unknown; only last-bit summary sensitivity is observed.
+- Historical Python/NumPy versions remain unknown.
 - No project-wide portfolio/risk-management abstraction is approved.
+- Remaining crypto/TradingView and domestic-equity/fundamental candidates require target-specific inspection before further migration.
 
 Next action:
-- On a complete checkout, run `python -m pytest -q` and `python -m ruff check .`, then record the exact Gate F result and either close Gate G or isolate any failure.
+- Inspect remaining Gate A candidates, select the ninth migration target, and start Gate B as-is tracing.
 
 Relevant evidence:
 - Production: `src/stockexercise/upbit_risk_management.py`; `src/stockexercise/upbit_risk_management_csv.py`.
-- Tests: `tests/test_upbit_risk_management.py`; `tests/test_upbit_risk_management_csv.py`; `tests/test_upbit_risk_management_regression.py`.
+- Tests: complete repository `79 passed in 1.14s`; Ruff `All checks passed!`.
 - Fixtures: `tests/fixtures/upbit_risk_management/`.
-- Validation: `docs/validation.*`, section 29.
-- Data flow: `docs/data-flow.*`, section 24.8.
-- Migration decision/status: `docs/migration/migration-map.*`, section 17.7.
+- Validation: `docs/validation.*`, sections 29-30.
+- Data flow: `docs/data-flow.*`, sections 24.8-24.9.
+- Migration closure: `docs/migration/migration-map.*`, sections 17.7-17.8.
 - Git: branch `renewal/upbit-risk-management-gate-c`.
 
 ---
@@ -4715,4 +4715,111 @@ Complete checkout에서 `python -m pytest -q`와 `python -m ruff check .`를 실
 - Fixtures: `tests/fixtures/upbit_risk_management/`
 - Validation: `docs/validation.*`, section 29
 - Migration status: `docs/migration/migration-map.*`, section 17.7
+
+## WL-20260921-09 — Upbit risk-management Gate F/G validation and handoff closure
+
+**Time:** 2026-09-21 12:21 KST  
+**Status:** validated  
+**Gate:** Gate F — Validation and regression / Gate G — Documentation and handoff  
+
+### Objective
+
+Gate E implementation을 사용자 local complete checkout에서 전체 pytest와 Ruff로 검증하고, 결과를 canonical documentation 및 handoff에 반영하여 여덟 번째 migration slice를 종료한다.
+
+### Starting point
+
+- Gate E implementation committed.
+- Independent Gate C fixture replay mismatch 0.
+- Focused/CSV/full-regression test modules committed.
+- Complete repository pytest/Ruff만 Gate F로 남아 있었다.
+
+### Work performed
+
+User-local validation evidence:
+
+```text
+python -m pytest -q
+............................................................................... [100%]
+79 passed in 1.14s
+
+python -m ruff check .
+All checks passed!
+```
+
+- Gate F complete-suite 결과를 validation docs에 기록했다.
+- Migration map에 Gate F/G closure를 기록했다.
+- Data-flow에 validation closure를 기록했다.
+- README를 eight completed slices / latest 79-test validation으로 갱신했다.
+- Legacy inventory에서 eighth target을 `migrated / validated` 상태로 전환했다.
+- Current Handoff Snapshot을 active target 없음 / ninth target selection 상태로 전환했다.
+
+### Result
+
+- VERIFIED: complete pytest suite PASS.
+- VERIFIED: total tests = 79.
+- VERIFIED: Ruff PASS.
+- VERIFIED: eighth-slice focused, CSV-adapter, full fixture regression tests included.
+- VERIFIED: no Gate C fixture modification.
+- VERIFIED: no regression tolerance weakening.
+- VERIFIED: no post-Gate-E state-transition semantic change required.
+- VERIFIED: Gate F complete.
+- VERIFIED: Gate G documentation/handoff complete.
+- VERIFIED: eight migration slices are now complete through Gate G.
+
+### Decisions
+
+None.
+
+Gate D classification remains unchanged:
+- REDESIGN embedded return input into explicit ordered boundary;
+- KEEP SEMANTICS / REIMPLEMENT normalization, initial state, state transition, managed returns, population-standard-deviation semantics;
+- DROP notebook display side effects and stale cell-24 MDD;
+- DEFER historical return provenance, corrected managed-path MDD, unrelated exploratory paths, and generic risk-management/portfolio abstractions.
+
+### Validation
+
+Complete local checkout:
+
+```text
+python -m pytest -q
+79 passed in 1.14s
+
+python -m ruff check .
+All checks passed!
+```
+
+### Documentation impact
+
+Updated and synchronized:
+- `README.md` / `README.ko.md`;
+- `docs/data-flow.md` / `docs/data-flow.ko.md`;
+- `docs/validation.md` / `docs/validation.ko.md`;
+- `docs/migration/migration-map.md` / `docs/migration/migration-map.ko.md`;
+- `docs/migration/legacy-inventory.md` / `docs/migration/legacy-inventory.ko.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Compatibility
+
+No compatibility change after Gate E.
+
+The eighth slice closes with frozen state-path compatibility, no historical-trade provenance claim, no stale MDD migration, and no generic portfolio/risk-management abstraction.
+
+### Risks / unknowns
+
+- Embedded return provenance remains unknown.
+- Corrected managed-path MDD remains deferred.
+- Historical dependency versions remain unknown.
+- Remaining legacy families require target-specific inspection.
+
+### Next action
+
+Gate A inventory에서 ninth migration target을 선정하고 Gate B as-is trace를 시작한다.
+
+### References
+
+- Production: `src/stockexercise/upbit_risk_management.py`; `src/stockexercise/upbit_risk_management_csv.py`
+- Tests: `79 passed in 1.14s`; Ruff `All checks passed!`
+- Fixtures: `tests/fixtures/upbit_risk_management/`
+- Validation: `docs/validation.*`, section 30
+- Migration closure: `docs/migration/migration-map.*`, section 17.8
 
