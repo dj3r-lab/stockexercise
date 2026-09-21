@@ -1,42 +1,43 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 22:30 KST
-Active gate: Gate C — Baseline capture
+Last updated: 2026-09-21 22:47 KST
+Active gate: Gate D — Migration classification
 Active target: KOSPI/KOSDAQ Small composite market-timing signal
-Overall status: in progress — tenth-target Gate B as-is tracing complete; Gate C baseline freeze pending
+Overall status: in progress — tenth-target Gate C full historical signal baseline frozen; Gate D classification pending
 
 Last completed:
-- VERIFIED: tenth target selected as deterministic KOSPI Small + KOSDAQ Small composite market-timing signal.
-- VERIFIED: `실험용/마켓타이머.ipynb` and `실험용/마켓타이머ver2.ipynb` use different live acquisition providers/parsers but the same downstream MA3/MA5/MA10 and BUY/SELL rule.
-- VERIFIED: current observation is included in all three moving averages.
-- VERIFIED: archived `KOSPI Small Sized 내역.csv` has 2,691 rows, `KOSDAQ Small 내역.csv` has 2,107 rows, and all 2,107 KOSDAQ dates have a same-date KOSPI observation.
-- VERIFIED: archived overlap yields 2,098 complete ten-observation signal windows.
-- VERIFIED: exploratory source-rule replay yields 1,500 BUY and 598 SELL observations.
-- CORRECTED: prior inventory statement that no deterministic archived input existed for the market-timer family was too strong; the root historical CSV pair is a viable Gate C candidate.
-- VERIFIED: no production code or fixture was changed in Gate B.
+- VERIFIED: Gate B source trace for both market-timer notebook variants complete.
+- FROZEN: exact byte identities for archived KOSPI/KOSDAQ Small source CSVs.
+- FROZEN: strict source parsing and same-date alignment contract.
+- FROZEN: `tests/fixtures/small_cap_market_timing/aligned_closes.csv` with 2,107 rows, 2014-03-10 through 2022-09-30.
+- FROZEN: `tests/fixtures/small_cap_market_timing/expected_signals.csv` with 2,098 rows, 2014-03-21 through 2022-09-30.
+- VERIFIED: expected oracle counts = BUY 1,500 / DON'T BUY 598 / SELL 598 / DON'T SELL 1,500.
+- FROZEN: legacy current-first MA3/MA5/MA10 summation order and current-inclusive windows.
+- VERIFIED: fixture files were read back from the feature branch with expected row counts and first/last rows.
+- VERIFIED: no production implementation or executable test was added in Gate C.
 
 Current work:
-- Gate C baseline capture for the archived Small-index pair.
+- Gate D migration classification.
 
 Blockers:
-- None for creating a source-rule-derived historical baseline.
-- Exact original generation/download provenance of the archived CSV pair is not recoverable from the sanitized one-commit Git history.
+- None for classifying the frozen finite historical signal path.
 
 Open questions:
-- Whether these CSVs were the exact inputs used by any historical live decision or portfolio run.
-- Provider timezone/session-close semantics.
-- Desired missing/non-finite behavior.
-- Execution timing after signal generation.
-- Whether renewal should represent the two legacy labels as one regime state; Gate D decision pending.
+- Original source CSV acquisition/download provenance remains unresolved.
+- Missing/non-finite behavior is not represented in the baseline.
+- Execution timing after signal generation remains unresolved.
+- Gate D must decide whether two complementary labels remain compatibility outputs or become one regime state.
+- Production ownership of archived-file parsing/alignment versus pure signal calculation remains undecided.
 
 Next action:
-- Freeze the exact two CSV identities and parsing contract, then capture a deterministic full 2,098-row source-rule signal baseline for Gate C.
+- Classify signal arithmetic, parsing/alignment, label representation, live acquisition, and unresolved edge behavior under KEEP SEMANTICS / REDESIGN / DEFER / DROP before implementation.
 
 Relevant evidence:
 - Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`.
-- Source: `실험용/마켓타이머ver2.ipynb` blob `44880f0b168f117833f91811144231cdba8230ba`; `실험용/마켓타이머.ipynb` blob `1c866c4470c2bf20b9363252f2677fa350dd57a3`.
-- Candidate input: `KOSPI Small Sized 내역.csv` blob `6da3c27db2a871725691c1ae7eafa5f485379787`; `KOSDAQ Small 내역.csv` blob `7c78ac287b8cc8dec6719483d5397dd47a3cab53`.
-- Documentation: `docs/data-flow.*`, section 26; `docs/migration/legacy-inventory.*`.
+- Source identities: KOSPI blob `6da3c27db2a871725691c1ae7eafa5f485379787`, KOSDAQ blob `7c78ac287b8cc8dec6719483d5397dd47a3cab53`.
+- Fixtures: `tests/fixtures/small_cap_market_timing/`.
+- Data flow: `docs/data-flow.*`, section 26.
+- Migration map: `docs/migration/migration-map.*`, section 19.
 - Git branch: `renewal/small-cap-market-timing-gate-b`.
 
 ---
@@ -5523,5 +5524,140 @@ Freeze exact CSV identities/parsing contract and produce a deterministic full 2,
 - Data: legacy `KOSPI Small Sized 내역.csv`; `KOSDAQ Small 내역.csv`
 - Docs: `docs/data-flow.*` section 26; `docs/migration/legacy-inventory.*`
 - Tests: NOT RUN — docs/source-trace only
+- Git: `renewal/small-cap-market-timing-gate-b`
+
+## WL-20260921-18 — Tenth-target Gate C full signal baseline freeze
+
+**Time:** 2026-09-21 22:47 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+Archived KOSPI/KOSDAQ Small source CSV identity와 parsing/alignment contract를 동결하고, inspected legacy source rule로 계산한 full 2,098-row market-timing signal oracle을 재현 가능한 regression fixture로 보존한다.
+
+### Starting point
+
+- Gate B as-is tracing complete.
+- Two archived source CSVs identified as viable historical input candidates.
+- Exploratory replay had produced 2,098 windows and 1,500 BUY / 598 SELL observations.
+- No frozen fixture or canonical parsing contract existed.
+
+### Work performed
+
+- Fetched source CSVs as raw bytes from legacy revision.
+- Recorded Git blob SHA, SHA-256, byte size, BOM/line-ending identity.
+- Defined strict seven-field quoted-row parsing contract.
+- Normalized date and close fields only.
+- Required strict newest-first source ordering, no duplicates, and same-date KOSDAQ-to-KOSPI alignment.
+- Reordered normalized input oldest-first for renewal fixture use.
+- Generated full source-rule oracle preserving current-first binary64 moving-average summation order.
+- Added metadata recording source identity, provenance limit, parsing contract, signal contract, counts, fixture hashes, and exclusions.
+- Read all three committed fixture files back from the branch and verified row counts and boundary rows.
+
+### Frozen artifacts
+
+```text
+tests/fixtures/small_cap_market_timing/aligned_closes.csv
+tests/fixtures/small_cap_market_timing/expected_signals.csv
+tests/fixtures/small_cap_market_timing/metadata.json
+```
+
+Source SHA-256:
+
+```text
+KOSPI  a23178d39e2dd8993e49a7b2d657ace75d13fde248ca4b503c6cf048fb1b0153
+KOSDAQ 246e9c57c055c628528465a904c0cc6a835dfdb133b202c8ae67bce92310b8bb
+```
+
+Fixture SHA-256:
+
+```text
+aligned_closes.csv
+dc86dbf81f2bd2bc87aa4728979e8a5cab772a8981749a1fe033c772dca144b0
+
+expected_signals.csv
+0f67ea6c226c4982003898712e0eb3a76bb8634cdbb8ee6419d21494b0e02030
+```
+
+### Baseline result
+
+```text
+aligned input rows      2107
+expected signal rows    2098
+first signal date       2014-03-21
+last signal date        2022-09-30
+BUY                     1500
+DON'T BUY                598
+SELL                     598
+DON'T SELL              1500
+```
+
+Latest frozen row:
+
+```text
+2022-09-30
+CombinedClose 4484.24
+MA3           4482.073333333333
+MA5           4543.022
+MA10          4785.206
+BUY           BUY
+SELL          DON'T SELL
+```
+
+### Validation
+
+- Source byte identity captured before normalization.
+- Strict parser rejected any shape/date/numeric/ordering/alignment violation during fixture construction.
+- Committed fixtures were fetched back and verified:
+  - aligned rows = 2,107;
+  - expected rows = 2,098;
+  - expected first/last rows match metadata;
+  - metadata parses successfully.
+- No production pytest/Ruff run because no production code or executable test was changed.
+
+### Compatibility boundary
+
+Frozen compatibility evidence covers:
+
+- finite archived close values;
+- same-date aligned pair;
+- combined close;
+- current-inclusive MA3/MA5/MA10;
+- current-first binary64 summation order;
+- legacy BUY and SELL labels.
+
+Explicitly not frozen:
+
+- live browser/provider behavior;
+- missing/non-finite behavior;
+- signal execution timing;
+- downstream portfolio/selection behavior;
+- one-state API redesign.
+
+### Documentation impact
+
+Updated:
+
+- `docs/data-flow.ko.md` / `docs/data-flow.md`;
+- `docs/migration/migration-map.ko.md` / `docs/migration/migration-map.md`;
+- `docs/migration/legacy-inventory.ko.md` / `docs/migration/legacy-inventory.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Result
+
+Tenth-target Gate C is complete. Gate D is active.
+
+### Next action
+
+Classify the frozen signal semantics, input/parsing boundary, label representation, live acquisition, and unresolved edge behavior before Gate E implementation.
+
+### References
+
+- Legacy data: `KOSPI Small Sized 내역.csv`; `KOSDAQ Small 내역.csv`
+- Legacy notebooks: `실험용/마켓타이머*.ipynb`
+- Fixtures: `tests/fixtures/small_cap_market_timing/`
+- Data flow: section 26.8
+- Migration map: section 19
 - Git: `renewal/small-cap-market-timing-gate-b`
 
