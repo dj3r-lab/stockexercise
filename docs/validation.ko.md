@@ -1522,3 +1522,92 @@ evidence로만 freeze하며 renewal CAGR convention으로 승인하지 않는다
 Renewal implementation compatibility claim은 하지 않는다. Gate D에서 어떤
 analytics semantics를 preserve/fix/redesign/defer할지 결정하고, 복원되지 않은
 upstream signal/execution boundary를 명시적으로 유지해야 한다.
+
+## 26. TradingView strategy-4 Gate E implementation check
+
+Implemented:
+
+- `src/stockexercise/tradingview_strategy4_analytics.py`;
+- `src/stockexercise/tradingview_strategy4_analytics_csv.py`;
+- `tests/test_tradingview_strategy4_analytics.py`;
+- `tests/test_tradingview_strategy4_analytics_csv.py`;
+- `tests/test_tradingview_strategy4_analytics_regression.py`.
+
+### 26.1 Focused validation
+
+새 core와 CSV adapter에 대해 실행:
+
+```text
+8 passed in 0.06s
+```
+
+추가 local check:
+
+- production module 2개와 새 test module 3개 `py_compile` 통과;
+- repository 100-character line limit 초과 새 Python line 0;
+- 현재 sandbox에는 Ruff module이 설치되어 있지 않아 Ruff 자체는 실행하지 못함.
+
+### 26.2 Full 2,237-row regression acceptance replay
+
+Committed Gate C fixture를 Gate-D-approved formula로 독립 replay했다.
+
+결과:
+
+```text
+rows                  2,237
+mismatch rows             0
+LONG                    172
+CLOSE                   171
+NONE                  1,894
+```
+
+최대 absolute residual:
+
+| Field | Residual |
+|---|---:|
+| Asset | `7.28e-12` |
+| RunningPeak | `7.28e-12` |
+| DrawdownPercent | `4.97e-10` |
+| RunningMDDPercent | `4.72e-10` |
+
+모든 row-level 값이 사전에 고정한
+`pytest.approx(rel=0, abs=1e-9)` contract를 만족한다.
+
+Corrected canonical CAGR:
+
+```text
+0.8203877816202603
+```
+
+Gate D target 대비 residual은 `0`이며 `abs=1e-12` contract를 만족한다.
+
+Final frozen state:
+
+```text
+Date                  2023-02-15
+Event                 LONG
+Asset                 39,224.196
+RunningPeak           48,501.04
+RunningMDDPercent     -39.3124889693087
+```
+
+Committed
+`tests/test_tradingview_strategy4_analytics_regression.py`도 동일한 2,237-row
+acceptance contract를 encode한다.
+
+### 26.3 Complete-suite boundary
+
+현재 environment에서는 complete repository pytest와 Ruff를 실행하지 못했다.
+
+따라서:
+
+- Gate E implementation 완료;
+- focused validation 및 independent full-fixture replay 통과;
+- Gate F complete-repository validation은 pending.
+
+Complete current checkout에서 필요한 Gate F command:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
