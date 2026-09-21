@@ -2277,3 +2277,103 @@ Gate C baseline에서 계속 제외한다:
 legacy-labeled PBR/ROE와 source-family discrepancy를 어떤 migration classification으로
 처리할지 결정해야 한다.
 
+### 25.7 Gate D migration decision
+
+Gate D는 frozen 12-output primary path를 숫자 의미, public naming, input boundary, unresolved legacy behavior로 분리해 classification한다.
+
+#### KEEP SEMANTICS / REIMPLEMENT
+
+다음 numerical semantics는 Gate C에서 historical workbook과 재현되었으므로 그대로 reimplement한다.
+
+- sales QoQ / YoY;
+- net-income QoQ / YoY;
+- trailing operating cash flow;
+- trailing net income;
+- PER;
+- PCR;
+- PSR;
+- GP/A;
+- legacy workbook에서 `PBR`로 저장된 `MarketCap / TotalAssets` numerical formula;
+- legacy workbook에서 `ROE`로 저장된 `100 * TrailingNetIncome / TotalAssets` numerical formula.
+
+마지막 두 항목은 **숫자 formula만** 보존한다. Renewal public API가 이를 conventional PBR/ROE라고 부르지는 않는다.
+
+#### REDESIGN
+
+Legacy notebook의 positional/global-state boundary는 explicit target-specific input contract로 바꾼다.
+
+```text
+legacy
+fin_elementN1 / N2 / N3 positional arrays
++ global stock_tvalue
++ mixed float / "NA" outputs
+
+renewal Gate E boundary
+named numeric fields with explicit units
+    ↓
+pure target-specific calculation
+    ↓
+structured numeric result
+```
+
+또한 misleading legacy labels를 다음처럼 분리한다.
+
+- legacy `PBR` numerical behavior -> **`LegacyMarketCapToAssetsRatio`**;
+- legacy `ROE` numerical behavior -> **`LegacyTrailingNetIncomeToAssetsPercent`**.
+
+Gate C fixture의 `LegacyPBR` / `LegacyROEPercent` column 이름은 historical oracle identity로 유지한다. Gate E regression test는 이 historical column을 renewal의 explicit compatibility field에 mapping한다. Fixture 자체는 수정하지 않는다.
+
+이번 Gate E slice의 supported domain은 Gate C가 증명한 **finite numeric primary-path inputs with non-zero required denominators**로 제한한다. Legacy의 mixed string sentinel `"NA"`를 새 production API에 그대로 전파하지 않는다. Undefined denominator 또는 missing field 처리의 broader semantics는 baseline이 없으므로 compatibility claim 밖에 두고 명시적으로 reject한다.
+
+#### DEFER
+
+다음은 evidence가 부족하거나 별도 migration target이 필요한 것으로 분류한다.
+
+- conventional PBR calculation: 필요한 book/equity denominator 및 timing semantics가 frozen baseline에 없음;
+- conventional ROE calculation: 필요한 equity denominator와 denominator convention이 frozen baseline에 없음;
+- EPS QoQ / YoY growth;
+- 두 labeled share-count-change output;
+- annual fallback branch;
+- standalone `Values.py::EPSGrowthYOY` missing-return defect의 isolated fix;
+- live KRX KIND / WiseReport / Naver acquisition;
+- filing publication date, availability lag, revision/restatement policy;
+- exact generating naver notebook version recovery;
+- generic/project-wide factor or fundamental-data abstraction.
+
+`Values.py::EPSGrowthYOY`의 missing `return A`는 verified defect처럼 보이지만, 해당 path의 exact raw-input baseline이 이번 Gate C에 없으므로 **KEEP WITH FIX**로 즉시 구현하지 않고 DEFER한다. 향후 EPS migration에서 baseline을 먼저 확보해야 한다.
+
+#### DROP
+
+이번 Gate D에서는 component를 project-wide DROP으로 판정하지 않는다. Machine-specific Selenium orchestration과 notebook scheduling은 현재 factor slice의 boundary 밖에 있을 뿐이며, 별도 acquisition migration 전에 obsolete라고 단정할 evidence가 부족하다.
+
+### 25.8 Gate E acceptance direction
+
+Gate E는 새로운 shared framework가 아니라 ninth-target 전용 pure calculation slice로 제한한다.
+
+Expected implementation shape:
+
+```text
+DomesticFundamentalFactorInput
+    ↓
+calculate_domestic_fundamental_factors
+    ↓
+DomesticFundamentalFactorResult
+```
+
+Required acceptance evidence:
+
+1. committed five-row Gate C fixture를 읽어 12 frozen outputs를 모두 재현한다;
+2. comparison policy는 Gate C의 `rel_tol=1e-12`, `abs_tol=1e-12`를 변경하지 않는다;
+3. explicit compatibility names인
+   `LegacyMarketCapToAssetsRatio`,
+   `LegacyTrailingNetIncomeToAssetsPercent`를 사용하고 conventional PBR/ROE라는 public name으로 노출하지 않는다;
+4. positional HTML indices, Selenium, Naver/WiseReport requests, global state, machine-specific paths를 core calculation module에 넣지 않는다;
+5. non-finite input과 required zero denominator를 explicit validation error로 reject하고, 이 behavior를 historical compatibility라고 주장하지 않는다;
+6. fixture-derived regression 외에 formula-level focused tests를 둔다;
+7. project-wide/shared factor abstraction은 도입하지 않는다;
+8. Gate E 이후 Gate F에서 complete repository pytest와 Ruff를 수행한다.
+
+Allowed intentional differences are therefore explicit named inputs/results, removal of hidden/global state, explicit validation, and corrected **naming** of the two misleading legacy labels. Frozen numerical semantics themselves는 변경하지 않는다.
+
+**Gate D는 완료되었다. 다음 active gate는 Gate E — Small implementation slice다.**
+
