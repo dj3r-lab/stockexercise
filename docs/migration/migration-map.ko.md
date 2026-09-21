@@ -1641,3 +1641,49 @@ availability는 Gate C에서 제외한다.
 Gate D는 특히 legacy PBR/ROE label-formula mismatch를 compatibility로 보존할지,
 corrected semantics를 별도 이름으로 설계할지, 또는 둘을 분리할지를 명시적으로 결정해야 한다.
 
+### 18.4 Gate D classification — 아홉 번째 target
+
+Gate D classification:
+
+- **KEEP SEMANTICS / REIMPLEMENT**
+  - sales QoQ / YoY;
+  - net-income QoQ / YoY;
+  - trailing operating cash flow;
+  - trailing net income;
+  - PER / PCR / PSR / GP/A;
+  - legacy `PBR`의 `MarketCap / TotalAssets` numerical formula;
+  - legacy `ROE`의 `100 * TrailingNetIncome / TotalAssets` numerical formula.
+- **REDESIGN**
+  - positional `fin_elementN*` + global `stock_tvalue` input을 named, unit-explicit target-specific record로 변경;
+  - mixed float/`"NA"` output boundary를 finite numeric supported domain + explicit validation으로 변경;
+  - legacy `PBR` output name -> `LegacyMarketCapToAssetsRatio`;
+  - legacy `ROE` output name -> `LegacyTrailingNetIncomeToAssetsPercent`.
+- **DEFER**
+  - conventional PBR/ROE;
+  - EPS growth;
+  - share-count changes;
+  - annual fallback;
+  - standalone `Values.py::EPSGrowthYOY` missing-return fix;
+  - live web acquisition;
+  - point-in-time filing policy;
+  - exact notebook-version provenance;
+  - generic/shared factor abstraction.
+- **DROP**
+  - none at project-wide scope.
+
+Gate C fixture는 변경하지 않는다. `LegacyPBR` / `LegacyROEPercent` historical column은 regression
+oracle로 유지하고 renewal result의 explicit compatibility fields와 mapping한다.
+
+Gate E acceptance:
+
+- target-specific pure calculator;
+- 5 fixture rows x 12 outputs regression;
+- `rel_tol=1e-12`, `abs_tol=1e-12`;
+- explicit input/result types and units;
+- no Selenium/network/global state;
+- non-finite/required-zero-denominator explicit reject;
+- focused formula tests;
+- no shared factor framework.
+
+**Gate D complete. Gate E next.**
+
