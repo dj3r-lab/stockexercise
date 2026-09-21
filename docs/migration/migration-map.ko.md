@@ -1572,3 +1572,72 @@ Closure 결과:
 - **DEFER** — historical return provenance, corrected managed-path MDD, unrelated
   exploratory cell, generic portfolio/risk-management abstraction.
 
+## 18. 아홉 번째 선정 target — 국내주식 fundamental factor calculation
+
+### 18.1 Gate B 결과
+
+Selected boundary는 live web acquisition 전체가 아니라 normalized historical financial/market
+input에서 factor를 계산하는 deterministic slice다.
+
+Primary evidence:
+
+- legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`;
+- `실험용/Values.py`;
+- `실험용/stock program_ver_naver007KOSPI.ipynb`;
+- historical workbook `kospi20220823.xlsx`.
+
+Gate B에서 확인한 주요 discrepancy:
+
+- standalone `Values.py::EPSGrowthYOY`에는 `return A`가 없지만 selected notebook에는 있다;
+- legacy PBR/ROE label은 source formula에서 total-assets positional field를 denominator로 사용한다;
+- share-count display/EPS indices와 labeled share-count-change indices가 서로 다르다.
+
+이들은 Gate B observed behavior이며 아직 수정하지 않는다.
+
+### 18.2 Gate C frozen baseline
+
+Gate C fixture:
+
+- `tests/fixtures/domestic_fundamental_factors/input_fundamentals.csv`;
+- `tests/fixtures/domestic_fundamental_factors/expected_factors.csv`;
+- `tests/fixtures/domestic_fundamental_factors/metadata.json`.
+
+Historical source family provenance는 verified, exact generating notebook version은 unresolved다.
+
+Five representative rows에서 12개 primary-path calculation을 freeze했다.
+
+```text
+PER / PBR / PCR / PSR
+legacy ROE / GP/A
+sales QoQ / YoY
+net-income QoQ / YoY
+trailing OCF
+trailing net income
+```
+
+Fixture SHA-256:
+
+- input: `2899935bc726c71aa1064c129baeb1d0e7cdb6c0f97b6bdc38490d1dd0703fad`;
+- expected: `d443f163fcad72931b6abee0b28bdaf40fb752cfe745c7beccad874c01532a45`.
+
+Five-row replay maximum residual:
+
+- absolute: `2.2737367544323206e-13`;
+- scale-adjusted relative: `4.4368519110436454e-16`.
+
+Frozen replay policy: `rel_tol=1e-12`, `abs_tol=1e-12`.
+
+EPS growth, share-count changes, annual fallback, live data acquisition, point-in-time filing
+availability는 Gate C에서 제외한다.
+
+### 18.3 현재 migration 상태
+
+- Gate A: complete for ninth-target selection;
+- Gate B: complete;
+- Gate C: **complete**;
+- Gate D: next;
+- Gate E/F/G: not started.
+
+Gate D는 특히 legacy PBR/ROE label-formula mismatch를 compatibility로 보존할지,
+corrected semantics를 별도 이름으로 설계할지, 또는 둘을 분리할지를 명시적으로 결정해야 한다.
+
