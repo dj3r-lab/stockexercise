@@ -1087,3 +1087,86 @@ All checks passed!
 처리하고 Gate G까지 완료한다. Corrected `open == high` liquidation 및
 broader generic volatility-breakout OHLC/signal/execution/accounting abstraction은
 그대로 deferred다.
+
+## 16. 일곱 번째 선정 target — TradingView strategy-4 accounting/analytics
+
+선정 evidence:
+
+```text
+코인전략/트레이딩뷰 모의투자전략 4_170101-.cell
+코인전략/트레이딩뷰 모의투자전략 4_170101-.csv
+legacy revision 7574aea6b09207b9704261338c3da10071d9cc95
+```
+
+### 16.1 선정 boundary
+
+Target은 전체 upstream TradingView strategy가 아니라 accounting/analytics
+workbook으로 의도적으로 제한한다. Gate B에서 Date, position, cash, BTC units,
+BTC price는 stored value이고 Asset/peak/drawdown/MDD는 workbook formula임을
+확인했다. 이 artifact만으로 executable upstream signal/execution source는
+확립되지 않는다.
+
+### 16.2 Gate B 결과
+
+검증됨:
+
+- 2,342 consecutive calendar-date row를 가진 OLE/BIFF workbook;
+- 2023-02-15까지 2,237 active state/analytics row;
+- trailing date-only 105 row;
+- LONG 172 / CLOSE 171 / NONE 1,894;
+- downstream analytics formula 복원 및 replay;
+- workbook/CSV state relation 전체 row 대조.
+
+미해결:
+
+- signal-generation logic;
+- exact execution-price source;
+- exact sizing rule;
+- original TradingView symbol/timeframe/provider contract;
+- stale/hard-coded CAGR behavior의 의도 여부.
+
+### 16.3 Gate C 결과
+
+Frozen baseline:
+
+```text
+tests/fixtures/tradingview_strategy4_accounting_analytics/
+├── state_input.csv
+├── expected_analytics.csv
+└── metadata.json
+```
+
+Fixture SHA-256:
+
+- state input:
+  `a8ff17bda77a0a404c0095762c2be8cd7e27ecc3021d216ae2144b7e40001bd6`;
+- expected analytics:
+  `ba589e950a4eb316c2ea9a6f57a11a2386403048fb0ea8f8ffb4c2071742236c`.
+
+Gate C는 precomputed account state와 downstream analytics만 freeze한다. Legacy
+CAGR 값/formula는 reporting evidence로 유지하며 renewal semantics로 승인하지
+않는다.
+
+### 16.4 현재 migration 상태
+
+```text
+Gate A  target selection 완료
+Gate B  완료
+Gate C  완료 / baseline captured
+Gate D  pending
+Gate E  not started
+Gate F  not started
+Gate G  not started
+```
+
+아직 KEEP/FIX/REDESIGN/DROP decision은 없다.
+
+### 16.5 다음 decision
+
+Gate D에서 다음을 분리하여 classification해야 한다.
+
+- Asset calculation;
+- running-peak drawdown/MDD calculation;
+- stale/hard-coded CAGR reporting formula;
+- event/account-state adapter boundary;
+- unrecovered upstream signal/execution semantics.
