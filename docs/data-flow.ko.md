@@ -2072,3 +2072,17 @@ Committed Gate E test는 branch equation, `GrossReturn == 1` boundary,
 input validation, CSV ordering, full fixture regression을 포함한다.
 Complete repository pytest와 Ruff는 Gate F 작업으로 남긴다.
 
+### 24.9 Gate F/G validation closure
+
+Complete Gate E checkout에서 사용자가 수행한 local validation:
+
+```text
+79 passed in 1.14s
+All checks passed!
+```
+
+Complete repository suite에는 여덟 번째 slice의 focused test, CSV-adapter test,
+fixture regression test가 포함된다. Gate F를 validated 처리하고 여덟 번째
+slice를 Gate G까지 완료한다. Tolerance 완화, fixture 수정, state-transition
+semantic 변경, 새 shared abstraction 도입은 필요하지 않았다.
+
