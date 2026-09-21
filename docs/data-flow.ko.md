@@ -2086,3 +2086,121 @@ fixture regression test가 포함된다. Gate F를 validated 처리하고 여덟
 slice를 Gate G까지 완료한다. Tolerance 완화, fixture 수정, state-transition
 semantic 변경, 새 shared abstraction 도입은 필요하지 않았다.
 
+## 25. Ninth target Gate B — 국내주식 fundamental factor calculation
+
+### 25.1 Source boundary와 provenance
+
+아홉 번째 migration target은 국내주식 fundamental/factor 계산 slice로 선정했다. 전체 Selenium 수집기를 한 번에 migration하지 않고, legacy가 수집한 재무/시장 값을 받아 deterministic factor를 계산하는 boundary를 우선 추적한다.
+
+Primary inspected legacy evidence:
+
+```text
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+실험용/Values.py
+  blob d698d0352b13e13715ad230f1ea41cfcee2f283a
+실험용/stock program_ver_naver007KOSPI.ipynb
+  blob 3e7daaac24717725e0fa6f87ce2e6bbd9be5dc1b
+```
+
+Notebook family는 KRX KIND에서 종목 목록을 받고, WiseReport의 연간/분기 손익계산서·재무상태표·현금흐름표를 positional numeric-cell index로 읽으며, Naver Finance에서 현재 가격/주식 수를 읽어 시가총액을 만든 뒤 factor와 raw financial columns를 Excel로 저장한다.
+
+`Values.py`와 selected notebook이 공유하는 12개 helper 중 11개는 동일하다. 차이는 `EPSGrowthYOY()`이다. Notebook helper에는 `return A`가 있지만 현재 `Values.py` helper에는 return statement가 없다. 따라서 현재 `Values.py`를 직접 호출하면 해당 helper 결과는 항상 `None`이다. 이 차이는 Gate D 전에는 수정하지 않는다.
+
+### 25.2 Observed calculation mapping
+
+Selected notebook에서 확인한 주요 계산은 다음과 같다.
+
+- 매출 QoQ: `100 * (N1[4] - N1[3]) / N1[3]`;
+- 매출 YoY: 분기 `N1[4]` 대 `N1[0]`, 실패 시 연간 `N01[4]` 대 `N01[3]` fallback;
+- trailing net income: `N1[169] + N1[170] + N1[171] + N1[172]`;
+- 순이익 QoQ/YoY: `N1[172]` 대 `N1[171]` / `N1[168]`;
+- trailing operating cash flow: `N3[1] + N3[2] + N3[3] + N3[4]`;
+- PER: 시가총액 / 최근 4개 분기 순이익 합, 실패 시 연간 순이익 fallback;
+- PBR label: 시가총액 / `N2[4]`;
+- PCR: 시가총액 / 최근 4개 분기 영업현금흐름 합, 실패 시 연간 값 fallback;
+- PSR: 시가총액 / 최근 4개 분기 매출 합, 실패 시 연간 값 fallback;
+- ROE label: `100 * 최근 4개 분기 순이익 합 / N2[4]`;
+- GP/A: 최근 4개 분기 매출총이익 합 / `N2[4]`.
+
+Notebook 자체가 `N2[0:4]` 구간을 자산총계로 출력하므로, legacy의 `PBR`과 `ROE` label은 source formula상 자산총계를 denominator로 사용한다. 이는 conventional label semantics와 충돌하지만 Gate B에서는 observed behavior로만 기록하며 correction 여부는 Gate D로 넘긴다.
+
+주식 수 출력/EPS 계산은 `N2[160:164]`를 사용하지만, 두 `주식 수 변화량` helper 호출은 `N2[154:156]`을 사용한다. 따라서 그 두 output label과 실제 positional index의 의미는 아직 unresolved이다.
+
+### 25.3 Historical workbook provenance 비교
+
+세 historical workbook을 binary XLSX structure까지 직접 검사했다.
+
+**`kospi20220823.xlsx`**
+
+- blob: `a76d6e011aabecfa5adab229214ed2df0d7a789d`;
+- sheets: `저장`, `재무정보_없음`, `보류`;
+- 저장 sheet dimension: `A1:BE769`;
+- output schema는 `회사명`, `종목코드`, `업종`, `현재가(원)`, 두 주식 수 변화량, `시가총액(천)`, PER/PBR/PCR/PSR/ROE/GP/A, EPS/매출/순이익 성장률, cash-flow/sales/gross-profit/operating-profit/net-income/asset/liability columns까지 selected `stock program_ver_naver*` family와 일치한다;
+- filename도 해당 family의 `'kospi' + YYYYMMDD + '.xlsx'` persistence rule과 일치한다.
+
+Exact generator version은 확정할 수 없다. `stock program_ver_naver004/005/006/007KOSPI.ipynb`가 동일한 날짜형 filename rule과 매우 유사한 output schema를 공유하며, sanitized legacy repository는 original history가 아니라 단일 snapshot commit으로 보존되었기 때문이다. 따라서 provenance claim은 **naver KOSPI source family 수준에서는 verified**, exact notebook version 수준에서는 unresolved로 제한한다.
+
+Workbook의 `EPS성장률(YOY)`에는 실제 값이 존재하므로, return statement가 없는 현재 standalone `Values.py::EPSGrowthYOY` behavior가 이 workbook을 직접 생성한 결과는 아니다.
+
+**`kospi211005.xlsx`**
+
+- blob: `44a8549f0e696f23e9cba9f4ba22bfe8a8c616ee`;
+- sheets는 동일한 3-sheet pattern;
+- 저장 sheet dimension: `A1:CE712`;
+- `업종`, EPS/매출/순이익 성장률이 없고, EBITDA·영업활동자산부채변동·차입금·현금성자산 등 더 넓은 legacy quarterly schema를 가진다;
+- 이는 root `stock program_ver003/004/006KOSPI.ipynb` 계열과 강하게 대응하지만 selected naver factor family의 schema와는 다르다.
+
+**`kospi_finance7.xlsx`**
+
+- blob: `3ecbe85c3fe85e3d9f288cd448bc969aec97e989`;
+- 저장 sheet dimension: `A1:BR1424`;
+- financial columns가 `-5yr ... -1yr` annual convention을 사용하고 selected naver quarterly-factor schema 및 current helper boundary와 맞지 않는다.
+
+따라서 두 파일은 이번 ninth target의 Gate C baseline candidate에서 제외한다.
+
+### 25.4 Gate C candidate validation
+
+`kospi20220823.xlsx`의 exported raw columns만으로 다시 계산 가능한 primary-path formula를 전체 저장 sheet에 대해 독립 replay했다. 비교는 binary64 arithmetic에서 relative/absolute scale `1e-9` 이하 차이를 match로 처리했다.
+
+```text
+PER                 756 / 756 match
+PBR                 767 / 767 match
+PCR                 754 / 754 match
+PSR                 755 / 755 match
+ROE                 756 / 756 match
+GP/A                755 / 755 match
+sales QoQ           760 / 760 match
+sales YoY           752 / 752 match
+net-income QoQ      760 / 760 match
+net-income YoY      753 / 753 match
+trailing OCF        754 / 754 match
+trailing net income 756 / 756 match
+```
+
+즉 reconstructable primary-path observations에서는 확인한 12개 formula가 모두 workbook output과 일치했다.
+
+12개 항목을 동시에 재현할 수 있는 representative rows도 확인했다. 예:
+
+- row 6 — LG에너지솔루션 (`373220`);
+- row 13 — 현대중공업 (`329180`);
+- row 15 — 일진하이솔루스 (`271940`);
+- row 18 — 롯데렌탈 (`089860`);
+- row 20 — 크래프톤 (`259960`).
+
+반면 EPS growth와 두 주식 수 변화량은 필요한 historical share-count positional inputs가 workbook에 완전하게 export되지 않아 workbook만으로 deterministic replay할 수 없다. 연간 fallback branch도 해당 annual raw inputs가 output workbook에 모두 보존되지 않으므로 별도 provenance 없이 primary Gate C fixture에 포함하지 않는다.
+
+### 25.5 Gate C baseline candidate decision
+
+Ninth target의 Gate C baseline candidate는 **`kospi20220823.xlsx`**로 선정한다.
+
+초기 deterministic fixture boundary는 workbook 전체를 그대로 compatibility oracle로 삼지 않고, exported raw columns만으로 독립 재계산 가능한 primary-path factor subset으로 제한한다:
+
+- sales QoQ/YoY;
+- net-income QoQ/YoY;
+- trailing operating cash flow;
+- trailing net income;
+- legacy-labeled PER/PBR/PCR/PSR/ROE/GP/A.
+
+EPS growth, share-count changes, annual fallback semantics, live KRX/WiseReport/Naver acquisition, point-in-time filing availability는 이번 frozen baseline에서 제외하고 명시적으로 deferred한다.
+
+**Gate B as-is tracing 및 Gate C candidate selection은 완료되었다. 다음 작업은 `kospi20220823.xlsx`에서 작은 deterministic fixture를 추출하고 exact input/output contract와 source identifiers를 동결하는 것이다.**
