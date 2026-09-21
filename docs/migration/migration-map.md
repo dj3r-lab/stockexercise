@@ -1684,3 +1684,34 @@ focused formula tests, and no shared factor framework.
 
 **Gate D complete. Gate E next.**
 
+### 18.5 Gate E implementation status
+
+Gate E is **implemented**.
+
+Added production:
+
+- `src/stockexercise/domestic_fundamental_factors.py`.
+
+Added tests:
+
+- `tests/test_domestic_fundamental_factors.py`;
+- `tests/test_domestic_fundamental_factors_regression.py`.
+
+The implementation matches Gate D: named/unit-explicit inputs, a pure calculation core, all twelve frozen
+numerical semantics, explicit compatibility names for the historical PBR/ROE behaviors, no conventional
+`pbr`/`roe` public fields, finite numeric validation, required zero-denominator rejection, and no
+network/Selenium/global-state/shared-factor framework.
+
+The Gate C fixture and tolerance are unchanged.
+
+Isolated targeted pytest:
+
+```text
+11 passed in 0.06s
+```
+
+Python compilation passed. Ruff is unavailable in the current execution environment. Complete-repository
+pytest and Ruff remain Gate F work.
+
+Gate E status: **implemented**. Gate F status: **pending**.
+
