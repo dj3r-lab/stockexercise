@@ -67,6 +67,13 @@ frozen 4,181-row state path를 재현하며 complete current-main validation도
 `open == high` execution과 broader volatility-breakout execution/accounting
 abstraction은 의도적으로 deferred로 남긴다.
 
+일곱 번째 selected target은 legacy TradingView strategy-4 accounting/analytics
+workbook이다. 좁은 evidence boundary에서 Gate B와 Gate C를 완료했다. Precomputed
+account state 2,237 active row와 expected Asset/running-peak/drawdown/MDD analytics를
+freeze했다. Upstream signal generation, exact execution-price sourcing, sizing은
+아직 미해결이며 Gate D가 pending이다. 따라서 일곱 번째 target은 아직 completed
+compatibility slice가 아니다.
+
 ## 목표
 
 - economically meaningful legacy behavior를 보존하거나 의도적으로 교체한다.
