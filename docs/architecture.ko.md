@@ -362,3 +362,28 @@ Architecture decision:
 
 Legacy CAGR 값은 evidence로만 유지하며, 승인된 renewal summary는 first/last
 active row에 existing calendar-day CAGR convention을 적용한다.
+
+### 일곱 번째 slice Gate E implementation
+
+Shared execution/accounting abstraction을 확장하지 않고 계획된 일곱 번째 slice
+boundary를 구현했다.
+
+```text
+normalized account-state CSV
+    ↓
+load_tradingview_strategy4_analytics_csv
+    ↓
+list[TradingViewStrategy4State]
+    ↓
+run_tradingview_strategy4_analytics
+    ↓
+TradingViewStrategy4AnalyticsResult
+    ├─ full row analytics path
+    └─ corrected shared calendar_cagr summary
+```
+
+Core가 unrounded row-level running peak/drawdown/MDD path를 소유한다. Existing
+summary-only `running_peak_mdd` API는 변경하지 않았다.
+
+이번 구현은 post-execution analytics boundary에 대한 concrete evidence를
+추가하지만 generic account-state analytics framework를 정당화하지는 않는다.
