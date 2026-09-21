@@ -1800,3 +1800,165 @@ Asset을 만드는 row를 reject한다.
 
 Source spreadsheet reader, pandas dependency, TradingView network call, signal
 generator, execution engine, 추정 fee/sizing rule은 runtime path에 포함하지 않는다.
+
+ 
+## 24. 여덟 번째 target Gate B — Upbit 거래수익률 risk-management experiment
+
+### 24.1 선택한 source boundary
+
+여덟 번째 migration target은 다음 notebook 내부의 좁고 deterministic한 path다.
+
+- legacy source: `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`;
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- source blob: `f4512a46d810cf476b3e4f6f84a95cbecbb17926`;
+- selected cells: 6, 9, 13, 14, 15.
+
+남은 Gate A 후보를 비교한 뒤 이 path를 선택했다. 대표 국내주식 notebook은
+live KRX/Selenium/web scraping 의존성이 크고, 확인한 Pine Script는 TradingView
+lower-timeframe 실행 환경에 의존하며 archived output과의 provenance가 아직
+검증되지 않았다. 반면 선택한 notebook path에는 고정된 65개 return sequence와
+stored deterministic output을 가진 pure state transition이 존재한다.
+
+Target은 notebook 전체가 아니다. Random simulation, plotting, stale interactive
+state, 관련 없는 exploratory cell은 초기 migration boundary에서 제외한다.
+
+### 24.2 Input 및 normalization
+
+Cell 6은 순서가 있는 65개 percentage return을 정의한다.
+
+```text
+a = [r_1, r_2, ..., r_65]
+```
+
+그리고 다음 gross return multiplier로 변환한다.
+
+```text
+g_t = 1 + r_t / 100
+```
+
+선택한 path에는 date, symbol, OHLCV, order, fee, market-calendar input이 없다.
+따라서 sequence order가 유일하게 명시된 time-like ordering이다.
+
+Notebook에는 65개 percentage return의 provenance가 기록되어 있지 않다.
+이 값들은 experiment의 embedded source data임은 확인되지만 추가 근거 없이
+verified historical trade record라고 설명해서는 안 된다.
+
+### 24.3 `Kriskmanagement` state transition
+
+Cell 9은 세 state series를 정의한다.
+
+- `C`: cash-like state;
+- `I`: invested/risk-bearing state;
+- `B = C + I`: total account state.
+
+초기 state:
+
+```text
+C_0 = 0.5
+I_0 = 0.5
+B_0 = 1.0
+```
+
+Gross return `g_t >= 1`이면:
+
+```text
+I_{t+1} = I_t * (g_t + 1) / 2
+C_{t+1} = C_t + I_t * (g_t - 1) / 2
+```
+
+Gross return `g_t < 1`이면:
+
+```text
+C_{t+1} = C_t / 2
+I_{t+1} = C_{t+1} + g_t * I_t
+```
+
+두 branch 모두 reallocation 전 total-account identity가 다음과 같다.
+
+```text
+B_{t+1} = C_t + g_t * I_t
+```
+
+`g_t = 1 + r_t / 100`이므로 branch condition은 percentage return의
+non-negative / negative 구분과 동일하다. `Kriskmanagement`라는 이름은 legacy
+evidence로 유지하되, notebook 근거만으로 이 policy에 더 강한 경제적 의미를
+부여하지 않는다.
+
+선택한 state transition에는 transaction fee, slippage, financing, borrowing,
+leverage limit, price rounding, execution-price convention이 존재하지 않는다.
+
+### 24.4 Downstream managed-return path와 reproducibility evidence
+
+Cell 13은 다음을 호출한다.
+
+```text
+rK0 = Kriskmanagement(a2)[0]
+```
+
+그리고 인접 total account state에서 input observation당 하나의 managed gross
+return을 만든다.
+
+```text
+rK_t = B_t / B_{t-1}
+```
+
+확인된 dimension:
+
+- input percentage return: 65;
+- normalized gross return: 65;
+- initial state를 포함한 `B`, `C`, `I` path: 각각 66 values;
+- managed gross-return path `rK`: 65 values.
+
+Cell 6 input을 cell 9에 독립 replay한 결과 stored cell 14가 출력한 66개 값과
+maximum absolute difference `0`으로 모두 일치했다. 마지막 total account
+state는 다음과 같다.
+
+```text
+B_65 = 28.150701063417365
+```
+
+Cell 15는 notebook의 `var` helper를 사용해 65개 managed gross return의
+population standard deviation을 계산하며 저장 값은 다음과 같다.
+
+```text
+0.14927252104811034
+```
+
+독립 replay도 stored float representation까지 동일한 값을 재현한다.
+
+### 24.5 Notebook-state hazard
+
+이 notebook에는 materially inconsistent한 interactive state가 존재하므로
+명시적 dependency boundary 없이 top-to-bottom executable baseline으로 취급하면
+안 된다.
+
+특히:
+
+- cell 5는 첫 `-1.51%` observation이 빠진 별도 64-element `a` sequence를
+  정의하고 `C`, `I`, `B`, `r`이라는 같은 이름의 변수를 독립적으로 생성한다;
+- cell 6은 다시 65-element sequence를 정의하고 `a2`를 생성한다;
+- cell 9은 선택 대상인 conditional `Kriskmanagement` function을 정의한다;
+- cell 13은 `Kriskmanagement(a2)`에서 선택한 managed path를 만든다;
+- cell 14는 그 managed total path를 출력한다;
+- cell 24의 `MDD(B)`에서 `B`는 cell-13 `rK0`가 아니라 이전 cell-5 object를
+  가리킨다.
+
+Stored execution count도 notebook이 선형 순서로 실행되지 않았음을 확인시킨다.
+따라서 cell-24 MDD output, cell-5 account path, 기타 stale-variable output은
+여덟 번째 target의 compatibility boundary에 포함하지 않는다.
+
+### 24.6 Gate B 결론과 Gate C boundary
+
+선택한 `Kriskmanagement` transformation boundary에 대한 Gate B는 완료되었다.
+
+다음 Gate C baseline은 다음을 freeze해야 한다.
+
+1. cell 6의 exact 65 percentage returns;
+2. normalized gross returns 또는 deterministic normalization rule;
+3. cell 9의 66개 `C`, `I`, `B` state 전체;
+4. 인접 state에서 계산한 65개 managed gross returns;
+5. source revision/blob identity와 notebook cell identity.
+
+Gate C는 transformation 자체만 검증한다. Return provenance와 해당 sequence가
+특정 historical TradingView/Upbit strategy를 나타낸다는 주장은 미확정이며
+compatibility claim 밖에 둔다.
