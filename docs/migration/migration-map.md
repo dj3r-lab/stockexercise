@@ -1715,3 +1715,27 @@ pytest and Ruff remain Gate F work.
 
 Gate E status: **implemented**. Gate F status: **pending**.
 
+### 18.6 Gate F/G closure
+
+Complete local branch validation reported:
+
+```text
+90 passed in 0.98s
+All checks passed!
+```
+
+Closure confirms:
+
+- complete-repository pytest PASS;
+- Ruff PASS;
+- the five-row / twelve-output Gate C regression is included in the passing suite;
+- fixture/tolerance unchanged;
+- no semantic drift between Gate D classification and Gate E implementation;
+- canonical documentation/worklog synchronized.
+
+The ninth domestic-equity fundamental factor calculation slice is complete through Gate G.
+
+Final classification remains unchanged from section 18.4.
+
+Gate A-G status: **complete**.
+
