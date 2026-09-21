@@ -1,21 +1,21 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 23:10 KST
-Active gate: none — tenth migration slice complete through Gate G
+Last updated: 2026-09-21 23:16 KST
+Active gate: none — tenth migration slice integrated to main
 Active target: none selected
-Overall status: validated — ten migration slices complete through Gate G; tenth slice awaiting PR/integration only
+Overall status: validated — ten migration slices complete through Gate G and merged to main
 
 Last completed:
+- MERGED: PR #5 `renewal/small-cap-market-timing-gate-b` -> `main`.
+- VERIFIED: merge commit `66a5cad26acd00953c0c31083dd1ec5351ead847`.
 - VERIFIED: user complete local checkout `python -m pytest -q` -> `99 passed in 1.01s`.
 - VERIFIED: user complete local checkout `python -m ruff check .` -> `All checks passed!`.
-- VERIFIED: tenth-target focused boundary tests and full 2,098-row Gate C regression are included in the passing full suite.
-- VERIFIED: Gate C frozen fixtures remain unchanged.
-- VERIFIED: Gate D classification and Gate E implementation reconcile with no semantic drift.
-- VERIFIED: deferred/drop boundaries remain intact.
-- COMPLETE: tenth KOSPI/KOSDAQ Small composite market-timing migration slice through Gate G.
+- VERIFIED: tenth-target focused boundary tests and full 2,098-row Gate C regression were included in the passing full suite.
+- VERIFIED: frozen Gate C fixtures and Gate D classification were merged without semantic changes.
+- COMPLETE: tenth KOSPI/KOSDAQ Small composite market-timing migration slice integrated to `main`.
 
 Current work:
-- None. Feature branch is ready for pull-request review/integration.
+- None.
 
 Blockers:
 - None.
@@ -25,15 +25,17 @@ Open questions:
 - Live acquisition, timezone/session-close/freshness, execution timing, downstream portfolio integration, and generic abstraction remain deferred.
 
 Next action:
-- Review the feature-branch diff, create a pull request from `renewal/small-cap-market-timing-gate-b` into `main`, review the PR, and merge only after explicit user authorization.
+- Inspect remaining Gate A candidates and select the eleventh migration target before starting a new Gate B trace.
 
 Relevant evidence:
+- PR: #5.
+- Merge commit: `66a5cad26acd00953c0c31083dd1ec5351ead847`.
 - Validation: `99 passed in 1.01s`; Ruff `All checks passed!`.
 - Code: `src/stockexercise/small_cap_market_timing.py`.
 - Tests: `tests/test_small_cap_market_timing.py`; `tests/test_small_cap_market_timing_regression.py`.
 - Fixtures: `tests/fixtures/small_cap_market_timing/`.
 - Documentation: `docs/data-flow.*`, section 26; `docs/migration/migration-map.*`, section 19.
-- Git branch: `renewal/small-cap-market-timing-gate-b`.
+- Git: `main@66a5cad26acd00953c0c31083dd1ec5351ead847`.
 
 ---
 
@@ -5934,4 +5936,73 @@ user authorization.
 - Data flow: section 26.12
 - Migration map: section 19.6
 - Git: `renewal/small-cap-market-timing-gate-b`
+
+## WL-20260921-22 — Tenth-slice PR merge and main integration closure
+
+**Time:** 2026-09-21 23:16 KST  
+**Status:** validated  
+**Gate:** post-Gate-G integration closure  
+
+### Objective
+
+Gate A-G까지 완료된 tenth KOSPI/KOSDAQ Small composite market-timing slice를 PR #5를 통해 `main`에 통합하고, merge identity와 validation evidence를 canonical handoff에 반영한다.
+
+### Pre-merge evidence
+
+- PR: #5
+- Base: `main`
+- Head: `renewal/small-cap-market-timing-gate-b`
+- Reviewed head SHA: `d9092745eab9b135f76a9c3fbadea2a523b277b0`
+- GitHub mergeable: true
+- Changed files: 13
+- User validation:
+  - `99 passed in 1.01s`
+  - Ruff `All checks passed!`
+
+### Merge performed
+
+PR #5 was merged with expected-head protection against the reviewed head SHA.
+
+GitHub merge result:
+
+```text
+merged: true
+merge commit: 66a5cad26acd00953c0c31083dd1ec5351ead847
+message: Pull Request successfully merged
+```
+
+### Result
+
+- VERIFIED: `main` HEAD became `66a5cad26acd00953c0c31083dd1ec5351ead847`.
+- VERIFIED: tenth-slice production code, tests, fixtures, and canonical docs are now on `main`.
+- VERIFIED: no post-review semantic modification was introduced before merge.
+- VERIFIED: Gate C frozen baseline and Gate D classification remain unchanged.
+- COMPLETE: tenth migration slice integrated to `main`.
+
+### Validation
+
+No new executable behavior was introduced after the already validated PR head. Acceptance evidence remains:
+
+```text
+python -m pytest -q
+99 passed in 1.01s
+
+python -m ruff check .
+All checks passed!
+```
+
+A fresh post-merge local full-suite rerun has not yet been performed; the merge commit contains the reviewed and validated PR head plus the merge commit itself.
+
+### Next action
+
+Inspect remaining Gate A candidates and select the eleventh migration target.
+
+### References
+
+- PR: #5
+- Merge commit: `66a5cad26acd00953c0c31083dd1ec5351ead847`
+- Code: `src/stockexercise/small_cap_market_timing.py`
+- Tests: `tests/test_small_cap_market_timing*.py`
+- Fixtures: `tests/fixtures/small_cap_market_timing/`
+- Git: `main@66a5cad26acd00953c0c31083dd1ec5351ead847`
 
