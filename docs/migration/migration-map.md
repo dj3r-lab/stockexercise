@@ -1863,3 +1863,38 @@ state counts, focused boundary tests, no network/browser/global state, and uncha
 
 **Gate D complete. Gate E next.**
 
+### 19.5 Gate E implementation status
+
+Gate E is **implemented**.
+
+Added production:
+
+- `src/stockexercise/small_cap_market_timing.py`.
+
+Added tests:
+
+- `tests/test_small_cap_market_timing.py`;
+- `tests/test_small_cap_market_timing_regression.py`.
+
+The implementation matches Gate D: chronological named observations, a pure current-inclusive MA3/5/10
+signal core, primary legacy current-first accumulation order, one `BUY_CONDITION` /
+`SELL_CONDITION` compatibility state, and explicit minimum-length/date-order/finite-close validation.
+No raw provider parser, browser/network, wall-clock state, execution behavior, or shared framework was added.
+
+Gate C fixtures remain unchanged.
+
+Validation:
+
+```text
+focused pytest       8 passed in 0.09s
+Python compile       PASS
+full oracle rows     2098
+exact mismatches     0
+BUY_CONDITION        1500
+SELL_CONDITION        598
+```
+
+Complete-repository pytest and Ruff remain Gate F work.
+
+**Gate E implemented. Gate F next.**
+
