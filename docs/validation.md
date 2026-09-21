@@ -1535,3 +1535,93 @@ convention.
 No renewal implementation compatibility claim is made. Gate D must decide which
 analytics semantics to preserve, fix, redesign, or defer, and must keep the
 unrecovered upstream signal/execution boundary explicit.
+
+## 26. TradingView strategy-4 Gate E implementation checks
+
+Implemented:
+
+- `src/stockexercise/tradingview_strategy4_analytics.py`;
+- `src/stockexercise/tradingview_strategy4_analytics_csv.py`;
+- `tests/test_tradingview_strategy4_analytics.py`;
+- `tests/test_tradingview_strategy4_analytics_csv.py`;
+- `tests/test_tradingview_strategy4_analytics_regression.py`.
+
+### 26.1 Focused validation
+
+Executed against the new core and CSV adapter:
+
+```text
+8 passed in 0.06s
+```
+
+Additional local checks:
+
+- production modules and all three new test modules passed `py_compile`;
+- new Python files have zero lines longer than the repository 100-character limit;
+- Ruff could not be executed in the available sandbox because the module is not installed.
+
+### 26.2 Full 2,237-row regression acceptance replay
+
+The committed Gate C fixtures were independently replayed against the
+Gate-D-approved formulas.
+
+Result:
+
+```text
+rows                  2,237
+mismatch rows             0
+LONG                    172
+CLOSE                   171
+NONE                  1,894
+```
+
+Maximum absolute residuals:
+
+| Field | Residual |
+|---|---:|
+| Asset | `7.28e-12` |
+| RunningPeak | `7.28e-12` |
+| DrawdownPercent | `4.97e-10` |
+| RunningMDDPercent | `4.72e-10` |
+
+All row-level values satisfy the predeclared
+`pytest.approx(rel=0, abs=1e-9)` contract.
+
+Corrected canonical CAGR:
+
+```text
+0.8203877816202603
+```
+
+Residual against the Gate D target: `0`, satisfying the `abs=1e-12` contract.
+
+Final frozen state:
+
+```text
+Date                  2023-02-15
+Event                 LONG
+Asset                 39,224.196
+RunningPeak           48,501.04
+RunningMDDPercent     -39.3124889693087
+```
+
+The regression test committed in
+`tests/test_tradingview_strategy4_analytics_regression.py` encodes the same
+2,237-row acceptance contract.
+
+### 26.3 Complete-suite boundary
+
+Complete repository pytest and Ruff were **not** executed in this environment.
+
+Therefore:
+
+- Gate E implementation is complete;
+- focused validation and independent full-fixture replay pass;
+- Gate F complete-repository validation remains pending.
+
+Required Gate F commands on a complete current checkout:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
