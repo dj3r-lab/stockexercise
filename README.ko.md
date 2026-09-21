@@ -71,8 +71,10 @@ abstraction은 의도적으로 deferred로 남긴다.
 workbook이다. 좁은 evidence boundary에서 Gate B와 Gate C를 완료했다. Precomputed
 account state 2,237 active row와 expected Asset/running-peak/drawdown/MDD analytics를
 freeze했다. Upstream signal generation, exact execution-price sourcing, sizing은
-아직 미해결이며 Gate D가 pending이다. 따라서 일곱 번째 target은 아직 completed
-compatibility slice가 아니다.
+의도적으로 unresolved 상태로 유지한다. Gate D는 완료되었으며 row analytics는
+보존하고 stale CAGR reporting은 shared `calendar_cagr`로 의도적으로 수정하며,
+upstream signal/execution semantics는 deferred로 분류했다. Gate E가 pending이므로
+일곱 번째 target은 아직 completed compatibility slice가 아니다.
 
 ## 목표
 
