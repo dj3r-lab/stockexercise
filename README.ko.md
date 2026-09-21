@@ -125,7 +125,9 @@ normalized strategy input
     ├─ inverse-ETF aligned CSV ─────────→ stockexercise.inverse_etf
     ├─ bidirectional aligned OHLC CSV ──→ stockexercise.bidirectional_breakout
     ├─ USD/quant normalized CSV pair ───→ stockexercise.usd_quant_50_50
-    └─ ETF volatility-breakout OHLC CSV → stockexercise.etf_volatility_breakout
+    ├─ ETF volatility-breakout OHLC CSV → stockexercise.etf_volatility_breakout
+    ├─ TradingView account-state CSV ───→ stockexercise.tradingview_strategy4_analytics
+    └─ ordered return CSV ──────────────→ stockexercise.upbit_risk_management
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
