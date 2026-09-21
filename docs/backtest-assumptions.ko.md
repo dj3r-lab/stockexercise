@@ -740,3 +740,50 @@ Summary requirement:
 - CAGR 0.6907810985258158.
 
 Row-level integer state에 대한 tolerance 완화는 승인하지 않는다.
+
+## 21. 일곱 번째 target 관찰 assumption — TradingView strategy-4 accounting/analytics
+
+상태: **Gate B/C evidence only. Compatibility decision은 아직 승인되지 않았다.**
+
+관찰된 legacy boundary:
+
+- 이 artifact의 input은 이미 계산된 daily account state다:
+  `Date / position event / cash / BTC units / BTC price`;
+- upstream market-data acquisition, signal generation, exact execution-price
+  sourcing, position-sizing logic은 selected workbook의 formula로 존재하지 않으며
+  현재 baseline 밖이다;
+- active accounting/analytics 기간은 2017-01-01~2023-02-15, 2,237 rows;
+- workbook에는 2023-05-31까지 추가 date-only 105 rows가 존재한다.
+
+관찰된 analytics semantics:
+
+```text
+Asset             = Cash + BTC * BTCPrice
+RunningPeak       = running MAX(Asset)
+DrawdownPercent   = 100 * (Asset - RunningPeak) / RunningPeak
+RunningMDDPercent = running MIN(DrawdownPercent)
+```
+
+관찰된 position-state 특성:
+
+- LONG 172 / CLOSE 171 / NONE 1,894;
+- LONG/CLOSE event는 교대로 나타남;
+- no-event row에서는 cash와 BTC가 변하지 않음;
+- positive BTC holding은 0.05 BTC의 배수.
+
+다음은 **inferred이며 executable contract로 검증되지 않음**:
+
+- 대부분의 trade-state transition은 buy/sell 0.05% fee와 일치;
+- 대부분의 entry는 available cash와 0.05-BTC quantity step을 사용한 것으로 보임;
+- 예외가 존재하므로 exact execution-price 및 sizing semantics는 미확인.
+
+관찰된 legacy reporting CAGR:
+
+```text
+(F2236 / F2)^(1 / 6.01) - 1 = 0.8417149507
+```
+
+이 formula는 마지막 active 2023-02-15 Asset이 아니라 2023-02-13 Asset을
+참조하고 annualization 기간을 hard-code한다. Gate C는 reporting behavior를
+evidence로 freeze할 뿐이며, Gate D에서 preserve/correct/redesign/drop 여부를
+결정해야 한다.
