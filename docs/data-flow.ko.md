@@ -1742,3 +1742,26 @@ Legacy CAGR `0.8417149507`은 reporting evidence로만 freeze한다. Formula는
 `6.01`년으로 hard-code한다. Gate C는 이 convention을 승인하지 않는다.
 
 **Gate C baseline capture 및 verification 완료. Gate D migration classification은 pending이다.**
+
+### 23.5 Gate D boundary
+
+승인된 일곱 번째 slice runtime flow:
+
+```text
+normalized stored account state
+Date / Event / Cash / BTC / BTCPrice
+    ↓
+row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent
+    ↓
+corrected shared calendar_cagr summary
+```
+
+Legacy workbook과의 intentional difference:
+
+- 깨진 CSV action label은 runtime에서 허용하지 않음;
+- trailing date-only 105 row는 runtime input에서 제외;
+- stale legacy CAGR formula/value를 canonical renewal CAGR로 반환하지 않음;
+- upstream signal/execution logic을 복원하지 않음.
+
+Row analytics path는 Gate C baseline과 compatibility 대상이며 summary CAGR는
+Gate D에서 승인한 intentional correction이다.
