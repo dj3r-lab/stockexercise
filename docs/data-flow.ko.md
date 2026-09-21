@@ -2426,3 +2426,65 @@ Python compile check도 통과했다. 현재 실행 환경에는 Ruff module/com
 
 따라서 Gate E 상태는 **implemented**이며 다음 active gate는 Gate F — Validation and regression이다.
 
+### 25.10 Gate F/G validation closure
+
+사용자 complete local checkout에서 branch 전체 validation을 수행했다.
+
+```text
+python -m pytest -q
+90 passed in 0.98s
+
+python -m ruff check .
+All checks passed!
+```
+
+이 결과는 Gate E에서 추가한 11개 targeted/regression tests를 포함한 complete repository suite가
+기존 79-test baseline에서 90 tests로 증가했고, 모두 통과했음을 의미한다.
+
+Gate F acceptance:
+
+- complete repository pytest: PASS;
+- Ruff: PASS;
+- Gate C five-row / twelve-output regression: passing suite에 포함;
+- frozen fixture/tolerance 변경 없음;
+- Gate D에서 승인하지 않은 conventional PBR/ROE 또는 deferred semantics 추가 없음;
+- no network/Selenium/global-state dependency introduced in the calculation core.
+
+Gate G reconciliation 결과:
+
+- implementation과 Gate D classification 일치 확인;
+- canonical EN/KO data-flow 및 migration-map sync 완료;
+- work log handoff를 validation-complete 상태로 갱신;
+- ninth slice의 deferred 범위는 그대로 유지한다.
+
+따라서 **domestic-equity fundamental factor calculation ninth migration slice를 Gate G까지 완료**한다.
+
+최종 migration classification:
+
+- **KEEP SEMANTICS / REIMPLEMENT**
+  - sales QoQ / YoY;
+  - net-income QoQ / YoY;
+  - trailing operating cash flow;
+  - trailing net income;
+  - PER / PCR / PSR / GP/A;
+  - two historical asset-based ratio formulas.
+- **REDESIGN**
+  - positional/global inputs -> explicit named/unit-bearing inputs;
+  - historical PBR label -> `legacy_market_cap_to_assets_ratio`;
+  - historical ROE label -> `legacy_trailing_net_income_to_assets_percent`;
+  - mixed `"NA"` output -> explicit validation for the supported numeric domain.
+- **DEFER**
+  - conventional PBR/ROE;
+  - EPS growth;
+  - share-count changes;
+  - annual fallback;
+  - standalone `EPSGrowthYOY` missing-return correction;
+  - live acquisition;
+  - point-in-time filing semantics;
+  - exact notebook-version provenance;
+  - generic/shared factor abstraction.
+- **DROP**
+  - none at project-wide scope.
+
+Ninth target status: **complete through Gate G**.
+
