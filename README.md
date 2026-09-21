@@ -11,7 +11,7 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-Seven migration slices are now complete through Gate G:
+Eight migration slices are now complete through Gate G:
 
 1. **KFAC BTC backtest**
    - full 2,087-row equity regression;
@@ -129,7 +129,9 @@ normalized strategy input
     ├─ inverse-ETF aligned CSV ─────────→ stockexercise.inverse_etf
     ├─ bidirectional aligned OHLC CSV ──→ stockexercise.bidirectional_breakout
     ├─ USD/quant normalized CSV pair ───→ stockexercise.usd_quant_50_50
-    └─ ETF volatility-breakout OHLC CSV → stockexercise.etf_volatility_breakout
+    ├─ ETF volatility-breakout OHLC CSV → stockexercise.etf_volatility_breakout
+    ├─ TradingView account-state CSV ───→ stockexercise.tradingview_strategy4_analytics
+    └─ ordered return CSV ──────────────→ stockexercise.upbit_risk_management
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
