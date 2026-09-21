@@ -1813,7 +1813,7 @@ generator, execution engine, 추정 fee/sizing rule은 runtime path에 포함하
 - legacy source: `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`;
 - legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
 - source blob: `f4512a46d810cf476b3e4f6f84a95cbecbb17926`;
-- selected cells: 6, 9, 13, 14, 15.
+- selected cells: 6, 7, 9, 13, 14, 15.
 
 남은 Gate A 후보를 비교한 뒤 이 path를 선택했다. 대표 국내주식 notebook은
 live KRX/Selenium/web scraping 의존성이 크고, 확인한 Pine Script는 TradingView
@@ -1964,3 +1964,61 @@ Stored execution count도 notebook이 선형 순서로 실행되지 않았음을
 Gate C는 transformation 자체만 검증한다. Return provenance와 해당 sequence가
 특정 historical TradingView/Upbit strategy를 나타낸다는 주장은 미확정이며
 compatibility claim 밖에 둔다.
+
+
+### 24.7 Gate C frozen baseline
+
+Gate C에서 선택한 transformation을 다음 세 fixture로 동결했다.
+
+```text
+tests/fixtures/upbit_risk_management/input_returns.csv
+tests/fixtures/upbit_risk_management/expected_states.csv
+tests/fixtures/upbit_risk_management/metadata.json
+```
+
+Fixture identity:
+
+- `input_returns.csv`: 65 rows, SHA-256
+  `ac74414ec1089a0c9439f54aba2c97cbf5d86068e74fc100d0f5c6bcba1b54c9`;
+- `expected_states.csv`: initial state 포함 66 rows, SHA-256
+  `54b3f9716415dd7c694a80b6a64605993fd4870306a1019cce1ea93e5d53e6f6`.
+
+정확한 Gate C dependency chain은 다음과 같다.
+
+```text
+cell 6 embedded returns / normalization
+    ↓
+cell 9 Kriskmanagement state transition
+    ├─ cell 13 adjacent managed-return calculation
+    ├─ cell 14 stored total-account path
+    └─ cell 15 summary statistic
+         ↑
+       cell 7 avg/var helper
+```
+
+이는 cell 15가 `var`를 호출함에도 cell 7을 생략했던 기존 Gate B의 축약
+dependency chain을 정정한다.
+
+Independent source replay 결과:
+
+- stored cell-14 `TotalAccount` 66개 전부 exact match;
+- stored cell-13 managed gross return 65개 전부 exact match;
+- final state:
+  `Cash=5.772139005015864`,
+  `Invested=22.378562058401503`,
+  `TotalAccount=28.150701063417365`;
+- non-negative-return branch 38회, negative-return branch 27회.
+
+Stored cell-15 population standard deviation은
+`0.14927252104811034`이다. Binary64 replay에서는 exact하게 재현했다.
+별도 Python 3.13.5 / NumPy 2.3.5 check에서는
+`0.14927252104811037`로 계산되어 absolute difference
+`2.7755575615628914e-17`가 발생했다. 이는 state-path divergence가 아니라
+environment/math-library 수준의 last-bit 차이로 기록한다.
+
+Historical Python/NumPy version과 65개 embedded return의 provenance는 여전히
+미확인이다. 이 sequence가 verified historical Upbit/TradingView trade
+record라는 claim은 하지 않는다.
+
+**Gate C baseline capture 및 verification 완료. 다음 단계는 Gate D migration
+classification이다.**
