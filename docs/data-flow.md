@@ -17,6 +17,8 @@ Current status:
 - **Fourth target:** bidirectional leverage/inverse breakout cell 0 is complete through Gate G with a validated 4,717-row source-derived regression.
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 is complete through Gate G; complete current-main validation passed `50 passed in 1.07s` and Ruff `All checks passed!`.
 - **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2`, is complete through Gate G; complete current-main validation passed `61 passed in 1.07s` and Ruff `All checks passed!`.
+- **Seventh target:** `코인전략/트레이딩뷰 모의투자전략 4_170101-` account-state analytics is complete through Gate G; complete validation passed `70 passed in 1.04s` and Ruff `All checks passed!`.
+- **Eighth target:** the fixed-return `Kriskmanagement` path in `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb` has completed Gate C baseline capture; Gate D migration classification is next.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -1816,3 +1818,293 @@ rows producing non-positive/non-finite Asset.
 No source spreadsheet reader, pandas dependency, TradingView network call, signal
 generator, execution engine, or inferred fee/sizing rule is part of this runtime
 path.
+
+ 
+## 24. Eighth target Gate B — Upbit trade-return risk-management experiment
+
+### 24.1 Selected source boundary
+
+The eighth migration target is a narrow deterministic path inside:
+
+- legacy source: `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`;
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- source blob: `f4512a46d810cf476b3e4f6f84a95cbecbb17926`;
+- selected cells: 6, 7, 9, 13, 14, and 15.
+
+This path was selected after comparing remaining Gate A candidates. Representative
+domestic-equity notebooks are dominated by live KRX/Selenium/web scraping, while
+the inspected Pine Script depends on TradingView lower-timeframe execution and
+has no verified archived-output provenance. The selected notebook path instead
+contains a fixed 65-element return sequence and a pure state transition with
+stored deterministic output.
+
+The target is **not** the whole notebook. Random simulations, plotting, stale
+interactive state, and unrelated exploratory cells remain outside the initial
+migration boundary.
+
+### 24.2 Input and normalization
+
+Cell 6 defines 65 ordered percentage returns:
+
+```text
+a = [r_1, r_2, ..., r_65]
+```
+
+and converts them to gross return multipliers:
+
+```text
+g_t = 1 + r_t / 100
+```
+
+The selected path has no date, symbol, OHLCV, order, fee, or market-calendar
+input. Sequence order is therefore the only explicit time-like ordering.
+
+The notebook does not document the provenance of the 65 percentage returns.
+They are verified as embedded source data for this experiment, but they MUST NOT
+be described as a verified historical trade record without additional evidence.
+
+### 24.3 `Kriskmanagement` state transition
+
+Cell 9 defines three state series:
+
+- `C`: cash-like state;
+- `I`: invested/risk-bearing state;
+- `B = C + I`: total account state.
+
+Initial state:
+
+```text
+C_0 = 0.5
+I_0 = 0.5
+B_0 = 1.0
+```
+
+For gross return `g_t >= 1`:
+
+```text
+I_{t+1} = I_t * (g_t + 1) / 2
+C_{t+1} = C_t + I_t * (g_t - 1) / 2
+```
+
+For gross return `g_t < 1`:
+
+```text
+C_{t+1} = C_t / 2
+I_{t+1} = C_{t+1} + g_t * I_t
+```
+
+Both branches satisfy the same pre-reallocation total-account identity:
+
+```text
+B_{t+1} = C_t + g_t * I_t
+```
+
+Because `g_t = 1 + r_t / 100`, the branch condition is equivalent to
+non-negative versus negative percentage return. The name
+`Kriskmanagement` is preserved as legacy evidence; the notebook does not provide
+enough evidence to assign a stronger economic interpretation to the policy.
+
+No transaction fee, slippage, financing, borrowing, leverage limit, price
+rounding, or execution-price convention appears in this selected state
+transition.
+
+### 24.4 Downstream managed-return path and reproducibility evidence
+
+Cell 13 calls:
+
+```text
+rK0 = Kriskmanagement(a2)[0]
+```
+
+and derives one managed gross return per input observation from adjacent total
+account states:
+
+```text
+rK_t = B_t / B_{t-1}
+```
+
+Observed dimensions:
+
+- input percentage returns: 65;
+- normalized gross returns: 65;
+- `B`, `C`, and `I` state paths: 66 values each, including the initial state;
+- managed gross-return path `rK`: 65 values.
+
+Independent replay of cell 6 input through cell 9 matched all 66 values printed
+by stored cell 14 with maximum absolute difference `0`. The final total account
+state is:
+
+```text
+B_65 = 28.150701063417365
+```
+
+Cell 15 computes the population standard deviation of the 65 managed gross
+returns using the notebook's `var` helper and stores:
+
+```text
+0.14927252104811034
+```
+
+The independent replay reproduces that value exactly at the stored float
+representation.
+
+### 24.5 Notebook-state hazard
+
+The notebook contains materially inconsistent interactive state and MUST NOT be
+treated as a top-to-bottom executable baseline without an explicit dependency
+boundary.
+
+In particular:
+
+- cell 5 defines a different 64-element `a` sequence that omits the initial
+  `-1.51%` observation and independently creates variables named `C`, `I`, `B`,
+  and `r`;
+- cell 6 later restores the 65-element sequence and creates `a2`;
+- cell 9 defines the selected conditional `Kriskmanagement` function;
+- cell 13 derives the selected managed path from `Kriskmanagement(a2)`;
+- cell 14 prints that selected managed total path;
+- cell 24 evaluates `MDD(B)`, but `B` refers to the earlier cell-5 object rather
+  than the cell-13 `rK0` path.
+
+Stored execution counts confirm non-linear notebook execution. Therefore the
+cell-24 MDD output, the cell-5 account path, and other stale-variable outputs are
+not part of the eighth target's compatibility boundary.
+
+### 24.6 Gate B conclusion and Gate C boundary
+
+Gate B is complete for the selected `Kriskmanagement` transformation boundary.
+
+The next Gate C baseline should freeze:
+
+1. the exact 65 percentage returns from cell 6;
+2. normalized gross returns or a deterministic normalization rule;
+3. all 66 `C`, `I`, and `B` states from cell 9;
+4. the 65 adjacent managed gross returns;
+5. source revision/blob identity and notebook cell identity.
+
+Gate C should validate the transformation only. Return provenance and any claim
+that the sequence represents a particular historical TradingView/Upbit strategy
+remain unresolved and outside the compatibility claim.
+
+
+### 24.7 Gate C frozen baseline
+
+Gate C freezes the selected transformation as three fixture files:
+
+```text
+tests/fixtures/upbit_risk_management/input_returns.csv
+tests/fixtures/upbit_risk_management/expected_states.csv
+tests/fixtures/upbit_risk_management/metadata.json
+```
+
+Fixture identities:
+
+- `input_returns.csv`: 65 rows, SHA-256
+  `ac74414ec1089a0c9439f54aba2c97cbf5d86068e74fc100d0f5c6bcba1b54c9`;
+- `expected_states.csv`: 66 rows including the initial state, SHA-256
+  `54b3f9716415dd7c694a80b6a64605993fd4870306a1019cce1ea93e5d53e6f6`.
+
+The exact Gate C dependency chain is:
+
+```text
+cell 6 embedded returns / normalization
+    ↓
+cell 9 Kriskmanagement state transition
+    ├─ cell 13 adjacent managed-return calculation
+    ├─ cell 14 stored total-account path
+    └─ cell 15 summary statistic
+         ↑
+       cell 7 avg/var helper
+```
+
+This corrects the earlier abbreviated Gate B chain, which omitted cell 7 even
+though cell 15 calls `var`.
+
+Independent source replay matched:
+
+- all 66 stored cell-14 `TotalAccount` values exactly;
+- all 65 stored cell-13 managed gross returns exactly;
+- final state:
+  `Cash=5.772139005015864`,
+  `Invested=22.378562058401503`,
+  `TotalAccount=28.150701063417365`;
+- 38 non-negative-return branches and 27 negative-return branches.
+
+Stored cell-15 population standard deviation is
+`0.14927252104811034`. A binary64 replay reproduced that value exactly.
+A separate Python 3.13.5 / NumPy 2.3.5 check produced
+`0.14927252104811037`, an absolute difference of
+`2.7755575615628914e-17`; this is recorded as an environment/math-library
+last-bit effect rather than a state-path divergence.
+
+Historical Python/NumPy versions and the provenance of the 65 embedded returns
+remain unknown. No claim is made that the sequence is a verified historical
+Upbit/TradingView trade record.
+
+**Gate C baseline capture is complete and verified. Gate D migration
+classification is next.**
+
+### 24.8 Gate E implementation flow
+
+Gate E implements the Gate-D-approved fixed-return transformation as a named,
+target-specific compatibility module:
+
+```text
+tests/fixtures/upbit_risk_management/input_returns.csv
+    ↓ load_upbit_risk_management_csv
+list[UpbitRiskManagementInput]
+    ↓
+run_upbit_risk_management
+    ↓
+UpbitRiskManagementResult
+    ├─ 66 structured state rows
+    ├─ 65 managed gross returns
+    ├─ 38 / 27 branch counts
+    └─ population standard deviation summary
+```
+
+Production files:
+
+- `src/stockexercise/upbit_risk_management.py`;
+- `src/stockexercise/upbit_risk_management_csv.py`.
+
+The CSV boundary requires `Index,ReturnPercent`, preserves the exact fixture
+order, requires contiguous indices beginning at 1, and rejects non-finite
+returns. It does not add date, symbol, market, execution, or provenance fields.
+
+The core preserves the Gate-D-approved initial state and branch equations,
+returns structured rows rather than notebook display output, and keeps the
+population-standard-deviation calculation local to the named compatibility
+slice. No generic portfolio, risk-management, statistics, execution, or
+TradingView abstraction is introduced.
+
+Independent replay against the committed Gate C fixtures produced:
+
+```text
+input rows                 65
+state rows                 66
+state mismatches            0
+managed-return mismatches   0
+non-negative branches      38
+negative branches          27
+final TotalAccount          28.150701063417365
+```
+
+The committed Gate E tests cover branch equations, the `GrossReturn == 1`
+boundary, input validation, CSV ordering, and the full fixture regression.
+Complete repository pytest and Ruff remain Gate F work.
+
+### 24.9 Gate F/G validation closure
+
+User-local validation on the complete Gate E checkout:
+
+```text
+79 passed in 1.14s
+All checks passed!
+```
+
+The full repository suite includes the eighth-slice focused, CSV-adapter, and
+fixture-regression tests. Gate F is validated and the eighth slice is complete
+through Gate G. No tolerance relaxation, fixture modification, state-transition
+semantic change, or new shared abstraction was required.
+

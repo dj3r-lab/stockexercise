@@ -1366,3 +1366,209 @@ Closure 결과:
 
 Generic account-state analytics, execution, position, TradingView framework는
 도입하지 않았다.
+
+## 17. 여덟 번째 선정 target — Upbit fixed-return risk-management experiment
+
+선정 evidence:
+
+```text
+legacy source: 코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+notebook blob: f4512a46d810cf476b3e4f6f84a95cbecbb17926
+selected cells: 6, 7, 9, 13, 14, 15
+Gate C fixture: tests/fixtures/upbit_risk_management/
+```
+
+### 17.1 Gate D decision rule
+
+여덟 번째 slice는 좁은 **fixed-return transformation compatibility slice**로
+정의한다. Upbit execution model, TradingView strategy, 또는 historical
+trade record 전체를 복원했다고 주장하지 않는다.
+
+Gate D에는 다음 원칙을 적용한다.
+
+1. Gate C fixture와 stored notebook output으로 직접 재현된 deterministic
+   behavior를 보존한다.
+2. Notebook 내부 embedded data와 interactive-state coupling은 explicit하고
+   testable한 input/result boundary로 교체한다.
+3. Legacy 이름 `Kriskmanagement`만으로 경제적 의도를 추론하지 않는다.
+4. 비대칭 reallocation이 특이해 보인다는 이유만으로 intended alternative의
+   evidence 없이 defect로 분류하지 않는다.
+5. 이 하나의 transformation을 project-wide portfolio 또는 risk-management
+   abstraction으로 승격하지 않는다.
+6. 다른 state path를 참조한다고 확인된 stale notebook output은 이
+   compatibility slice에서 조용히 수정하지 않고 제외한다.
+
+### 17.2 Gate D classification — 여덟 번째 target
+
+| Legacy component / behavior | Classification | Renewal treatment | Compatibility / evidence |
+|---|---|---|---|
+| Cell-6 embedded 65-return list를 implicit runtime input으로 사용하는 구조 | **REDESIGN** | Notebook literal을 explicit ordered return-input boundary로 교체한다. Frozen `Index,ReturnPercent` fixture를 compatibility input으로 사용하며 runtime에서 date, symbol, fill, market metadata를 만들어내지 않는다. | Exact 65 values/order는 freeze되어 있지만 historical provenance는 미확인이다. |
+| Percentage-to-gross normalization `g = 1 + r / 100` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit pure normalization step으로 구현한다. | 모든 frozen state의 직접 dependency이며 deterministic하게 완전 재현되었다. |
+| Initial state `Cash=0.5, Invested=0.5, TotalAccount=1.0` | **KEEP SEMANTICS / REIMPLEMENT** | Named compatibility core에서 initial state를 명시한다. | Frozen 66 state 전체에 material하다. |
+| `Kriskmanagement` branch condition `GrossReturn >= 1` vs `< 1` | **KEEP SEMANTICS / REIMPLEMENT** | Non-negative/negative-return branch split을 exact하게 보존한다. | Gate C는 non-negative 38회, negative 27회를 freeze한다. |
+| `Kriskmanagement` cash/invested state transition equation | **KEEP SEMANTICS / REIMPLEMENT** | Narrow compatibility function에서 branch별 arithmetic와 operation order를 exact하게 보존한다. | Stored cell-14 output의 TotalAccount 66개가 전부 exact match하며 intended corrected rule은 입증되지 않았다. |
+| Total-account identity `TotalAccount_next = Cash + GrossReturn * Invested` | **KEEP SEMANTICS / REIMPLEMENT** | Row-state calculation의 invariant로 노출/검증한다. | Frozen path에서 검증되었고 유용한 invariant다. |
+| Cell-13 managed-return calculation `B_t / B_(t-1)` | **KEEP SEMANTICS / REIMPLEMENT** | 인접 total-account pair마다 managed gross return 하나를 계산한다. | Stored managed gross return 65개가 source replay와 전부 exact match한다. |
+| Cell-7 `avg/var` helper와 cell-15 population standard deviation 역할 | **KEEP SEMANTICS / REIMPLEMENT** | Population-standard-deviation semantics를 explicit deterministic code로 보존하되 legacy helper 자체를 project-wide shared utility로 만들지 않는다. | Stored `0.14927252104811034`를 binary64 replay가 exact 재현하며 current Python/NumPy check 차이는 `2.7755575615628914e-17`뿐이다. |
+| Cell-14 total-account vector print/display | Runtime behavior로 **DROP** | Frozen 값은 regression evidence로 유지하되 notebook display side effect를 재현하지 않고 structured state를 반환한다. | Display는 transformation semantics가 아니라 persistence/presentation behavior다. |
+| Cell-24 `MDD(B)` stale-variable output | 이 slice에서 **DROP** | 이 output을 migration하거나 조용히 reinterpret하지 않는다. 선택한 cell-13 managed path가 아니라 이전 cell-5 `B` path를 참조한다. | Dependency tracing과 execution count로 selected coherent baseline 밖임이 확인되었다. |
+| Selected managed path에 대해 새로 계산하는 corrected MDD | **DEFER** | 이후 requirement가 analytics responsibility와 baseline을 명시할 때만 추가한다. | Selected source path에는 이 state path에 대한 dependency-coherent stored MDD가 없다. |
+| Embedded 65 return의 historical provenance | **DEFER** | Source/blob/fixture provenance만 보존하고 verified historical Upbit/TradingView trade라고 표시하지 않는다. | Selected path에 date, symbol, order, fee, OHLCV, external provenance가 없다. |
+| Alternate 64-return experiment, random simulation, plot | **DEFER** | 여덟 번째 slice 밖에 두고 이후 별도 migration target으로 선정될 때만 검사한다. | 현재 baseline에 필요하지 않은 독립 exploratory path다. |
+| Generic portfolio/risk-management abstraction | **DEFER** | 구현을 target-specific으로 유지한다. | 하나의 deterministic transformation만으로 project-wide abstraction을 정당화할 수 없다. |
+
+이번 Gate D에서는 **KEEP WITH FIX**를 사용하지 않는다. 비대칭 reallocation
+policy는 특이하지만 Gate B/C evidence는 reproducible behavior만 입증할 뿐
+verified defect를 입증하지 않는다. Scope 안에서 명확히 잘못 연결된 결과는
+stale cell-24 `MDD(B)`뿐이며, 이는 다른 state path의 값이므로 "수정"해서
+legacy-compatible 결과처럼 제시하지 않고 이 slice에서 제거한다.
+
+### 17.3 Compatibility boundary
+
+여덟 번째 slice에서 compatibility는 다음을 의미한다.
+
+- exact ordered 65 `ReturnPercent` input을 invented historical metadata 없이
+  소비한다;
+- 동일한 38/27 branch split을 만든다;
+- `Cash`, `Invested`, `TotalAccount` 66개 state가 Gate C state fixture를
+  재현한다;
+- managed gross return 65개가 Gate C fixture를 재현한다;
+- final state는
+  `Cash=5.772139005015864`,
+  `Invested=22.378562058401503`,
+  `TotalAccount=28.150701063417365`를 유지한다;
+- population standard deviation은 cell-15의 population-statistic semantics를
+  보존하고 cross-environment last-bit variation은 behavioral deviation이 아니라
+  numerical tolerance로 처리한다.
+
+Compatibility 대상이 아닌 것:
+
+- historical-trade provenance claim;
+- Upbit/TradingView execution, fee, fill, order, market-data semantics;
+- alternate cell-5 64-return path;
+- stale cell-24 `MDD(B)`;
+- random simulation 및 plotting behavior;
+- generic risk-management/portfolio framework.
+
+### 17.4 Shared-abstraction review
+
+새 shared abstraction은 승인하지 않는다.
+
+Project에는 calendar CAGR와 running-peak MDD에 대해 이미 evidence-backed shared
+metric이 있지만 selected eighth-target state transition을 재현하는 데 둘 다
+필요하지 않다. Legacy cell-7 statistic은 local population-standard-deviation
+summary이며 이것만으로 project-wide statistics layer를 만들 근거는 없다.
+
+따라서 Gate E에서는 existing execution/portfolio/analytics engine을 확장하지
+않고 named narrow compatibility module을 사용해야 한다.
+
+### 17.5 Gate E implementation 및 acceptance direction
+
+가장 작은 coherent Gate E slice는 다음을 수행해야 한다.
+
+1. explicit ordered return-input model과 pure `Kriskmanagement`
+   compatibility calculation을 구현한다;
+2. notebook, pandas, network, plotting, interactive-state dependency를
+   calculation core 밖에 둔다;
+3. exact initial state, branch condition, branch equation, total-account identity,
+   adjacent managed-return calculation을 보존한다;
+4. notebook print/display 대신 structured row state를 노출한다;
+5. population-standard-deviation semantics를 local하게 보존한다;
+6. non-finite return과 ambiguous/reordered CSV input을 silently coerce하지 않고
+   reject한다;
+7. 두 branch equation, `GrossReturn == 1`, total identity, input validation,
+   summary-statistic semantics focused test를 추가한다;
+8. 65 input / 66 state / 65 managed return 전체 regression을 추가한다;
+9. branch count와 final state를 exact하게 검증한다;
+10. Gate C fixture를 약화하지 않고 binary64-scale tolerance로 frozen
+    state/managed-return을 비교하며 population standard deviation은 관찰된
+    `2.78e-17` environment residual보다 넓지만 material drift를 잡을 수 있는
+    fixed `abs=1e-15` tolerance를 사용한다;
+11. Gate F 종료 전 complete repository pytest suite와 Ruff를 실행한다.
+
+허용하는 intentional difference는 explicit input/output structure, validation,
+notebook side effect 제거, stale/unrelated cell 제외로 제한한다.
+Financial/state-transition semantic difference는 승인하지 않는다.
+
+### 17.6 Gate D 결론 — 여덟 번째 target
+
+**Fixed 65-return `Kriskmanagement` transformation의 Gate D를 완료했다.**
+
+승인한 Gate E boundary:
+
+- embedded notebook input을 explicit ordered return boundary로 **REDESIGN**;
+- normalization, initial state, `Kriskmanagement` state transition,
+  managed return, population-standard-deviation semantics를
+  **KEEP SEMANTICS / REIMPLEMENT**;
+- notebook display side effect와 stale cell-24 `MDD(B)`를 이 slice에서
+  **DROP**;
+- return provenance, corrected managed-path MDD, unrelated exploratory cell,
+  generic risk-management abstraction을 **DEFER**.
+
+다음 active gate는 Gate E다.
+
+### 17.7 Gate E implementation status
+
+Fixed 65-return compatibility boundary에 대한 Gate E를 **implemented** 상태로
+완료했다.
+
+추가 production module:
+
+- `src/stockexercise/upbit_risk_management.py`;
+- `src/stockexercise/upbit_risk_management_csv.py`.
+
+추가 test:
+
+- `tests/test_upbit_risk_management.py`;
+- `tests/test_upbit_risk_management_csv.py`;
+- `tests/test_upbit_risk_management_regression.py`.
+
+구현 behavior는 Gate D decision과 일치한다.
+
+- explicit ordered `Index,ReturnPercent` input boundary;
+- exact initial state와 `GrossReturn >= 1` / `< 1` branch semantics;
+- exact cash/invested state-transition arithmetic;
+- structured 66-row state result;
+- adjacent managed gross return 65개;
+- local population-standard-deviation summary;
+- stale cell-24 MDD 없음, notebook display side effect 없음, generic
+  portfolio/risk-management abstraction 없음.
+
+Committed fixture independent replay에서 66 state와 65 managed return 모두
+mismatch 0, branch count 38 / 27, frozen final state exact match를 확인했다.
+Complete repository pytest와 Ruff는 Gate F 작업으로 남긴다.
+
+Gate E status: **implemented**. Gate F status: **pending**.
+
+### 17.8 Gate F/G closure
+
+사용자 local complete-checkout validation:
+
+```text
+79 passed in 1.14s
+All checks passed!
+```
+
+Closure 결과:
+
+- Gate F complete-repository pytest: PASS;
+- Ruff: PASS;
+- full 65-input / 66-state / 65-managed-return regression이 passing suite에 포함;
+- Gate C fixture 또는 tolerance 변경 없음;
+- Gate E 이후 state-transition semantic 변경 필요 없음;
+- canonical EN/KO documentation과 handoff synchronize 완료.
+
+따라서 여덟 번째 fixed-return risk-management compatibility slice를 Gate G까지
+완료한다.
+
+최종 classification은 변경하지 않는다.
+
+- **REDESIGN** — embedded notebook return input -> explicit ordered CSV boundary;
+- **KEEP SEMANTICS / REIMPLEMENT** — normalization, initial state,
+  `Kriskmanagement` transition, managed return, population-standard-deviation
+  semantics;
+- **DROP** — notebook display side effect와 stale cell-24 `MDD(B)`;
+- **DEFER** — historical return provenance, corrected managed-path MDD, unrelated
+  exploratory cell, generic portfolio/risk-management abstraction.
+

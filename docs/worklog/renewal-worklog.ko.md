@@ -1,38 +1,43 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 10:09 KST
-Active gate: none — seventh migration slice complete through Gate G
+Last updated: 2026-09-21 12:21 KST
+Active gate: none — eighth migration slice complete through Gate G
 Active target: none selected
-Overall status: validated — seven migration slices complete through Gate G; next migration target not yet selected
+Overall status: validated — eight migration slices complete through Gate G; next migration target not yet selected
 
 Last completed:
-- VERIFIED: user-local complete Gate E checkout pytest suite passed 70 passed in 1.04s.
-- VERIFIED: Ruff passed with All checks passed!.
-- VERIFIED: committed 2,237-row TradingView strategy-4 full analytics regression is included in the passing suite.
-- VERIFIED: no tolerance relaxation, Gate C fixture modification, or post-Gate-E production semantic change was required.
-- VERIFIED: seventh slice preserves the row Asset/running-peak/drawdown/MDD baseline and intentionally uses corrected shared calendar_cagr.
-- VERIFIED: upstream TradingView signal/execution/fee/sizing semantics remain explicitly deferred and unclaimed.
-- VERIFIED: canonical README, validation, migration map, inventory, and work log are reconciled to seven completed slices.
+- VERIFIED: user-local complete repository pytest PASS — `79 passed in 1.14s`.
+- VERIFIED: user-local Ruff PASS — `All checks passed!`.
+- VERIFIED: eighth-slice focused, CSV-adapter, and full fixture regression tests are included in the passing complete suite.
+- VERIFIED: no Gate C fixture modification, tolerance weakening, or post-Gate-E state-transition semantic change was required.
+- VERIFIED: fixed 65-input / 66-state / 65-managed-return compatibility path remains intact with branch counts 38 non-negative / 27 negative.
+- VERIFIED: eighth migration slice is complete through Gate G.
+- VERIFIED: README, validation, migration map, inventory, data-flow, and work log are reconciled to eight completed slices and latest 79-test validation.
 
 Current work:
-- PLANNED: select the next migration target from the remaining Gate A inventory before starting a new Gate B trace.
-
-Blockers:
 - None.
 
+Blockers:
+- None for the completed eighth slice.
+
 Open questions:
-- Which remaining legacy workflow should be selected next based on determinism, financial/research value, baseline availability, and architectural evidence.
-- Domestic-equity/fundamental workflows and the remaining crypto/TradingView family are still partially inspected.
-- Deferred corrected execution/accounting semantics from earlier slices remain separate future work.
+- Provenance of the 65 embedded percentage returns remains unknown and must not be represented as verified historical trade data.
+- Corrected MDD for the selected managed path remains deferred.
+- Historical Python/NumPy versions remain unknown.
+- No project-wide portfolio/risk-management abstraction is approved.
+- Remaining crypto/TradingView and domestic-equity/fundamental candidates require target-specific inspection before further migration.
 
 Next action:
-- Inspect remaining Gate A candidates, select the eighth migration target, and start Gate B as-is tracing.
+- Inspect remaining Gate A candidates, select the ninth migration target, and start Gate B as-is tracing.
 
 Relevant evidence:
-- Code: src/stockexercise/tradingview_strategy4_analytics.py; src/stockexercise/tradingview_strategy4_analytics_csv.py.
-- Tests: 70 passed in 1.04s; Ruff All checks passed!; tests/fixtures/tradingview_strategy4_accounting_analytics/.
-- Documentation: docs/validation.* section 27; docs/migration/migration-map.* section 16.9; README.*; docs/migration/legacy-inventory.*.
-- Git: closure branch renewal/tradingview-strategy4-gate-fg; parent renewal/tradingview-strategy4-gate-e.
+- Production: `src/stockexercise/upbit_risk_management.py`; `src/stockexercise/upbit_risk_management_csv.py`.
+- Tests: complete repository `79 passed in 1.14s`; Ruff `All checks passed!`.
+- Fixtures: `tests/fixtures/upbit_risk_management/`.
+- Validation: `docs/validation.*`, sections 29-30.
+- Data flow: `docs/data-flow.*`, sections 24.8-24.9.
+- Migration closure: `docs/migration/migration-map.*`, sections 17.7-17.8.
+- Git: branch `renewal/upbit-risk-management-gate-c`.
 
 ---
 
@@ -4235,4 +4240,586 @@ Gate A inventory에서 eighth migration target을 선정하고 새 Gate B as-is 
 - Validation: docs/validation.*, section 27
 - Migration closure: docs/migration/migration-map.*, section 16.9
 - Git: branch renewal/tradingview-strategy4-gate-fg; parent renewal/tradingview-strategy4-gate-e
+
+
+
+## WL-20260921-05 — Eighth target selection and Upbit risk-management Gate B trace
+
+**Time:** 2026-09-21 10:42 KST  
+**Status:** validated  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+남아 있는 Gate A 후보를 비교해 여덟 번째 migration target을 선정하고, 선택 target의 실제 input/state/output 흐름을 Gate B 수준으로 추적한다.
+
+### Starting point
+
+- 일곱 번째 TradingView strategy-4 slice는 Gate G까지 완료되어 있었다.
+- 다음 migration target은 미선정 상태였다.
+- 국내주식/fundamental family와 remaining crypto/TradingView family가 주요 후보였다.
+- 국내주식 대표 notebook은 live KRX/Selenium/web scraping 의존성이 있어 deterministic Gate C baseline 확보가 상대적으로 불리했다.
+
+### Scope inspected
+
+- legacy repository tree와 remaining candidate family;
+- `stock program_ver003KOSPI.ipynb`;
+- 여러 `stock program_ver*` / `stock program_ver_naver*` notebook;
+- `실험용/마켓타이머*.ipynb`;
+- `코인전략/파인스크립트 코드.txt`;
+- `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`;
+- 현재 renewal `docs/data-flow.*`, `docs/migration/legacy-inventory.*`, work log.
+
+### Work performed
+
+- 후보를 determinism, baseline availability, 금융/연구적 의미, 기존 7개 slice와 다른 architecture evidence 기준으로 비교했다.
+- 여덟 번째 target을 `트레이딩뷰 업비트 비트코인 전략.ipynb`의 fixed-return `Kriskmanagement` transformation으로 선정했다.
+- selected dependency chain을 cell 6 -> cell 9 -> cell 13 -> cell 14/15로 제한했다.
+- 65 percentage return을 gross return으로 변환한 뒤 `C`, `I`, `B=C+I`를 갱신하는 branch별 state transition을 추적했다.
+- Independent replay로 stored cell-14의 66 total-account values를 exact match했다.
+- Notebook execution count와 동일 변수명 재사용을 점검해 cell-24 `MDD(B)`가 stale cell-5 `B`를 참조한다는 notebook-state hazard를 확인했다.
+- Gate B 내용을 `docs/data-flow.md` / `.ko.md` section 24에 기록했다.
+- Legacy inventory pair에 eighth target selection / Gate B complete 상태를 반영했다.
+
+### Result
+
+- VERIFIED: eighth target selected.
+- VERIFIED: selected Gate B flow complete.
+- VERIFIED: input count 65, state-path length 66, managed-return count 65.
+- VERIFIED: stored cell-14 total-account path replay maximum absolute difference = 0.
+- VERIFIED: final total-account state = `28.150701063417365`.
+- VERIFIED: managed-return population standard deviation = `0.14927252104811034`.
+- VERIFIED: whole-notebook top-to-bottom execution is not a valid compatibility baseline because stored interactive state is inconsistent.
+
+### Decisions
+
+- Target scope is the deterministic `Kriskmanagement` transformation only, not the whole notebook.
+- Random simulations, plotting, stale-variable MDD outputs, and unsupported historical-trade provenance claims are excluded.
+- Return provenance remains unresolved; embedded values are treated as source data for the experiment, not as a verified historical record.
+
+### Validation
+
+- Legacy source revision: `7574aea6b09207b9704261338c3da10071d9cc95`.
+- Legacy notebook blob: `f4512a46d810cf476b3e4f6f84a95cbecbb17926`.
+- Independent replay:
+  - 65 input returns;
+  - 66 `B` states;
+  - maximum absolute difference vs stored cell-14 output: `0`;
+  - final `B`: `28.150701063417365`;
+  - reproduced cell-15 std: `0.14927252104811034`.
+- No renewal production code was changed in this Gate B task.
+
+### Documentation impact
+
+Updated and synchronized:
+- `docs/data-flow.md` / `docs/data-flow.ko.md`;
+- `docs/migration/legacy-inventory.md` / `docs/migration/legacy-inventory.ko.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+No architecture or migration-decision update is required yet because Gate D has not started and no shared/public abstraction was introduced.
+
+### Compatibility
+
+No compatibility implementation claim yet.
+
+Gate B defines the future compatibility boundary as the selected fixed-return transformation and its deterministic state path. Notebook-wide stale outputs are explicitly outside that boundary.
+
+### Risks / unknowns
+
+- Embedded return provenance is unknown.
+- Exact historical dependency versions remain unknown but are not required for pure-Python replay of this selected path.
+- Gate C fixture/checksum is not yet committed.
+- No migration classification has been made yet.
+
+### Next action
+
+Cell 6의 exact 65 percentage return과 독립 replay한 66-row `C`/`I`/`B` path를 deterministic fixture로 freeze하고 source identity/checksum과 함께 Gate C validation record를 작성한다.
+
+### References
+
+- Legacy: `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`
+- Data flow: `docs/data-flow.*`, section 24
+- Inventory: `docs/migration/legacy-inventory.*`
+- Git: `renewal/upbit-risk-management-gate-b`
+
+
+## WL-20260921-06 — Upbit risk-management Gate C baseline capture and Gate B dependency correction
+
+**Time:** 2026-09-21 11:03 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+여덟 번째 target의 fixed-return `Kriskmanagement` transformation에 대해 reproducible fixture와 stable identity를 만들고, stored notebook output과 독립 비교하여 Gate C baseline을 확정한다.
+
+### Starting point
+
+- Gate B에서 65 return -> gross return -> `C`/`I`/`B` -> managed-return flow를 추적했다.
+- Stored cell-14 total-account path는 독립 replay로 exact match된 상태였다.
+- Gate C fixture/checksum은 아직 존재하지 않았다.
+- WL-20260921-05의 dependency chain 표기는 cell 6 -> 9 -> 13 -> 14/15로 축약되어 있었다.
+
+### Scope inspected
+
+- `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb` cells 6, 7, 9, 13, 14, 15;
+- stored execution counts와 outputs;
+- current Python 3.13.5 / NumPy 2.3.5 numerical replay;
+- existing renewal fixture/metadata conventions;
+- `docs/data-flow.*`;
+- `docs/validation.*`;
+- `docs/migration/legacy-inventory.*`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Work performed
+
+- Cell 6의 exact 65 percentage return을 `input_returns.csv`로 freeze했다.
+- Cell 9 literal semantics로 66-row `Cash`/`Invested`/`TotalAccount` path를 source-derived replay하고, 인접 state에서 65 managed gross return을 계산해 `expected_states.csv`로 freeze했다.
+- Input/state fixture의 SHA-256와 Git blob identity를 기록했다.
+- Source revision, notebook blob, selected cell execution count, branch count, final state, exclusions, environment uncertainty를 `metadata.json`에 기록했다.
+- Stored cell-14 TotalAccount 66개와 source replay를 비교해 max absolute difference 0을 확인했다.
+- Stored cell-13 managed gross return 65개와 source replay를 비교해 max absolute difference 0을 확인했다.
+- Cell 15가 cell 7의 `var` helper에 의존한다는 점을 확인해 WL-20260921-05의 축약 dependency chain을 정정했다.
+- Stored cell-15 std `0.14927252104811034`를 binary64 replay로 재현했다.
+- 별도 Python 3.13.5 / NumPy 2.3.5 계산에서는 `0.14927252104811037`이 나와 `2.7755575615628914e-17` last-bit 차이를 environment/math-library sensitivity로 기록했다.
+- Canonical EN/KO data-flow, validation, inventory를 Gate C 상태로 동기화했다.
+
+### Result
+
+- VERIFIED: Gate C baseline captured.
+- VERIFIED: `input_returns.csv` 65 rows.
+- VERIFIED: `expected_states.csv` 66 rows including initial state.
+- VERIFIED: input SHA-256 = `ac74414ec1089a0c9439f54aba2c97cbf5d86068e74fc100d0f5c6bcba1b54c9`.
+- VERIFIED: expected-state SHA-256 = `54b3f9716415dd7c694a80b6a64605993fd4870306a1019cce1ea93e5d53e6f6`.
+- VERIFIED: TotalAccount path mismatch 0.
+- VERIFIED: ManagedGrossReturn path mismatch 0.
+- VERIFIED: branch counts = 38 non-negative / 27 negative.
+- VERIFIED: final TotalAccount = `28.150701063417365`.
+- VERIFIED: Gate C complete; next active gate is Gate D.
+
+### Decisions
+
+- Baseline scope remains the selected deterministic transformation, not the whole notebook.
+- `C` and `I` are source-derived states because the notebook stores only the total-account path, not separate full `C`/`I` outputs.
+- Embedded return provenance remains unknown and is explicitly excluded from historical-trade claims.
+- Cell-15 summary last-bit variation is documented rather than forcing exact cross-environment equality.
+- No migration classification is made in Gate C.
+
+### Validation
+
+Fixture identity:
+
+```text
+tests/fixtures/upbit_risk_management/input_returns.csv
+rows: 65
+git blob: 4cf3adc683c71b4e2791aefb824e76251f291ec9
+sha256: ac74414ec1089a0c9439f54aba2c97cbf5d86068e74fc100d0f5c6bcba1b54c9
+
+tests/fixtures/upbit_risk_management/expected_states.csv
+rows: 66
+git blob: 61ce6378bb88a6f3337aab9284123cad668aa95b
+sha256: 54b3f9716415dd7c694a80b6a64605993fd4870306a1019cce1ea93e5d53e6f6
+```
+
+Stored-output comparison:
+
+```text
+cell-14 TotalAccount count: 66
+max abs diff: 0
+
+cell-13 ManagedGrossReturn count: 65
+max abs diff: 0
+```
+
+Summary numerical check:
+
+```text
+stored cell-15 std:                  0.14927252104811034
+binary64 replay:                     0.14927252104811034
+Python 3.13.5 / NumPy 2.3.5 check:  0.14927252104811037
+absolute Python residual:            2.7755575615628914e-17
+```
+
+No production code was changed and no Gate F suite is applicable at this stage.
+
+### Documentation impact
+
+Updated and synchronized:
+- `docs/data-flow.md` / `docs/data-flow.ko.md`, section 24.7;
+- `docs/validation.md` / `docs/validation.ko.md`, section 28;
+- `docs/migration/legacy-inventory.md` / `docs/migration/legacy-inventory.ko.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+No architecture/backtest-assumption update is required because no implementation or new canonical trading assumption was introduced.
+
+### Compatibility
+
+No implementation compatibility claim yet.
+
+Gate C now provides the locked regression evidence against which a future Gate E implementation can be compared after Gate D defines the compatibility boundary.
+
+### Risks / unknowns
+
+- 65 embedded return provenance unknown.
+- Historical Python/NumPy versions unknown.
+- Cell-15 exact last bit is environment-sensitive at approximately `2.78e-17`.
+- The function name `Kriskmanagement` does not by itself establish the intended economic rationale.
+- No generic risk-management abstraction is justified yet.
+
+### Next action
+
+`docs/migration/migration-map.md` / `.ko.md`에서 eighth-target input boundary, state transition, managed-return calculation, helper statistic, stale notebook behavior를 Gate D classification한다.
+
+### References
+
+- Fixtures: `tests/fixtures/upbit_risk_management/`
+- Validation: `docs/validation.*`, section 28
+- Data flow: `docs/data-flow.*`, section 24
+- Inventory: `docs/migration/legacy-inventory.*`
+- Git: `renewal/upbit-risk-management-gate-c`
+
+## WL-20260921-07 — Upbit risk-management Gate D migration classification
+
+**Time:** 2026-09-21 12:07 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Gate C에서 freeze한 여덟 번째 target evidence를 기준으로 input boundary, `Kriskmanagement` state transition, managed-return calculation, helper statistic, stale notebook output을 migration classification하고 Gate E acceptance boundary를 확정한다.
+
+### Starting point
+
+- Gate B/C 완료.
+- Exact 65-return input, 66-row state path, 65 managed gross return이 fixture로 고정되어 있었다.
+- Stored cell-14 / cell-13 output은 source replay와 exact match였다.
+- Cell-15 population standard deviation은 binary64 replay에서 exact match하며 current Python/NumPy에서 약 `2.78e-17` last-bit 차이가 있었다.
+- Cell-24 `MDD(B)`는 selected managed path가 아니라 stale cell-5 `B`를 참조한다고 확인되어 있었다.
+- Migration classification과 Gate E acceptance rule은 아직 없었다.
+
+### Scope inspected
+
+- `docs/data-flow.md` / `.ko.md`, section 24;
+- `docs/validation.md` / `.ko.md`, section 28;
+- `tests/fixtures/upbit_risk_management/metadata.json`;
+- `docs/migration/migration-map.md` / `.ko.md`;
+- Operating Standard Gate D / architecture / testing requirements;
+- Work Log Standard status/update requirements.
+
+### Work performed
+
+- Cell-6 embedded input 구조를 **REDESIGN**하여 explicit ordered return-input boundary로 정의했다.
+- Percentage-to-gross normalization, initial state, `Kriskmanagement` branch condition/equation, total-account identity, adjacent managed-return calculation을 **KEEP SEMANTICS / REIMPLEMENT**로 분류했다.
+- Cell-7 helper의 population-standard-deviation 역할은 semantics만 local하게 **KEEP SEMANTICS / REIMPLEMENT**하고 project-wide utility로 승격하지 않기로 했다.
+- Cell-14 notebook print/display side effect를 runtime behavior에서 **DROP**했다.
+- Stale cell-24 `MDD(B)`를 selected coherent path와 다른 state를 참조하는 output으로 확인하여 이 slice에서 **DROP**했다.
+- Selected managed path의 corrected MDD, embedded-return historical provenance, alternate 64-return/random/plot path, generic portfolio/risk-management abstraction을 **DEFER**했다.
+- `KEEP WITH FIX`는 사용하지 않았다. 비대칭 state transition이 unusual하다는 사실만으로 verified defect를 주장할 evidence가 없기 때문이다.
+- Gate E regression boundary와 population standard deviation `abs=1e-15` tolerance를 implementation 이전에 고정했다.
+- Canonical EN/KO migration-map pair에 section 17을 동기화하여 기록했다.
+
+### Result
+
+- VERIFIED: Gate D complete.
+- VERIFIED: Gate E는 named narrow compatibility core로 제한된다.
+- VERIFIED: 65 input / 66 state / 65 managed-return path가 compatibility target이다.
+- VERIFIED: final state `Cash=5.772139005015864`, `Invested=22.378562058401503`, `TotalAccount=28.150701063417365`를 보존해야 한다.
+- VERIFIED: branch count 38 non-negative / 27 negative를 보존해야 한다.
+- VERIFIED: historical-trade provenance, execution semantics, stale MDD, generic risk-management abstraction은 compatibility claim 밖이다.
+- VERIFIED: next active gate is Gate E.
+
+### Decisions
+
+- **REDESIGN:** embedded notebook input -> explicit ordered return-input boundary.
+- **KEEP SEMANTICS / REIMPLEMENT:** normalization, initial state, exact branch/state equations, total identity, managed returns, local population-standard-deviation semantics.
+- **DROP:** notebook display side effects; stale cell-24 `MDD(B)`.
+- **DEFER:** return provenance; corrected managed-path MDD; unrelated exploratory cells; generic portfolio/risk-management abstraction.
+- **KEEP WITH FIX:** None.
+
+### Validation
+
+- Gate D classification을 Gate B/C verified evidence와 item-by-item 대조했다.
+- EN/KO migration-map section 17의 classification, compatibility boundary, shared-abstraction review, Gate E acceptance direction을 의미상 동기화했다.
+- Gate C fixture 또는 tolerance를 변경하지 않았다.
+- Production code는 변경하지 않았다.
+- Pytest/Ruff는 이번 documentation-only Gate D task에서 실행 대상이 아니다.
+
+### Documentation impact
+
+Updated and synchronized:
+- `docs/migration/migration-map.md`;
+- `docs/migration/migration-map.ko.md`.
+
+Updated operational record:
+- `docs/worklog/renewal-worklog.ko.md`.
+
+No architecture, data-flow, validation, backtest-assumption update is required because this task does not change observed flow, baseline evidence, implemented architecture, or trading/execution assumptions. The new durable migration classification is canonically owned by the migration map.
+
+### Compatibility
+
+No implementation compatibility claim yet.
+
+Gate D now defines the future Gate E compatibility target as the frozen deterministic transformation only. It explicitly excludes historical provenance claims, market execution semantics, stale notebook outputs, and generic framework claims.
+
+### Risks / unknowns
+
+- Embedded-return historical provenance unknown.
+- Historical Python/NumPy versions unknown.
+- Population standard deviation has documented last-bit environment sensitivity.
+- Corrected managed-path MDD remains undefined by the selected source baseline.
+- No evidence yet justifies a shared portfolio/risk-management abstraction.
+
+### Next action
+
+Gate E에서 explicit ordered return-input boundary와 pure `Kriskmanagement` compatibility core를 구현하고 focused tests 및 full fixture regression을 추가한다.
+
+### References
+
+- Fixtures: `tests/fixtures/upbit_risk_management/`
+- Validation: `docs/validation.*`, section 28
+- Data flow: `docs/data-flow.*`, section 24
+- Migration decision: `docs/migration/migration-map.*`, section 17
+- Git: `6bd53a26647b380955c77771f754db7e3b131a4d`, `1ee57687c015772b42d07fae04f46c4f316e026b`
+
+## WL-20260921-08 — Upbit risk-management Gate E implementation
+
+**Time:** 2026-09-21 12:16 KST  
+**Status:** implemented  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Gate D에서 승인한 fixed-return `Kriskmanagement` compatibility boundary를 target-specific production core, explicit ordered CSV adapter, focused tests, full fixture regression test로 구현한다.
+
+### Starting point
+
+- Gate B/C/D 완료.
+- Gate C fixture: 65 ordered returns, 66 states, 65 managed gross returns.
+- Gate D에서 embedded input REDESIGN, state-transition/managed-return/std semantics KEEP SEMANTICS / REIMPLEMENT, stale MDD/display DROP, generic abstraction DEFER를 확정했다.
+- Population standard deviation acceptance tolerance는 구현 전에 `abs=1e-15`로 고정되어 있었다.
+- Renewal production implementation은 아직 없었다.
+
+### Scope inspected
+
+- `pyproject.toml`;
+- 기존 TradingView strategy-4 / ETF compatibility core, CSV adapter, test conventions;
+- `tests/fixtures/upbit_risk_management/input_returns.csv`;
+- `tests/fixtures/upbit_risk_management/expected_states.csv`;
+- legacy notebook의 `Kriskmanagement`, `avg/var` semantics;
+- Gate D migration-map section 17.
+
+### Work performed
+
+Production:
+- `src/stockexercise/upbit_risk_management.py` 추가;
+- `src/stockexercise/upbit_risk_management_csv.py` 추가.
+
+Tests:
+- `tests/test_upbit_risk_management.py` 추가;
+- `tests/test_upbit_risk_management_csv.py` 추가;
+- `tests/test_upbit_risk_management_regression.py` 추가.
+
+Core behavior:
+- explicit `UpbitRiskManagementInput(index, return_percent)`;
+- initial Cash/Invested = 0.5 / 0.5;
+- exact `GrossReturn >= 1` / `< 1` branch semantics;
+- structured Cash/Invested/TotalAccount state rows;
+- adjacent managed gross return calculation;
+- local population-standard-deviation summary;
+- branch counts and final-state access.
+
+Adapter behavior:
+- requires `Index,ReturnPercent`;
+- indices must start at 1 and be contiguous;
+- non-finite return rejected;
+- no date/symbol/OHLCV/execution/provenance fields invented.
+
+### Result
+
+Independent committed-fixture replay:
+
+```text
+inputs                         65
+states                         66
+non-negative branches          38
+negative branches              27
+state mismatch rows             0
+managed-return mismatch rows    0
+max Cash residual               0
+max Invested residual           0
+max TotalAccount residual       0
+max managed-return residual     0
+```
+
+Final state:
+- Cash = `5.772139005015864`
+- Invested = `22.378562058401503`
+- TotalAccount = `28.150701063417365`
+- ManagedGrossReturn = `1.5225692750450512`
+
+Population standard deviation satisfies the predeclared `abs=1e-15` contract.
+
+### Decisions
+
+None beyond Gate D.
+
+No generic risk-management, portfolio, statistics, execution, or TradingView abstraction was introduced.
+
+### Validation
+
+- Independent full fixture replay: PASS, mismatch 0.
+- Branch-count/final-state contract: PASS.
+- New Python source/test maximum observed line length: 88 <= Ruff limit 100.
+- Gate C fixture unchanged.
+- New runtime dependencies: none.
+- Complete repository pytest: NOT RUN in current connector environment.
+- Ruff: NOT RUN in current connector environment.
+
+Therefore Gate E is **implemented**, not yet Gate-F validated.
+
+### Documentation impact
+
+Updated and synchronized:
+- `README.md` / `README.ko.md`;
+- `docs/architecture.md` / `.ko.md`;
+- `docs/data-flow.md` / `.ko.md`;
+- `docs/validation.md` / `.ko.md`;
+- `docs/migration/migration-map.md` / `.ko.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+No backtest-assumptions update required: the selected transformation has no date, price, order, fee, fill, or market-execution assumption, and Gate E did not introduce one.
+
+### Compatibility
+
+- Frozen 65-input / 66-state / 65-managed-return transformation: implemented and independently replayed.
+- Historical trade provenance: unclaimed.
+- Upbit/TradingView market execution semantics: unclaimed.
+- Stale cell-24 MDD: intentionally absent.
+- Generic framework compatibility: unclaimed.
+
+### Risks / unknowns
+
+- Complete-repository integration and Ruff remain unverified until Gate F.
+- Embedded-return provenance remains unknown.
+- Corrected managed-path MDD remains deferred.
+- Historical dependency versions remain unknown.
+
+### Next action
+
+Complete checkout에서 `python -m pytest -q`와 `python -m ruff check .`를 실행하여 Gate F를 검증한다.
+
+### References
+
+- Production: `src/stockexercise/upbit_risk_management.py`; `src/stockexercise/upbit_risk_management_csv.py`
+- Tests: `tests/test_upbit_risk_management.py`; `tests/test_upbit_risk_management_csv.py`; `tests/test_upbit_risk_management_regression.py`
+- Fixtures: `tests/fixtures/upbit_risk_management/`
+- Validation: `docs/validation.*`, section 29
+- Migration status: `docs/migration/migration-map.*`, section 17.7
+
+## WL-20260921-09 — Upbit risk-management Gate F/G validation and handoff closure
+
+**Time:** 2026-09-21 12:21 KST  
+**Status:** validated  
+**Gate:** Gate F — Validation and regression / Gate G — Documentation and handoff  
+
+### Objective
+
+Gate E implementation을 사용자 local complete checkout에서 전체 pytest와 Ruff로 검증하고, 결과를 canonical documentation 및 handoff에 반영하여 여덟 번째 migration slice를 종료한다.
+
+### Starting point
+
+- Gate E implementation committed.
+- Independent Gate C fixture replay mismatch 0.
+- Focused/CSV/full-regression test modules committed.
+- Complete repository pytest/Ruff만 Gate F로 남아 있었다.
+
+### Work performed
+
+User-local validation evidence:
+
+```text
+python -m pytest -q
+............................................................................... [100%]
+79 passed in 1.14s
+
+python -m ruff check .
+All checks passed!
+```
+
+- Gate F complete-suite 결과를 validation docs에 기록했다.
+- Migration map에 Gate F/G closure를 기록했다.
+- Data-flow에 validation closure를 기록했다.
+- README를 eight completed slices / latest 79-test validation으로 갱신했다.
+- Legacy inventory에서 eighth target을 `migrated / validated` 상태로 전환했다.
+- Current Handoff Snapshot을 active target 없음 / ninth target selection 상태로 전환했다.
+
+### Result
+
+- VERIFIED: complete pytest suite PASS.
+- VERIFIED: total tests = 79.
+- VERIFIED: Ruff PASS.
+- VERIFIED: eighth-slice focused, CSV-adapter, full fixture regression tests included.
+- VERIFIED: no Gate C fixture modification.
+- VERIFIED: no regression tolerance weakening.
+- VERIFIED: no post-Gate-E state-transition semantic change required.
+- VERIFIED: Gate F complete.
+- VERIFIED: Gate G documentation/handoff complete.
+- VERIFIED: eight migration slices are now complete through Gate G.
+
+### Decisions
+
+None.
+
+Gate D classification remains unchanged:
+- REDESIGN embedded return input into explicit ordered boundary;
+- KEEP SEMANTICS / REIMPLEMENT normalization, initial state, state transition, managed returns, population-standard-deviation semantics;
+- DROP notebook display side effects and stale cell-24 MDD;
+- DEFER historical return provenance, corrected managed-path MDD, unrelated exploratory paths, and generic risk-management/portfolio abstractions.
+
+### Validation
+
+Complete local checkout:
+
+```text
+python -m pytest -q
+79 passed in 1.14s
+
+python -m ruff check .
+All checks passed!
+```
+
+### Documentation impact
+
+Updated and synchronized:
+- `README.md` / `README.ko.md`;
+- `docs/data-flow.md` / `docs/data-flow.ko.md`;
+- `docs/validation.md` / `docs/validation.ko.md`;
+- `docs/migration/migration-map.md` / `docs/migration/migration-map.ko.md`;
+- `docs/migration/legacy-inventory.md` / `docs/migration/legacy-inventory.ko.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Compatibility
+
+No compatibility change after Gate E.
+
+The eighth slice closes with frozen state-path compatibility, no historical-trade provenance claim, no stale MDD migration, and no generic portfolio/risk-management abstraction.
+
+### Risks / unknowns
+
+- Embedded return provenance remains unknown.
+- Corrected managed-path MDD remains deferred.
+- Historical dependency versions remain unknown.
+- Remaining legacy families require target-specific inspection.
+
+### Next action
+
+Gate A inventory에서 ninth migration target을 선정하고 Gate B as-is trace를 시작한다.
+
+### References
+
+- Production: `src/stockexercise/upbit_risk_management.py`; `src/stockexercise/upbit_risk_management_csv.py`
+- Tests: `79 passed in 1.14s`; Ruff `All checks passed!`
+- Fixtures: `tests/fixtures/upbit_risk_management/`
+- Validation: `docs/validation.*`, section 30
+- Migration closure: `docs/migration/migration-map.*`, section 17.8
 

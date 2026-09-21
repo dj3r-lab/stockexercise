@@ -1,0 +1,95 @@
+{
+  "target": "upbit_risk_management",
+  "gate": "Gate C — Baseline capture",
+  "baseline_kind": "source-derived state path with stored-output verification",
+  "legacy_revision": "7574aea6b09207b9704261338c3da10071d9cc95",
+  "source_notebook": {
+    "path": "코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb",
+    "git_blob_sha": "f4512a46d810cf476b3e4f6f84a95cbecbb17926",
+    "selected_cells": [
+      {"index": 6, "execution_count": 56, "role": "65 embedded percentage returns and gross-return normalization"},
+      {"index": 7, "execution_count": 52, "role": "avg/var helper used by cell 15 summary statistic"},
+      {"index": 9, "execution_count": 54, "role": "Kriskmanagement state transition"},
+      {"index": 13, "execution_count": 63, "role": "managed gross returns derived from adjacent total-account states"},
+      {"index": 14, "execution_count": 72, "role": "stored 66-value total-account output"},
+      {"index": 15, "execution_count": 70, "role": "stored managed-return population standard deviation"}
+    ],
+    "dependency_correction": "Gate B initially summarized the dependency chain as cells 6 -> 9 -> 13 -> 14/15. Cell 15 also depends on the avg/var helper from cell 7; Gate C records the corrected chain as 6 -> 7/9 -> 13 -> 14/15."
+  },
+  "input_boundary": {
+    "description": "Ordered embedded percentage-return sequence. No date, symbol, OHLCV, order, fee, or market-calendar input exists in the selected path.",
+    "rows": 65,
+    "field": "ReturnPercent",
+    "normalization": "GrossReturn = 1 + ReturnPercent / 100",
+    "provenance": "unknown beyond the embedded notebook source; not verified as a historical Upbit or TradingView trade record",
+    "randomness": "none"
+  },
+  "state_transition": {
+    "initial_state": {"Cash": 0.5, "Invested": 0.5, "TotalAccount": 1.0},
+    "nonnegative_branch_count": 38,
+    "negative_branch_count": 27,
+    "gross_return_gte_1": {
+      "Invested_next": "Invested * (GrossReturn + 1) / 2",
+      "Cash_next": "Cash + Invested * (GrossReturn - 1) / 2"
+    },
+    "gross_return_lt_1": {
+      "Cash_next": "Cash / 2",
+      "Invested_next": "Cash_next + GrossReturn * Invested"
+    },
+    "total_identity": "TotalAccount_next = Cash + GrossReturn * Invested",
+    "managed_return": "ManagedGrossReturn_t = TotalAccount_t / TotalAccount_(t-1)"
+  },
+  "fixtures": {
+    "input_returns.csv": {
+      "path": "tests/fixtures/upbit_risk_management/input_returns.csv",
+      "rows": 65,
+      "git_blob_sha": "4cf3adc683c71b4e2791aefb824e76251f291ec9",
+      "sha256": "ac74414ec1089a0c9439f54aba2c97cbf5d86068e74fc100d0f5c6bcba1b54c9",
+      "columns": ["Index", "ReturnPercent"]
+    },
+    "expected_states.csv": {
+      "path": "tests/fixtures/upbit_risk_management/expected_states.csv",
+      "rows": 66,
+      "git_blob_sha": "61ce6378bb88a6f3337aab9284123cad668aa95b",
+      "sha256": "54b3f9716415dd7c694a80b6a64605993fd4870306a1019cce1ea93e5d53e6f6",
+      "columns": ["Step", "Cash", "Invested", "TotalAccount", "ManagedGrossReturn"]
+    }
+  },
+  "stored_output_verification": {
+    "cell_14_total_account_values": {
+      "count": 66,
+      "max_absolute_difference_vs_source_replay": 0
+    },
+    "cell_13_managed_gross_returns": {
+      "count": 65,
+      "max_absolute_difference_vs_source_replay": 0
+    },
+    "cell_15_population_standard_deviation": {
+      "stored_value": 0.14927252104811034,
+      "binary64_replay_value": 0.14927252104811034,
+      "binary64_replay_absolute_difference": 0,
+      "current_python_3_13_5_numpy_2_3_5_value": 0.14927252104811037,
+      "current_python_absolute_difference": 2.7755575615628914e-17,
+      "interpretation": "The last-bit difference is environment/math-library level and does not affect the exact frozen state or managed-return paths."
+    }
+  },
+  "frozen_final_state": {
+    "Step": 65,
+    "Cash": 5.772139005015864,
+    "Invested": 22.378562058401503,
+    "TotalAccount": 28.150701063417365,
+    "ManagedGrossReturn": 1.5225692750450512
+  },
+  "environment": {
+    "historical_python_version": "unknown",
+    "historical_numpy_version": "unknown",
+    "current_independent_python_check": "Python 3.13.5 / NumPy 2.3.5",
+    "network_required": false
+  },
+  "excluded_from_baseline": [
+    "cell 5 alternate 64-return experiment",
+    "cell 24 MDD(B) output using stale cell-5 B state",
+    "random simulations and plots",
+    "unsupported provenance claims for the embedded return sequence"
+  ]
+}

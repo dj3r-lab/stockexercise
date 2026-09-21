@@ -10,7 +10,7 @@
 Legacy code, data, research note는 역사적 근거로 취급하며 behavior, assumption,
 reference output을 이해한 뒤에만 migration한다.
 
-현재 migration slice 일곱 개가 Gate G까지 완료되었다.
+현재 migration slice 여덟 개가 Gate G까지 완료되었다.
 
 1. **KFAC BTC backtest**
    - 2,087-row equity full regression;
@@ -43,15 +43,20 @@ reference output을 이해한 뒤에만 migration한다.
    - LONG 172 / CLOSE 171 / NONE 1,894;
    - stale legacy CAGR를 shared calendar CAGR로 의도적으로 수정;
    - upstream signal/execution/fee/sizing은 명시적으로 deferred.
+8. **Upbit fixed-return risk-management compatibility**
+   - 65-input / 66-state / 65-managed-return full regression;
+   - non-negative 38 / negative 27 branches;
+   - final TotalAccount 28.150701063417365;
+   - historical return provenance와 stale notebook MDD는 deferred.
 
 현재 repository validation 결과:
 
 ```text
-70 passed in 1.04s
+79 passed in 1.14s
 All checks passed!
 ```
 
-일곱 completed slice에서 반복 evidence로 확인된 shared calculation boundary는
+여덟 completed slice에서 반복 evidence로 확인된 shared calculation boundary는
 metric layer, 특히 running-peak MDD와 승인된 calendar CAGR 사용이다. Execution,
 portfolio accounting, multi-series alignment, monetary precision은 계속
 strategy-specific이다.
@@ -78,7 +83,15 @@ workbook은 Gate G까지 완료했다. Narrow
 Asset/running-peak/drawdown/MDD path를 보존하고, stale legacy CAGR는 shared
 `calendar_cagr`로 의도적으로 수정했으며, upstream signal/execution/fee/sizing
 semantics는 명시적으로 deferred 상태로 유지한다. Complete repository
-validation은 `70 passed in 1.04s`, Ruff `All checks passed!`로 통과했다.
+validation은 `79 passed in 1.14s`, Ruff `All checks passed!`로 통과했다.
+
+여덟 번째 selected target인 legacy Upbit/TradingView notebook의 fixed-return
+`Kriskmanagement` transformation은 Gate G까지 완료했다. Target-specific
+`upbit_risk_management` core는 frozen 65-input / 66-state /
+65-managed-return path를 재현하며 38 / 27 branch split을 보존한다. Complete
+repository validation은 `79 passed in 1.14s`, Ruff `All checks passed!`로
+통과했다. Historical trade provenance, stale notebook MDD output, generic
+risk-management abstraction은 compatibility claim 밖에 명시적으로 유지한다.
 
 ## 목표
 
@@ -112,7 +125,9 @@ normalized strategy input
     ├─ inverse-ETF aligned CSV ─────────→ stockexercise.inverse_etf
     ├─ bidirectional aligned OHLC CSV ──→ stockexercise.bidirectional_breakout
     ├─ USD/quant normalized CSV pair ───→ stockexercise.usd_quant_50_50
-    └─ ETF volatility-breakout OHLC CSV → stockexercise.etf_volatility_breakout
+    ├─ ETF volatility-breakout OHLC CSV → stockexercise.etf_volatility_breakout
+    ├─ TradingView account-state CSV ───→ stockexercise.tradingview_strategy4_analytics
+    └─ ordered return CSV ──────────────→ stockexercise.upbit_risk_management
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
@@ -125,7 +140,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-구현된 일곱 migration slice는 서로 다른 execution, sizing, accounting, alignment,
+구현된 여덟 migration slice는 서로 다른 execution, sizing, accounting, alignment,
 precision semantics를 의도적으로 보존한다. Shared abstraction은 반복 migration
 evidence가 실제로 정당화한 behavior에만 제한한다.
 
@@ -142,7 +157,7 @@ python -m ruff check .
 가장 최근 완료된 validation:
 
 ```text
-70 passed in 1.04s
+79 passed in 1.14s
 All checks passed!
 ```
 

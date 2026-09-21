@@ -1660,3 +1660,225 @@ The complete-suite result confirms the Gate D/Gate E boundary:
 
 With implementation, regression evidence, canonical documentation, and handoff
 synchronized, the seventh migration slice is complete through **Gate G**.
+
+
+## 28. Upbit fixed-return risk-management Gate C baseline
+
+### 28.1 Source identity and scope
+
+Legacy reference:
+
+- revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`;
+- notebook blob: `f4512a46d810cf476b3e4f6f84a95cbecbb17926`;
+- selected cells: 6, 7, 9, 13, 14, 15.
+
+The baseline covers only the fixed-return `Kriskmanagement` transformation.
+It excludes the notebook's alternate 64-return experiment, stale-variable
+`MDD(B)` output, random simulations, plots, and any unsupported claim about the
+historical provenance of the 65 embedded returns.
+
+Cell 7 is part of the exact dependency chain because cell 15 calls its `var`
+helper. This corrects the abbreviated Gate B chain that omitted that helper.
+
+### 28.2 Frozen fixtures
+
+```text
+tests/fixtures/upbit_risk_management/input_returns.csv
+tests/fixtures/upbit_risk_management/expected_states.csv
+tests/fixtures/upbit_risk_management/metadata.json
+```
+
+| Fixture | Rows | Git blob | SHA-256 |
+|---|---:|---|---|
+| `input_returns.csv` | 65 | `4cf3adc683c71b4e2791aefb824e76251f291ec9` | `ac74414ec1089a0c9439f54aba2c97cbf5d86068e74fc100d0f5c6bcba1b54c9` |
+| `expected_states.csv` | 66 | `61ce6378bb88a6f3337aab9284123cad668aa95b` | `54b3f9716415dd7c694a80b6a64605993fd4870306a1019cce1ea93e5d53e6f6` |
+| `metadata.json` | n/a | `f24b4ce750178122d53fff9c1d923e50b0bcc1f4` | provenance and comparison contract |
+
+The input has no date or symbol field. Sequence order is the only explicit
+ordering. Historical Python/NumPy versions and the provenance of the embedded
+return sequence are unknown.
+
+### 28.3 Frozen state transition
+
+Initial state:
+
+```text
+Cash         0.5
+Invested     0.5
+TotalAccount 1.0
+```
+
+The 65 observations exercise:
+
+```text
+GrossReturn >= 1 : 38 rows
+GrossReturn <  1 : 27 rows
+```
+
+The fixture freezes all 66 states, including the initial state, and the 65
+adjacent managed gross returns.
+
+Final state:
+
+```text
+Step                 65
+Cash                 5.772139005015864
+Invested            22.378562058401503
+TotalAccount        28.150701063417365
+ManagedGrossReturn   1.5225692750450512
+```
+
+### 28.4 Stored-output comparison
+
+Independent replay of the selected source semantics produced:
+
+```text
+stored cell-14 TotalAccount values       66
+maximum absolute difference               0
+
+stored cell-13 ManagedGrossReturn values 65
+maximum absolute difference               0
+```
+
+Stored cell-15 population standard deviation:
+
+```text
+0.14927252104811034
+```
+
+A binary64 replay reproduced that stored value exactly. A separate check using
+Python 3.13.5 / NumPy 2.3.5 produced:
+
+```text
+0.14927252104811037
+absolute difference = 2.7755575615628914e-17
+```
+
+This last-bit difference is recorded as environment/math-library sensitivity.
+It does not change the exact frozen state path or managed-return path.
+
+### 28.5 Gate C conclusion
+
+**Gate C baseline capture is complete and verified.**
+
+The baseline establishes numerical/behavioral evidence for the selected
+transformation only. It does not establish historical trade provenance, an
+Upbit execution model, or a project-wide portfolio/risk-management abstraction.
+
+Gate D must classify the state transition, embedded input boundary, helper
+statistics, and excluded stale notebook behavior before implementation begins.
+
+## 29. Upbit fixed-return risk-management Gate E implementation checks
+
+Gate E implementation files:
+
+```text
+src/stockexercise/upbit_risk_management.py
+src/stockexercise/upbit_risk_management_csv.py
+tests/test_upbit_risk_management.py
+tests/test_upbit_risk_management_csv.py
+tests/test_upbit_risk_management_regression.py
+```
+
+### 29.1 Independent full-fixture replay
+
+The committed Gate C input and expected-state fixtures were replayed against the
+Gate-E-approved equations.
+
+Result:
+
+```text
+inputs                         65
+states                         66
+non-negative branches          38
+negative branches              27
+state mismatch rows             0
+managed-return mismatch rows    0
+maximum Cash residual           0
+maximum Invested residual       0
+maximum TotalAccount residual   0
+maximum managed-return residual 0
+```
+
+Final state:
+
+```text
+Step                 65
+Cash                 5.772139005015864
+Invested            22.378562058401503
+TotalAccount        28.150701063417365
+ManagedGrossReturn   1.5225692750450512
+```
+
+The replayed population standard deviation is within the predeclared
+`abs=1e-15` Gate D contract for the stored
+`0.14927252104811034` value. The known cross-environment last-bit variation
+remains materially below that tolerance.
+
+### 29.2 Static implementation checks
+
+- all five new source/test files are committed;
+- maximum observed line length across the new Python files is 88 characters,
+  below the repository 100-character Ruff limit;
+- the regression test encodes the fixed 65-input / 66-state / 65-managed-return
+  contract, exact 38/27 branch counts, frozen final state, and the predeclared
+  population-standard-deviation tolerance;
+- no Gate C fixture was changed;
+- no new runtime dependency was added.
+
+### 29.3 Complete-suite boundary
+
+Complete repository pytest and Ruff were **not run through the current connector
+environment**. Therefore:
+
+- Gate E implementation is present;
+- independent fixture replay passes with mismatch 0;
+- committed focused/CSV/regression tests are present;
+- Gate F complete-repository validation remains pending.
+
+Required Gate F commands on a complete checkout:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+## 30. Upbit fixed-return risk-management Gate F complete-repository validation
+
+User-local validation on the complete Gate E checkout:
+
+```text
+............................................................................... [100%]
+79 passed in 1.14s
+All checks passed!
+```
+
+Interpretation:
+
+- complete pytest suite: **PASS**;
+- total tests: **79**;
+- Ruff: **PASS**;
+- the committed Upbit risk-management focused, CSV-adapter, and full fixture
+  regression tests are included;
+- no Gate C fixture modification was required;
+- no regression-tolerance weakening was required;
+- no production state-transition semantic change was required after Gate E.
+
+The complete-suite result confirms the Gate D/Gate E compatibility boundary:
+
+- the fixed 65-input / 66-state / 65-managed-return path remains compatible with
+  the frozen Gate C evidence;
+- branch counts remain 38 non-negative / 27 negative;
+- final state remains
+  `Cash=5.772139005015864`,
+  `Invested=22.378562058401503`,
+  `TotalAccount=28.150701063417365`;
+- historical trade provenance, stale cell-24 MDD, and generic
+  risk-management/portfolio abstractions remain explicitly outside the claim.
+
+**Gate F is validated.**
+
+With implementation, regression evidence, canonical documentation, and handoff
+synchronized, the eighth migration slice is complete through **Gate G**.
+

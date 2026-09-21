@@ -11,7 +11,7 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-Seven migration slices are now complete through Gate G:
+Eight migration slices are now complete through Gate G:
 
 1. **KFAC BTC backtest**
    - full 2,087-row equity regression;
@@ -45,15 +45,20 @@ Seven migration slices are now complete through Gate G:
    - LONG 172 / CLOSE 171 / NONE 1,894;
    - stale legacy CAGR intentionally corrected to shared calendar CAGR;
    - upstream signal/execution/fee/sizing remains explicitly deferred.
+8. **Upbit fixed-return risk-management compatibility**
+   - full 65-input / 66-state / 65-managed-return regression;
+   - non-negative 38 / negative 27 branches;
+   - final TotalAccount 28.150701063417365;
+   - historical return provenance and stale notebook MDD remain deferred.
 
 The current repository validation result is:
 
 ```text
-70 passed in 1.04s
+79 passed in 1.14s
 All checks passed!
 ```
 
-Across the seven completed slices, the repeatedly evidenced shared calculation
+Across the eight completed slices, the repeatedly evidenced shared calculation
 boundary remains the metrics layer, especially running-peak MDD and approved
 calendar CAGR usage. Execution, portfolio accounting, multi-series alignment,
 and monetary precision remain strategy-specific.
@@ -80,7 +85,16 @@ accounting/analytics workbook, is complete through Gate G. The narrow
 Asset/running-peak/drawdown/MDD path, intentionally replaces the stale legacy
 CAGR with shared `calendar_cagr`, and keeps upstream signal/execution/fee/sizing
 semantics explicitly deferred. Complete repository validation passes with
-`70 passed in 1.04s` and Ruff `All checks passed!`.
+`79 passed in 1.14s` and Ruff `All checks passed!`.
+
+The eighth selected target, the fixed-return `Kriskmanagement` transformation
+inside the legacy Upbit/TradingView notebook, is complete through Gate G. The
+target-specific `upbit_risk_management` core reproduces the frozen 65-input /
+66-state / 65-managed-return path and preserves the 38 / 27 branch split.
+Complete repository validation passes with `79 passed in 1.14s` and Ruff
+`All checks passed!`. Historical trade provenance, stale notebook MDD output,
+and generic risk-management abstractions remain explicitly outside the
+compatibility claim.
 
 ## Goals
 
@@ -115,7 +129,9 @@ normalized strategy input
     ├─ inverse-ETF aligned CSV ─────────→ stockexercise.inverse_etf
     ├─ bidirectional aligned OHLC CSV ──→ stockexercise.bidirectional_breakout
     ├─ USD/quant normalized CSV pair ───→ stockexercise.usd_quant_50_50
-    └─ ETF volatility-breakout OHLC CSV → stockexercise.etf_volatility_breakout
+    ├─ ETF volatility-breakout OHLC CSV → stockexercise.etf_volatility_breakout
+    ├─ TradingView account-state CSV ───→ stockexercise.tradingview_strategy4_analytics
+    └─ ordered return CSV ──────────────→ stockexercise.upbit_risk_management
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
@@ -128,7 +144,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-The seven implemented migration slices intentionally retain different execution, sizing,
+The eight implemented migration slices intentionally retain different execution, sizing,
 accounting, alignment, and precision semantics. Shared abstractions are limited
 to behavior that repeated migration evidence has actually justified.
 
@@ -145,7 +161,7 @@ python -m ruff check .
 Latest completed validation:
 
 ```text
-70 passed in 1.04s
+79 passed in 1.14s
 All checks passed!
 ```
 

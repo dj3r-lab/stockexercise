@@ -387,3 +387,26 @@ summary-only `running_peak_mdd` API는 변경하지 않았다.
 
 이번 구현은 post-execution analytics boundary에 대한 concrete evidence를
 추가하지만 generic account-state analytics framework를 정당화하지는 않는다.
+
+## 구현된 여덟 번째 slice — fixed-return risk-management compatibility
+
+여덟 번째 Gate E slice는 다음 narrow transformation boundary를 추가한다.
+
+```text
+ordered ReturnPercent CSV
+    ↓ upbit_risk_management_csv
+typed ordered observations
+    ↓ upbit_risk_management
+structured Cash / Invested / TotalAccount state path
+    ├─ managed gross returns
+    └─ local population standard deviation
+```
+
+이 boundary는 execution, portfolio, market-data engine이 아니다. Date, symbol,
+OHLCV, order, fee, fill, exchange semantics를 갖지 않는다. Input order는
+explicit하게 검증하며 historical provenance는 runtime contract 밖에 둔다.
+
+새 shared abstraction은 도입하지 않았다. 하나의 fixed-return reallocation
+transformation만으로 project-wide risk-management/portfolio API를 정당화할
+근거가 부족하므로 named target-specific implementation으로 유지한다.
+

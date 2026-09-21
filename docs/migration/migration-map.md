@@ -1381,3 +1381,211 @@ Final compatibility classification remains unchanged:
 
 No generic account-state analytics, execution, position, or TradingView
 framework was introduced.
+
+## 17. Eighth selected target — Upbit fixed-return risk-management experiment
+
+Selected evidence:
+
+```text
+legacy source: 코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+notebook blob: f4512a46d810cf476b3e4f6f84a95cbecbb17926
+selected cells: 6, 7, 9, 13, 14, 15
+Gate C fixture: tests/fixtures/upbit_risk_management/
+```
+
+### 17.1 Gate D decision rule
+
+The eighth slice is a narrow **fixed-return transformation compatibility slice**.
+It does not claim to reconstruct an Upbit execution model, a TradingView strategy,
+or a historically verified trade record.
+
+Gate D applies the following rules:
+
+1. Preserve deterministic behavior that is directly reproduced by the Gate C
+   fixtures and stored notebook outputs.
+2. Replace notebook-embedded data and interactive-state coupling with explicit,
+   testable input/result boundaries.
+3. Do not infer economic intent from the legacy name `Kriskmanagement`.
+4. Do not classify unusual asymmetric reallocation as a defect without evidence
+   of an intended alternative.
+5. Do not promote this one transformation into a project-wide portfolio or
+   risk-management abstraction.
+6. Exclude stale notebook outputs that demonstrably reference a different state
+   path rather than silently correcting them inside this compatibility slice.
+
+### 17.2 Gate D classification — eighth target
+
+| Legacy component / behavior | Classification | Renewal treatment | Compatibility / evidence |
+|---|---|---|---|
+| Cell-6 embedded 65-return list as an implicit runtime input | **REDESIGN** | Replace the notebook literal with an explicit ordered return-input boundary. The frozen `Index,ReturnPercent` fixture is the compatibility input; runtime code must not invent dates, symbols, fills, or market metadata. | The exact 65 values and order are frozen, but their historical provenance is unknown. |
+| Percentage-to-gross normalization `g = 1 + r / 100` | **KEEP SEMANTICS / REIMPLEMENT** | Implement as an explicit pure normalization step. | Direct dependency of every frozen state; deterministic and fully reproduced. |
+| Initial state `Cash=0.5, Invested=0.5, TotalAccount=1.0` | **KEEP SEMANTICS / REIMPLEMENT** | Make the initial state explicit in the named compatibility core. | Material to all 66 frozen states. |
+| `Kriskmanagement` branch condition `GrossReturn >= 1` vs `< 1` | **KEEP SEMANTICS / REIMPLEMENT** | Preserve the exact non-negative/negative-return branch split. | Gate C freezes 38 non-negative and 27 negative branches. |
+| `Kriskmanagement` cash/invested state transition equations | **KEEP SEMANTICS / REIMPLEMENT** | Preserve the exact branch-local arithmetic and operation order in a narrow compatibility function. | All 66 TotalAccount states match stored cell-14 output exactly; no intended corrected rule is established. |
+| Total-account identity `TotalAccount_next = Cash + GrossReturn * Invested` | **KEEP SEMANTICS / REIMPLEMENT** | Expose/validate the identity as part of row-state calculation. | Verified on the frozen path and useful as an invariant. |
+| Cell-13 managed-return calculation `B_t / B_(t-1)` | **KEEP SEMANTICS / REIMPLEMENT** | Derive one managed gross return from each adjacent total-account pair. | All 65 stored managed gross returns match the source replay exactly. |
+| Cell-7 `avg/var` helper and cell-15 population standard deviation role | **KEEP SEMANTICS / REIMPLEMENT** | Preserve population-standard-deviation semantics with explicit deterministic code; do not make the legacy helper itself a shared project utility. | Stored value `0.14927252104811034` is reproduced by binary64 replay; a current Python/NumPy check differs only by `2.7755575615628914e-17`. |
+| Cell-14 print/display of the total-account vector | **DROP** as runtime behavior | Keep the frozen values as regression evidence, but return structured state rather than reproducing notebook display side effects. | Display is persistence/presentation behavior, not the transformation semantics. |
+| Cell-24 `MDD(B)` stale-variable output | **DROP** from this slice | Do not migrate or silently reinterpret this output. It references the earlier cell-5 `B` path rather than the selected cell-13 managed path. | Dependency tracing and execution counts establish that it is outside the selected coherent baseline. |
+| A corrected MDD computed from the selected managed path | **DEFER** | Add only if a later requirement explicitly defines that analytics responsibility and baseline. | The selected source path does not provide a dependency-coherent stored MDD for this state path. |
+| Historical provenance of the 65 embedded returns | **DEFER** | Preserve only source/blob/fixture provenance; do not label the sequence as verified historical Upbit or TradingView trades. | No date, symbol, order, fee, OHLCV, or external provenance exists in the selected path. |
+| Alternate 64-return experiment, random simulations, and plots | **DEFER** | Keep outside the eighth slice; inspect separately only if selected as later migration targets. | They are independent exploratory paths and are not needed for this baseline. |
+| Generic portfolio/risk-management abstraction | **DEFER** | Keep the implementation target-specific. | One deterministic transformation does not justify a project-wide abstraction. |
+
+No **KEEP WITH FIX** decision is made. The asymmetric reallocation policy is
+unusual, but Gate B/C establish reproducible behavior rather than a verified
+defect. The only clearly invalid notebook result in scope is the stale
+cell-24 `MDD(B)` output; because it belongs to a different state path, it is
+dropped from this slice instead of being "fixed" and presented as legacy-compatible.
+
+### 17.3 Compatibility boundary
+
+For the eighth slice, compatibility means:
+
+- the exact ordered 65 `ReturnPercent` inputs are consumed without invented
+  historical metadata;
+- the same 38/27 branch split is produced;
+- all 66 `Cash`, `Invested`, and `TotalAccount` states reproduce the Gate C
+  state fixture;
+- all 65 managed gross returns reproduce the Gate C fixture;
+- final state remains:
+  `Cash=5.772139005015864`,
+  `Invested=22.378562058401503`,
+  `TotalAccount=28.150701063417365`;
+- population standard deviation preserves the cell-15 population-statistic
+  semantics, with cross-environment last-bit variation treated as numerical
+  tolerance rather than a behavioral deviation.
+
+Compatibility does **not** include:
+
+- a historical-trade provenance claim;
+- Upbit/TradingView execution, fee, fill, order, or market-data semantics;
+- the alternate cell-5 64-return path;
+- stale cell-24 `MDD(B)`;
+- random simulation or plotting behavior;
+- a generic risk-management or portfolio framework.
+
+### 17.4 Shared-abstraction review
+
+No new shared abstraction is approved.
+
+The project already has evidence-backed shared metrics for calendar CAGR and
+running-peak MDD, but neither is required to reproduce the selected eighth-target
+state transition. The legacy cell-7 statistic is a local population-standard-
+deviation summary and does not justify a new project-wide statistics layer.
+
+The Gate E implementation should therefore use a named, narrow compatibility
+module rather than extending an existing execution, portfolio, or analytics
+engine.
+
+### 17.5 Gate E implementation and acceptance direction
+
+The smallest coherent Gate E slice should:
+
+1. implement an explicit ordered return-input model and a pure
+   `Kriskmanagement` compatibility calculation;
+2. keep notebook, pandas, network, plotting, and interactive-state dependencies
+   outside the calculation core;
+3. preserve the exact initial state, branch condition, branch equations,
+   total-account identity, and adjacent managed-return calculation;
+4. expose structured row states rather than notebook print/display output;
+5. preserve population-standard-deviation semantics locally;
+6. reject non-finite return inputs and ambiguous/reordered CSV input rather than
+   silently coercing them;
+7. add focused tests for both branch equations, `GrossReturn == 1`, the total
+   identity, input validation, and summary-statistic semantics;
+8. add a full regression over all 65 inputs / 66 states / 65 managed returns;
+9. require exact branch counts and final state;
+10. compare frozen state and managed-return values at binary64-scale tolerance
+    without weakening the Gate C fixture; compare the population standard
+    deviation with a fixed `abs=1e-15` tolerance, which is wider than the
+    observed `2.78e-17` environment residual while still detecting material
+    drift;
+11. run the complete repository pytest suite and Ruff before Gate F closure.
+
+Allowed intentional differences are limited to explicit input/output structure,
+validation, removal of notebook side effects, and omission of stale/unrelated
+cells. No financial/state-transition semantic difference is approved.
+
+### 17.6 Gate D conclusion — eighth target
+
+**Gate D is complete for the fixed 65-return `Kriskmanagement` transformation.**
+
+Approved Gate E boundary:
+
+- **REDESIGN** the embedded notebook input into an explicit ordered return
+  boundary;
+- **KEEP SEMANTICS / REIMPLEMENT** normalization, initial state,
+  `Kriskmanagement` state transitions, managed returns, and population-standard-
+  deviation semantics;
+- **DROP** notebook display side effects and stale cell-24 `MDD(B)` from this
+  slice;
+- **DEFER** return provenance, corrected managed-path MDD, unrelated exploratory
+  cells, and any generic risk-management abstraction.
+
+Gate E is the next active gate.
+
+### 17.7 Gate E implementation status
+
+Gate E is **implemented** for the fixed 65-return compatibility boundary.
+
+Added production modules:
+
+- `src/stockexercise/upbit_risk_management.py`;
+- `src/stockexercise/upbit_risk_management_csv.py`.
+
+Added tests:
+
+- `tests/test_upbit_risk_management.py`;
+- `tests/test_upbit_risk_management_csv.py`;
+- `tests/test_upbit_risk_management_regression.py`.
+
+Implemented behavior matches the Gate D decision:
+
+- explicit ordered `Index,ReturnPercent` input boundary;
+- exact initial state and `GrossReturn >= 1` / `< 1` branch semantics;
+- exact cash/invested state-transition arithmetic;
+- structured 66-row state result;
+- 65 adjacent managed gross returns;
+- local population-standard-deviation summary;
+- no stale cell-24 MDD, no notebook display side effects, and no generic
+  portfolio/risk-management abstraction.
+
+Independent committed-fixture replay produced mismatch 0 for all 66 states and
+all 65 managed returns, with branch counts 38 / 27 and the exact frozen final
+state. Complete repository pytest and Ruff remain Gate F work.
+
+Gate E status: **implemented**. Gate F status: **pending**.
+
+### 17.8 Gate F/G closure
+
+User-local complete-checkout validation:
+
+```text
+79 passed in 1.14s
+All checks passed!
+```
+
+Closure result:
+
+- Gate F complete-repository pytest: PASS;
+- Ruff: PASS;
+- the full 65-input / 66-state / 65-managed-return regression is included;
+- no Gate C fixture or tolerance change was required;
+- no post-Gate-E state-transition semantic change was required;
+- canonical EN/KO documentation and handoff are synchronized.
+
+Therefore the eighth fixed-return risk-management compatibility slice is
+complete through Gate G.
+
+Final classification remains unchanged:
+
+- **REDESIGN** — embedded notebook return input -> explicit ordered CSV boundary;
+- **KEEP SEMANTICS / REIMPLEMENT** — normalization, initial state,
+  `Kriskmanagement` transitions, managed returns, population-standard-deviation
+  semantics;
+- **DROP** — notebook display side effects and stale cell-24 `MDD(B)`;
+- **DEFER** — historical return provenance, corrected managed-path MDD, unrelated
+  exploratory cells, and generic portfolio/risk-management abstractions.
+
