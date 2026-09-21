@@ -2094,3 +2094,17 @@ The committed Gate E tests cover branch equations, the `GrossReturn == 1`
 boundary, input validation, CSV ordering, and the full fixture regression.
 Complete repository pytest and Ruff remain Gate F work.
 
+### 24.9 Gate F/G validation closure
+
+User-local validation on the complete Gate E checkout:
+
+```text
+79 passed in 1.14s
+All checks passed!
+```
+
+The full repository suite includes the eighth-slice focused, CSV-adapter, and
+fixture-regression tests. Gate F is validated and the eighth slice is complete
+through Gate G. No tolerance relaxation, fixture modification, state-transition
+semantic change, or new shared abstraction was required.
+
