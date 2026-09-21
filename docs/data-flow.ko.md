@@ -2725,3 +2725,150 @@ UNRESOLVED:
 
 **Next gate: Gate C — freeze the exact archived input identities/parsing contract and a reproducible full 2,098-row source-rule signal baseline before any migration classification or implementation.**
 
+### 26.8 Gate C frozen baseline
+
+Gate C에서 archived KOSPI/KOSDAQ Small pair의 exact identity, parsing contract, normalized aligned input,
+그리고 full source-rule expected signal oracle을 동결했다.
+
+Committed fixtures:
+
+```text
+tests/fixtures/small_cap_market_timing/aligned_closes.csv
+tests/fixtures/small_cap_market_timing/expected_signals.csv
+tests/fixtures/small_cap_market_timing/metadata.json
+```
+
+#### Source byte identity
+
+```text
+KOSPI Small Sized 내역.csv
+  git blob 6da3c27db2a871725691c1ae7eafa5f485379787
+  sha256   a23178d39e2dd8993e49a7b2d657ace75d13fde248ca4b503c6cf048fb1b0153
+  bytes    208293
+  encoding UTF-8 with BOM
+  LF       2691
+
+KOSDAQ Small 내역.csv
+  git blob 7c78ac287b8cc8dec6719483d5397dd47a3cab53
+  sha256   246e9c57c055c628528465a904c0cc6a835dfdb133b202c8ae67bce92310b8bb
+  bytes    162557
+  encoding UTF-8 with BOM
+  LF       2107
+```
+
+Original download/generation provenance는 sanitized one-commit legacy history에서 복구되지 않는다.
+따라서 baseline은 **archived-input identity verified / original acquisition provenance unresolved**로
+기록한다.
+
+#### Frozen parsing contract
+
+Raw header:
+
+```text
+"날짜","종가","오픈","고가","저가","거래량","변동 %"
+```
+
+Parsing:
+
+- row는 exact seven double-quoted fields로 읽는다;
+- `날짜`: ASCII space를 제거하고 `YYYY-MM-DD` 형식 요구;
+- `종가`: thousands comma를 제거하고 IEEE-754 binary64 float로 parse;
+- raw file ordering은 strict newest -> oldest;
+- duplicate date는 허용하지 않는다;
+- KOSDAQ 날짜마다 same-date KOSPI observation이 존재해야 한다;
+- normalized fixture는 oldest -> newest order로 저장한다;
+- open/high/low/volume/change columns는 이번 calculation baseline에서 사용하지 않는다.
+
+#### Frozen input fixture
+
+`aligned_closes.csv`:
+
+```text
+columns:
+Date,KOSPISmallClose,KOSDAQSmallClose
+
+rows:       2107
+first date: 2014-03-10
+last date:  2022-09-30
+git blob:   bba6bdeed5b4f8665736c9d245b329b3e414ccdb
+sha256:     dc86dbf81f2bd2bc87aa4728979e8a5cab772a8981749a1fe033c772dca144b0
+```
+
+첫 row:
+
+```text
+2014-03-10,1549.74,1349.87
+```
+
+마지막 row:
+
+```text
+2022-09-30,2018.19,2466.05
+```
+
+#### Frozen source-rule oracle
+
+`expected_signals.csv`:
+
+```text
+columns:
+Date,CombinedClose,MA3,MA5,MA10,LegacyBuyLabel,LegacySellLabel
+
+rows:       2098
+first date: 2014-03-21
+last date:  2022-09-30
+git blob:   fa9c37785350e0943b63fe2e23cf6048f5cd8ff0
+sha256:     0f67ea6c226c4982003898712e0eb3a76bb8634cdbb8ee6419d21494b0e02030
+```
+
+Signal arithmetic는 legacy current-first order를 고정한다.
+
+```text
+CombinedClose[t] = KOSPI[t] + KOSDAQ[t]
+
+MA3[t]  = (C[t] + C[t-1] + C[t-2]) / 3
+MA5[t]  = (C[t] + ... + C[t-4]) / 5
+MA10[t] = (C[t] + ... + C[t-9]) / 10
+```
+
+따라서 normalized fixture가 chronological ascending order라도 moving-average summation은 legacy처럼
+**current first, then prior observations newest-to-oldest**로 수행한다.
+
+Frozen label counts:
+
+```text
+BUY          1500
+DON'T BUY     598
+SELL          598
+DON'T SELL   1500
+```
+
+첫 expected row:
+
+```text
+2014-03-21,2966.48,2954.8066666666673,2942.6020000000003,2931.621,BUY,DON'T SELL
+```
+
+마지막 expected row:
+
+```text
+2022-09-30,4484.24,4482.073333333333,4543.022,4785.206,BUY,DON'T SELL
+```
+
+#### Gate C exclusions
+
+이번 baseline은 다음을 compatibility oracle로 동결하지 않는다.
+
+- Selenium/browser acquisition;
+- SamsungPOP/Investing.com live DOM parsing;
+- wall-clock datetime output;
+- archived data에 존재하지 않는 missing/non-finite behavior;
+- signal 이후 trade execution timing;
+- downstream stock selection / portfolio accounting;
+- two-label API를 one-regime-state API로 바꿀지 여부.
+
+`metadata.json`이 source identities, parsing contract, signal contract, counts, exclusions를 canonical
+fixture metadata로 보존한다.
+
+**Tenth-target Gate C is complete. Next active gate: Gate D — migration classification.**
+
