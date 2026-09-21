@@ -1508,3 +1508,36 @@ Financial/state-transition semantic difference는 승인하지 않는다.
 
 다음 active gate는 Gate E다.
 
+### 17.7 Gate E implementation status
+
+Fixed 65-return compatibility boundary에 대한 Gate E를 **implemented** 상태로
+완료했다.
+
+추가 production module:
+
+- `src/stockexercise/upbit_risk_management.py`;
+- `src/stockexercise/upbit_risk_management_csv.py`.
+
+추가 test:
+
+- `tests/test_upbit_risk_management.py`;
+- `tests/test_upbit_risk_management_csv.py`;
+- `tests/test_upbit_risk_management_regression.py`.
+
+구현 behavior는 Gate D decision과 일치한다.
+
+- explicit ordered `Index,ReturnPercent` input boundary;
+- exact initial state와 `GrossReturn >= 1` / `< 1` branch semantics;
+- exact cash/invested state-transition arithmetic;
+- structured 66-row state result;
+- adjacent managed gross return 65개;
+- local population-standard-deviation summary;
+- stale cell-24 MDD 없음, notebook display side effect 없음, generic
+  portfolio/risk-management abstraction 없음.
+
+Committed fixture independent replay에서 66 state와 65 managed return 모두
+mismatch 0, branch count 38 / 27, frozen final state exact match를 확인했다.
+Complete repository pytest와 Ruff는 Gate F 작업으로 남긴다.
+
+Gate E status: **implemented**. Gate F status: **pending**.
+
