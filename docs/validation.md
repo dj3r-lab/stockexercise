@@ -1768,3 +1768,79 @@ Upbit execution model, or a project-wide portfolio/risk-management abstraction.
 
 Gate D must classify the state transition, embedded input boundary, helper
 statistics, and excluded stale notebook behavior before implementation begins.
+
+## 29. Upbit fixed-return risk-management Gate E implementation checks
+
+Gate E implementation files:
+
+```text
+src/stockexercise/upbit_risk_management.py
+src/stockexercise/upbit_risk_management_csv.py
+tests/test_upbit_risk_management.py
+tests/test_upbit_risk_management_csv.py
+tests/test_upbit_risk_management_regression.py
+```
+
+### 29.1 Independent full-fixture replay
+
+The committed Gate C input and expected-state fixtures were replayed against the
+Gate-E-approved equations.
+
+Result:
+
+```text
+inputs                         65
+states                         66
+non-negative branches          38
+negative branches              27
+state mismatch rows             0
+managed-return mismatch rows    0
+maximum Cash residual           0
+maximum Invested residual       0
+maximum TotalAccount residual   0
+maximum managed-return residual 0
+```
+
+Final state:
+
+```text
+Step                 65
+Cash                 5.772139005015864
+Invested            22.378562058401503
+TotalAccount        28.150701063417365
+ManagedGrossReturn   1.5225692750450512
+```
+
+The replayed population standard deviation is within the predeclared
+`abs=1e-15` Gate D contract for the stored
+`0.14927252104811034` value. The known cross-environment last-bit variation
+remains materially below that tolerance.
+
+### 29.2 Static implementation checks
+
+- all five new source/test files are committed;
+- maximum observed line length across the new Python files is 88 characters,
+  below the repository 100-character Ruff limit;
+- the regression test encodes the fixed 65-input / 66-state / 65-managed-return
+  contract, exact 38/27 branch counts, frozen final state, and the predeclared
+  population-standard-deviation tolerance;
+- no Gate C fixture was changed;
+- no new runtime dependency was added.
+
+### 29.3 Complete-suite boundary
+
+Complete repository pytest and Ruff were **not run through the current connector
+environment**. Therefore:
+
+- Gate E implementation is present;
+- independent fixture replay passes with mismatch 0;
+- committed focused/CSV/regression tests are present;
+- Gate F complete-repository validation remains pending.
+
+Required Gate F commands on a complete checkout:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
