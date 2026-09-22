@@ -1,41 +1,40 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-22 21:54 KST
-Active gate: Gate E — Small implementation slice
+Last updated: 2026-09-22 22:08 KST
+Active gate: Gate E — implementation complete / validation pending
 Active target: eleventh target — `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 8
-Overall status: in progress — ten migration slices validated/integrated; eleventh target Gate D complete
+Overall status: in progress — ten migration slices validated/integrated; eleventh target Gate E code/tests implemented
 
 Last completed:
-- COMPLETE: eleventh-target Gate D migration classification.
-- APPROVED: renewal name/scope is a named two-sleeve inverse-volatility quant/USD compatibility slice, not a generic risk-parity model.
-- APPROVED KEEP: previous-month quant-date return window, reverse/current-first binary64 accumulation, population std, inverse-volatility weight formula, monthly rebalance/accounting ordering, integer USD/fee/int/ceil/current-close marking, negative residual KRW, legacy 15.76-year CAGR, source-derived daily population std.
-- APPROVED REDESIGN: brittle date/string/window mechanics, misleading risk-parity naming, invalid/empty/zero-total-volatility behavior.
-- APPROVED DROP: cell-5 hard-coded daily std from executable contract; dead imports/state/prints/plots.
-- DEFERRED: corrected non-negative FX accounting, canonical calendar CAGR, generic portfolio/execution/rebalancing engine, fifth/eleventh shared accounting-kernel extraction until after Gate F.
-- APPROVED REUSE: fifth-slice normalized input/alignment contract and shared final running-peak MDD metric.
-- VERIFIED: breadth survey of notebook cells 0/6/7/8/10 supports common skeleton across 0/6/7/8 but cell 10 introduces materially different FX market-timing state.
+- COMPLETE: Gate E target-specific production module `src/stockexercise/usd_quant_inverse_volatility.py`.
+- COMPLETE: focused tests `tests/test_usd_quant_inverse_volatility.py`.
+- COMPLETE: full 3,897-row regression `tests/test_usd_quant_inverse_volatility_regression.py`.
+- VERIFIED: fifth-slice production core `usd_quant_50_50.py` was not modified/refactored.
+- VERIFIED: implementation reuses fifth-slice normalized row/input contract and shared final running-peak MDD only.
+- VERIFIED: regression exact/tolerance policy was fixed before execution: exact discrete/state fields, binary64 fields `rel=0, abs=1e-9`; summary CAGR/daily std `abs=1e-15`.
+- VERIFIED: connector-side static checks found no >100-char Python lines, tabs, or trailing whitespace.
+- VERIFIED: repository has no CI workflow available for remote test execution.
+- USER-VERIFIED PRE-GATE-E BASELINE: `99 passed in 1.50s`; Ruff `All checks passed!`.
 
 Current work:
-- Prepare the smallest target-specific Gate E implementation for the inverse-volatility compatibility path.
+- Await user-local post-implementation focused/full pytest and Ruff validation.
 
 Blockers:
-- None.
+- Gate E executable validation cannot be completed through the GitHub connector because the repository has no CI workflow.
 
 Open questions:
-- Exact binary64 tolerance for QuantWeight/FXWeight/QuantStd/FXStd/ResidualKRW should be predeclared in Gate E tests from the frozen oracle; it must not be widened to match cell 5.
-- Shared accounting-kernel extraction remains intentionally postponed until the eleventh implementation is fully regression-validated.
+- Whether any focused/regression failure exposes a source-semantics mismatch requiring a narrow Gate E correction.
+- Shared fifth/eleventh accounting-kernel extraction remains deferred until the eleventh implementation passes Gate F.
 
 Next action:
-- Implement `src/stockexercise/usd_quant_inverse_volatility.py` using the approved Gate D boundary, reuse the fifth-slice normalized input contract, and add focused plus full 3,897-row regression tests without refactoring the validated fifth-slice core.
+- User runs the new focused tests, full repository pytest, and Ruff on the working branch and returns the exact output. If all pass, record Gate E validation and proceed to Gate F complete-repository validation/abstraction review.
 
 Relevant evidence:
+- Production: `src/stockexercise/usd_quant_inverse_volatility.py`.
+- Focused tests: `tests/test_usd_quant_inverse_volatility.py`.
+- Regression: `tests/test_usd_quant_inverse_volatility_regression.py`.
 - Gate C fixture: `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv`, SHA-256 `553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f`.
-- Gate C metadata: `tests/fixtures/usd_quant_inverse_volatility/metadata.json`.
-- Migration decision: `docs/migration/migration-map.*`, section 20.4-20.6.
-- Approved assumptions: `docs/backtest-assumptions.*`, section 23.
-- Data flow: `docs/data-flow.*`, section 27.11.
-- Latest integrated executable evidence: `99 passed in 1.01s`; Ruff `All checks passed!` (not rerun for documentation-only Gate D).
-- Git base: `main@f9d1ceae2adca0779d800182f95b2a030d5074c2`.
+- Gate E docs: `docs/migration/migration-map.*` section 20.7; `docs/data-flow.*` section 27.12; `docs/validation.*` section 38.
 - Working branch: `renewal/docs-reconciliation-risk-parity-gate-b`.
 
 ---
@@ -6537,3 +6536,166 @@ Implement the target-specific inverse-volatility compatibility slice and regress
 - Branch: `renewal/docs-reconciliation-risk-parity-gate-b`.
 - Gate C fixture: `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv`.
 - Gate C metadata: `tests/fixtures/usd_quant_inverse_volatility/metadata.json`.
+
+
+## WL-20260922-05 — Eleventh target Gate E implementation
+
+**Time:** 2026-09-22 22:08 KST  
+**Status:** in progress — implementation complete / executable validation pending  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Gate D에서 승인한 boundary 안에서 code cell 8의 dynamic quant/USD inverse-volatility compatibility path를 smallest coherent target-specific module로 구현하고, focused test와 full 3,897-row regression을 추가한다. Fifth-slice validated core는 같은 change에서 refactor하지 않는다.
+
+### Starting point
+
+User-local pre-Gate-E baseline:
+
+```text
+99 passed in 1.50s
+All checks passed!
+```
+
+Gate D approved:
+- inverse-volatility naming/policy;
+- previous-month reverse/current-first binary64 window semantics;
+- population std;
+- legacy monthly accounting order;
+- negative residual KRW compatibility;
+- existing normalized input/alignment contract reuse;
+- shared final running-peak MDD reuse;
+- no shared accounting-kernel extraction before Gate F.
+
+### Work performed
+
+Added production module:
+- `src/stockexercise/usd_quant_inverse_volatility.py`.
+
+Implementation includes:
+- explicit config and input validation;
+- `FXRateRow` / `QuantEquityRow` reuse from fifth slice;
+- exact-date FX alignment;
+- previous-calendar-month adjacent quant-date return collection in source reverse order;
+- same-date FX close return sampling;
+- legacy-order population standard deviation;
+- explicit all-zero-volatility rejection and one-zero-volatility allowance;
+- inverse-volatility quant/FX weight calculation;
+- source-order monthly USD buy/sell/rebalance accounting;
+- integer USD holdings and source `int`/`ceil` semantics;
+- negative residual KRW preservation;
+- row state / running peak / worst MDD;
+- explicit legacy CAGR;
+- source-derived daily return population std;
+- shared final `running_peak_mdd`.
+
+Added focused tests:
+- `tests/test_usd_quant_inverse_volatility.py`.
+
+Focused coverage:
+- population denominator and legacy accumulation helper;
+- one-zero-volatility boundary;
+- all-zero-volatility rejection;
+- previous-month adjacent return membership/order;
+- buy branch;
+- sell branch;
+- December→January month transition;
+- missing FX date;
+- non-finite quant input;
+- negative residual compatibility;
+- invalid initialization dates.
+
+Added full regression:
+- `tests/test_usd_quant_inverse_volatility_regression.py`.
+
+Regression contract:
+- all 3,897 frozen rows;
+- exact Date/Event/WindowCount/USDTradeQty/integer and discrete state;
+- binary64 QuantWeight/FXWeight/QuantStd/FXStd/ResidualKRW: `rel=0, abs=1e-9`;
+- legacy CAGR and daily population std: `abs=1e-15`;
+- cell-5 hard-coded daily std explicitly asserted not to be the acceptance target.
+
+### Review / corrections during implementation
+
+- Initial December→January focused test was redesigned to use contiguous December initialization dates so an unrelated earlier month gap could not become an extra rebalance.
+- Initial style wrap accidentally inserted literal `\n` characters; connector-side inspection caught this before execution and the file was corrected.
+- Regression comparison for initialization-row DMA/Asset was corrected to support the frozen float state on 2007-01-03.
+- Final static inspection found:
+  - no >100-char Python lines;
+  - no literal `\n` artifacts;
+  - no tabs;
+  - no trailing whitespace.
+
+### Diff isolation
+
+Gate D head 대비 executable Gate E change before documentation updates:
+
+```text
+added:
+src/stockexercise/usd_quant_inverse_volatility.py
+tests/test_usd_quant_inverse_volatility.py
+tests/test_usd_quant_inverse_volatility_regression.py
+
+modified existing production core:
+none
+```
+
+In particular, `src/stockexercise/usd_quant_50_50.py` was not changed.
+
+### Validation
+
+User-local pre-change baseline:
+
+```text
+99 passed in 1.50s
+All checks passed!
+```
+
+Post-change connector-side static review: PASS.
+
+Post-change executable status:
+
+```text
+focused pytest: NOT RUN
+full pytest:    NOT RUN
+Ruff:           NOT RUN
+```
+
+Reason: GitHub repository has no CI workflow exposed for remote execution. User-local validation is required before Gate E can be marked validated.
+
+### Documentation impact
+
+Updated:
+- `docs/migration/migration-map.*`, section 20.7;
+- `docs/data-flow.*`, section 27.12;
+- `docs/validation.*`, section 38;
+- this work log snapshot/entry.
+
+### Compatibility
+
+Intended compatibility boundary follows Gate D exactly. Final compatibility claim remains pending executable regression.
+
+### Risks / unknowns
+
+- Any user-local failure may reveal a narrow Python-vs-frozen-oracle mismatch.
+- Binary64 tolerance is intentionally tight and predeclared; it must not be widened merely to pass.
+- Shared accounting-kernel extraction remains deferred.
+
+### Next action
+
+User-local working branch에서 다음을 실행한다:
+
+```bash
+python -m pytest -q tests/test_usd_quant_inverse_volatility.py tests/test_usd_quant_inverse_volatility_regression.py
+python -m pytest -q
+python -m ruff check .
+```
+
+Exact output을 work log evidence로 받아 Gate E validation 및 Gate F로 진행한다.
+
+### References
+
+- Branch: `renewal/docs-reconciliation-risk-parity-gate-b`.
+- Production: `src/stockexercise/usd_quant_inverse_volatility.py`.
+- Focused test: `tests/test_usd_quant_inverse_volatility.py`.
+- Regression: `tests/test_usd_quant_inverse_volatility_regression.py`.
