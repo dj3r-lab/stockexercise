@@ -22,7 +22,7 @@ Current status:
 - **Ninth target:** domestic-equity fundamental-factor primary-path calculation is complete through Gate G and integrated into `main` via PR #4; complete validation passed `90 passed in 0.98s` and Ruff `All checks passed!`.
 - **Tenth target:** KOSPI/KOSDAQ Small composite market timing is complete through Gate G and integrated into `main` via PR #5; complete validation passed `99 passed in 1.01s` and Ruff `All checks passed!`.
 - **Eleventh target:** dynamic quant/USD inverse-volatility compatibility is complete through Gate G and integrated into `main` via PR #6 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`); focused validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`.
-- **Twelfth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 6 (`#동적자분`) is selected and Gate B is complete. Source-derived replay over the locked fifth-slice normalized inputs reproduces the hard-coded cell-5 `dynamic` summary exactly: CAGR `0.3093112519046879`, daily population std `0.00625807662553407`. Gate C has not started.
+- **Twelfth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 6 (`#동적자분`) is complete through Gate C. The frozen 3,897-row oracle SHA-256 is `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`; cell-5 `dynamic` CAGR/std both match exactly. Gate D is next.
 - **Current complete repository validation:** `112 passed in 1.25s`; Ruff `All checks passed!`.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
@@ -3624,3 +3624,22 @@ Verified: exact source/input identity; complete input-to-weight-to-rebalance-to-
 Not yet established: a frozen twelfth-target Gate C state oracle/checksum; Gate D classification; executable renewal implementation; regression compatibility; or permission to extract a shared fifth/eleventh/twelfth accounting kernel.
 
 The third allocation-policy candidate increases the evidence available for a future accounting/rebalancing abstraction review, but Gate B evidence alone is insufficient to promote such an abstraction. The next step is Gate C baseline capture.
+
+
+### 28.7 Gate C baseline frozen
+
+Gate C freezes the full cell-6 state path in `tests/fixtures/usd_quant_momentum_score/expected_states.csv` and provenance/configuration in `metadata.json`.
+
+```text
+expected_states.csv
+rows    3897
+blob    545515ad2ed99d1296e830bd678fe799a4655061
+sha256  e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8
+
+metadata.json
+blob    b1f7b68ead997769f5bd1073e51205266ac2e374
+```
+
+The oracle records month-return count, positive cumulative-horizon count, raw MomentumScore, applied quant/FX weights, trade event/quantity, SMA/DMA, residual KRW, USD holdings, total Asset, running peak, and worst MDD. Locked fifth-slice normalized FX/quant inputs are reused by identity rather than duplicated.
+
+Frozen summary: 189 rebalances; 178 dynamic updates; first dynamic row 2008-01-02; applied quant-weight range 0.25..11/12; final Asset 3,495,957,225 KRW; running peak 3,868,929,250 KRW on 2022-01-05; legacy MDD -10.62%; CAGR 0.3093112519046879; daily population std 0.00625807662553407. Cell-5 hard-coded `dynamic` CAGR/std match exactly. Raw MomentumScore 0 is unexercised and remains a later boundary-test/classification item. Gate C does not approve implementation semantics or shared-accounting extraction; Gate D is next.

@@ -2184,7 +2184,7 @@ Final source-derived result: Asset `3,495,957,225` KRW; legacy MDD `-10.62%`; CA
 
 - Gate A: complete for twelfth-target selection;
 - Gate B: complete;
-- Gate C: **not started**;
+- Gate C: **complete**;
 - Gate D: not started;
 - Gate E: not started;
 - Gate F: not started;
@@ -2195,3 +2195,8 @@ No migration classification is made in this Gate B step. Shared accounting/rebal
 ### 21.3 Next gate
 
 Gate C should freeze a source-derived row-level oracle for the exact cell-6 path while reusing the locked fifth-slice normalized input blobs by stable identity. Capture date/event, raw momentum score, applied weights, USD trade quantity, SMA, DMA, residual KRW, USD holdings, Asset, running peak, worst MDD, plus summary CAGR/daily population standard deviation and the exact hard-coded `dynamic` summary match.
+
+
+### 21.4 Gate C baseline identity
+
+`expected_states.csv`: 3,897 rows; blob `545515ad2ed99d1296e830bd678fe799a4655061`; SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`. `metadata.json` blob `b1f7b68ead997769f5bd1073e51205266ac2e374`. Locked fifth-slice inputs are reused by identity. Current next gate: **Gate D — migration classification**. No shared accounting/rebalancing kernel is approved by this capture.

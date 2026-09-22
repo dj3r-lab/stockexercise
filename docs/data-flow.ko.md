@@ -22,7 +22,7 @@
 - **Ninth target:** domestic-equity fundamental-factor primary-path calculation은 Gate G까지 완료되었고 PR #4를 통해 `main`에 통합되었다. Complete validation은 `90 passed in 0.98s`, Ruff `All checks passed!`였다.
 - **Tenth target:** KOSPI/KOSDAQ Small composite market timing은 Gate G까지 완료되었고 PR #5를 통해 `main`에 통합되었다. Complete validation은 `99 passed in 1.01s`, Ruff `All checks passed!`였다.
 - **Eleventh target:** dynamic quant/USD inverse-volatility compatibility는 Gate G까지 완료되었고 PR #6을 통해 `main`에 통합되었다 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`). Focused validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`.
-- **Twelfth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 6 (`#동적자분`)을 선정했고 Gate B를 완료했다. 고정된 fifth-slice normalized input으로 source-derived replay한 결과 cell 5의 hard-coded `dynamic` summary인 CAGR `0.3093112519046879`, daily population std `0.00625807662553407`을 모두 정확히 재현했다. Gate C는 아직 시작하지 않았다.
+- **Twelfth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 6 (`#동적자분`)은 Gate C까지 완료했다. Frozen 3,897-row oracle SHA-256은 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`이며 cell-5 `dynamic` CAGR/std가 모두 exact 일치한다. 다음 단계는 Gate D다.
 - **Current complete repository validation:** `112 passed in 1.25s`; Ruff `All checks passed!`.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
@@ -3613,3 +3613,22 @@ Cell 5에는 `dynamic` label의 hard-coded plot point가 있고 daily std `0.006
 아직 확립되지 않음: frozen twelfth-target Gate C state oracle/checksum; Gate D classification; executable renewal implementation; regression compatibility; shared fifth/eleventh/twelfth accounting kernel 추출 승인.
 
 세 번째 allocation-policy candidate가 추가되어 향후 accounting/rebalancing abstraction review의 evidence는 늘었지만 Gate B evidence만으로 shared abstraction을 승격하기에는 부족하다. 다음 단계는 Gate C baseline capture다.
+
+
+### 28.7 Gate C baseline 동결
+
+Gate C는 cell-6 전체 state path를 `tests/fixtures/usd_quant_momentum_score/expected_states.csv`에 freeze하고 provenance/configuration을 `metadata.json`에 기록한다.
+
+```text
+expected_states.csv
+rows    3897
+blob    545515ad2ed99d1296e830bd678fe799a4655061
+sha256  e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8
+
+metadata.json
+blob    b1f7b68ead997769f5bd1073e51205266ac2e374
+```
+
+Oracle에는 month-return count, positive cumulative-horizon count, raw MomentumScore, 적용 quant/FX weight, trade event/quantity, SMA/DMA, residual KRW, USD holdings, total Asset, running peak, worst MDD를 기록한다. Fifth-slice normalized FX/quant input은 복제하지 않고 locked identity로 재사용한다.
+
+Frozen summary: rebalance 189회, dynamic update 178회, first dynamic row 2008-01-02, 적용 quant-weight 범위 0.25..11/12, final Asset 3,495,957,225 KRW, running peak 3,868,929,250 KRW (2022-01-05), legacy MDD -10.62%, CAGR 0.3093112519046879, daily population std 0.00625807662553407. Cell-5 hard-coded `dynamic` CAGR/std가 exact 일치한다. Raw MomentumScore 0은 historical path에서 실행되지 않아 이후 boundary test/classification 항목으로 남긴다. Gate C는 implementation semantics나 shared-accounting extraction을 승인하지 않으며 다음 단계는 Gate D다.

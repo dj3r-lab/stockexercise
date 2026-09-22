@@ -1,41 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-22 22:38 KST
-Active gate: Gate C — Baseline capture
+Last updated: 2026-09-22 22:54 KST
+Active gate: Gate D — Migration decision
 Active target: twelfth migration target — momentum-score dynamic quant/USD allocation (legacy code cell 6)
-Overall status: in progress — twelfth target selected and Gate B complete; Gate C pending
+Overall status: in progress — twelfth target Gate C baseline frozen; Gate D pending
 
 Last completed:
-- COMPLETE: twelfth migration target selected: `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 6 (`#동적자분`).
-- VERIFIED: exact legacy notebook/input blob identities and complete cell-6 as-is flow.
-- VERIFIED: MomentumScore uses twelve trailing cumulative-return horizons (1..12 months), not the fraction of individually positive months.
-- VERIFIED: full source-derived replay produced 3,897 rows, 189 rebalances, 178 dynamic updates, 126 USD-buy and 63 USD-sell rebalances.
-- VERIFIED: first dynamic allocation is 2008-01-02; final Asset `3,495,957,225`; legacy MDD `-10.62%`.
-- VERIFIED: CAGR `0.3093112519046879` and daily population std `0.00625807662553407` exactly match the cell-5 hard-coded `dynamic` point.
-- PRESERVED: latest executable acceptance evidence remains the user-local `112 passed in 1.25s` / Ruff PASS run for the eleven-slice `main` executable state; this Gate B task changes documentation only.
+- COMPLETE: twelfth-target Gate C source-derived baseline capture.
+- VERIFIED: expected-state oracle 3,897 data rows; blob `545515ad2ed99d1296e830bd678fe799a4655061`; SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`.
+- VERIFIED: metadata blob `b1f7b68ead997769f5bd1073e51205266ac2e374`.
+- VERIFIED: first dynamic row 2008-01-02; 178 dynamic updates; 189 rebalances; USD buy 126 / sell 63.
+- VERIFIED: final Asset `3,495,957,225`; running peak `3,868,929,250` on 2022-01-05; legacy MDD `-10.62%`.
+- VERIFIED: CAGR `0.3093112519046879` and daily population std `0.00625807662553407` exactly match cell-5 hard-coded `dynamic` summary.
+- PRESERVED: no production code change; latest executable acceptance remains prior eleven-slice `112 passed in 1.25s` / Ruff PASS.
 
 Current work:
-- Gate C baseline capture for the twelfth target has not started.
+- Gate D migration classification has not started.
 
 Blockers:
 - None.
 
 Open questions:
-- The source contains an `a = 1/12` endpoint for raw MomentumScore 0, but the observed 3,897-row path never exercises raw score 0.
-- Shared accounting/rebalancing-kernel extraction remains deferred; the twelfth target is not yet a validated migration slice.
+- Raw MomentumScore 0 is not exercised by the archived path; source-defined `a = 1/12` needs focused testing if preserved.
+- Literal `1 - b` arithmetic is binary64-sensitive and must be classified explicitly.
+- Shared fifth/eleventh/twelfth accounting/rebalancing extraction remains deferred until Gate D and later regression evidence.
 - Corrected non-negative FX accounting and canonical calendar CAGR remain deferred.
 
 Next action:
-- Create and verify the twelfth-target Gate C source-derived row-level oracle, reusing the locked fifth-slice normalized input blobs by stable identity and freezing momentum score/weights plus accounting state.
+- Perform Gate D KEEP SEMANTICS / KEEP WITH FIX / REDESIGN / DROP / DEFER classification for the frozen twelfth path, including a narrow shared-accounting review.
 
 Relevant evidence:
-- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`.
-- Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`.
-- FX source blob: `6c036dc264b5cb1f65f0885c9fffc861a2afed73`.
-- Quant source blob: `8688993278a5ad071c5ee1ab203653202b7ee11a`.
-- Reused normalized FX fixture blob: `69a6850eb89723eceac20e3656b1a2a26a4be87d`.
-- Reused normalized quant fixture blob: `89784b81f71556fa75976b5b75c0326b300d5903`.
-- Previous integrated executable validation: `112 passed in 1.25s`; Ruff `All checks passed!`.
+- Fixture: `tests/fixtures/usd_quant_momentum_score/expected_states.csv`.
+- Fixture SHA-256: `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`.
+- Metadata: `tests/fixtures/usd_quant_momentum_score/metadata.json`.
 
 ---
 
@@ -7053,3 +7050,55 @@ Create and verify `tests/fixtures/usd_quant_momentum_score/` Gate C metadata and
 - Tests: no twelfth-target test yet; reused input fixtures under `tests/fixtures/usd_quant_50_50/`
 - Docs: `docs/data-flow.*`, `docs/migration/legacy-inventory.*`, `docs/migration/migration-map.*`, `docs/worklog/renewal-worklog.ko.md`
 - Git: base `ee590587a8a7ccd33ae1bf6b755bd3ab67bf52f0`; legacy reference `7574aea6b09207b9704261338c3da10071d9cc95`
+
+
+## WL-20260922-10 — Twelfth target Gate C baseline capture
+
+**Time:** 2026-09-22 22:54 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+Gate B의 cell 6 momentum-score quant/USD path를 deterministic source-derived row-level oracle로 freeze한다.
+
+### Work performed
+
+- Fifth-slice locked normalized FX/quant inputs를 identity로 재사용.
+- 3,897-row oracle을 `tests/fixtures/usd_quant_momentum_score/expected_states.csv`에 freeze.
+- `metadata.json`에 source/input/config/allocation contract/expected summary/comparison contract를 기록.
+- Fixture SHA-256 helper를 standard `abc` vector로 검증한 뒤 unreferenced Git blob을 readback하여 row count, SHA-256, first/last dynamic row, final row를 재확인.
+- Data-flow, validation, migration map, inventory EN/KO와 work log 동기화.
+
+### Frozen identities
+
+```text
+expected_states.csv
+rows    3897
+blob    545515ad2ed99d1296e830bd678fe799a4655061
+sha256  e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8
+
+metadata.json
+blob    b1f7b68ead997769f5bd1073e51205266ac2e374
+```
+
+### Frozen result
+
+189 rebalances, 178 dynamic updates, USD buy 126 / sell 63. First dynamic 2008-01-02; raw score 1 -> quant weight 11/12. Raw score 0 count 0. Final SMA 3,209,794,250; DMA 286,162,975; residual KRW -1,206,787.3002100151; USD holdings 203,015; Asset 3,495,957,225; running peak 3,868,929,250 on 2022-01-05; MDD -10.62%; CAGR 0.3093112519046879; daily population std 0.00625807662553407.
+
+Cell-5 hard-coded `dynamic` CAGR/std가 모두 exact 일치한다.
+
+### Result
+
+- PASS: Gate C baseline captured and readback verified.
+- COMPLETE: twelfth target Gate C.
+- No production implementation change.
+- Repository-wide pytest/Ruff not rerun; latest executable evidence remains prior eleven-slice `112 passed in 1.25s` / Ruff PASS.
+
+### Risks / unknowns
+
+Raw score 0 / applied 1/12 is source-defined but unexercised. Negative residual KRW, hard-coded 15.76-year CAGR, literal binary64 `1 - b` arithmetic remain classification items. Shared accounting kernel remains deferred.
+
+### Next action
+
+Gate D에서 frozen semantics를 KEEP SEMANTICS / KEEP WITH FIX / REDESIGN / DROP / DEFER로 분류하고 narrow shared-accounting boundary를 검토한다.

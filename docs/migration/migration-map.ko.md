@@ -2195,7 +2195,7 @@ Final source-derived result는 Asset `3,495,957,225` KRW, legacy MDD `-10.62%`, 
 
 - Gate A: twelfth-target selection 완료;
 - Gate B: 완료;
-- Gate C: **not started**;
+- Gate C: **complete**;
 - Gate D: not started;
 - Gate E: not started;
 - Gate F: not started;
@@ -2206,3 +2206,8 @@ Final source-derived result는 Asset `3,495,957,225` KRW, legacy MDD `-10.62%`, 
 ### 21.3 다음 gate
 
 Gate C에서는 exact cell-6 path의 source-derived row-level oracle을 freeze하되 locked fifth-slice normalized input blob을 stable identity로 재사용한다. Date/event, raw momentum score, applied weight, USD trade quantity, SMA, DMA, residual KRW, USD holdings, Asset, running peak, worst MDD 및 summary CAGR/daily population standard deviation과 hard-coded `dynamic` summary exact match를 기록해야 한다.
+
+
+### 21.4 Gate C baseline identity
+
+`expected_states.csv`: 3,897 rows; blob `545515ad2ed99d1296e830bd678fe799a4655061`; SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`. `metadata.json` blob `b1f7b68ead997769f5bd1073e51205266ac2e374`. Locked fifth-slice input을 identity로 재사용한다. 현재 다음 gate는 **Gate D — migration classification**이며 이번 capture로 shared accounting/rebalancing kernel을 승인하지 않는다.
