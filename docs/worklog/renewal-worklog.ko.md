@@ -1,41 +1,44 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-22 20:59 KST
-Active gate: Gate C — Baseline capture
+Last updated: 2026-09-22 21:26 KST
+Active gate: Gate D — Migration decision
 Active target: eleventh target — `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 8
-Overall status: in progress — ten migration slices validated/integrated; eleventh target Gate B complete
+Overall status: in progress — ten migration slices validated/integrated; eleventh target Gate C complete
 
 Last completed:
-- COMPLETE: ten-slice canonical documentation reconciliation on working branch.
-- VERIFIED: eleventh target exact source is legacy notebook cell 8, blob `f827e2fdca8529faef499d22dad306a84e586b92`, revision `7574aea6b09207b9704261338c3da10071d9cc95`.
-- VERIFIED: selected path is deterministic; imported `random` is unused.
-- VERIFIED: observed allocation rule is two-sleeve inverse-volatility, `a_quant = std_fx / (std_quant + std_fx)`.
-- VERIFIED: full 3,897-row Gate B source-rule replay from existing normalized fifth-slice inputs completed.
-- VERIFIED: 189 month transitions = 103 USD-buy / 86 USD-sell; zero-length volatility windows = 0.
-- VERIFIED: replay final Asset = 696,941,464 KRW; source-form CAGR = 0.18196112182709445; observed running MDD = -6.04%.
-- VERIFIED: hard-coded cell-5 `RiskParity` CAGR matches replay exactly, while daily standard deviation differs slightly.
+- COMPLETE: eleventh-target Gate C source-derived baseline capture.
+- VERIFIED: reused locked fifth-slice inputs by stable Git blob and SHA-256 identity.
+- VERIFIED: frozen `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv` contains 3,897 rows.
+- VERIFIED: expected-state fixture Git blob `f053a610d6b8085897023827906dc33f4a4d966c`, SHA-256 `553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f`.
+- VERIFIED: metadata Git blob `7c7b0889e9fac3cf8819a15bce9339e38a2af6d4`.
+- VERIFIED: frozen 189 rebalances = 103 USD-buy / 86 USD-sell; zero-length volatility windows = 0.
+- VERIFIED: final Asset = 696,941,464 KRW; running peak = 703,213,196 KRW; legacy MDD = -6.04%; source-form CAGR = 0.18196112182709445.
+- VERIFIED: baseline daily population std = 0.004545056085639903.
+- VERIFIED: hard-coded cell-5 RiskParity CAGR matches baseline exactly; hard-coded daily std differs by 5.698721156745593e-7 and is excluded from the compatibility oracle.
 
 Current work:
-- Prepare a Python source-derived Gate C baseline for the eleventh target.
+- Prepare Gate D classification for the frozen eleventh-target semantics.
 
 Blockers:
 - None.
 
 Open questions:
-- Cell 5 hard-coded daily std `0.004544486213524228` differs from Gate B replay `0.004545056085639903`; Gate C must resolve or explicitly bound this discrepancy.
-- The legacy label `리스크패리티` does not establish a general risk-parity model; selected-cell evidence supports only a two-sleeve inverse-volatility rule.
-- Negative residual-KRW behavior and other fifth-slice numerical/accounting quirks remain observed behavior until Gate D classification.
+- Classify inverse-volatility weighting, prior-month population-volatility window, rebalance ordering, negative residual KRW, hard-coded 15.76-year CAGR, and legacy MDD/reporting behavior as KEEP / REDESIGN / DROP / DEFER.
+- Decide whether the second concrete quant/USD portfolio path now justifies any narrow shared rebalance/accounting abstraction with the fifth slice, or whether duplication should remain until Gate E.
+- The cell-5 hard-coded daily std remains unresolved secondary historical evidence; it is not part of the Gate C oracle.
 
 Next action:
-- Reproduce cell 8 in Python from the exact archived semantics and existing normalized inputs, then freeze eleventh-target Gate C inputs/expected state-weight path/summary with stable identities and resolve the daily-standard-deviation discrepancy before Gate D.
+- Perform Gate D migration classification against the frozen Gate C oracle before writing production implementation or tests.
 
 Relevant evidence:
-- Legacy notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`, blob `f827e2fdca8529faef499d22dad306a84e586b92`.
-- Selected source: code cell 8; secondary summary evidence: code cell 5.
-- Archived inputs: FX blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`; quant blob `8688993278a5ad071c5ee1ab203653202b7ee11a`.
-- Reused Gate B normalized inputs: `tests/fixtures/usd_quant_50_50/fx_input.csv`; `tests/fixtures/usd_quant_50_50/quant_input.csv`.
-- Documentation: `docs/data-flow.*`, section 27; `docs/migration/migration-map.*`, section 20.
-- Latest integrated-suite evidence: `99 passed in 1.01s`; Ruff `All checks passed!`.
+- Legacy notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`, code cell 8, blob `f827e2fdca8529faef499d22dad306a84e586b92`.
+- Reused inputs:
+  - `tests/fixtures/usd_quant_50_50/fx_input.csv`, SHA-256 `eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4`;
+  - `tests/fixtures/usd_quant_50_50/quant_input.csv`, SHA-256 `9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5`.
+- Gate C fixture: `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv`.
+- Metadata: `tests/fixtures/usd_quant_inverse_volatility/metadata.json`.
+- Documentation: `docs/data-flow.*`, section 27.10; `docs/validation.*`, section 37; `docs/migration/migration-map.*`, section 20.3.
+- Latest integrated executable evidence: `99 passed in 1.01s`; Ruff `All checks passed!` (not rerun in fixture-only Gate C).
 - Git base: `main@f9d1ceae2adca0779d800182f95b2a030d5074c2`.
 - Working branch: `renewal/docs-reconciliation-risk-parity-gate-b`.
 
@@ -6216,3 +6219,188 @@ Gate C에서 exact cell-8 Python replay를 수행하고, stable source/fixture i
 - Inventory: `docs/migration/legacy-inventory.*`.
 - Git base: `f9d1ceae2adca0779d800182f95b2a030d5074c2`.
 - Branch: `renewal/docs-reconciliation-risk-parity-gate-b`.
+
+
+## WL-20260922-03 — Eleventh target Gate C baseline capture
+
+**Time:** 2026-09-22 21:26 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+Gate B에서 traced한 code cell 8 dynamic quant/USD allocation path를 deterministic source-derived oracle로 freeze하고, 별도 cell-5 hard-coded `RiskParity` summary와의 daily-standard-deviation discrepancy를 baseline을 왜곡하지 않는 방식으로 처리한다.
+
+### Starting point
+
+- Gate B complete.
+- Exact source revision/notebook/cell/input identities known.
+- Full 3,897-row literal source-rule replay available.
+- Cell 8 has no stored execution output.
+- Cell 5 stores only a hard-coded scatter point:
+  - daily std `0.004544486213524228`;
+  - CAGR `0.18196112182709445`.
+
+### Work performed
+
+- Existing fifth-slice locked normalized inputs were reused by exact identity rather than duplicated.
+- Full 3,897-row expected state/weight path was frozen in:
+  - `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv`.
+- Gate C metadata was created in:
+  - `tests/fixtures/usd_quant_inverse_volatility/metadata.json`.
+- Expected-state oracle includes:
+  - date/event;
+  - previous-month volatility window count;
+  - quant/FX weights;
+  - quant/FX population standard deviation on rebalance rows;
+  - USD trade quantity;
+  - SMA/DMA;
+  - residual KRW;
+  - USD holdings;
+  - total asset;
+  - running peak;
+  - worst MDD.
+- Fixture content SHA-256 was computed and recorded.
+- Committed fixture and metadata were read back from the branch.
+- First/last rebalance and final state were rechecked against metadata.
+- Hard-coded daily-std discrepancy was investigated with ordinary alternative summary conventions:
+  - population vs sample standard deviation;
+  - dropping first return;
+  - dropping last return;
+  - dropping both endpoints;
+  - coarse asset rounding.
+- None reproduced the hard-coded cell-5 value more closely than the literal population-standard-deviation replay.
+- Canonical data-flow, validation, migration map, inventory, and work log were updated.
+
+### Frozen identities
+
+Reused inputs:
+
+```text
+tests/fixtures/usd_quant_50_50/fx_input.csv
+rows      4117
+blob      69a6850eb89723eceac20e3656b1a2a26a4be87d
+sha256    eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4
+
+tests/fixtures/usd_quant_50_50/quant_input.csv
+rows      3897
+blob      89784b81f71556fa75976b5b75c0326b300d5903
+sha256    9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5
+```
+
+New Gate C fixture:
+
+```text
+tests/fixtures/usd_quant_inverse_volatility/expected_states.csv
+rows      3897
+blob      f053a610d6b8085897023827906dc33f4a4d966c
+sha256    553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f
+
+tests/fixtures/usd_quant_inverse_volatility/metadata.json
+blob      7c7b0889e9fac3cf8819a15bce9339e38a2af6d4
+```
+
+### Frozen result
+
+```text
+rows                         3897
+month transitions             189
+REBAL_BUY_USD                  103
+REBAL_SELL_USD                  86
+HOLD                          3706
+zero-length vol windows          0
+negative residual rows        3835
+
+first dynamic rebalance  2007-02-01
+first quant weight       0.2561385412065178
+last dynamic rebalance   2022-10-04
+last quant weight        0.46629285219245653
+min quant weight         0.16874832179475482
+max quant weight         0.7338360280702688
+
+final SMA                328350228
+final DMA                368591236
+final residual KRW       -4305056.2768207975
+final USD holdings       263436
+final Asset              696941464
+running peak             703213196 on 2022-09-30
+legacy MDD               -6.04%
+legacy CAGR              0.18196112182709445
+daily population std     0.004545056085639903
+```
+
+### Secondary summary discrepancy
+
+```text
+cell-5 hard-coded daily std  0.004544486213524228
+Gate C baseline daily std   0.004545056085639903
+absolute difference         5.698721156745593e-7
+relative difference         0.00012539857948708045
+
+cell-5 hard-coded CAGR      0.18196112182709445
+Gate C baseline CAGR        0.18196112182709445
+```
+
+Repository evidence does not recover the execution state/package environment that produced the hard-coded daily std. The baseline therefore does not widen tolerance or mutate literal semantics to force agreement. The hard-coded point remains secondary/unverifiable evidence.
+
+### Result
+
+- PASS: Gate C baseline captured.
+- PASS: exact source/input/fixture identities recorded.
+- PASS: full source-derived state/weight oracle frozen.
+- PASS: discrepancy explicitly separated from compatibility oracle.
+- COMPLETE: eleventh target Gate C.
+
+### Validation
+
+Gate C readback and consistency validation passed for:
+- fixture row count;
+- first/last rebalance state;
+- final state;
+- metadata JSON parsing;
+- Git blob identities;
+- expected-state SHA-256.
+
+No production implementation changed. Repository-wide pytest/Ruff was not rerun. Latest integrated executable evidence remains:
+
+```text
+99 passed in 1.01s
+All checks passed!
+```
+
+This evidence predates the fixture-only Gate C work and is not presented as a fresh current-branch run.
+
+### Documentation impact
+
+Updated canonical pairs:
+- `docs/data-flow.*`, section 27.10;
+- `docs/validation.*`, section 37;
+- `docs/migration/migration-map.*`, section 20.2-20.3;
+- `docs/migration/legacy-inventory.*`.
+
+Operational record:
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Compatibility
+
+Gate C freezes observed behavior only. It does not yet approve the frozen behavior for renewal implementation.
+
+### Risks / unknowns
+
+- Cell-5 daily-std provenance remains unresolved.
+- Negative residual KRW is frozen as observed behavior but not classified.
+- Hard-coded 15.76-year CAGR remains frozen as source behavior but not classified.
+- The second concrete portfolio path creates evidence for possible narrow reuse, but shared abstraction is not introduced before Gate D classification.
+
+### Next action
+
+Gate D에서 frozen semantics를 KEEP / REDESIGN / DROP / DEFER로 분류하고, fifth-slice와의 공통 accounting/rebalance 구조가 실제 shared abstraction을 정당화하는지 범위를 좁혀 판단한다.
+
+### References
+
+- Fixture: `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv`.
+- Metadata: `tests/fixtures/usd_quant_inverse_volatility/metadata.json`.
+- Data flow: `docs/data-flow.*`, section 27.
+- Validation: `docs/validation.*`, section 37.
+- Migration map: `docs/migration/migration-map.*`, section 20.
+- Git branch: `renewal/docs-reconciliation-risk-parity-gate-b`.
