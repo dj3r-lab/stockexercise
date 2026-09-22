@@ -1636,9 +1636,12 @@ availability remain outside Gate C.
 
 - Gate A: complete for ninth-target selection;
 - Gate B: complete;
-- Gate C: **complete**;
-- Gate D: next;
-- Gate E/F/G: not started.
+- Gate C: complete;
+- Gate D: complete;
+- Gate E: implemented;
+- Gate F: validated;
+- Gate G: complete;
+- Integration: merged into `main` via PR #4 (merge commit `ef89365cf0d9d44d6a7f7446a69685889b54b268`).
 
 Gate D must explicitly decide how to treat the legacy PBR/ROE label-formula mismatch before any
 production implementation.
@@ -1816,9 +1819,12 @@ trade execution timing, downstream portfolio logic, and one-state API redesign.
 
 - Gate A: complete;
 - Gate B: complete;
-- Gate C: **complete**;
-- Gate D: next;
-- Gate E/F/G: not started.
+- Gate C: complete;
+- Gate D: complete;
+- Gate E: implemented;
+- Gate F: validated;
+- Gate G: complete;
+- Integration: merged into `main` via PR #5 (merge commit `66a5cad26acd00953c0c31083dd1ec5351ead847`).
 
 Gate D must decide in particular whether the two complementary legacy labels remain public compatibility
 outputs or are redesigned into one regime state, and how much of parsing/alignment belongs in the
@@ -1920,5 +1926,5 @@ Closure confirms:
 The tenth KOSPI/KOSDAQ Small composite market-timing slice is complete through Gate G.
 
 Gate A-G status: **complete**.  
-Integration status: **feature branch ready for PR/review**.
+Integration status: **merged into `main` via PR #5; merge commit `66a5cad26acd00953c0c31083dd1ec5351ead847`**.
 
