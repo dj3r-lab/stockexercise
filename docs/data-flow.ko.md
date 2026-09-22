@@ -21,7 +21,7 @@
 - **Eighth target:** `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`의 fixed-return `Kriskmanagement` path는 Gate G까지 완료되었고 complete validation은 `79 passed in 1.14s`, Ruff `All checks passed!`였다.
 - **Ninth target:** domestic-equity fundamental-factor primary-path calculation은 Gate G까지 완료되었고 PR #4를 통해 `main`에 통합되었다. Complete validation은 `90 passed in 0.98s`, Ruff `All checks passed!`였다.
 - **Tenth target:** KOSPI/KOSDAQ Small composite market timing은 Gate G까지 완료되었고 PR #5를 통해 `main`에 통합되었다. Complete validation은 `99 passed in 1.01s`, Ruff `All checks passed!`였다.
-- **Eleventh target:** dynamic quant/USD inverse-volatility compatibility는 working branch에서 Gate G까지 완료되었다. Focused validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`.
+- **Eleventh target:** dynamic quant/USD inverse-volatility compatibility는 Gate G까지 완료되었고 PR #6을 통해 `main`에 통합되었다 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`). Focused validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`.
 - **Current complete repository validation:** `112 passed in 1.25s`; Ruff `All checks passed!`.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
@@ -3128,7 +3128,7 @@ Final classification remains:
   timing, downstream portfolio logic, generic/shared abstraction;
 - **DROP** — wall-clock diagnostic print and ad-hoc stdout/debug formatting.
 
-Tenth target status: **complete through Gate G; awaiting PR/integration only**.
+Tenth target status: **complete through Gate G and integrated into `main` via PR #5**.
 
 
 
