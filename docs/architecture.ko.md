@@ -438,3 +438,29 @@ BUY_CONDITION / SELL_CONDITION
 ```
 
 Compatibility를 위해 primary legacy current-first binary64 accumulation order를 보존한다. Live provider/browser acquisition, raw provider parsing, timezone/session-close/freshness semantics, execution timing, downstream portfolio logic, source-download provenance는 이 boundary 밖에 둔다. 하나의 signal family만으로 shared market-regime 또는 generic time-series abstraction을 도입하지 않는다.
+
+## 구현된 열한 번째 slice — dynamic quant/USD inverse-volatility compatibility
+
+열한 번째 slice는 USD/quant notebook family의 legacy code cell 8을 target-specific compatibility boundary로 추가한다.
+
+```text
+locked normalized FX/quant rows
+    ↓
+usd_quant_inverse_volatility
+    ├─ previous-month reverse-order adjacent returns
+    ├─ quant / FX sleeve population std
+    ├─ two-sleeve inverse-volatility allocation
+    ├─ legacy monthly USD accounting / close marking
+    └─ legacy CAGR + daily population std + shared final MDD
+```
+
+Architecture decision:
+
+- fifth-slice normalized row/input contract와 exact-date alignment semantics 재사용;
+- generic risk-parity API가 아니라 named inverse-volatility compatibility slice로 유지;
+- regression에서 material함이 확인된 source-specific binary64 operation order 보존;
+- existing shared final running-peak MDD metric만 재사용;
+- post-validation review 후에도 fifth/eleventh monthly accounting loop는 local 유지;
+- shared accounting/rebalancing kernel은 별도 refactor baseline과 가능하면 세 번째 validated allocation-policy implementation 이후 재검토.
+
+Gate F evidence는 focused target validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`다. Initial residual-KRW regression failure는 frozen fixture/tolerance 변경 없이 legacy `1 - b` rebalance arithmetic을 복원하여 해결했다.
