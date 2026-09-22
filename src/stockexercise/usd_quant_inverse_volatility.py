@@ -278,24 +278,24 @@ def run_usd_quant_inverse_volatility(
             pre_rebalance_sma = sma
             pre_rebalance_dma = dma
 
-            if fx_weight * sma >= quant_weight * dma:
+            legacy_quant_weight = 1 - fx_weight
+            if fx_weight * sma >= legacy_quant_weight * dma:
                 event = "REBAL_BUY_USD"
                 trade_fx = (1 + config.fx_fee_rate) * fx_row.open
                 buy_qty = int(
-                    (fx_weight * sma - quant_weight * dma) / trade_fx
+                    (fx_weight * sma - legacy_quant_weight * dma) / trade_fx
                 )
                 usd_trade_qty = buy_qty
                 usd_holdings += buy_qty
                 residual_krw = (
                     residual_krw
-                    + fx_weight * sma
-                    - quant_weight * dma
+                    + (fx_weight * sma - legacy_quant_weight * dma)
                     - buy_qty * trade_fx
                 )
             else:
                 event = "REBAL_SELL_USD"
                 raw_sell_qty = (
-                    quant_weight * dma - fx_weight * sma
+                    legacy_quant_weight * dma - fx_weight * sma
                 ) / fx_row.open
                 sell_qty = ceil(raw_sell_qty)
                 usd_trade_qty = sell_qty
