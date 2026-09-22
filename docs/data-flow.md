@@ -3430,3 +3430,38 @@ Deferred:
 The existing fifth-slice normalized input/alignment contract and shared final running-peak MDD metric are approved for reuse. The fifth-slice production core itself is not refactored during the initial eleventh Gate E implementation.
 
 **Gate D complete. Next active gate: Gate E — implement the smallest target-specific inverse-volatility compatibility slice.**
+
+
+### 27.12 Gate E implementation boundary
+
+The target-specific renewal implementation is now:
+
+```text
+locked normalized FX/quant inputs
+    ↓
+usd_quant_inverse_volatility
+    ├─ validate config/input/alignment
+    ├─ collect previous-month adjacent returns in legacy reverse order
+    ├─ population std for quant and FX sleeves
+    ├─ inverse-volatility weights
+    ├─ legacy monthly USD rebalance/accounting
+    ├─ row-level state / running peak / worst MDD
+    └─ legacy CAGR + daily population std + shared final MDD
+```
+
+The initial Gate E slice deliberately does **not** route the fifth-slice core through a new shared accounting kernel. Only existing row types/input alignment contracts and the final shared MDD metric are reused.
+
+Regression surface:
+
+- focused behavioral tests in `tests/test_usd_quant_inverse_volatility.py`;
+- complete 3,897-row regression in `tests/test_usd_quant_inverse_volatility_regression.py`;
+- frozen oracle in `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv`.
+
+Pre-Gate-E user-local baseline:
+
+```text
+99 passed in 1.50s
+All checks passed!
+```
+
+Post-implementation execution is still pending. Gate E remains open until the new focused/full tests and Ruff pass in the user's complete checkout.
