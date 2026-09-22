@@ -1950,3 +1950,74 @@ All checks passed!
 ```
 
 The full suite includes focused boundary tests and the exact 2,098-row Gate C regression. Frozen fixtures remained unchanged and no Gate D/E semantic drift was found. The tenth slice completed Gate G and was integrated into `main` via PR #5, merge commit `66a5cad26acd00953c0c31083dd1ec5351ead847`.
+
+
+## 37. Eleventh target Gate C baseline — dynamic quant/USD inverse volatility
+
+Gate C freezes the literal source-derived path for code cell 8 of `실험용/달러+퀀트 백테스트_코드만.ipynb` at legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`, notebook blob `f827e2fdca8529faef499d22dad306a84e586b92`.
+
+The target reuses the already locked fifth-slice normalized inputs:
+
+```text
+FX input
+path      tests/fixtures/usd_quant_50_50/fx_input.csv
+rows      4117
+git blob  69a6850eb89723eceac20e3656b1a2a26a4be87d
+sha256    eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4
+
+Quant input
+path      tests/fixtures/usd_quant_50_50/quant_input.csv
+rows      3897
+git blob  89784b81f71556fa75976b5b75c0326b300d5903
+sha256    9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5
+```
+
+New frozen fixture:
+
+```text
+path      tests/fixtures/usd_quant_inverse_volatility/expected_states.csv
+rows      3897
+git blob  f053a610d6b8085897023827906dc33f4a4d966c
+sha256    553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f
+
+metadata  tests/fixtures/usd_quant_inverse_volatility/metadata.json
+git blob  7c7b0889e9fac3cf8819a15bce9339e38a2af6d4
+```
+
+The expected-state fixture freezes all 3,897 quant-driven rows including dynamic allocation weights and previous-month population-volatility values at rebalance rows. Event counts are:
+
+```text
+INIT                1
+FX_INIT_BUY         1
+REBAL_BUY_USD     103
+REBAL_SELL_USD     86
+HOLD              3706
+month transitions 189
+```
+
+Frozen summary:
+
+```text
+first rebalance      2007-02-01
+first quant weight   0.2561385412065178
+last rebalance       2022-10-04
+last quant weight    0.46629285219245653
+min quant weight     0.16874832179475482
+max quant weight     0.7338360280702688
+negative residual rows 3835
+final Asset          696941464
+running peak         703213196 on 2022-09-30
+legacy MDD           -6.04%
+legacy CAGR          0.18196112182709445
+daily population std 0.004545056085639903
+```
+
+The separate cell-5 hard-coded `RiskParity` point records daily std `0.004544486213524228` and CAGR `0.18196112182709445`. The CAGR matches the literal cell-8 Gate C path exactly; daily std differs by `5.698721156745593e-7` (relative difference approximately `1.2539857948708045e-4`).
+
+Gate C checked ordinary alternative summary conventions — sample standard deviation, dropping first/last returns, and coarse asset rounding — and none explained the hard-coded daily std. Cell 8 itself has no stored execution output, and package versions beyond recorded Python 3.7.11 are unavailable. The hard-coded point is therefore retained only as secondary/unverifiable evidence. **No regression tolerance is widened to force agreement with it.**
+
+Fixture readback verified 3,897 rows, first/last dynamic rebalance fields, final state, metadata parsing, Git blob identities, and the expected-state SHA-256 above.
+
+No production implementation changed in Gate C, so repository-wide pytest/Ruff was not rerun. The latest integrated executable evidence remains `99 passed in 1.01s` and Ruff `All checks passed!`; that evidence predates this fixture-only Gate C work.
+
+**Gate C result: PASS. Next gate: Gate D migration classification.**
