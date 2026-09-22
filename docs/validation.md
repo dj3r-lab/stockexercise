@@ -2021,3 +2021,51 @@ Fixture readback verified 3,897 rows, first/last dynamic rebalance fields, final
 No production implementation changed in Gate C, so repository-wide pytest/Ruff was not rerun. The latest integrated executable evidence remains `99 passed in 1.01s` and Ruff `All checks passed!`; that evidence predates this fixture-only Gate C work.
 
 **Gate C result: PASS. Next gate: Gate D migration classification.**
+
+
+## 38. Eleventh target Gate E implementation checks
+
+Gate E production/test files added:
+
+- `src/stockexercise/usd_quant_inverse_volatility.py`;
+- `tests/test_usd_quant_inverse_volatility.py`;
+- `tests/test_usd_quant_inverse_volatility_regression.py`.
+
+Pre-implementation user-local baseline:
+
+```text
+python -m pytest -q
+99 passed in 1.50s
+
+python -m ruff check .
+All checks passed!
+```
+
+This baseline was supplied before the Gate E code changes.
+
+Static connector-side checks after implementation:
+
+- no Python line longer than 100 characters;
+- no tab indentation;
+- no trailing whitespace;
+- no modification to `src/stockexercise/usd_quant_50_50.py`;
+- Gate E diff from the completed Gate D head adds only the new production module and two new test modules before documentation updates;
+- repository contains no CI workflow that can execute the tests remotely.
+
+Regression comparison policy is predeclared:
+
+```text
+exact:
+Date, Event, WindowCount, USDTradeQty,
+SMA/DMA/Asset/RunningPeak numeric state,
+USDHoldings, WorstMDDPercent
+
+binary64 tolerance:
+QuantWeight, FXWeight, QuantStd, FXStd, ResidualKRW
+rel = 0
+abs = 1e-9
+```
+
+Summary CAGR/daily-std checks use `abs=1e-15`. The row tolerance is not derived from or widened for the unrelated cell-5 hard-coded daily-std discrepancy.
+
+**Execution status: NOT RUN after Gate E implementation.** User-local focused/full pytest and Ruff are required before Gate E can be marked validated and before Gate F begins.
