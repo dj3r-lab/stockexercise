@@ -2164,3 +2164,34 @@ Synchronized current-state documentation includes:
 No executable changes were made after the user-local `112 passed in 1.25s` / Ruff PASS run; subsequent changes are documentation-only.
 
 **Eleventh migration slice status: complete through Gate G and integrated into `main` via PR #6 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`).**
+
+
+## 21. Twelfth selected target — momentum-score dynamic quant/USD allocation
+
+### 21.1 Gate A selection and Gate B result
+
+Selected target: legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`, notebook `실험용/달러+퀀트 백테스트_코드만.ipynb` blob `f827e2fdca8529faef499d22dad306a84e586b92`, code cell 6 (`#동적자분`).
+
+This is the third materially distinct allocation policy in the same quant/USD source family while reusing the already characterized two-sleeve accounting skeleton and archived inputs. Gate B is complete.
+
+The policy appends monthly quant-sleeve gross returns, keeps 50:50 allocation until 12 observations exist, then scores the most recent 1..12-month cumulative gross-return horizons. `MomentumScore` is the mean of twelve `cumulative >= 1` flags. Score 0 maps to `1/12`, score 1 maps to `11/12`, and other scores are used directly as the quant weight.
+
+Full source-derived replay over the locked fifth-slice inputs produced 3,897 rows, 189 month transitions, 178 dynamic updates, 126 USD-buy and 63 USD-sell rebalances. First dynamic allocation: 2008-01-02.
+
+Final source-derived result: Asset `3,495,957,225` KRW; legacy MDD `-10.62%`; CAGR `0.3093112519046879`; daily population std `0.00625807662553407`. CAGR and daily std exactly match the hard-coded cell-5 `dynamic` point.
+
+### 21.2 Current migration state
+
+- Gate A: complete for twelfth-target selection;
+- Gate B: complete;
+- Gate C: **not started**;
+- Gate D: not started;
+- Gate E: not started;
+- Gate F: not started;
+- Gate G: not started.
+
+No migration classification is made in this Gate B step. Shared accounting/rebalancing-kernel extraction remains deferred until a frozen Gate C oracle and later behavioral validation exist.
+
+### 21.3 Next gate
+
+Gate C should freeze a source-derived row-level oracle for the exact cell-6 path while reusing the locked fifth-slice normalized input blobs by stable identity. Capture date/event, raw momentum score, applied weights, USD trade quantity, SMA, DMA, residual KRW, USD holdings, Asset, running peak, worst MDD, plus summary CAGR/daily population standard deviation and the exact hard-coded `dynamic` summary match.

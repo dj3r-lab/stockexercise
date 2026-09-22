@@ -2175,3 +2175,34 @@ Current-state documentation 동기화 범위:
 User-local `112 passed in 1.25s` / Ruff PASS 이후 executable change는 없고 이후 변경은 documentation-only다.
 
 **열한 번째 migration slice status: Gate G까지 완료되고 PR #6을 통해 `main`에 통합됨 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`).**
+
+
+## 21. 열두 번째 selected target — momentum-score dynamic quant/USD allocation
+
+### 21.1 Gate A 선정 및 Gate B 결과
+
+Selected target은 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`, notebook `실험용/달러+퀀트 백테스트_코드만.ipynb` blob `f827e2fdca8529faef499d22dad306a84e586b92`, code cell 6 (`#동적자분`)이다.
+
+동일 quant/USD source family에서 materially 다른 세 번째 allocation policy이며 이미 characterise된 two-sleeve accounting skeleton과 archived input을 재사용한다. Gate B를 완료했다.
+
+Policy는 monthly quant-sleeve gross return을 append하고 12개 미만이면 50:50을 유지한다. 12개가 되면 최근 1~12개월 cumulative gross-return horizon을 평가하고, cumulative가 1 이상인 12개 flag의 평균을 `MomentumScore`로 사용한다. Score 0은 `1/12`, score 1은 `11/12`, 그 외에는 raw score를 quant weight로 사용한다.
+
+Lock된 fifth-slice input 전체 source-derived replay 결과 3,897 row, 189 month transition, 178 dynamic update, USD-buy 126회, USD-sell 63회였다. 첫 dynamic allocation은 2008-01-02이다.
+
+Final source-derived result는 Asset `3,495,957,225` KRW, legacy MDD `-10.62%`, CAGR `0.3093112519046879`, daily population std `0.00625807662553407`이다. CAGR와 daily std는 cell 5 hard-coded `dynamic` point와 exact 일치한다.
+
+### 21.2 현재 migration 상태
+
+- Gate A: twelfth-target selection 완료;
+- Gate B: 완료;
+- Gate C: **not started**;
+- Gate D: not started;
+- Gate E: not started;
+- Gate F: not started;
+- Gate G: not started.
+
+이번 Gate B에서는 migration classification을 하지 않는다. Shared accounting/rebalancing-kernel extraction은 frozen Gate C oracle과 이후 behavioral validation이 생길 때까지 deferred 유지한다.
+
+### 21.3 다음 gate
+
+Gate C에서는 exact cell-6 path의 source-derived row-level oracle을 freeze하되 locked fifth-slice normalized input blob을 stable identity로 재사용한다. Date/event, raw momentum score, applied weight, USD trade quantity, SMA, DMA, residual KRW, USD holdings, Asset, running peak, worst MDD 및 summary CAGR/daily population standard deviation과 hard-coded `dynamic` summary exact match를 기록해야 한다.

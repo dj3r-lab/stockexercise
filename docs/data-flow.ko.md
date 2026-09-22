@@ -22,6 +22,7 @@
 - **Ninth target:** domestic-equity fundamental-factor primary-path calculation은 Gate G까지 완료되었고 PR #4를 통해 `main`에 통합되었다. Complete validation은 `90 passed in 0.98s`, Ruff `All checks passed!`였다.
 - **Tenth target:** KOSPI/KOSDAQ Small composite market timing은 Gate G까지 완료되었고 PR #5를 통해 `main`에 통합되었다. Complete validation은 `99 passed in 1.01s`, Ruff `All checks passed!`였다.
 - **Eleventh target:** dynamic quant/USD inverse-volatility compatibility는 Gate G까지 완료되었고 PR #6을 통해 `main`에 통합되었다 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`). Focused validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`.
+- **Twelfth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 6 (`#동적자분`)을 선정했고 Gate B를 완료했다. 고정된 fifth-slice normalized input으로 source-derived replay한 결과 cell 5의 hard-coded `dynamic` summary인 CAGR `0.3093112519046879`, daily population std `0.00625807662553407`을 모두 정확히 재현했다. Gate C는 아직 시작하지 않았다.
 - **Current complete repository validation:** `112 passed in 1.25s`; Ruff `All checks passed!`.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
@@ -3463,3 +3464,152 @@ Ruff:                 All checks passed!
 ```
 
 Gate E validation 완료, Gate F 완료. Post-validation abstraction review 결과 fifth/eleventh accounting loop는 local 유지하고 existing normalized input contract와 shared final MDD만 공통으로 유지한다.
+
+
+## 28. 열두 번째 target Gate B — momentum-score dynamic quant/USD allocation
+
+### 28.1 선정 evidence boundary
+
+열두 번째 target은 fifth/eleventh slice에서 이미 사용한 USD/quant notebook family의 code cell 6이다.
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`;
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- selected cell: index 6, source comment `#동적자분`;
+- source FX input: `실험용/원달러환율.csv`, blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`;
+- source quant-account input: `실험용/2500거래내역.csv`, blob `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+
+Cell이 소비하는 source field는 fifth slice와 동일하다. FX의 date/open/close와 quant의 date/total asset을 사용하며, archived quant `남은 현금`은 `TDC`에 할당하지만 selected path에서는 사용하지 않는다.
+
+Gate B replay에는 변경 없이 이미 lock된 fifth-slice normalized input을 재사용했다.
+
+- `tests/fixtures/usd_quant_50_50/fx_input.csv`, blob `69a6850eb89723eceac20e3656b1a2a26a4be87d`, 4,117 rows;
+- `tests/fixtures/usd_quant_50_50/quant_input.csv`, blob `89784b81f71556fa75976b5b75c0326b300d5903`, 3,897 rows.
+
+이번 작업에서는 열두 번째 target Gate C oracle을 아직 freeze하지 않는다.
+
+### 28.2 초기화와 accounting skeleton
+
+Selected cell은 fifth/eleventh target과 같은 two-sleeve legacy accounting skeleton에서 시작한다.
+
+```text
+InitialAsset = 50,000,000 KRW
+F = 0.00175
+a = 0.5
+b = 1 - a
+SMA = 25,000,000
+DMA = 25,000,000
+W = 25,000,000 residual KRW
+D = 0 USD
+```
+
+2007-01-02 / 2007-01-03 특수 초기화, integer USD holding, fee가 적용된 FX buy, quant-account rescaling, close marking, month-transition detection, running-peak drawdown, hard-coded `15.76`-year CAGR convention은 같은 source family를 따른다.
+
+### 28.3 관찰된 momentum-score allocation rule
+
+각 새 달의 첫 quant row에서 먼저 quant sleeve의 monthly gross return 하나를 append한다.
+
+```text
+MonthlyEarningRate
+  = 1 + (SMAofEndoftheMonth - SMAofBeginningoftheMonth)
+        / SMAofBeginningoftheMonth
+```
+
+첫 11번의 month transition에서는 observation이 12개 미만이므로 다음 allocation은 `a = 0.5`를 유지한다.
+
+12개의 monthly gross return이 쌓인 뒤 source는 current-first order로 12개의 trailing cumulative horizon을 평가한다.
+
+```text
+one = 1
+for i = 1..12:
+    one *= MonthlyEarningRate[-i]
+    score_i = 1 if one >= 1 else 0
+
+MomentumScore = sum(score_i) / 12
+```
+
+따라서 이 점수는 개별 월수익이 양수인 달의 비율이 아니다. 12개 flag는 각각 최근 1개월, 2개월, ..., 12개월의 누적 gross return이 1 이상인지 나타낸다.
+
+그 다음 raw score를 quant weight로 다음처럼 변환한다.
+
+```text
+MomentumScore == 0  -> a = 1/12
+MomentumScore == 1  -> a = 11/12
+otherwise           -> a = MomentumScore
+b = 1 - a
+```
+
+첫 dynamic update는 12번째 monthly return을 append한 2008-01-02이다. 이 row에서는 12개 cumulative horizon이 모두 1 이상이므로 raw `MomentumScore = 1`, 실제 적용 quant weight는 `11/12`이다.
+
+### 28.4 Monthly rebalance와 source operation order
+
+Weight update 뒤 FX sleeve는 cell 0과 8에서 관찰한 것과 같은 legacy arithmetic family로 rebalance한다.
+
+```text
+if b * SMA >= (1 - b) * DMA:
+    buy USD
+else:
+    sell USD
+```
+
+Source는 trade condition과 transfer expression에서 stored `a`를 대입하지 않고 `1 - b`를 다시 계산한다. 경제적으로는 대수적으로 동치지만 binary64에서는 operation order가 결과에 영향을 줄 수 있으며, 이는 eleventh-slice regression failure에서 이미 실제로 확인되었다. 따라서 Gate B에서는 literal operation order를 기록하되, 이를 어떻게 보존할지는 아직 Gate D classification 대상이다.
+
+FX trade 뒤 quant sleeve는 archived `TotalAsset`에서 rescale하고, FX sleeve는 same-row close로 mark하며, row Asset은 `SMA + DMA`이다.
+
+### 28.5 Source-derived Gate B replay
+
+Lock된 fifth-slice normalized input 전체에 대해 source-derived replay한 결과:
+
+```text
+quant-driven rows       3,897
+month transitions         189
+dynamic weight updates    178
+INIT                         1
+FX_INIT_BUY                  1
+REBAL_BUY_USD              126
+REBAL_SELL_USD              63
+HOLD                      3,706
+```
+
+178개의 dynamic update에서 관찰된 raw momentum-score 빈도:
+
+```text
+0.25                     1
+5/12                     2
+0.50                     2
+7/12                     3
+2/3                      8
+0.75                     6
+5/6                      9
+11/12                   10
+1.00                   137
+```
+
+관찰된 path에는 raw score 0이 없으므로 source의 `a = 1/12` boundary는 존재하지만 이 dataset에서는 실행되지 않는다. Raw score 1은 137번 발생하며 `a = 11/12`로 cap된다. 따라서 실제 적용 quant-weight 범위는 0.25부터 `11/12`이다.
+
+Legacy residual-KRW path는 첫 dynamic allocation row인 2008-01-02에 음수가 되며 총 3,651 row에서 음수다.
+
+2022-10-07 final source-derived state:
+
+```text
+SMA              3,209,794,250 KRW
+DMA                286,162,975 KRW
+ResidualKRW          -1,206,787.3002100151
+USDHoldings             203,015
+Asset              3,495,957,225 KRW
+legacy MDD                 -10.62%
+legacy CAGR          0.3093112519046879
+daily population std 0.00625807662553407
+```
+
+Cell 5에는 `dynamic` label의 hard-coded plot point가 있고 daily std `0.00625807662553407`, CAGR `0.3093112519046879`이다. 두 값 모두 Gate B replay와 exact 일치한다. 이는 cell 6과 historical `dynamic` summary를 연결하는 강한 secondary evidence지만 row-level baseline은 아니다. Cell 6 자체에는 stored execution output이 없다.
+
+### 28.6 Gate B boundary와 다음 gate
+
+**Gate B 완료.**
+
+검증됨: exact source/input identity; input -> weight -> rebalance -> accounting 전체 flow; momentum-score의 exact horizon semantics; full 3,897-row source-derived replay; cell-5 hard-coded `dynamic` CAGR와 daily standard deviation exact match.
+
+아직 확립되지 않음: frozen twelfth-target Gate C state oracle/checksum; Gate D classification; executable renewal implementation; regression compatibility; shared fifth/eleventh/twelfth accounting kernel 추출 승인.
+
+세 번째 allocation-policy candidate가 추가되어 향후 accounting/rebalancing abstraction review의 evidence는 늘었지만 Gate B evidence만으로 shared abstraction을 승격하기에는 부족하다. 다음 단계는 Gate C baseline capture다.

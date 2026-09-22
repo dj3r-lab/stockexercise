@@ -22,6 +22,7 @@ Current status:
 - **Ninth target:** domestic-equity fundamental-factor primary-path calculation is complete through Gate G and integrated into `main` via PR #4; complete validation passed `90 passed in 0.98s` and Ruff `All checks passed!`.
 - **Tenth target:** KOSPI/KOSDAQ Small composite market timing is complete through Gate G and integrated into `main` via PR #5; complete validation passed `99 passed in 1.01s` and Ruff `All checks passed!`.
 - **Eleventh target:** dynamic quant/USD inverse-volatility compatibility is complete through Gate G and integrated into `main` via PR #6 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`); focused validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`.
+- **Twelfth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 6 (`#동적자분`) is selected and Gate B is complete. Source-derived replay over the locked fifth-slice normalized inputs reproduces the hard-coded cell-5 `dynamic` summary exactly: CAGR `0.3093112519046879`, daily population std `0.00625807662553407`. Gate C has not started.
 - **Current complete repository validation:** `112 passed in 1.25s`; Ruff `All checks passed!`.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
@@ -3474,3 +3475,152 @@ Ruff:                 All checks passed!
 ```
 
 Gate E is validated and Gate F is complete. Post-validation abstraction review keeps the fifth and eleventh accounting loops local; only the existing normalized input contract and shared final MDD remain shared.
+
+
+## 28. Twelfth target Gate B — momentum-score dynamic quant/USD allocation
+
+### 28.1 Selected evidence boundary
+
+The twelfth target is code cell 6 of the same USD/quant notebook family already used by the fifth and eleventh slices.
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`;
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- selected cell: index 6, source comment `#동적자분`;
+- source FX input: `실험용/원달러환율.csv`, blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`;
+- source quant-account input: `실험용/2500거래내역.csv`, blob `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+
+The cell consumes the same source fields as the fifth slice: FX date/open/close and quant date/total asset. The archived quant `남은 현금` field is assigned to `TDC` but is not used by the selected path.
+
+For Gate B replay, the already locked fifth-slice normalized inputs are reused without modification:
+
+- `tests/fixtures/usd_quant_50_50/fx_input.csv`, blob `69a6850eb89723eceac20e3656b1a2a26a4be87d`, 4,117 rows;
+- `tests/fixtures/usd_quant_50_50/quant_input.csv`, blob `89784b81f71556fa75976b5b75c0326b300d5903`, 3,897 rows.
+
+No twelfth-target Gate C oracle is frozen in this step.
+
+### 28.2 Initialization and accounting skeleton
+
+The selected cell starts from the same two-sleeve legacy accounting skeleton as the fifth and eleventh targets:
+
+```text
+InitialAsset = 50,000,000 KRW
+F = 0.00175
+a = 0.5
+b = 1 - a
+SMA = 25,000,000
+DMA = 25,000,000
+W = 25,000,000 residual KRW
+D = 0 USD
+```
+
+The 2007-01-02 / 2007-01-03 special initialization, integer USD holding, fee-bearing FX buy, quant-account rescaling, close marking, month-transition detection, running-peak drawdown, and hard-coded `15.76`-year CAGR convention follow the same source family.
+
+### 28.3 Observed momentum-score allocation rule
+
+At each first quant row of a new month, the cell first appends one quant-sleeve monthly gross return:
+
+```text
+MonthlyEarningRate
+  = 1 + (SMAofEndoftheMonth - SMAofBeginningoftheMonth)
+        / SMAofBeginningoftheMonth
+```
+
+For the first 11 month transitions, fewer than 12 observations exist and the next allocation remains `a = 0.5`.
+
+Once 12 monthly gross returns exist, the source evaluates twelve trailing cumulative horizons in current-first order:
+
+```text
+one = 1
+for i = 1..12:
+    one *= MonthlyEarningRate[-i]
+    score_i = 1 if one >= 1 else 0
+
+MomentumScore = sum(score_i) / 12
+```
+
+This is not the fraction of individually positive months. The twelve flags represent whether the cumulative return over the most recent 1, 2, ..., 12 months is non-negative in gross-return terms.
+
+The source then maps the raw score to the quant weight:
+
+```text
+MomentumScore == 0  -> a = 1/12
+MomentumScore == 1  -> a = 11/12
+otherwise           -> a = MomentumScore
+b = 1 - a
+```
+
+The first dynamic update is 2008-01-02, after the twelfth monthly return is appended. All twelve cumulative horizons are at least 1 on that row, so raw `MomentumScore = 1` and the applied quant weight is `11/12`.
+
+### 28.4 Monthly rebalance and source operation order
+
+After the weight update, the source rebalances the FX sleeve using the same legacy arithmetic family seen in cells 0 and 8:
+
+```text
+if b * SMA >= (1 - b) * DMA:
+    buy USD
+else:
+    sell USD
+```
+
+The source recomputes `1 - b` in trade-condition and transfer expressions rather than substituting stored `a`. This is algebraically equivalent but can be binary64-sensitive, as already demonstrated by the eleventh-slice regression failure. Gate B therefore records the literal operation order; Gate D has not yet classified whether/how it must be preserved.
+
+After the FX trade, the quant sleeve is rescaled from archived `TotalAsset`, the FX sleeve is marked at the same-row close, and row Asset is `SMA + DMA`.
+
+### 28.5 Source-derived Gate B replay
+
+A complete source-derived replay over the locked normalized fifth-slice inputs produced:
+
+```text
+quant-driven rows       3,897
+month transitions         189
+dynamic weight updates    178
+INIT                         1
+FX_INIT_BUY                  1
+REBAL_BUY_USD              126
+REBAL_SELL_USD              63
+HOLD                      3,706
+```
+
+Observed raw momentum-score frequencies across the 178 dynamic updates:
+
+```text
+0.25                     1
+5/12                     2
+0.50                     2
+7/12                     3
+2/3                      8
+0.75                     6
+5/6                      9
+11/12                   10
+1.00                   137
+```
+
+No raw score of zero occurs in the observed path, so the `a = 1/12` boundary exists in source but is not exercised by this dataset. Raw score 1 occurs 137 times and is capped to `a = 11/12`. The observed applied quant-weight range is therefore 0.25 through `11/12`.
+
+The legacy residual-KRW path becomes negative on 2008-01-02, the first dynamic allocation row, and is negative on 3,651 rows.
+
+Final source-derived state on 2022-10-07:
+
+```text
+SMA              3,209,794,250 KRW
+DMA                286,162,975 KRW
+ResidualKRW          -1,206,787.3002100151
+USDHoldings             203,015
+Asset              3,495,957,225 KRW
+legacy MDD                 -10.62%
+legacy CAGR          0.3093112519046879
+daily population std 0.00625807662553407
+```
+
+Cell 5 contains a hard-coded plot point labeled `dynamic` with daily std `0.00625807662553407` and CAGR `0.3093112519046879`. Both match the Gate B replay exactly. This is strong secondary evidence linking cell 6 to the historical `dynamic` summary, but it is not a row-level baseline because cell 6 stores no execution output.
+
+### 28.6 Gate B boundary and next gate
+
+**Gate B is complete.**
+
+Verified: exact source/input identity; complete input-to-weight-to-rebalance-to-accounting flow; exact momentum-score horizon semantics; full 3,897-row source-derived replay; and exact match to the hard-coded cell-5 `dynamic` CAGR and daily standard deviation.
+
+Not yet established: a frozen twelfth-target Gate C state oracle/checksum; Gate D classification; executable renewal implementation; regression compatibility; or permission to extract a shared fifth/eleventh/twelfth accounting kernel.
+
+The third allocation-policy candidate increases the evidence available for a future accounting/rebalancing abstraction review, but Gate B evidence alone is insufficient to promote such an abstraction. The next step is Gate C baseline capture.
