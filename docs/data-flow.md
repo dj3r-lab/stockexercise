@@ -21,7 +21,7 @@ Current status:
 - **Eighth target:** the fixed-return `Kriskmanagement` path in `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb` is complete through Gate G; complete validation passed `79 passed in 1.14s` and Ruff `All checks passed!`.
 - **Ninth target:** domestic-equity fundamental-factor primary-path calculation is complete through Gate G and integrated into `main` via PR #4; complete validation passed `90 passed in 0.98s` and Ruff `All checks passed!`.
 - **Tenth target:** KOSPI/KOSDAQ Small composite market timing is complete through Gate G and integrated into `main` via PR #5; complete validation passed `99 passed in 1.01s` and Ruff `All checks passed!`.
-- **Eleventh target:** dynamic quant/USD inverse-volatility compatibility is complete through Gate G on the working branch; focused validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`.
+- **Eleventh target:** dynamic quant/USD inverse-volatility compatibility is complete through Gate G and integrated into `main` via PR #6 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`); focused validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`.
 - **Current complete repository validation:** `112 passed in 1.25s`; Ruff `All checks passed!`.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
