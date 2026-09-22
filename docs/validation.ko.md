@@ -2084,4 +2084,42 @@ Fix: production rebalance arithmetic에서
 trade condition/transfer formula에 사용하도록 수정했다. Frozen fixture와 tolerance는
 변경하지 않았다.
 
-Post-fix executable validation은 user-local rerun pending이다.
+Post-fix user-local rerun 결과:
+
+```text
+focused target suite: 13 passed in 0.35s
+complete repository:  112 passed in 1.25s
+Ruff:                 All checks passed!
+```
+
+Fixture와 사전 고정 tolerance는 변경하지 않았다.
+
+
+## 39. 열한 번째 target Gate F complete-repository validation
+
+Legacy arithmetic correction 이후 user-local validation:
+
+```text
+python -m pytest -q tests/test_usd_quant_inverse_volatility.py tests/test_usd_quant_inverse_volatility_regression.py
+13 passed in 0.35s
+
+python -m pytest -q
+112 passed in 1.25s
+
+python -m ruff check .
+All checks passed!
+```
+
+Focused run은 behavioral test와 complete 3,897-row source-derived regression을 모두 포함한다. Complete repository run은 이전 모든 slice와 열한 번째 slice를 포함한다.
+
+Validation conclusion:
+
+- Gate C fixture 변경 없음;
+- binary64 row tolerance `rel=0, abs=1e-9` 유지;
+- summary CAGR/daily-std tolerance `abs=1e-15` 유지;
+- tolerance relaxation 없음;
+- initial failure는 acceptance criteria 변경이 아니라 source operation order correction으로 해결;
+- `usd_quant_50_50.py` unchanged;
+- complete repository suite와 Ruff PASS.
+
+**Gate F result: PASS.**
