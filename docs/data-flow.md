@@ -3391,3 +3391,42 @@ Common alternative summary conventions tested during Gate C — sample standard 
 Therefore Gate C does **not** widen a numerical tolerance to force agreement with cell 5. The canonical baseline is the literal selected-cell path. The hard-coded scatter point is recorded as stale/unverifiable secondary evidence except for its exact CAGR agreement.
 
 **Gate C is complete. Next gate: Gate D migration classification.**
+
+
+### 27.11 Gate D approved renewal boundary
+
+Gate D keeps the eleventh target as a named **two-sleeve inverse-volatility quant/USD compatibility slice**.
+
+Approved compatibility semantics:
+
+- previous-calendar-month adjacent returns on quant dates;
+- same-date FX-close returns;
+- reverse/current-first binary64 accumulation;
+- population standard deviation;
+- `quant_weight = std_fx / (std_quant + std_fx)`;
+- first-quant-row monthly rebalance timing;
+- weight calculation before the USD trade;
+- pre-rebalance sleeve values for trade sizing;
+- current quant return plus new weight for month-start quant rescaling;
+- integer USD, fee `0.00175`, `int`/`ceil` ordering, close marking;
+- negative residual KRW;
+- explicit legacy `15.76`-year CAGR;
+- source-derived daily population standard deviation.
+
+Approved structural redesigns:
+
+- parsed date/month/window helpers instead of `DateList`/string slicing;
+- explicit invalid/empty/zero-total-volatility validation;
+- inverse-volatility naming instead of a generic risk-parity API;
+- no notebook/pandas/print/plot/dead-state runtime behavior.
+
+Deferred:
+
+- corrected non-negative FX accounting;
+- canonical calendar CAGR;
+- generic portfolio/execution/rebalancing/FX-accounting engine;
+- extraction of a shared fifth/eleventh accounting kernel until after the eleventh implementation passes Gate F.
+
+The existing fifth-slice normalized input/alignment contract and shared final running-peak MDD metric are approved for reuse. The fifth-slice production core itself is not refactored during the initial eleventh Gate E implementation.
+
+**Gate D complete. Next active gate: Gate E — implement the smallest target-specific inverse-volatility compatibility slice.**
