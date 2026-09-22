@@ -1,41 +1,43 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 23:16 KST
-Active gate: none — tenth migration slice integrated to main
-Active target: none selected
-Overall status: validated — ten migration slices complete through Gate G and merged to main
+Last updated: 2026-09-22 18:10 KST
+Active gate: Gate B — As-is behavior and data flow
+Active target: domestic-equity cross-sectional factor ranking / stock selection
+Overall status: in progress — eleventh migration target selected; Gate B source trace pending
 
 Last completed:
-- MERGED: PR #5 `renewal/small-cap-market-timing-gate-b` -> `main`.
-- VERIFIED: merge commit `66a5cad26acd00953c0c31083dd1ec5351ead847`.
-- VERIFIED: user complete local checkout `python -m pytest -q` -> `99 passed in 1.01s`.
-- VERIFIED: user complete local checkout `python -m ruff check .` -> `All checks passed!`.
-- VERIFIED: tenth-target focused boundary tests and full 2,098-row Gate C regression were included in the passing full suite.
-- VERIFIED: frozen Gate C fixtures and Gate D classification were merged without semantic changes.
-- COMPLETE: tenth KOSPI/KOSDAQ Small composite market-timing migration slice integrated to `main`.
+- SELECTED: eleventh migration target = domestic cross-sectional factor ranking / stock-selection rule family.
+- VERIFIED: primary candidate `.cell` artifacts and related PER/PBR/PSR, 15-stock backtest/direct-investment, and factor-analysis workbooks exist at fixed legacy blob identities.
+- VERIFIED: preliminary OLE binary-string inspection exposes ranking/PBR/market-timing and performance labels, and GenPort v1 contains an external reference to `1시총2단순PER.xlsx`.
+- VERIFIED: portfolio-optimizer alternative uses unseeded random search.
+- VERIFIED: current Pine/TradingView alternative depends on `request.security_lower_tf(...)` and no matching archived lower-timeframe input set has yet been identified.
+- CREATED: working branch `renewal/domestic-factor-ranking-gate-b` from `main@f9d1ceae2adca0779d800182f95b2a030d5074c2`.
+- VERIFIED: no production code, fixture, or test changed during target selection.
 
 Current work:
-- None.
+- None; Gate B source trace is ready to start.
 
 Blockers:
-- None.
+- No hard blocker.
+- Exact spreadsheet formulas are not yet visible because the primary `.cell` artifacts are OLE binaries and require workbook-stream/formula inspection.
 
 Open questions:
-- Original archived source-download provenance remains unresolved.
-- Live acquisition, timezone/session-close/freshness, execution timing, downstream portfolio integration, and generic abstraction remain deferred.
+- Primary ranking source and exact factor formulas/directions.
+- Rank-combination method, top-N/tie behavior, universe/exclusions, and rebalance timing.
+- Relationship among simple factor, composite strategy, backtest, direct-investment, and factor-analysis artifacts.
+- Point-in-time, delisting, survivorship, and statement-availability assumptions.
+- Whether a deterministic historical selected-stock list can be frozen for Gate C.
 
 Next action:
-- Inspect remaining Gate A candidates and select the eleventh migration target before starting a new Gate B trace.
+- Decode/inspect the selected `.cell` workbook streams and related XLSX schemas to trace the first reproducible path from factor inputs to selected stock identifiers.
 
 Relevant evidence:
-- PR: #5.
-- Merge commit: `66a5cad26acd00953c0c31083dd1ec5351ead847`.
-- Validation: `99 passed in 1.01s`; Ruff `All checks passed!`.
-- Code: `src/stockexercise/small_cap_market_timing.py`.
-- Tests: `tests/test_small_cap_market_timing.py`; `tests/test_small_cap_market_timing_regression.py`.
-- Fixtures: `tests/fixtures/small_cap_market_timing/`.
-- Documentation: `docs/data-flow.*`, section 26; `docs/migration/migration-map.*`, section 19.
-- Git: `main@66a5cad26acd00953c0c31083dd1ec5351ead847`.
+- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`.
+- Primary candidate: `정보 정리/엑셀/10시총+per+pbr+pcr+psr+gpa.cell` blob `a6bba918d03c895eaf94b6503e6457828d2c723f`.
+- Supporting candidate: `정보 정리/엑셀/단순 트레일링PER_종가.cell` blob `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`.
+- Supporting candidate: GenPort v1 blob `c4b41bb0c8faf08a86abfaa8d9de0f4b236ff47c`.
+- Documentation: `docs/migration/migration-map.*`, section 20; `docs/migration/legacy-inventory.*`.
+- Git branch: `renewal/domestic-factor-ranking-gate-b`.
 
 ---
 
@@ -6005,4 +6007,109 @@ Inspect remaining Gate A candidates and select the eleventh migration target.
 - Tests: `tests/test_small_cap_market_timing*.py`
 - Fixtures: `tests/fixtures/small_cap_market_timing/`
 - Git: `main@66a5cad26acd00953c0c31083dd1ec5351ead847`
+
+## WL-20260922-23 — Eleventh-target Gate A selection
+
+**Time:** 2026-09-22 18:10 KST  
+**Status:** in progress  
+**Gate:** Gate A — Inventory / target selection  
+
+### Objective
+
+Ten completed migration slices 이후 remaining legacy families를 비교하여, 재현 가능성과 architecture coverage가
+가장 높은 eleventh migration target을 선정하고 다음 Gate B handoff를 만든다.
+
+### Candidates reviewed
+
+1. Domestic cross-sectional factor ranking / stock selection.
+2. Portfolio construction / n-sphere optimizer.
+3. Current Pine/TradingView signal generation.
+
+### Evidence
+
+Domestic factor/ranking family:
+
+- multiple fixed-identity `.cell` strategy workbooks;
+- simple PER/PBR/PSR result workbooks;
+- 15-stock backtest and direct-investment workbooks;
+- factor-analysis workbooks;
+- OLE string evidence includes ranking/PBR/market-timing/performance labels;
+- GenPort v1 includes an external reference to `1시총2단순PER.xlsx`.
+
+Portfolio optimizer:
+
+- executable notebook source exists;
+- search uses unseeded `random.uniform(...)`;
+- no stable historical optimizer output was identified in the inspected notebook.
+
+Pine/TradingView:
+
+- explicit Pine v5 source exists;
+- semantics depend on `request.security_lower_tf(...)` and intraday array ordering;
+- matching archived lower-timeframe source data has not yet been identified.
+
+### Decision
+
+Selected eleventh target:
+
+```text
+domestic-equity cross-sectional factor ranking / stock selection
+```
+
+Initial boundary:
+
+```text
+normalized stock snapshot
+-> eligibility/filtering
+-> factor ranks / score
+-> selected stock identifiers
+```
+
+Order execution, portfolio accounting, market timing, and performance analytics remain outside the initial
+boundary.
+
+This is a Gate A target decision only. No migration classification or compatibility claim has been made.
+
+### Git
+
+Created branch:
+
+```text
+renewal/domestic-factor-ranking-gate-b
+```
+
+Base:
+
+```text
+main@f9d1ceae2adca0779d800182f95b2a030d5074c2
+```
+
+### Documentation impact
+
+Updated:
+
+- `docs/migration/migration-map.ko.md` / `docs/migration/migration-map.md`;
+- `docs/migration/legacy-inventory.ko.md` / `docs/migration/legacy-inventory.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Validation
+
+- Candidate sources were directly inspected at legacy revision.
+- Primary artifact blob identities were recorded.
+- Selection rationale separates VERIFIED evidence from unresolved/inferred semantics.
+- No production code, fixture, or executable test changed; pytest/Ruff not run.
+
+### Next action
+
+Decode the OLE workbook stream/formulas and inspect related XLSX schemas to establish the first reproducible
+factor-input -> ranking/filter -> selected-stock flow for Gate B.
+
+### References
+
+- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
+- Composite cell: `a6bba918d03c895eaf94b6503e6457828d2c723f`
+- Simple trailing-PER cell: `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`
+- GenPort v1 cell: `c4b41bb0c8faf08a86abfaa8d9de0f4b236ff47c`
+- Migration map: section 20
+- Git: `renewal/domestic-factor-ranking-gate-b`
 
