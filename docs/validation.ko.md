@@ -2055,3 +2055,33 @@ abs = 1e-9
 Summary CAGR/daily-std check는 `abs=1e-15`를 사용한다. Row tolerance는 별도 cell-5 hard-coded daily-std discrepancy를 맞추기 위해 정하거나 넓힌 값이 아니다.
 
 **Execution status: Gate E implementation 이후 NOT RUN.** Gate E validation 완료 및 Gate F 진입 전 user-local focused/full pytest와 Ruff가 필요하다.
+
+
+### Gate E local failure 1 — legacy rebalance weight arithmetic
+
+Initial Gate E implementation 이후 user-local target validation 결과:
+
+```text
+12 passed, 1 failed
+
+failure:
+2007-07-02 residual_krw
+actual   -21637.722143382765
+expected -21637.722143384628
+abs diff 1.862645149230957e-9
+```
+
+사전에 고정한 `abs=1e-9` tolerance는 **넓히지 않았다**.
+
+원인은 legacy source가 rebalance trade condition과 buy/sell cash-transfer
+expression에서 stored `a`가 아니라 `(1 - b)`를 다시 계산해 사용한다는 점이다.
+Initial Gate E implementation은 이를 수학적으로 동치인 stored
+`quant_weight = a`로 치환했다. Binary64에서는 `a`와 `1-b`가 bit-identical일
+필요가 없어 residual-KRW drift가 발생했다.
+
+Fix: production rebalance arithmetic에서
+`legacy_quant_weight = 1 - fx_weight`를 source와 동일하게 다시 계산하고
+trade condition/transfer formula에 사용하도록 수정했다. Frozen fixture와 tolerance는
+변경하지 않았다.
+
+Post-fix executable validation은 user-local rerun pending이다.
