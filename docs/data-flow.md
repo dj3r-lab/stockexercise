@@ -3314,3 +3314,80 @@ Verified enough for Gate C:
 - no stored cell-8 output exists, and the separate hard-coded summary point is insufficient as a baseline.
 
 **Next active gate: Gate C — freeze a Python source-derived eleventh-target baseline and resolve the daily-standard-deviation discrepancy before any migration classification.**
+
+
+### 27.10 Gate C frozen baseline
+
+Gate C freezes a source-derived full-path oracle for the selected cell-8 semantics while reusing the already locked fifth-slice normalized inputs rather than duplicating them.
+
+Reused locked inputs:
+
+```text
+tests/fixtures/usd_quant_50_50/fx_input.csv
+rows      4117
+git blob  69a6850eb89723eceac20e3656b1a2a26a4be87d
+sha256    eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4
+
+tests/fixtures/usd_quant_50_50/quant_input.csv
+rows      3897
+git blob  89784b81f71556fa75976b5b75c0326b300d5903
+sha256    9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5
+```
+
+New eleventh-target fixture:
+
+```text
+tests/fixtures/usd_quant_inverse_volatility/expected_states.csv
+rows      3897
+git blob  f053a610d6b8085897023827906dc33f4a4d966c
+sha256    553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f
+
+tests/fixtures/usd_quant_inverse_volatility/metadata.json
+git blob  7c7b0889e9fac3cf8819a15bce9339e38a2af6d4
+```
+
+The oracle freezes, per quant-driven row, date/event, previous-month volatility-window count, quant/FX weights, quant/FX population standard deviations at rebalance rows, USD trade quantity, SMA, DMA, residual KRW, USD holdings, total asset, running peak, and worst MDD.
+
+Frozen summary:
+
+```text
+rows                         3897
+month transitions             189
+REBAL_BUY_USD                  103
+REBAL_SELL_USD                  86
+HOLD                          3706
+zero-length vol windows          0
+negative residual rows        3835
+
+first dynamic rebalance  2007-02-01
+first quant weight       0.2561385412065178
+last dynamic rebalance   2022-10-04
+last quant weight        0.46629285219245653
+min quant weight         0.16874832179475482
+max quant weight         0.7338360280702688
+
+final Asset              696,941,464
+running peak             703,213,196 on 2022-09-30
+legacy MDD               -6.04%
+legacy CAGR              0.18196112182709445
+daily population std     0.004545056085639903
+```
+
+The first negative residual-KRW state occurs on 2007-04-02 at approximately `-9,237.686835625045` KRW. The minimum/final residual is approximately `-4,305,056.2768207975` KRW.
+
+The separate cell-5 hard-coded `RiskParity` point remains secondary evidence:
+
+```text
+hard-coded daily std   0.004544486213524228
+Gate C replay std      0.004545056085639903
+absolute difference    5.698721156745593e-7
+relative difference    0.00012539857948708045
+hard-coded CAGR        0.18196112182709445
+Gate C replay CAGR     0.18196112182709445
+```
+
+Common alternative summary conventions tested during Gate C — sample standard deviation, dropping the first or last daily return, and coarse asset rounding — did not reproduce the hard-coded daily std more closely than the literal population-standard-deviation replay. Repository evidence contains no stored cell-8 execution output or package-version/environment state that explains the discrepancy.
+
+Therefore Gate C does **not** widen a numerical tolerance to force agreement with cell 5. The canonical baseline is the literal selected-cell path. The hard-coded scatter point is recorded as stale/unverifiable secondary evidence except for its exact CAGR agreement.
+
+**Gate C is complete. Next gate: Gate D migration classification.**
