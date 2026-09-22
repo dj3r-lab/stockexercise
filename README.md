@@ -11,7 +11,7 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-Ten migration slices are now complete through Gate G and integrated into `main`:
+Ten migration slices are integrated into `main`; the eleventh migration slice is complete through Gate G on the working branch:
 
 1. **KFAC BTC backtest**
    - full 2,087-row equity regression;
@@ -58,15 +58,20 @@ Ten migration slices are now complete through Gate G and integrated into `main`:
    - 2,107 aligned observations -> 2,098 exact signal-oracle rows;
    - `BUY_CONDITION` 1,500 / `SELL_CONDITION` 598;
    - live acquisition, execution timing, and downstream portfolio semantics remain deferred.
+11. **Dynamic quant/USD inverse-volatility compatibility**
+   - full 3,897-row source-derived state/weight regression;
+   - 189 monthly rebalances = 103 USD-buy / 86 USD-sell;
+   - final Asset 696,941,464 KRW; legacy MDD -6.04%; legacy CAGR 0.18196112182709445;
+   - inverse-volatility naming replaces the broader legacy `리스크패리티` label; corrected cash accounting and shared accounting-kernel extraction remain deferred.
 
 The current repository validation result is:
 
 ```text
-99 passed in 1.01s
+112 passed in 1.25s
 All checks passed!
 ```
 
-Across the ten completed slices, the repeatedly evidenced shared calculation
+Across the eleven completed slices, the repeatedly evidenced shared calculation
 boundary remains the metrics layer, especially running-peak MDD and approved
 calendar CAGR usage. Execution, portfolio accounting, multi-series alignment,
 and monetary precision remain strategy-specific.
@@ -117,6 +122,8 @@ Gate G and integrated into `main` via PR #5. Its pure signal core reproduces the
 1,500 `BUY_CONDITION` and 598 `SELL_CONDITION` states. Current complete repository
 validation is `99 passed in 1.01s` with Ruff `All checks passed!`.
 
+The eleventh dynamic quant/USD inverse-volatility slice is complete through Gate G on the working branch. Its target-specific compatibility core reproduces the frozen 3,897-row state/weight oracle, including source-specific binary64 rebalance arithmetic. User-local validation passed with `13 passed in 0.35s` for the focused target suite, `112 passed in 1.25s` for the complete repository, and Ruff `All checks passed!`. Shared accounting-kernel extraction remains deferred after post-validation review.
+
 ## Goals
 
 - Preserve or deliberately replace economically meaningful legacy behavior.
@@ -154,7 +161,8 @@ normalized strategy input
     ├─ TradingView account-state CSV ───→ stockexercise.tradingview_strategy4_analytics
     ├─ ordered return CSV ──────────────→ stockexercise.upbit_risk_management
     ├─ normalized fundamental input ────→ stockexercise.domestic_fundamental_factors
-    └─ aligned small-cap closes ────────→ stockexercise.small_cap_market_timing
+    ├─ aligned small-cap closes ────────→ stockexercise.small_cap_market_timing
+    └─ locked FX/quant rows ────────────→ stockexercise.usd_quant_inverse_volatility
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
@@ -167,7 +175,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-The ten implemented migration slices intentionally retain different execution, sizing,
+The eleven implemented migration slices intentionally retain different execution, sizing,
 accounting, alignment, and precision semantics. Shared abstractions are limited
 to behavior that repeated migration evidence has actually justified.
 
