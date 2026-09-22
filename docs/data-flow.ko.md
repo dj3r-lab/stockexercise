@@ -3380,3 +3380,42 @@ Gate C에서 sample standard deviation, first/last daily-return drop, coarse ass
 따라서 cell 5에 맞추기 위해 tolerance를 넓히지 않는다. Canonical baseline은 literal selected-cell path이고 hard-coded scatter point는 exact CAGR agreement를 제외하면 stale/unverifiable secondary evidence로 기록한다.
 
 **Gate C 완료. 다음 gate: Gate D migration classification.**
+
+
+### 27.11 Gate D approved renewal boundary
+
+Gate D는 열한 번째 target을 named **two-sleeve inverse-volatility quant/USD compatibility slice**로 유지한다.
+
+Approved compatibility semantics:
+
+- quant date 기반 previous-calendar-month adjacent return;
+- same-date FX-close return;
+- reverse/current-first binary64 accumulation;
+- population standard deviation;
+- `quant_weight = std_fx / (std_quant + std_fx)`;
+- first-quant-row monthly rebalance timing;
+- USD trade 이전 weight 계산;
+- pre-rebalance sleeve value 기반 trade sizing;
+- current quant return + new weight 기반 month-start quant rescaling;
+- integer USD, fee `0.00175`, `int`/`ceil` ordering, close marking;
+- negative residual KRW;
+- explicit legacy `15.76`-year CAGR;
+- source-derived daily population standard deviation.
+
+Approved structural redesign:
+
+- `DateList`/string slicing 대신 parsed date/month/window helper;
+- invalid/empty/zero-total-volatility explicit validation;
+- generic risk-parity API 대신 inverse-volatility naming;
+- notebook/pandas/print/plot/dead-state runtime behavior 제거.
+
+Deferred:
+
+- corrected non-negative FX accounting;
+- canonical calendar CAGR;
+- generic portfolio/execution/rebalancing/FX-accounting engine;
+- eleventh implementation Gate F 통과 전 fifth/eleventh shared accounting kernel extraction.
+
+Existing fifth-slice normalized input/alignment contract와 shared final running-peak MDD metric 재사용은 승인한다. Fifth-slice production core 자체는 initial eleventh Gate E에서 refactor하지 않는다.
+
+**Gate D 완료. 다음 active gate: Gate E — smallest target-specific inverse-volatility compatibility slice 구현.**
