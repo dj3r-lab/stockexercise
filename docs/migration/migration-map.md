@@ -1960,8 +1960,8 @@ not promoted to baseline evidence.
 - Gate A: complete for eleventh-target selection;
 - Gate B: complete;
 - Gate C: complete;
-- Gate D: **complete**;
-- Gate E: next;
+- Gate D: complete;
+- Gate E: **implemented; local focused/full regression pending**;
 - Gate F/G: not started.
 
 Gate C freezes a 3,897-row source-derived state/weight oracle in `tests/fixtures/usd_quant_inverse_volatility/`, reusing the exact locked fifth-slice normalized inputs by stable Git blob and SHA-256 identity. The separate cell-5 hard-coded `RiskParity` CAGR matches the baseline exactly, while its daily standard deviation remains a small unresolved secondary-summary discrepancy and is explicitly excluded from the compatibility oracle.
@@ -2060,3 +2060,33 @@ The smallest coherent Gate E slice should:
 **Gate D is complete for the dynamic quant/USD inverse-volatility allocation target.**
 
 The compatibility boundary preserves the literal inverse-volatility allocation and legacy accounting/numerical path while redesigning brittle source mechanics and misleading naming. Corrected non-negative cash accounting and canonical calendar CAGR remain deferred. The cell-5 hard-coded daily std is excluded from executable compatibility. A generic/shared accounting kernel is not approved inside the initial Gate E slice; abstraction review moves to after the second renewal implementation is regression-validated.
+
+
+### 20.7 Gate E implementation status — eleventh target
+
+The smallest target-specific implementation slice is now present on the working branch.
+
+Added:
+
+- `src/stockexercise/usd_quant_inverse_volatility.py`;
+- `tests/test_usd_quant_inverse_volatility.py`;
+- `tests/test_usd_quant_inverse_volatility_regression.py`.
+
+The implementation:
+
+- reuses `FXRateRow` / `QuantEquityRow` and the existing normalized CSV adapter contract;
+- does not modify or refactor `usd_quant_50_50.py`;
+- implements reverse/current-first previous-month return accumulation;
+- implements population standard deviation and explicit zero-total-volatility rejection;
+- preserves the approved inverse-volatility weight and legacy monthly accounting order;
+- preserves integer USD, fee, `int`/`ceil`, current-close marking, and negative residual KRW;
+- exposes explicit `legacy_cagr`, source-derived daily-return population std, and shared final running-peak MDD;
+- excludes the cell-5 hard-coded daily std from executable acceptance.
+
+Focused tests cover volatility convention, one-zero-volatility and all-zero-volatility cases, previous-month window ordering, buy/sell branches, December→January transition, missing FX, non-finite input, negative residual compatibility, and invalid initialization.
+
+The full regression test compares all 3,897 frozen rows. Date/event/window/integer state is exact; binary64 weight/std/residual fields use predeclared `rel=0, abs=1e-9`. The tolerance is fixed before execution and is not related to the cell-5 discrepancy.
+
+Static connector-side review found no >100-character Python lines, tabs, trailing whitespace, or unintended fifth-slice production changes. The repository has no CI workflow available for remote execution.
+
+**Gate E code/test implementation is complete, but Gate E validation is not yet claimed. User-local focused/full pytest and Ruff must pass before advancing to Gate F.**
