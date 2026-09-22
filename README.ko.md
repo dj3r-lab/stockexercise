@@ -10,7 +10,7 @@
 Legacy code, data, research note는 역사적 근거로 취급하며 behavior, assumption,
 reference output을 이해한 뒤에만 migration한다.
 
-현재 migration slice 여덟 개가 Gate G까지 완료되었다.
+현재 migration slice 열 개가 Gate G까지 완료되었으며 `main`에 통합되었다.
 
 1. **KFAC BTC backtest**
    - 2,087-row equity full regression;
@@ -48,15 +48,23 @@ reference output을 이해한 뒤에만 migration한다.
    - non-negative 38 / negative 27 branches;
    - final TotalAccount 28.150701063417365;
    - historical return provenance와 stale notebook MDD는 deferred.
+9. **Domestic-equity fundamental factor calculation**
+   - five-row / twelve-output frozen primary-path regression;
+   - legacy total-assets-based PBR/ROE formula는 explicit compatibility name으로 격리;
+   - live Selenium acquisition, exact notebook-version provenance, unsupported fallback path는 deferred.
+10. **KOSPI/KOSDAQ Small composite market timing**
+   - 2,107 aligned observation -> 2,098 exact signal-oracle row;
+   - `BUY_CONDITION` 1,500 / `SELL_CONDITION` 598;
+   - live acquisition, execution timing, downstream portfolio semantics는 deferred.
 
 현재 repository validation 결과:
 
 ```text
-79 passed in 1.14s
+99 passed in 1.01s
 All checks passed!
 ```
 
-여덟 completed slice에서 반복 evidence로 확인된 shared calculation boundary는
+열 completed slice에서 반복 evidence로 확인된 shared calculation boundary는
 metric layer, 특히 running-peak MDD와 승인된 calendar CAGR 사용이다. Execution,
 portfolio accounting, multi-series alignment, monetary precision은 계속
 strategy-specific이다.
@@ -64,16 +72,16 @@ strategy-specific이다.
 다섯 번째 migration target인
 **`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`의 code cell 0**은
 Gate G까지 완료했다. Narrow `usd_quant_50_50` compatibility core가 frozen
-3,897-row source-derived path를 재현하며, complete repository validation도
-`61 passed in 1.07s`, Ruff `All checks passed!`로 통과했다. Corrected
+3,897-row source-derived path를 재현한다. 다섯 번째 slice 종료 시점 complete
+repository validation은 `50 passed in 1.07s`, Ruff `All checks passed!`였다. Corrected
 non-negative FX accounting과 canonical calendar CAGR는 의도적으로 deferred로
 남긴다. Generic portfolio/rebalancing engine은 도입하지 않았다.
 
 여섯 번째 migration target인
 **`stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb` code cell 2**는
 Gate G까지 완료했다. 별도 `etf_volatility_breakout` compatibility core가
-frozen 4,181-row state path를 재현하며 complete current-main validation도
-`61 passed in 1.07s`, Ruff `All checks passed!`로 통과했다. Corrected
+frozen 4,181-row state path를 재현한다. 여섯 번째 slice 종료 시점 complete
+repository validation은 `61 passed in 1.07s`, Ruff `All checks passed!`였다. Corrected
 `open == high` execution과 broader volatility-breakout execution/accounting
 abstraction은 의도적으로 deferred로 남긴다.
 
@@ -82,16 +90,29 @@ workbook은 Gate G까지 완료했다. Narrow
 `tradingview_strategy4_accounting_analytics` slice가 frozen 2,237-row
 Asset/running-peak/drawdown/MDD path를 보존하고, stale legacy CAGR는 shared
 `calendar_cagr`로 의도적으로 수정했으며, upstream signal/execution/fee/sizing
-semantics는 명시적으로 deferred 상태로 유지한다. Complete repository
-validation은 `79 passed in 1.14s`, Ruff `All checks passed!`로 통과했다.
+semantics는 명시적으로 deferred 상태로 유지한다. 일곱 번째 slice 종료 시점
+complete repository validation은 `70 passed in 1.04s`, Ruff `All checks passed!`였다.
 
 여덟 번째 selected target인 legacy Upbit/TradingView notebook의 fixed-return
 `Kriskmanagement` transformation은 Gate G까지 완료했다. Target-specific
 `upbit_risk_management` core는 frozen 65-input / 66-state /
-65-managed-return path를 재현하며 38 / 27 branch split을 보존한다. Complete
-repository validation은 `79 passed in 1.14s`, Ruff `All checks passed!`로
-통과했다. Historical trade provenance, stale notebook MDD output, generic
+65-managed-return path를 재현하며 38 / 27 branch split을 보존한다. 여덟 번째
+slice 종료 시점 complete repository validation은 `79 passed in 1.14s`, Ruff
+`All checks passed!`였다. Historical trade provenance, stale notebook MDD output, generic
 risk-management abstraction은 compatibility claim 밖에 명시적으로 유지한다.
+
+아홉 번째 domestic-equity fundamental-factor slice는 Gate G까지 완료되었고
+PR #4를 통해 `main`에 통합되었다. Target-specific pure calculator가 frozen
+five-row / twelve-output primary-path fixture를 재현하며, observed legacy
+PBR/ROE의 total-assets-based formula는 explicit compatibility name으로 격리한다.
+아홉 번째 slice 종료 시점 complete repository validation은 `90 passed in 0.98s`,
+Ruff `All checks passed!`였다.
+
+열 번째 KOSPI/KOSDAQ Small composite market-timing slice는 Gate G까지 완료되었고
+PR #5를 통해 `main`에 통합되었다. Pure signal core는 2,107 normalized aligned
+close에서 2,098-row frozen oracle을 exact 재현하며 `BUY_CONDITION` 1,500,
+`SELL_CONDITION` 598을 보존한다. 현재 complete repository validation은
+`99 passed in 1.01s`, Ruff `All checks passed!`다.
 
 ## 목표
 
@@ -127,7 +148,9 @@ normalized strategy input
     ├─ USD/quant normalized CSV pair ───→ stockexercise.usd_quant_50_50
     ├─ ETF volatility-breakout OHLC CSV → stockexercise.etf_volatility_breakout
     ├─ TradingView account-state CSV ───→ stockexercise.tradingview_strategy4_analytics
-    └─ ordered return CSV ──────────────→ stockexercise.upbit_risk_management
+    ├─ ordered return CSV ──────────────→ stockexercise.upbit_risk_management
+    ├─ normalized fundamental input ────→ stockexercise.domestic_fundamental_factors
+    └─ aligned small-cap closes ────────→ stockexercise.small_cap_market_timing
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
@@ -140,7 +163,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-구현된 여덟 migration slice는 서로 다른 execution, sizing, accounting, alignment,
+구현된 열 migration slice는 서로 다른 execution, sizing, accounting, alignment,
 precision semantics를 의도적으로 보존한다. Shared abstraction은 반복 migration
 evidence가 실제로 정당화한 behavior에만 제한한다.
 
@@ -157,7 +180,7 @@ python -m ruff check .
 가장 최근 완료된 validation:
 
 ```text
-79 passed in 1.14s
+99 passed in 1.01s
 All checks passed!
 ```
 
