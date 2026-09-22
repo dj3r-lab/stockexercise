@@ -1958,9 +1958,34 @@ not promoted to baseline evidence.
 ### 20.2 Current migration state
 
 - Gate A: complete for eleventh-target selection;
-- Gate B: **complete**;
-- Gate C: next;
-- Gate D/E/F/G: not started.
+- Gate B: complete;
+- Gate C: **complete**;
+- Gate D: next;
+- Gate E/F/G: not started.
 
-No KEEP/REDESIGN/DROP/DEFER migration classification is made yet. Gate C must first freeze a Python
-source-derived full-path oracle and resolve or explicitly bound the summary-statistic discrepancy.
+Gate C freezes a 3,897-row source-derived state/weight oracle in `tests/fixtures/usd_quant_inverse_volatility/`, reusing the exact locked fifth-slice normalized inputs by stable Git blob and SHA-256 identity. The separate cell-5 hard-coded `RiskParity` CAGR matches the baseline exactly, while its daily standard deviation remains a small unresolved secondary-summary discrepancy and is explicitly excluded from the compatibility oracle.
+
+No KEEP/REDESIGN/DROP/DEFER migration classification is made yet. Gate D must classify the frozen inverse-volatility weighting, rebalance/accounting semantics, negative residual KRW, legacy summary metrics, and potential reuse of the fifth-slice portfolio/accounting structure.
+
+
+### 20.3 Gate C baseline identity
+
+```text
+reused FX input
+blob    69a6850eb89723eceac20e3656b1a2a26a4be87d
+sha256  eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4
+
+reused quant input
+blob    89784b81f71556fa75976b5b75c0326b300d5903
+sha256  9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5
+
+expected_states.csv
+rows    3897
+blob    f053a610d6b8085897023827906dc33f4a4d966c
+sha256  553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f
+
+metadata.json
+blob    7c7b0889e9fac3cf8819a15bce9339e38a2af6d4
+```
+
+Frozen terminal summary: final Asset `696,941,464` KRW, MDD `-6.04%`, source-form CAGR `0.18196112182709445`, daily population std `0.004545056085639903`.
