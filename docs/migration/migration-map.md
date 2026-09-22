@@ -1966,7 +1966,7 @@ not promoted to baseline evidence.
 
 Gate C freezes a 3,897-row source-derived state/weight oracle in `tests/fixtures/usd_quant_inverse_volatility/`, reusing the exact locked fifth-slice normalized inputs by stable Git blob and SHA-256 identity. The separate cell-5 hard-coded `RiskParity` CAGR matches the baseline exactly, while its daily standard deviation remains a small unresolved secondary-summary discrepancy and is explicitly excluded from the compatibility oracle.
 
-No KEEP/REDESIGN/DROP/DEFER migration classification is made yet. Gate D must classify the frozen inverse-volatility weighting, rebalance/accounting semantics, negative residual KRW, legacy summary metrics, and potential reuse of the fifth-slice portfolio/accounting structure.
+Gate D classification is recorded below in sections 20.4-20.6. The frozen inverse-volatility weighting and legacy accounting path are preserved inside the named compatibility slice, brittle mechanics and misleading naming are redesigned, unsupported/reporting-only behavior is dropped, and corrected accounting plus broad shared abstraction remain deferred.
 
 
 ### 20.3 Gate C baseline identity
