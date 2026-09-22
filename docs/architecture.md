@@ -444,3 +444,29 @@ BUY_CONDITION / SELL_CONDITION
 ```
 
 The primary legacy current-first binary64 accumulation order is preserved for compatibility. Live provider/browser acquisition, raw provider parsing, timezone/session-close/freshness semantics, execution timing, downstream portfolio logic, and source-download provenance remain outside this boundary. No shared market-regime or generic time-series abstraction is introduced from this single signal family.
+
+## Implemented eleventh slice — dynamic quant/USD inverse-volatility compatibility
+
+The eleventh slice adds a target-specific compatibility boundary around legacy code cell 8 from the USD/quant notebook family.
+
+```text
+locked normalized FX/quant rows
+    ↓
+usd_quant_inverse_volatility
+    ├─ previous-month reverse-order adjacent returns
+    ├─ population std for quant / FX sleeves
+    ├─ two-sleeve inverse-volatility allocation
+    ├─ legacy monthly USD accounting / close marking
+    └─ legacy CAGR + daily population std + shared final MDD
+```
+
+Architecture decisions:
+
+- reuse the fifth-slice normalized row/input contract and exact-date alignment semantics;
+- retain the new implementation as a named inverse-volatility compatibility slice rather than a generic risk-parity API;
+- preserve source-specific binary64 operation order where regression proves it material;
+- reuse only the existing shared final running-peak MDD metric;
+- keep fifth- and eleventh-slice monthly accounting loops local after post-validation review;
+- defer a shared accounting/rebalancing kernel until a separate refactor baseline and preferably a third validated allocation-policy implementation exist.
+
+Gate F evidence is complete: focused target validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`. The initial residual-KRW regression failure was fixed by restoring the legacy `1 - b` rebalance arithmetic without changing the frozen fixture or tolerance.
