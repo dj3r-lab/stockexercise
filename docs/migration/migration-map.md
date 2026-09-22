@@ -1959,9 +1959,10 @@ not promoted to baseline evidence.
 
 - Gate A: complete for eleventh-target selection;
 - Gate B: complete;
-- Gate C: **complete**;
-- Gate D: next;
-- Gate E/F/G: not started.
+- Gate C: complete;
+- Gate D: **complete**;
+- Gate E: next;
+- Gate F/G: not started.
 
 Gate C freezes a 3,897-row source-derived state/weight oracle in `tests/fixtures/usd_quant_inverse_volatility/`, reusing the exact locked fifth-slice normalized inputs by stable Git blob and SHA-256 identity. The separate cell-5 hard-coded `RiskParity` CAGR matches the baseline exactly, while its daily standard deviation remains a small unresolved secondary-summary discrepancy and is explicitly excluded from the compatibility oracle.
 
@@ -1989,3 +1990,73 @@ blob    7c7b0889e9fac3cf8819a15bce9339e38a2af6d4
 ```
 
 Frozen terminal summary: final Asset `696,941,464` KRW, MDD `-6.04%`, source-form CAGR `0.18196112182709445`, daily population std `0.004545056085639903`.
+
+### 20.4 Gate D classification — eleventh target
+
+The eleventh target is migrated as a named **legacy-compatibility inverse-volatility allocation slice**. Gate D distinguishes the observed allocation policy from the notebook's broader `리스크패리티` label and does not infer a covariance-aware/general risk-parity model.
+
+| Legacy behavior / component | Decision | Renewal treatment | Compatibility / evidence |
+|---|---|---|---|
+| Machine-specific paths, pandas notebook loading, CP949/thousands source parsing | **REDESIGN** | Reuse the locked normalized FX/quant input contract; production core receives typed normalized rows | Structural only; Gate C reuses the exact fifth-slice normalized inputs |
+| Notebook label/comment `리스크패리티` | **REDESIGN** | Public/domain name: **two-sleeve inverse-volatility quant/USD allocation**; do not expose a generic `risk_parity` API | Selected cell uses standalone volatilities only; no covariance or risk-contribution solver |
+| Initial KRW 50,000,000, initial 50:50 state, 2007-01-02 / 2007-01-03 initialization | **KEEP SEMANTICS / REIMPLEMENT** | Explicit compatibility config and initialization validation | Frozen first states share the fifth-target boundary |
+| Quant dates drive the state loop; exact-date FX lookup; FX-only dates ignored | **KEEP SEMANTICS / REUSE CONTRACT** | Reuse the fifth-target alignment contract; no interpolation/forward-fill | Same exact archived inputs and dates |
+| Previous-calendar-month adjacent-return window sampled on quant dates | **KEEP SEMANTICS / REIMPLEMENT** | Date-aware previous-month window over adjacent quant observations; FX close returns sampled on the same quant dates | Gate C freezes 189 windows and their counts |
+| Reverse/current-first source accumulation order inside the previous-month window | **KEEP SEMANTICS / REIMPLEMENT** | Preserve binary64 accumulation order for means/variances | Material to frozen volatility/weight values |
+| Population standard deviation, denominator `N` | **KEEP SEMANTICS / REIMPLEMENT** | Preserve exactly for quant and FX sleeve return volatility | Frozen `QuantStd` / `FXStd` fields |
+| Empty/invalid window or `std_quant + std_fx == 0` implicit failure | **REDESIGN** | Fail loudly with explicit validation; allow one zero-vol sleeve if the sum remains positive | Gate C observes no zero-length windows and no zero denominator, so validation does not change the baseline |
+| Dynamic weight `a = std_fx / (std_quant + std_fx)`, `b = 1-a` | **KEEP SEMANTICS / REIMPLEMENT** | Preserve as the named inverse-volatility allocation policy | 189 frozen monthly weights; quant-weight range `0.168748...` to `0.733836...` |
+| Literal `DateList`/string slicing/month-list mechanics | **REDESIGN** | Use parsed dates and explicit previous-month/window helpers | Preserve exact membership, order, and first-quant-row month transition semantics |
+| Rebalance on first available quant row of each new month | **KEEP SEMANTICS / REIMPLEMENT** | Same date-aware month-transition rule as the fifth compatibility slice | Exactly 189 frozen rebalances |
+| Weight is computed before the USD trade; trade uses pre-rebalance `SMA/DMA`; quant sleeve is then rescaled using current quant return and new weight | **KEEP SEMANTICS / REIMPLEMENT** | Preserve exact ordering | Material to the 3,897-row oracle |
+| Quant sleeve remains exogenous archived `TotalAsset`; month-start/intra-month rescaling and integer truncation | **KEEP SEMANTICS / REIMPLEMENT** | Preserve operation order and Python `int` behavior | Material to state path |
+| Initial FX buy, integer USD, FX fee `0.00175`, USD-buy/sell formulas, `ceil` sell quantity, current-close FX mark | **KEEP SEMANTICS / REIMPLEMENT** | Preserve selected-cell arithmetic | 103 buy / 86 sell frozen branches |
+| Negative residual KRW | **KEEP SEMANTICS / REIMPLEMENT** for compatibility | Permit and expose diagnostic count/minimum; do not silently clamp or borrow-correct | 3,835 frozen negative-residual rows; intended corrected semantics are not evidenced |
+| Corrected/non-negative FX cash-transfer accounting | **DEFER** | Separate intentionally incompatible path with its own baseline | Would change financial results |
+| Python binary64 plus source `int` / `ceil` operation order | **KEEP SEMANTICS / REIMPLEMENT** | Do not replace with Decimal/exact-rational arithmetic in compatibility path | Weight/state fixture is binary64-derived |
+| Running-peak MDD | **KEEP SEMANTICS / REUSE SHARED FINAL METRIC** | Reuse `stockexercise.metrics.running_peak_mdd` for final MDD after regression proves `-6.04%`; retain row-level peak/worst fields for localization | Same convention already validated across multiple slices |
+| Hard-coded `15.76` CAGR exponent | **KEEP SEMANTICS / REIMPLEMENT** only as explicit `legacy_cagr` reporting | Do not present as canonical calendar CAGR | Gate C freezes exact source-form CAGR `0.18196112182709445` |
+| Canonical calendar CAGR for this portfolio | **DEFER** | Separate corrected/reporting result if later required | Must not silently replace legacy reporting in the compatibility slice |
+| Cell-8 daily-return population std calculation | **KEEP SEMANTICS / REIMPLEMENT** as explicit legacy/source-derived reporting | Compute from the produced Asset path using population denominator; keep target-local until broader metric conventions are approved | Gate C baseline `0.004545056085639903` |
+| Cell-5 hard-coded `RiskParity` daily std `0.004544486213524228` | **DROP FROM EXECUTABLE CONTRACT / RETAIN AS EVIDENCE** | Keep only in metadata/docs as unresolved secondary historical evidence | No stored cell-8 output or recoverable environment reproduces it; CAGR alone matches |
+| `random`, NumPy/Matplotlib imports, dead `TDC`, `MonthlyEarningRateList`, unused annual mean/std lists, print/plot side effects | **DROP** | No runtime equivalent | Do not affect the frozen state/weight path |
+| Generic project-wide portfolio/execution/rebalancing engine | **DEFER** | Do not introduce | Evidence is still heterogeneous and materially different across strategies |
+| Shared quant/USD accounting kernel with fifth slice | **DEFER EXTRACTION; REVIEW AFTER GATE F** | Initial Gate E may reuse existing input/metric contracts but keeps the new allocation/accounting implementation target-specific; after both fifth and eleventh regressions pass, perform a behavior-preserving abstraction review | Cells 0/6/7/8 share a strong skeleton, but cell 10 already modifies FX-state behavior; second renewal implementation is not yet validated |
+
+No **KEEP WITH FIX** financial decision is made. Suspicious negative residual cash is preserved only inside the named compatibility path because intended corrected semantics are not established.
+
+#### Shared-abstraction review
+
+Gate D breadth survey of notebook cells 0, 6, 7, 8, and 10 found:
+
+- cells 0/6/7/8 share the same quant-driven monthly state loop, FX buy/sell arithmetic, quant-sleeve scaling, current-close marking, and integer/truncation skeleton;
+- cells 6/7 change the monthly allocation policy through momentum-style weights;
+- cell 8 changes the monthly allocation policy through inverse volatility;
+- cell 10 retains much of the skeleton but adds a separate dollar market-timing state path and therefore is not evidence for a universal accounting engine.
+
+This is enough evidence to reuse the **existing normalized input/alignment contract and shared final MDD metric**, but not enough to widen the current slice into a generic portfolio engine during Gate E. The post-Gate-F review should compare the two validated renewal implementations and extract only behavior that is exact and policy-independent.
+
+### 20.5 Gate E implementation direction — eleventh target
+
+The smallest coherent Gate E slice should:
+
+1. add a named module such as `src/stockexercise/usd_quant_inverse_volatility.py` rather than a generic `risk_parity` module;
+2. reuse the fifth-slice normalized FX/quant input contract and exact-date alignment semantics without duplicating raw-source parsing;
+3. implement a pure previous-month volatility/weight policy using adjacent quant-date returns, same-date FX closes, reverse/current-first binary64 accumulation, population standard deviation, and explicit degenerate-window validation;
+4. preserve initial 50:50 state, compatibility dates, first USD purchase, first-quant-row monthly rebalancing, pre-rebalance trade decision, current-return quant rescaling, integer USD, fee, `int`/`ceil` ordering, current-close FX mark, and negative residual KRW;
+5. expose the allocation policy under explicit inverse-volatility terminology and retain the notebook `리스크패리티` label only as provenance;
+6. expose source-form `legacy_cagr` and source-derived daily-return population std with names that make their conventions explicit;
+7. reuse shared final `running_peak_mdd` only after the 3,897-row regression confirms exact `-6.04%` compatibility;
+8. do not make the cell-5 hard-coded daily std an acceptance target;
+9. add focused tests for previous-month window membership/order, population variance, a one-zero-volatility sleeve, all-zero volatility rejection, first dynamic weight, buy/sell branches, December→January transition, negative residual KRW, missing FX dates, and invalid/non-finite data;
+10. add full regression against `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv` and metadata summary;
+11. compare exact integer/event/date/window fields exactly and use a predeclared tight tolerance for binary64 weight/std/residual fields; tolerance must be justified from replay and must not be widened to match cell 5;
+12. keep the initial implementation target-specific; do not refactor the fifth-slice accounting core in the same Gate E change;
+13. after focused/full regression passes, perform a separate abstraction review before any shared accounting-kernel extraction;
+14. rerun complete repository pytest and Ruff in Gate F.
+
+### 20.6 Gate D conclusion — eleventh target
+
+**Gate D is complete for the dynamic quant/USD inverse-volatility allocation target.**
+
+The compatibility boundary preserves the literal inverse-volatility allocation and legacy accounting/numerical path while redesigning brittle source mechanics and misleading naming. Corrected non-negative cash accounting and canonical calendar CAGR remain deferred. The cell-5 hard-coded daily std is excluded from executable compatibility. A generic/shared accounting kernel is not approved inside the initial Gate E slice; abstraction review moves to after the second renewal implementation is regression-validated.
