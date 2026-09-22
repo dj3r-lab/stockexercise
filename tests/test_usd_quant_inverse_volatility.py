@@ -125,24 +125,26 @@ def test_month_change_can_take_sell_branch() -> None:
 
 def test_december_to_january_is_a_month_transition() -> None:
     fx_rows = [
-        _fx(date(2007, 1, 2), 100.0, 100.0),
-        _fx(date(2007, 1, 3), 100.0, 102.0),
-        _fx(date(2007, 12, 28), 100.0, 101.0),
+        _fx(date(2007, 12, 27), 100.0, 100.0),
+        _fx(date(2007, 12, 28), 100.0, 102.0),
         _fx(date(2007, 12, 31), 100.0, 99.0),
         _fx(date(2008, 1, 2), 100.0, 100.0),
     ]
     quant_rows = [
-        _quant(date(2007, 1, 2), 25_000_000.0),
-        _quant(date(2007, 1, 3), 26_000_000.0),
-        _quant(date(2007, 12, 28), 24_000_000.0),
-        _quant(date(2007, 12, 31), 25_000_000.0),
-        _quant(date(2008, 1, 2), 25_500_000.0),
+        _quant(date(2007, 12, 27), 25_000_000.0),
+        _quant(date(2007, 12, 28), 26_000_000.0),
+        _quant(date(2007, 12, 31), 24_000_000.0),
+        _quant(date(2008, 1, 2), 25_000_000.0),
     ]
+    config = USDQuantInverseVolatilityConfig(
+        initial_date=date(2007, 12, 27),
+        fx_initialization_date=date(2007, 12, 28),
+    )
 
-    result = run_usd_quant_inverse_volatility(fx_rows, quant_rows)
+    result = run_usd_quant_inverse_volatility(fx_rows, quant_rows, config)
 
     assert result.rows[-1].event.startswith("REBAL_")
-    assert result.rows[-1].window_count == 1
+    assert result.rows[-1].window_count == 2
 
 
 def test_missing_fx_date_is_rejected() -> None:
