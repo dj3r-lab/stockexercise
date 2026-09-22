@@ -3303,3 +3303,80 @@ Gate C로 진행 가능한 verified evidence:
 - stored cell-8 output은 없고 별도 hard-coded summary point만으로 baseline을 주장할 수 없음.
 
 **Next active gate: Gate C — Python source-derived eleventh-target baseline을 freeze하고 daily-standard-deviation discrepancy를 해결한 뒤 migration classification으로 진행한다.**
+
+
+### 27.10 Gate C frozen baseline
+
+Gate C에서는 fifth-slice에서 이미 lock된 normalized input을 중복 복사하지 않고 재사용하면서 selected cell-8 semantics의 source-derived full-path oracle을 freeze한다.
+
+Reused locked inputs:
+
+```text
+tests/fixtures/usd_quant_50_50/fx_input.csv
+rows      4117
+git blob  69a6850eb89723eceac20e3656b1a2a26a4be87d
+sha256    eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4
+
+tests/fixtures/usd_quant_50_50/quant_input.csv
+rows      3897
+git blob  89784b81f71556fa75976b5b75c0326b300d5903
+sha256    9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5
+```
+
+새 eleventh-target fixture:
+
+```text
+tests/fixtures/usd_quant_inverse_volatility/expected_states.csv
+rows      3897
+git blob  f053a610d6b8085897023827906dc33f4a4d966c
+sha256    553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f
+
+tests/fixtures/usd_quant_inverse_volatility/metadata.json
+git blob  7c7b0889e9fac3cf8819a15bce9339e38a2af6d4
+```
+
+Oracle은 각 quant-driven row에 대해 date/event, previous-month volatility-window count, quant/FX weight, rebalance row의 quant/FX population standard deviation, USD trade quantity, SMA, DMA, residual KRW, USD holdings, total asset, running peak, worst MDD를 freeze한다.
+
+Frozen summary:
+
+```text
+rows                         3897
+month transitions             189
+REBAL_BUY_USD                  103
+REBAL_SELL_USD                  86
+HOLD                          3706
+zero-length vol windows          0
+negative residual rows        3835
+
+first dynamic rebalance  2007-02-01
+first quant weight       0.2561385412065178
+last dynamic rebalance   2022-10-04
+last quant weight        0.46629285219245653
+min quant weight         0.16874832179475482
+max quant weight         0.7338360280702688
+
+final Asset              696,941,464
+running peak             703,213,196 on 2022-09-30
+legacy MDD               -6.04%
+legacy CAGR              0.18196112182709445
+daily population std     0.004545056085639903
+```
+
+첫 negative residual-KRW state는 2007-04-02 약 `-9,237.686835625045` KRW이며 minimum/final residual은 약 `-4,305,056.2768207975` KRW다.
+
+별도 cell-5 hard-coded `RiskParity` point는 secondary evidence로 남긴다.
+
+```text
+hard-coded daily std   0.004544486213524228
+Gate C replay std      0.004545056085639903
+absolute difference    5.698721156745593e-7
+relative difference    0.00012539857948708045
+hard-coded CAGR        0.18196112182709445
+Gate C replay CAGR     0.18196112182709445
+```
+
+Gate C에서 sample standard deviation, first/last daily-return drop, coarse asset rounding 등 일반적인 alternative summary convention을 점검했지만 literal population-standard-deviation replay보다 hard-coded daily std에 더 근접하지 않았다. Repository evidence에는 discrepancy를 설명할 stored cell-8 output이나 package-version/environment state가 없다.
+
+따라서 cell 5에 맞추기 위해 tolerance를 넓히지 않는다. Canonical baseline은 literal selected-cell path이고 hard-coded scatter point는 exact CAGR agreement를 제외하면 stale/unverifiable secondary evidence로 기록한다.
+
+**Gate C 완료. 다음 gate: Gate D migration classification.**
