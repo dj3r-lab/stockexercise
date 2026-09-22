@@ -116,8 +116,8 @@ Ruff `All checks passed!`였다.
 열 번째 KOSPI/KOSDAQ Small composite market-timing slice는 Gate G까지 완료되었고
 PR #5를 통해 `main`에 통합되었다. Pure signal core는 2,107 normalized aligned
 close에서 2,098-row frozen oracle을 exact 재현하며 `BUY_CONDITION` 1,500,
-`SELL_CONDITION` 598을 보존한다. 현재 complete repository validation은
-`99 passed in 1.01s`, Ruff `All checks passed!`다.
+`SELL_CONDITION` 598을 보존한다. 열 번째 slice 종료 시점 complete repository validation은
+`99 passed in 1.01s`, Ruff `All checks passed!`였다.
 
 열한 번째 dynamic quant/USD inverse-volatility slice는 working branch에서 Gate G까지 완료되었다. Target-specific compatibility core가 frozen 3,897-row state/weight oracle과 source-specific binary64 rebalance arithmetic을 재현한다. User-local validation은 focused target suite `13 passed in 0.35s`, complete repository `112 passed in 1.25s`, Ruff `All checks passed!`로 통과했다. Post-validation review 결과 shared accounting-kernel extraction은 deferred로 유지한다.
 
@@ -188,7 +188,7 @@ python -m ruff check .
 가장 최근 완료된 validation:
 
 ```text
-99 passed in 1.01s
+112 passed in 1.25s
 All checks passed!
 ```
 
