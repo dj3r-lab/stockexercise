@@ -1971,8 +1971,8 @@ Cell 5의 hard-coded `RiskParity` point는 source-form CAGR `0.18196112182709445
 - Gate A: complete for eleventh-target selection;
 - Gate B: complete;
 - Gate C: complete;
-- Gate D: **complete**;
-- Gate E: next;
+- Gate D: complete;
+- Gate E: **implemented; local focused/full regression pending**;
 - Gate F/G: not started.
 
 Gate C는 `tests/fixtures/usd_quant_inverse_volatility/`에 3,897-row source-derived state/weight oracle을 freeze하고, fifth-slice normalized input은 stable Git blob/SHA-256 identity로 그대로 재사용한다. 별도 cell-5 hard-coded `RiskParity` CAGR는 baseline과 exact 일치하지만 daily standard deviation은 작은 unresolved secondary-summary discrepancy로 남기고 compatibility oracle에서 명시적으로 제외한다.
@@ -2071,3 +2071,33 @@ Smallest coherent Gate E slice:
 **Dynamic quant/USD inverse-volatility allocation target의 Gate D 완료.**
 
 Compatibility boundary는 literal inverse-volatility allocation과 legacy accounting/numerical path를 보존하고 brittle source mechanics와 misleading naming을 redesign한다. Corrected non-negative cash accounting과 canonical calendar CAGR는 deferred다. Cell-5 hard-coded daily std는 executable compatibility에서 제외한다. Initial Gate E 내부에서는 generic/shared accounting kernel을 승인하지 않고 second renewal implementation regression validation 이후 abstraction review로 넘긴다.
+
+
+### 20.7 Gate E implementation status — 열한 번째 target
+
+Smallest target-specific implementation slice를 working branch에 추가했다.
+
+추가 파일:
+
+- `src/stockexercise/usd_quant_inverse_volatility.py`;
+- `tests/test_usd_quant_inverse_volatility.py`;
+- `tests/test_usd_quant_inverse_volatility_regression.py`.
+
+Implementation은:
+
+- `FXRateRow` / `QuantEquityRow` 및 existing normalized CSV adapter contract 재사용;
+- `usd_quant_50_50.py` 수정/refactor 없음;
+- reverse/current-first previous-month return accumulation 구현;
+- population standard deviation 및 zero-total-volatility explicit rejection 구현;
+- approved inverse-volatility weight와 legacy monthly accounting ordering 보존;
+- integer USD, fee, `int`/`ceil`, current-close marking, negative residual KRW 보존;
+- explicit `legacy_cagr`, source-derived daily-return population std, shared final running-peak MDD 제공;
+- cell-5 hard-coded daily std를 executable acceptance에서 제외.
+
+Focused test는 volatility convention, one-zero/all-zero volatility, previous-month window ordering, buy/sell branch, December→January, missing FX, non-finite input, negative residual compatibility, invalid initialization을 다룬다.
+
+Full regression은 frozen 3,897 rows 전체를 비교한다. Date/event/window/integer state는 exact, binary64 weight/std/residual field는 사전 고정한 `rel=0, abs=1e-9`를 사용한다. 이 tolerance는 cell-5 discrepancy와 무관하게 execution 전에 고정했다.
+
+Connector-side static review에서 >100-char Python line, tab, trailing whitespace, unintended fifth-slice production change가 없음을 확인했다. Repository에는 remote execution 가능한 CI workflow가 없다.
+
+**Gate E code/test implementation은 완료했지만 Gate E validation 완료는 아직 주장하지 않는다. User-local focused/full pytest와 Ruff 통과 후 Gate F로 진행한다.**
