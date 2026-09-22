@@ -1972,9 +1972,10 @@ Cell 5의 hard-coded `RiskParity` point는 source-form CAGR `0.18196112182709445
 - Gate B: complete;
 - Gate C: complete;
 - Gate D: complete;
-- Gate E: **validated**;
-- Gate F: **complete**;
-- Gate G: next.
+- Gate E: validated;
+- Gate F: complete;
+- Gate G: **complete**;
+- Integration: PR/review 대기.
 
 Gate C는 `tests/fixtures/usd_quant_inverse_volatility/`에 3,897-row source-derived state/weight oracle을 freeze하고, fifth-slice normalized input은 stable Git blob/SHA-256 identity로 그대로 재사용한다. 별도 cell-5 hard-coded `RiskParity` CAGR는 baseline과 exact 일치하지만 daily standard deviation은 작은 unresolved secondary-summary discrepancy로 남기고 compatibility oracle에서 명시적으로 제외한다.
 
@@ -2154,3 +2155,23 @@ Gate F 이후 결정:
 Eleventh slice closure 안에서는 code refactor를 승인하지 않는다.
 
 **Gate F 완료. 다음 gate: Gate G documentation/handoff 및 PR preparation.**
+
+
+### 20.9 Gate G documentation and handoff
+
+Working branch에서 Gate G 완료.
+
+Current-state documentation 동기화 범위:
+
+- README EN/KO: eleven-slice 상태 및 최신 `112 passed in 1.25s` validation;
+- architecture EN/KO: 구현된 eleventh inverse-volatility boundary 및 post-validation abstraction decision;
+- data-flow EN/KO: Gate E/F 완료와 current validation;
+- validation EN/KO: Gate E failure/fix history 및 Gate F full-suite evidence;
+- backtest-assumptions EN/KO: approved eleventh compatibility assumptions;
+- legacy inventory EN/KO: migrated/validated, integration 대기;
+- migration map EN/KO: Gate A-G complete;
+- operational work log: final Gate F/G handoff.
+
+User-local `112 passed in 1.25s` / Ruff PASS 이후 executable change는 없고 이후 변경은 documentation-only다.
+
+**열한 번째 migration slice status: Gate G까지 완료; PR/review 및 integration 대기.**
