@@ -324,7 +324,7 @@ private repository 전체 checkout이 없고 Ruff도 설치되어 있지 않다.
 compatibility core는 BTC execution/accounting state machine과 분리된 상태를
 유지하고, shared metric layer만 cross-slice abstraction으로 유지한다.
 
-## 계획된 일곱 번째 slice — TradingView strategy-4 analytics boundary
+## 구현된 일곱 번째 slice — TradingView strategy-4 analytics boundary
 
 Gate D는 upstream TradingView strategy를 복원하는 대신 narrow state-to-analytics
 slice를 승인한다.
@@ -410,3 +410,31 @@ explicit하게 검증하며 historical provenance는 runtime contract 밖에 둔
 transformation만으로 project-wide risk-management/portfolio API를 정당화할
 근거가 부족하므로 named target-specific implementation으로 유지한다.
 
+
+## 구현된 아홉 번째 slice — domestic-equity fundamental-factor compatibility
+
+아홉 번째 slice는 frozen historical workbook evidence에서 재현 가능한 primary-path factor formula를 target-specific pure calculation boundary로 추가한다.
+
+```text
+명시적 unit을 가진 named finite fundamental input
+    ↓ domestic_fundamental_factors
+named compatibility factor output
+    ↓
+five-row / twelve-output frozen regression
+```
+
+이 boundary는 Selenium/network acquisition, browser state, positional scraping, exact historical notebook-version recovery, unsupported fallback path를 포함하지 않는다. Legacy에서 PBR/ROE라고 부른 observed formula는 total assets를 denominator로 사용하므로 renewal에서는 conventional factor name이 아니라 explicit compatibility name으로만 노출한다.
+
+Generic factor framework는 도입하지 않는다. 하나의 deterministic domestic-equity calculation slice만으로 project-wide factor engine을 정당화할 evidence가 부족하다.
+
+## 구현된 열 번째 slice — small-cap composite market timing
+
+```text
+chronological SmallCapMarketTimingObservation sequence
+    ↓
+current-inclusive MA3 / MA5 / MA10
+    ↓
+BUY_CONDITION / SELL_CONDITION
+```
+
+Compatibility를 위해 primary legacy current-first binary64 accumulation order를 보존한다. Live provider/browser acquisition, raw provider parsing, timezone/session-close/freshness semantics, execution timing, downstream portfolio logic, source-download provenance는 이 boundary 밖에 둔다. 하나의 signal family만으로 shared market-regime 또는 generic time-series abstraction을 도입하지 않는다.
