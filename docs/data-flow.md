@@ -18,7 +18,10 @@ Current status:
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 is complete through Gate G; complete current-main validation passed `50 passed in 1.07s` and Ruff `All checks passed!`.
 - **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2`, is complete through Gate G; complete current-main validation passed `61 passed in 1.07s` and Ruff `All checks passed!`.
 - **Seventh target:** `코인전략/트레이딩뷰 모의투자전략 4_170101-` account-state analytics is complete through Gate G; complete validation passed `70 passed in 1.04s` and Ruff `All checks passed!`.
-- **Eighth target:** the fixed-return `Kriskmanagement` path in `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb` has completed Gate C baseline capture; Gate D migration classification is next.
+- **Eighth target:** the fixed-return `Kriskmanagement` path in `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb` is complete through Gate G; complete validation passed `79 passed in 1.14s` and Ruff `All checks passed!`.
+- **Ninth target:** domestic-equity fundamental-factor primary-path calculation is complete through Gate G and integrated into `main` via PR #4; complete validation passed `90 passed in 0.98s` and Ruff `All checks passed!`.
+- **Tenth target:** KOSPI/KOSDAQ Small composite market timing is complete through Gate G and integrated into `main` via PR #5; complete validation passed `99 passed in 1.01s` and Ruff `All checks passed!`.
+- **Current complete repository validation:** `99 passed in 1.01s`; Ruff `All checks passed!`.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -2488,7 +2491,7 @@ Final migration classification remains:
   provenance, and generic/shared factor abstraction;
 - **DROP** — none at project-wide scope.
 
-Ninth target status: **complete through Gate G**.
+Ninth target status: **complete through Gate G and integrated into `main` via PR #4**.
 
 ## 26. Tenth target Gate B — KOSPI/KOSDAQ Small composite market-timing signal
 
@@ -3116,5 +3119,5 @@ Final classification remains:
   timing, downstream portfolio logic, generic/shared abstraction;
 - **DROP** — wall-clock diagnostic print and ad-hoc stdout/debug formatting.
 
-Tenth target status: **complete through Gate G; awaiting PR/integration only**.
+Tenth target status: **complete through Gate G and integrated into `main` via PR #5**.
 
