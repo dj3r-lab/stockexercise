@@ -3121,3 +3121,196 @@ Final classification remains:
 
 Tenth target status: **complete through Gate G and integrated into `main` via PR #5**.
 
+
+
+## 27. Eleventh target Gate B — risk-parity-labeled dynamic quant/USD allocation
+
+### 27.1 Selected evidence boundary
+
+The eleventh target is code cell 8 of:
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`;
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- selected cell: index 8, source comment `#리스크패리티`;
+- notebook metadata: Python `3.7.11`;
+- selected cell execution count/output: none / none.
+
+The cell consumes the same archived inputs already traced for the fifth slice:
+
+- FX: `실험용/원달러환율.csv`, blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`;
+- quant account: `실험용/2500거래내역.csv`, blob `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+
+For Gate B analysis only, the existing source-derived normalized fifth-slice inputs
+(`tests/fixtures/usd_quant_50_50/fx_input.csv` and `quant_input.csv`) were reused because
+they preserve exactly the Date/Open/Close and Date/TotalAsset fields consumed by cell 8.
+No eleventh-target Gate C fixture has been created yet.
+
+### 27.2 Initialization and unchanged accounting skeleton
+
+The cell begins with the same nominal portfolio/accounting skeleton as cell 0:
+
+```text
+InitialAsset = 50,000,000 KRW
+F = 0.00175
+a = 0.5             # quant-sleeve weight
+b = 1 - a            # FX-sleeve weight
+SMA = 25,000,000
+DMA = 25,000,000
+W = 25,000,000 residual KRW
+D = 0 USD
+```
+
+On 2007-01-03 it buys integer USD at `(1 + F) * current FX open`, keeps residual KRW,
+and marks the FX sleeve using current close. Intra-month quant scaling, integer USD,
+FX close marking, sell-side residual arithmetic, running-peak MDD, and hard-coded
+`15.76`-year CAGR follow the same basic source conventions as the fifth target.
+
+### 27.3 Previous-month volatility window
+
+At each first quant-data row of a new month, the source walks backward through the
+**previous calendar month's adjacent quant dates**. The FX return series is sampled on
+those same quant dates rather than on every FX-only date.
+
+For each adjacent pair it computes simple returns:
+
+```text
+r_quant = (TotalAsset[t] - TotalAsset[t-1]) / TotalAsset[t-1]
+r_fx    = (FXClose[t] - FXClose[t-1]) / FXClose[t-1]
+```
+
+It then computes population standard deviations using division by `N` rather than
+`N-1`.
+
+The first allocation update on 2007-02-01 uses 21 adjacent-return observations from
+January. Across all 189 month transitions in the inspected span, every previous-month
+window has at least one adjacent pair; no zero-length volatility window was observed.
+
+### 27.4 Observed allocation formula
+
+The notebook comment calls the path `리스크패리티`, but Gate B does not treat that
+label as a verified economic definition. The literal source sets:
+
+```text
+a = std_fx / (std_quant + std_fx)
+b = 1 - a
+```
+
+Equivalently, for two positive-volatility sleeves these weights are proportional to
+inverse standalone volatility:
+
+```text
+quant weight a ∝ 1 / std_quant
+FX weight    b ∝ 1 / std_fx
+```
+
+No covariance/correlation term or general risk-contribution solver appears in the
+selected cell. The durable Gate B description is therefore **risk-parity-labeled
+2-sleeve inverse-volatility allocation**, not a claim that a general risk-parity model
+has been established.
+
+Independent source-rule replay over the existing normalized inputs observed quant
+weights from approximately `0.16874832179475482` to `0.7338360280702688`.
+
+### 27.5 Monthly rebalance ordering
+
+After calculating `a` and `b`, the cell first decides the USD trade from the
+**pre-rebalance** sleeve values:
+
+```text
+if b * SMA >= a * DMA:
+    buy USD quantity = int((b * SMA - a * DMA) / ((1 + F) * open))
+else:
+    sell USD quantity = ceil((a * DMA - b * SMA) / open)
+```
+
+It then updates the quant sleeve using the current quant-account value and the new
+weight:
+
+```text
+SMA = int(
+    (quant_asset_today / quant_asset_previous_month_end)
+    * (SMA_pre + DMA_pre)
+    * a
+)
+DMA = int(W + D * current_fx_close)
+```
+
+Thus the source does not simply multiply the pre-rebalance combined value by fixed
+weights and stop. The current-day quant-account return, integer/truncation rules, FX
+trade, fee, residual KRW, and close mark all participate in the recorded month-start
+state.
+
+### 27.6 Source-derived replay observations
+
+A Gate B independent binary64 replay using the existing normalized source-derived
+inputs produced:
+
+```text
+quant-driven rows       3897
+month transitions        189
+USD-buy transitions      103
+USD-sell transitions      86
+zero-length vol windows    0
+
+first dynamic rebalance  2007-02-01
+first quant weight       0.2561385412065178
+last dynamic rebalance   2022-10-04
+last quant weight        0.46629285219245653
+
+final date               2022-10-07
+final SMA                328,350,228
+final DMA                368,591,236
+final residual KRW       -4,305,056.2768207975
+final USD holdings       263,436
+final Asset              696,941,464
+observed running MDD     -6.04%
+source-form CAGR         0.18196112182709445
+```
+
+The replay observed 3,835 rows with negative residual KRW and minimum residual KRW
+approximately `-4,305,056.2768207975`. This is recorded as observed source behavior,
+not approved compatibility semantics.
+
+### 27.7 Notebook cross-check and unresolved summary discrepancy
+
+Cell 5 contains a hard-coded plotting point labeled `RiskParity`:
+
+```text
+Daily std = 0.004544486213524228
+CAGR      = 0.18196112182709445
+```
+
+The Gate B source-rule replay reproduces the hard-coded CAGR exactly but produced daily
+standard deviation approximately `0.004545056085639903`. Cell 8 itself has no stored
+execution output, so the hard-coded cell-5 point is treated only as secondary historical
+evidence. Gate C must reproduce the selected source path in Python and resolve or bound
+this summary discrepancy before freezing a compatibility oracle.
+
+### 27.8 Dead/reporting-only state
+
+The following selected-cell elements do not affect the allocation/account state path:
+
+- imported `random` is unused by cell 8;
+- `TDC = TD["남은 현금"]` is assigned but not consumed;
+- `MonthlyEarningRateList` is appended but does not drive allocation;
+- annual `earningratelist`, `meanlist`, and `stdlist` are reporting-only summaries;
+- matplotlib/numpy imports are not required for the state transition itself.
+
+Therefore no random seed is required for the selected state path.
+
+### 27.9 Gate B conclusion
+
+**Gate B is complete for code cell 8, the risk-parity-labeled dynamic quant/USD allocation path.**
+
+Verified enough for Gate C:
+
+- exact source revision/notebook/cell/input identities are known;
+- the selected path is deterministic despite an unused `random` import;
+- previous-month return-window construction and population-volatility formula are traced;
+- the dynamic 2-sleeve inverse-volatility weight formula is explicit;
+- monthly trade/accounting order and source numerical conventions are traced;
+- the full 3,897-row source-derived path is independently replayable from the existing normalized inputs;
+- no stored cell-8 output exists, and the separate hard-coded summary point is insufficient as a baseline.
+
+**Next active gate: Gate C — freeze a Python source-derived eleventh-target baseline and resolve the daily-standard-deviation discrepancy before any migration classification.**
