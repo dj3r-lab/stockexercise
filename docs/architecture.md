@@ -328,7 +328,7 @@ The validation result reinforces the Gate D boundary: the ETF compatibility
 core remains separate from the BTC execution/accounting state machine, while
 the shared metric layer remains the justified cross-slice abstraction.
 
-## Planned seventh slice — TradingView strategy-4 analytics boundary
+## Implemented seventh slice — TradingView strategy-4 analytics boundary
 
 Gate D approves a narrow state-to-analytics slice rather than reconstructing the
 upstream TradingView strategy.
@@ -416,3 +416,31 @@ No new shared abstraction is introduced. The implementation is named and
 target-specific because one fixed-return reallocation transformation is not
 sufficient evidence for a project-wide risk-management or portfolio API.
 
+
+## Implemented ninth slice — domestic-equity fundamental-factor compatibility
+
+The ninth slice adds a target-specific pure calculation boundary around the primary-path factor formulas reproducible from frozen historical workbook evidence.
+
+```text
+named finite fundamental inputs with explicit units
+    ↓ domestic_fundamental_factors
+named compatibility factor outputs
+    ↓
+five-row / twelve-output frozen regression
+```
+
+The boundary excludes Selenium/network acquisition, browser state, positional scraping, exact historical notebook-version recovery, and unsupported fallback paths. The observed legacy formulas labeled PBR and ROE divide by total assets, so renewal exposes them only through explicit compatibility names rather than conventional factor names.
+
+No generic factor framework is introduced; one deterministic domestic-equity calculation slice is insufficient evidence for a project-wide factor engine.
+
+## Implemented tenth slice — small-cap composite market timing
+
+```text
+chronological SmallCapMarketTimingObservation sequence
+    ↓
+current-inclusive MA3 / MA5 / MA10
+    ↓
+BUY_CONDITION / SELL_CONDITION
+```
+
+The primary legacy current-first binary64 accumulation order is preserved for compatibility. Live provider/browser acquisition, raw provider parsing, timezone/session-close/freshness semantics, execution timing, downstream portfolio logic, and source-download provenance remain outside this boundary. No shared market-regime or generic time-series abstraction is introduced from this single signal family.
