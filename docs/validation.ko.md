@@ -6,11 +6,11 @@
 
 이 문서는 `stockexercise` 리뉴얼 프로젝트의 재현성과 검증 근거를 기록한다.
 
-열 번째 slice 통합 이후 가장 최근 complete repository validation:
+열한 번째 slice Gate F 이후 가장 최근 complete repository validation:
 
 ```text
 python -m pytest -q
-99 passed in 1.01s
+112 passed in 1.25s
 python -m ruff check .
 All checks passed!
 ```
