@@ -1977,7 +1977,7 @@ Cell 5의 hard-coded `RiskParity` point는 source-form CAGR `0.18196112182709445
 
 Gate C는 `tests/fixtures/usd_quant_inverse_volatility/`에 3,897-row source-derived state/weight oracle을 freeze하고, fifth-slice normalized input은 stable Git blob/SHA-256 identity로 그대로 재사용한다. 별도 cell-5 hard-coded `RiskParity` CAGR는 baseline과 exact 일치하지만 daily standard deviation은 작은 unresolved secondary-summary discrepancy로 남기고 compatibility oracle에서 명시적으로 제외한다.
 
-아직 KEEP/REDESIGN/DROP/DEFER classification은 하지 않는다. Gate D에서 frozen inverse-volatility weighting, rebalance/accounting semantics, negative residual KRW, legacy summary metric, fifth-slice portfolio/accounting structure 재사용 가능성을 분류해야 한다.
+Gate D classification은 아래 section 20.4-20.6에 기록한다. Frozen inverse-volatility weighting과 legacy accounting path는 named compatibility slice에서 보존하고, brittle mechanics와 misleading naming은 redesign하며, unsupported/reporting-only behavior는 drop하고 corrected accounting 및 broad shared abstraction은 deferred로 유지한다.
 
 
 ### 20.3 Gate C baseline identity
