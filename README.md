@@ -119,8 +119,8 @@ formulas. At ninth-slice closure, complete repository validation passed with
 The tenth KOSPI/KOSDAQ Small composite market-timing slice is complete through
 Gate G and integrated into `main` via PR #5. Its pure signal core reproduces the
 2,098-row frozen oracle exactly from 2,107 normalized aligned closes, with
-1,500 `BUY_CONDITION` and 598 `SELL_CONDITION` states. Current complete repository
-validation is `99 passed in 1.01s` with Ruff `All checks passed!`.
+1,500 `BUY_CONDITION` and 598 `SELL_CONDITION` states. At tenth-slice closure,
+complete repository validation passed with `99 passed in 1.01s` and Ruff `All checks passed!`.
 
 The eleventh dynamic quant/USD inverse-volatility slice is complete through Gate G on the working branch. Its target-specific compatibility core reproduces the frozen 3,897-row state/weight oracle, including source-specific binary64 rebalance arithmetic. User-local validation passed with `13 passed in 0.35s` for the focused target suite, `112 passed in 1.25s` for the complete repository, and Ruff `All checks passed!`. Shared accounting-kernel extraction remains deferred after post-validation review.
 
@@ -192,7 +192,7 @@ python -m ruff check .
 Latest completed validation:
 
 ```text
-99 passed in 1.01s
+112 passed in 1.25s
 All checks passed!
 ```
 
