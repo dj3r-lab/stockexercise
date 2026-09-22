@@ -1,40 +1,41 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-22 20:42 KST
-Active gate: Gate G — documentation reconciliation
-Active target: repository documentation/current-state reconciliation
-Overall status: in progress — ten migration slices validated/integrated; canonical current-state docs being reconciled
+Last updated: 2026-09-22 20:59 KST
+Active gate: Gate C — Baseline capture
+Active target: eleventh target — `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 8
+Overall status: in progress — ten migration slices validated/integrated; eleventh target Gate B complete
 
 Last completed:
-- MERGED: PR #5 `renewal/small-cap-market-timing-gate-b` -> `main`.
-- VERIFIED: merge commit `66a5cad26acd00953c0c31083dd1ec5351ead847`.
-- VERIFIED: user complete local checkout `python -m pytest -q` -> `99 passed in 1.01s`.
-- VERIFIED: user complete local checkout `python -m ruff check .` -> `All checks passed!`.
-- VERIFIED: tenth-target focused boundary tests and full 2,098-row Gate C regression were included in the passing full suite.
-- VERIFIED: frozen Gate C fixtures and Gate D classification were merged without semantic changes.
-- COMPLETE: tenth KOSPI/KOSDAQ Small composite market-timing migration slice integrated to `main`.
+- COMPLETE: ten-slice canonical documentation reconciliation on working branch.
+- VERIFIED: eleventh target exact source is legacy notebook cell 8, blob `f827e2fdca8529faef499d22dad306a84e586b92`, revision `7574aea6b09207b9704261338c3da10071d9cc95`.
+- VERIFIED: selected path is deterministic; imported `random` is unused.
+- VERIFIED: observed allocation rule is two-sleeve inverse-volatility, `a_quant = std_fx / (std_quant + std_fx)`.
+- VERIFIED: full 3,897-row Gate B source-rule replay from existing normalized fifth-slice inputs completed.
+- VERIFIED: 189 month transitions = 103 USD-buy / 86 USD-sell; zero-length volatility windows = 0.
+- VERIFIED: replay final Asset = 696,941,464 KRW; source-form CAGR = 0.18196112182709445; observed running MDD = -6.04%.
+- VERIFIED: hard-coded cell-5 `RiskParity` CAGR matches replay exactly, while daily standard deviation differs slightly.
 
 Current work:
-- Reconcile stale canonical status/validation records with the ten-slice integrated `main` state.
+- Prepare a Python source-derived Gate C baseline for the eleventh target.
 
 Blockers:
 - None.
 
 Open questions:
-- Original archived source-download provenance remains unresolved.
-- Live acquisition, timezone/session-close/freshness, execution timing, downstream portfolio integration, and generic abstraction remain deferred.
+- Cell 5 hard-coded daily std `0.004544486213524228` differs from Gate B replay `0.004545056085639903`; Gate C must resolve or explicitly bound this discrepancy.
+- The legacy label `리스크패리티` does not establish a general risk-parity model; selected-cell evidence supports only a two-sleeve inverse-volatility rule.
+- Negative residual-KRW behavior and other fifth-slice numerical/accounting quirks remain observed behavior until Gate D classification.
 
 Next action:
-- Complete the canonical EN/KO reconciliation, then start Gate B on the selected eleventh target.
+- Reproduce cell 8 in Python from the exact archived semantics and existing normalized inputs, then freeze eleventh-target Gate C inputs/expected state-weight path/summary with stable identities and resolve the daily-standard-deviation discrepancy before Gate D.
 
 Relevant evidence:
-- PR: #5.
-- Merge commit: `66a5cad26acd00953c0c31083dd1ec5351ead847`.
-- Validation: `99 passed in 1.01s`; Ruff `All checks passed!`.
-- Code: `src/stockexercise/small_cap_market_timing.py`.
-- Tests: `tests/test_small_cap_market_timing.py`; `tests/test_small_cap_market_timing_regression.py`.
-- Fixtures: `tests/fixtures/small_cap_market_timing/`.
-- Documentation: `docs/data-flow.*`, section 26; `docs/migration/migration-map.*`, section 19.
+- Legacy notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`, blob `f827e2fdca8529faef499d22dad306a84e586b92`.
+- Selected source: code cell 8; secondary summary evidence: code cell 5.
+- Archived inputs: FX blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`; quant blob `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+- Reused Gate B normalized inputs: `tests/fixtures/usd_quant_50_50/fx_input.csv`; `tests/fixtures/usd_quant_50_50/quant_input.csv`.
+- Documentation: `docs/data-flow.*`, section 27; `docs/migration/migration-map.*`, section 20.
+- Latest integrated-suite evidence: `99 passed in 1.01s`; Ruff `All checks passed!`.
 - Git base: `main@f9d1ceae2adca0779d800182f95b2a030d5074c2`.
 - Working branch: `renewal/docs-reconciliation-risk-parity-gate-b`.
 
@@ -6064,5 +6065,154 @@ Existing deferred provenance/live-acquisition/execution/portfolio questions rema
 Select the eleventh migration target and perform Gate B as-is tracing.
 
 ### References
+- Git base: `f9d1ceae2adca0779d800182f95b2a030d5074c2`.
+- Branch: `renewal/docs-reconciliation-risk-parity-gate-b`.
+
+
+## WL-20260922-02 — Eleventh target selection and Gate B trace
+
+**Time:** 2026-09-22 20:59 KST  
+**Status:** validated  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+Ten-slice documentation reconciliation을 종료한 뒤 남은 legacy 후보를 비교해 열한 번째 migration target을 선정하고, migration decision이나 implementation 이전에 selected source의 실제 input/state/allocation/accounting flow를 Gate B 수준으로 추적한다.
+
+### Starting point
+
+- VERIFIED: ten migration slices were complete through Gate G and integrated into `main`.
+- VERIFIED: working branch에서 stale canonical status/validation record reconciliation을 완료했다.
+- PLANNED: 다음 target은 smallest coherent, deterministic, reproducible slice를 우선해야 했다.
+- `달러+퀀트 백테스트_코드만.ipynb` cell 8은 fifth target과 같은 archived inputs를 사용하지만 dynamic weight rule을 추가하는 후보였다.
+
+### Scope inspected
+
+- Legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`.
+- `실험용/달러+퀀트 백테스트_코드만.ipynb`, cells 5 and 8.
+- Archived FX input blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`.
+- Archived quant-account input blob `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+- Existing normalized fifth-slice inputs:
+  - `tests/fixtures/usd_quant_50_50/fx_input.csv`;
+  - `tests/fixtures/usd_quant_50_50/quant_input.csv`.
+- Existing fifth-slice implementation `src/stockexercise/usd_quant_50_50.py`.
+- Existing fifth-target data-flow and validation evidence.
+- Remaining legacy candidates considered during target selection included domestic stock-program acquisition/factor notebooks, portfolio-theory notebook, live target-price calculators, and Pine Script material.
+
+### Work performed
+
+- Cell 8의 exact source, notebook blob, Python metadata, execution/output state를 확인했다.
+- Cell 8이 imported `random`을 실제 state path에서 사용하지 않아 deterministic임을 확인했다.
+- Previous-month adjacent quant-date return window를 추적했다.
+- Quant-account와 FX-close simple return 각각에 population standard deviation을 사용하는 것을 확인했다.
+- Literal allocation rule을 확인했다:
+
+```text
+a_quant = std_fx / (std_quant + std_fx)
+b_fx    = 1 - a_quant
+```
+
+- Source label `리스크패리티`와 실제 formula를 구분했다. Selected cell에는 covariance/correlation 또는 general risk-contribution solver가 없다.
+- Dynamic weight 계산 후 pre-rebalance sleeve value로 USD trade를 먼저 결정하고, 그 뒤 current quant-account return과 새 weight로 SMA를 rescale하는 ordering을 추적했다.
+- Existing normalized fifth-slice inputs로 literal source-rule full path를 독립 replay했다.
+- Cell 5의 hard-coded `RiskParity` scatter point와 replay summary를 비교했다.
+- Canonical EN/KO data-flow에 section 27, migration-map에 section 20을 추가하고 legacy inventory에 eleventh target row를 추가했다.
+
+### Result
+
+VERIFIED Gate B replay:
+
+```text
+quant-driven rows       3897
+month transitions        189
+USD-buy transitions      103
+USD-sell transitions      86
+zero-length vol windows    0
+
+first dynamic rebalance  2007-02-01
+first quant weight       0.2561385412065178
+last dynamic rebalance   2022-10-04
+last quant weight        0.46629285219245653
+
+min quant weight         0.16874832179475482
+max quant weight         0.7338360280702688
+
+final date               2022-10-07
+final SMA                328350228
+final DMA                368591236
+final residual KRW       -4305056.2768207975
+final USD holdings       263436
+final Asset              696941464
+observed running MDD     -6.04%
+source-form CAGR         0.18196112182709445
+```
+
+- VERIFIED: negative residual-KRW rows = 3,835.
+- VERIFIED: minimum observed residual KRW = approximately `-4305056.2768207975`.
+- VERIFIED: cell-5 hard-coded `RiskParity` CAGR `0.18196112182709445` equals replay CAGR exactly.
+- VERIFIED: cell-5 hard-coded daily std `0.004544486213524228` differs from replay `0.004545056085639903`.
+- COMPLETE: Gate B as-is trace for the eleventh target.
+
+### Decisions
+
+- Selected eleventh target: code cell 8 of `실험용/달러+퀀트 백테스트_코드만.ipynb`.
+- Durable observed-behavior name: **risk-parity-labeled two-sleeve inverse-volatility allocation**.
+- The source comment/name does not justify claiming a general risk-parity implementation.
+- Existing fifth-slice normalized inputs MAY be reused as source-derived Gate B evidence because they preserve exactly the fields consumed by cell 8.
+- No eleventh-target Gate C baseline is claimed yet.
+- No Gate D KEEP/REDESIGN/DROP/DEFER classification is made in Gate B.
+
+### Validation
+
+Gate B validation consisted of source inspection plus an independent binary64 source-rule replay over all 3,897 quant-driven rows.
+
+No production Python code was changed. A fresh repository-wide pytest/Ruff run was therefore not performed for this documentation/source-trace task. The most recent integrated-suite evidence remains:
+
+```text
+python -m pytest -q
+99 passed in 1.01s
+
+python -m ruff check .
+All checks passed!
+```
+
+Those commands were previously executed on the tenth-slice complete checkout; they were not rerun in this Gate B task.
+
+### Documentation impact
+
+Updated and synchronized:
+- `docs/data-flow.md` / `docs/data-flow.ko.md`, section 27;
+- `docs/migration/migration-map.md` / `docs/migration/migration-map.ko.md`, section 20;
+- `docs/migration/legacy-inventory.md` / `docs/migration/legacy-inventory.ko.md`.
+
+Operational record updated:
+- `docs/worklog/renewal-worklog.ko.md`.
+
+No architecture or backtest-assumption update is required at Gate B because no new renewal implementation, shared abstraction, approved financial assumption, or migration classification has been introduced.
+
+### Compatibility
+
+No implementation compatibility claim yet.
+
+Gate B establishes only the observed source behavior and deterministic replayability needed to construct a Gate C baseline.
+
+### Risks / unknowns
+
+- Cell 8 has no stored execution output.
+- Cell 5's hard-coded daily standard deviation differs slightly from the direct source-rule replay despite exact CAGR agreement.
+- Historical pandas/NumPy package versions beyond notebook Python `3.7.11` are not reconstructed.
+- The economic intent behind the `리스크패리티` label is undocumented beyond the observed formula.
+- Negative residual KRW and other accounting peculiarities remain unclassified until Gate D.
+
+### Next action
+
+Gate C에서 exact cell-8 Python replay를 수행하고, stable source/fixture identity를 가진 expected state/weight path와 summary를 freeze한다. 그 과정에서 cell-5 daily-standard-deviation discrepancy를 재현·해소하거나 명시적으로 tolerance/boundary로 문서화한 뒤 Gate D로 진행한다.
+
+### References
+
+- Legacy notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`, blob `f827e2fdca8529faef499d22dad306a84e586b92`.
+- Data-flow: `docs/data-flow.*`, section 27.
+- Migration map: `docs/migration/migration-map.*`, section 20.
+- Inventory: `docs/migration/legacy-inventory.*`.
 - Git base: `f9d1ceae2adca0779d800182f95b2a030d5074c2`.
 - Branch: `renewal/docs-reconciliation-risk-parity-gate-b`.
