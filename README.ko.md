@@ -10,7 +10,7 @@
 Legacy code, data, research note는 역사적 근거로 취급하며 behavior, assumption,
 reference output을 이해한 뒤에만 migration한다.
 
-현재 migration slice 열 개가 Gate G까지 완료되었으며 `main`에 통합되었다.
+현재 migration slice 열 개는 `main`에 통합되었고, 열한 번째 migration slice는 working branch에서 Gate G까지 완료되었다.
 
 1. **KFAC BTC backtest**
    - 2,087-row equity full regression;
@@ -56,15 +56,20 @@ reference output을 이해한 뒤에만 migration한다.
    - 2,107 aligned observation -> 2,098 exact signal-oracle row;
    - `BUY_CONDITION` 1,500 / `SELL_CONDITION` 598;
    - live acquisition, execution timing, downstream portfolio semantics는 deferred.
+11. **Dynamic quant/USD inverse-volatility compatibility**
+   - full 3,897-row source-derived state/weight regression;
+   - 189 monthly rebalance = 103 USD-buy / 86 USD-sell;
+   - final Asset 696,941,464 KRW; legacy MDD -6.04%; legacy CAGR 0.18196112182709445;
+   - broader legacy `리스크패리티` label 대신 inverse-volatility naming 사용; corrected cash accounting과 shared accounting-kernel extraction은 deferred.
 
 현재 repository validation 결과:
 
 ```text
-99 passed in 1.01s
+112 passed in 1.25s
 All checks passed!
 ```
 
-열 completed slice에서 반복 evidence로 확인된 shared calculation boundary는
+열한 completed slice에서 반복 evidence로 확인된 shared calculation boundary는
 metric layer, 특히 running-peak MDD와 승인된 calendar CAGR 사용이다. Execution,
 portfolio accounting, multi-series alignment, monetary precision은 계속
 strategy-specific이다.
@@ -114,6 +119,8 @@ close에서 2,098-row frozen oracle을 exact 재현하며 `BUY_CONDITION` 1,500,
 `SELL_CONDITION` 598을 보존한다. 현재 complete repository validation은
 `99 passed in 1.01s`, Ruff `All checks passed!`다.
 
+열한 번째 dynamic quant/USD inverse-volatility slice는 working branch에서 Gate G까지 완료되었다. Target-specific compatibility core가 frozen 3,897-row state/weight oracle과 source-specific binary64 rebalance arithmetic을 재현한다. User-local validation은 focused target suite `13 passed in 0.35s`, complete repository `112 passed in 1.25s`, Ruff `All checks passed!`로 통과했다. Post-validation review 결과 shared accounting-kernel extraction은 deferred로 유지한다.
+
 ## 목표
 
 - economically meaningful legacy behavior를 보존하거나 의도적으로 교체한다.
@@ -150,7 +157,8 @@ normalized strategy input
     ├─ TradingView account-state CSV ───→ stockexercise.tradingview_strategy4_analytics
     ├─ ordered return CSV ──────────────→ stockexercise.upbit_risk_management
     ├─ normalized fundamental input ────→ stockexercise.domestic_fundamental_factors
-    └─ aligned small-cap closes ────────→ stockexercise.small_cap_market_timing
+    ├─ aligned small-cap closes ────────→ stockexercise.small_cap_market_timing
+    └─ locked FX/quant rows ────────────→ stockexercise.usd_quant_inverse_volatility
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
@@ -163,7 +171,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-구현된 열 migration slice는 서로 다른 execution, sizing, accounting, alignment,
+구현된 열한 migration slice는 서로 다른 execution, sizing, accounting, alignment,
 precision semantics를 의도적으로 보존한다. Shared abstraction은 반복 migration
 evidence가 실제로 정당화한 behavior에만 제한한다.
 
