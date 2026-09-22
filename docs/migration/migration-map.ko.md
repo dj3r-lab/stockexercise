@@ -1634,9 +1634,12 @@ availability는 Gate C에서 제외한다.
 
 - Gate A: complete for ninth-target selection;
 - Gate B: complete;
-- Gate C: **complete**;
-- Gate D: next;
-- Gate E/F/G: not started.
+- Gate C: complete;
+- Gate D: complete;
+- Gate E: implemented;
+- Gate F: validated;
+- Gate G: complete;
+- Integration: PR #4를 통해 `main`에 merge됨 (merge commit `ef89365cf0d9d44d6a7f7446a69685889b54b268`).
 
 Gate D는 특히 legacy PBR/ROE label-formula mismatch를 compatibility로 보존할지,
 corrected semantics를 별도 이름으로 설계할지, 또는 둘을 분리할지를 명시적으로 결정해야 한다.
@@ -1826,9 +1829,12 @@ trade execution timing, downstream portfolio logic, one-state API redesign.
 
 - Gate A: complete;
 - Gate B: complete;
-- Gate C: **complete**;
-- Gate D: next;
-- Gate E/F/G: not started.
+- Gate C: complete;
+- Gate D: complete;
+- Gate E: implemented;
+- Gate F: validated;
+- Gate G: complete;
+- Integration: PR #5를 통해 `main`에 merge됨 (merge commit `66a5cad26acd00953c0c31083dd1ec5351ead847`).
 
 Gate D는 특히 two complementary legacy labels를 그대로 보존할지 하나의 regime state로 redesign할지,
 그리고 parsing/alignment를 production boundary에 어디까지 포함할지 결정해야 한다.
@@ -1932,5 +1938,5 @@ Closure 결과:
 따라서 열 번째 KOSPI/KOSDAQ Small composite market-timing slice를 Gate G까지 완료한다.
 
 Gate A-G status: **complete**.  
-Integration status: **feature branch ready for PR/review**.
+Integration status: **PR #5를 통해 `main`에 merge됨; merge commit `66a5cad26acd00953c0c31083dd1ec5351ead847`**.
 
