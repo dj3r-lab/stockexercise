@@ -179,7 +179,9 @@ def _inverse_volatility_weights(
     fx_std = _population_std_legacy_order(fx_returns)
     total_std = quant_std + fx_std
     if total_std == 0:
-        raise ValueError(\n            "inverse-volatility allocation is undefined when both volatilities are zero"\n        )
+        raise ValueError(
+            "inverse-volatility allocation is undefined when both volatilities are zero"
+        )
 
     quant_weight = fx_std / total_std
     fx_weight = 1 - quant_weight
