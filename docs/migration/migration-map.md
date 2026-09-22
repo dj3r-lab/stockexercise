@@ -1961,9 +1961,10 @@ not promoted to baseline evidence.
 - Gate B: complete;
 - Gate C: complete;
 - Gate D: complete;
-- Gate E: **validated**;
-- Gate F: **complete**;
-- Gate G: next.
+- Gate E: validated;
+- Gate F: complete;
+- Gate G: **complete**;
+- Integration: awaiting PR/review.
 
 Gate C freezes a 3,897-row source-derived state/weight oracle in `tests/fixtures/usd_quant_inverse_volatility/`, reusing the exact locked fifth-slice normalized inputs by stable Git blob and SHA-256 identity. The separate cell-5 hard-coded `RiskParity` CAGR matches the baseline exactly, while its daily standard deviation remains a small unresolved secondary-summary discrepancy and is explicitly excluded from the compatibility oracle.
 
@@ -2143,3 +2144,23 @@ Decision after Gate F:
 No code refactor is authorized as part of the eleventh slice closure.
 
 **Gate F is complete. Next gate: Gate G documentation/handoff and PR preparation.**
+
+
+### 20.9 Gate G documentation and handoff
+
+Gate G is complete on the working branch.
+
+Synchronized current-state documentation includes:
+
+- README EN/KO: eleven-slice status and latest `112 passed in 1.25s` validation;
+- architecture EN/KO: implemented eleventh inverse-volatility boundary and post-validation abstraction decision;
+- data-flow EN/KO: Gate E/F completion and current validation;
+- validation EN/KO: Gate E failure/fix history plus Gate F full-suite evidence;
+- backtest-assumptions EN/KO: approved eleventh compatibility assumptions;
+- legacy inventory EN/KO: migrated/validated, awaiting integration;
+- migration map EN/KO: Gates A-G complete;
+- operational work log: final Gate F/G handoff.
+
+No executable changes were made after the user-local `112 passed in 1.25s` / Ruff PASS run; subsequent changes are documentation-only.
+
+**Eleventh migration slice status: complete through Gate G; awaiting PR/review and integration.**
