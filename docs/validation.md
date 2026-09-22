@@ -6,6 +6,15 @@
 
 This document records reproducibility and validation evidence for the `stockexercise` renewal project.
 
+Latest complete repository validation after tenth-slice integration:
+
+```text
+python -m pytest -q
+99 passed in 1.01s
+python -m ruff check .
+All checks passed!
+```
+
 Current Gate C status for the first migration target:
 
 - **Target:** `stockexercise-legacy/KFAC/백테스트.py`
@@ -1882,3 +1891,62 @@ The complete-suite result confirms the Gate D/Gate E compatibility boundary:
 With implementation, regression evidence, canonical documentation, and handoff
 synchronized, the eighth migration slice is complete through **Gate G**.
 
+
+
+## 31. Domestic-equity fundamental factors Gate C baseline
+
+Reference evidence: legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`; `실험용/Values.py` blob `d698d0352b13e13715ad230f1ea41cfcee2f283a`; selected naver KOSPI notebook-family evidence includes `stock program_ver_naver007KOSPI.ipynb` blob `3e7daaac24717725e0fa6f87ce2e6bbd9be5dc1b`; historical workbook `kospi20220823.xlsx` blob `a76d6e011aabecfa5adab229214ed2df0d7a789d`. Exact generating notebook version remains unresolved.
+
+Committed fixtures are `tests/fixtures/domestic_fundamental_factors/input_fundamentals.csv`, `expected_factors.csv`, and `metadata.json`. The input fixture has 5 rows, git blob `007eba747feb56724e736b03ea8468439249d10d`, SHA-256 `2899935bc726c71aa1064c129baeb1d0e7cdb6c0f97b6bdc38490d1dd0703fad`. The expected fixture has 5 rows, git blob `6360e8040445de4c85b41bfd352b36b3f090224e`, SHA-256 `d443f163fcad72931b6abee0b28bdaf40fb752cfe745c7beccad874c01532a45`.
+
+Each row freezes twelve legacy outputs. Maximum absolute replay residual is `2.2737367544323206e-13`; maximum scale-adjusted relative residual is `4.4368519110436454e-16`. Gate C freezes `rel_tol=1e-12`, `abs_tol=1e-12`.
+
+## 32. Domestic-equity fundamental factors Gate E implementation checks
+
+Production: `src/stockexercise/domestic_fundamental_factors.py`. Tests: `tests/test_domestic_fundamental_factors.py`, `tests/test_domestic_fundamental_factors_regression.py`. Gate C fixtures/tolerances were unchanged. Focused validation: `11 passed in 0.06s`; Python compile PASS. Ruff was unavailable in the isolated Gate E environment.
+
+## 33. Domestic-equity fundamental factors Gate F complete-repository validation
+
+```text
+python -m pytest -q
+90 passed in 0.98s
+python -m ruff check .
+All checks passed!
+```
+
+The full suite includes the five-row / twelve-output regression and focused boundary tests. Frozen fixtures and tolerance were unchanged. The ninth slice completed Gate G and was integrated into `main` via PR #4, merge commit `ef89365cf0d9d44d6a7f7446a69685889b54b268`.
+
+## 34. Small-cap market-timing Gate C baseline
+
+Primary source evidence: `실험용/마켓타이머ver2.ipynb` blob `44880f0b168f117833f91811144231cdba8230ba`; `실험용/마켓타이머.ipynb` blob `1c866c4470c2bf20b9363252f2677fa350dd57a3`; KOSPI Small CSV blob `6da3c27db2a871725691c1ae7eafa5f485379787`; KOSDAQ Small CSV blob `7c78ac287b8cc8dec6719483d5397dd47a3cab53`.
+
+Committed fixtures are `tests/fixtures/small_cap_market_timing/aligned_closes.csv`, `expected_signals.csv`, and `metadata.json`. `aligned_closes.csv`: 2,107 rows, git blob `bba6bdeed5b4f8665736c9d245b329b3e414ccdb`, SHA-256 `dc86dbf81f2bd2bc87aa4728979e8a5cab772a8981749a1fe033c772dca144b0`. `expected_signals.csv`: 2,098 rows, git blob `fa9c37785350e0943b63fe2e23cf6048f5cd8ff0`, SHA-256 `0f67ea6c226c4982003898712e0eb3a76bb8634cdbb8ee6419d21494b0e02030`; 1,500 `BUY_CONDITION`, 598 `SELL_CONDITION`.
+
+The normalized fixture is chronological while moving-average sums preserve legacy current-first binary64 accumulation. Exact parsed-float/date/state regression is required; no tolerance widening was approved. Original source-download provenance and live provider/browser semantics remain outside the claim.
+
+## 35. Small-cap market-timing Gate E implementation checks
+
+Production: `src/stockexercise/small_cap_market_timing.py`. Tests: `tests/test_small_cap_market_timing.py`, `tests/test_small_cap_market_timing_regression.py`.
+
+```text
+8 passed in 0.09s
+Python compile: PASS
+input rows: 2107
+oracle/result rows: 2098
+exact mismatches: 0
+BUY_CONDITION: 1500
+SELL_CONDITION: 598
+```
+
+Gate C fixtures were not modified; provider/browser acquisition, execution, downstream portfolio logic, and generic market-regime abstraction were not added.
+
+## 36. Small-cap market-timing Gate F complete-repository validation
+
+```text
+python -m pytest -q
+99 passed in 1.01s
+python -m ruff check .
+All checks passed!
+```
+
+The full suite includes focused boundary tests and the exact 2,098-row Gate C regression. Frozen fixtures remained unchanged and no Gate D/E semantic drift was found. The tenth slice completed Gate G and was integrated into `main` via PR #5, merge commit `66a5cad26acd00953c0c31083dd1ec5351ead847`.
