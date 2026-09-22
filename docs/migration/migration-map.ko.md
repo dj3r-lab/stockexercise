@@ -1975,7 +1975,7 @@ Cell 5의 hard-coded `RiskParity` point는 source-form CAGR `0.18196112182709445
 - Gate E: validated;
 - Gate F: complete;
 - Gate G: **complete**;
-- Integration: PR/review 대기.
+- Integration: PR #6 open; review 완료; merge 대기.
 
 Gate C는 `tests/fixtures/usd_quant_inverse_volatility/`에 3,897-row source-derived state/weight oracle을 freeze하고, fifth-slice normalized input은 stable Git blob/SHA-256 identity로 그대로 재사용한다. 별도 cell-5 hard-coded `RiskParity` CAGR는 baseline과 exact 일치하지만 daily standard deviation은 작은 unresolved secondary-summary discrepancy로 남기고 compatibility oracle에서 명시적으로 제외한다.
 
@@ -2174,4 +2174,4 @@ Current-state documentation 동기화 범위:
 
 User-local `112 passed in 1.25s` / Ruff PASS 이후 executable change는 없고 이후 변경은 documentation-only다.
 
-**열한 번째 migration slice status: Gate G까지 완료; PR/review 및 integration 대기.**
+**열한 번째 migration slice status: Gate G까지 완료; PR #6 open, review 완료, merge/integration 대기.**
