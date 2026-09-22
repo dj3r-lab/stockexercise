@@ -1936,3 +1936,74 @@ All checks passed!
 ```
 
 Full suite에는 focused boundary test와 exact 2,098-row Gate C regression이 포함된다. Frozen fixture는 변경되지 않았고 Gate D/E semantic drift가 없음을 확인했다. 열 번째 slice는 Gate G까지 완료되었고 PR #5를 통해 `main`에 통합되었다. Merge commit은 `66a5cad26acd00953c0c31083dd1ec5351ead847`이다.
+
+
+## 37. 열한 번째 target Gate C baseline — dynamic quant/USD inverse volatility
+
+Gate C는 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`, notebook blob `f827e2fdca8529faef499d22dad306a84e586b92`의 `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 8 literal source-derived path를 freeze한다.
+
+Target은 이미 lock된 fifth-slice normalized input을 재사용한다.
+
+```text
+FX input
+path      tests/fixtures/usd_quant_50_50/fx_input.csv
+rows      4117
+git blob  69a6850eb89723eceac20e3656b1a2a26a4be87d
+sha256    eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4
+
+Quant input
+path      tests/fixtures/usd_quant_50_50/quant_input.csv
+rows      3897
+git blob  89784b81f71556fa75976b5b75c0326b300d5903
+sha256    9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5
+```
+
+새 frozen fixture:
+
+```text
+path      tests/fixtures/usd_quant_inverse_volatility/expected_states.csv
+rows      3897
+git blob  f053a610d6b8085897023827906dc33f4a4d966c
+sha256    553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f
+
+metadata  tests/fixtures/usd_quant_inverse_volatility/metadata.json
+git blob  7c7b0889e9fac3cf8819a15bce9339e38a2af6d4
+```
+
+Expected-state fixture는 dynamic allocation weight와 rebalance row의 previous-month population-volatility를 포함한 3,897개 quant-driven row 전체를 freeze한다. Event counts:
+
+```text
+INIT                1
+FX_INIT_BUY         1
+REBAL_BUY_USD     103
+REBAL_SELL_USD     86
+HOLD              3706
+month transitions 189
+```
+
+Frozen summary:
+
+```text
+first rebalance      2007-02-01
+first quant weight   0.2561385412065178
+last rebalance       2022-10-04
+last quant weight    0.46629285219245653
+min quant weight     0.16874832179475482
+max quant weight     0.7338360280702688
+negative residual rows 3835
+final Asset          696941464
+running peak         703213196 on 2022-09-30
+legacy MDD           -6.04%
+legacy CAGR          0.18196112182709445
+daily population std 0.004545056085639903
+```
+
+별도 cell-5 hard-coded `RiskParity` point는 daily std `0.004544486213524228`, CAGR `0.18196112182709445`를 기록한다. CAGR는 literal cell-8 Gate C path와 exact 일치하지만 daily std는 `5.698721156745593e-7`만큼 다르며 relative difference는 약 `1.2539857948708045e-4`다.
+
+Gate C에서 sample standard deviation, first/last return drop, coarse asset rounding 등의 일반적인 alternative summary convention을 확인했지만 hard-coded daily std를 설명하지 못했다. Cell 8 자체에는 stored execution output이 없고 recorded Python 3.7.11 이외 package version도 복구되지 않는다. 따라서 hard-coded point는 secondary/unverifiable evidence로만 남긴다. **이를 맞추기 위해 regression tolerance를 넓히지 않는다.**
+
+Fixture readback으로 3,897 rows, first/last dynamic rebalance field, final state, metadata parsing, Git blob identity, expected-state SHA-256을 검증했다.
+
+Gate C에서는 production implementation이 바뀌지 않았으므로 repository-wide pytest/Ruff를 재실행하지 않았다. 최신 integrated executable evidence는 `99 passed in 1.01s`, Ruff `All checks passed!`이며 이 fixture-only Gate C 작업 이전의 evidence다.
+
+**Gate C result: PASS. 다음 gate: Gate D migration classification.**
