@@ -3129,3 +3129,177 @@ Final classification remains:
 
 Tenth target status: **complete through Gate G; awaiting PR/integration only**.
 
+
+
+## 27. 열한 번째 target Gate B — risk-parity-labeled dynamic quant/USD allocation
+
+### 27.1 Selected evidence boundary
+
+열한 번째 target은 다음 notebook의 code cell 8이다.
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`;
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- selected cell: index 8, source comment `#리스크패리티`;
+- notebook metadata: Python `3.7.11`;
+- selected cell execution count/output: none / none.
+
+Cell은 다섯 번째 slice와 동일한 archived input을 사용한다.
+
+- FX: `실험용/원달러환율.csv`, blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`;
+- quant account: `실험용/2500거래내역.csv`, blob `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+
+Gate B 분석에서는 cell 8이 소비하는 field를 exact 보존하는 기존 fifth-slice normalized input
+`tests/fixtures/usd_quant_50_50/fx_input.csv`, `quant_input.csv`를 재사용했다. 아직
+열한 번째 target Gate C fixture는 생성하지 않았다.
+
+### 27.2 Initialization and unchanged accounting skeleton
+
+Cell은 cell 0과 동일한 nominal accounting skeleton으로 시작한다.
+
+```text
+InitialAsset = 50,000,000 KRW
+F = 0.00175
+a = 0.5             # quant-sleeve weight
+b = 1 - a            # FX-sleeve weight
+SMA = 25,000,000
+DMA = 25,000,000
+W = 25,000,000 residual KRW
+D = 0 USD
+```
+
+2007-01-03 integer USD initial buy, intra-month quant scaling, FX close marking, sell-side residual
+arithmetic, running-peak MDD, hard-coded `15.76`-year CAGR는 fifth target과 같은 기본 source
+convention을 사용한다.
+
+### 27.3 Previous-month volatility window
+
+각 새 달의 첫 quant-data row에서 source는 **직전 calendar month의 인접 quant date pair**를
+뒤로 순회한다. FX return도 모든 FX-only date가 아니라 동일한 quant date에서 sample한다.
+
+```text
+r_quant = (TotalAsset[t] - TotalAsset[t-1]) / TotalAsset[t-1]
+r_fx    = (FXClose[t] - FXClose[t-1]) / FXClose[t-1]
+```
+
+분산은 `N-1`이 아니라 `N`으로 나누는 population standard deviation을 사용한다.
+첫 dynamic allocation update인 2007-02-01은 January의 adjacent-return observation 21개를
+사용한다. 전체 189 month transition에서 zero-length volatility window는 관찰되지 않았다.
+
+### 27.4 Observed allocation formula
+
+Notebook comment는 이 path를 `리스크패리티`라고 부르지만 Gate B는 그 label 자체를 검증된
+경제적 정의로 취급하지 않는다. Literal source는 다음을 계산한다.
+
+```text
+a = std_fx / (std_quant + std_fx)
+b = 1 - a
+```
+
+두 volatility가 양수이면 이는 standalone volatility의 inverse weight와 동치다.
+
+```text
+quant weight a ∝ 1 / std_quant
+FX weight    b ∝ 1 / std_fx
+```
+
+Selected cell에는 covariance/correlation term이나 general risk-contribution solver가 없다.
+따라서 durable Gate B 설명은 **risk-parity-labeled 2-sleeve inverse-volatility allocation**이다.
+Independent source-rule replay에서 quant weight는 약 `0.16874832179475482`부터
+`0.7338360280702688`까지 관찰되었다.
+
+### 27.5 Monthly rebalance ordering
+
+`a`, `b` 계산 후 source는 먼저 pre-rebalance sleeve value로 USD trade를 결정한다.
+
+```text
+if b * SMA >= a * DMA:
+    buy USD quantity = int((b * SMA - a * DMA) / ((1 + F) * open))
+else:
+    sell USD quantity = ceil((a * DMA - b * SMA) / open)
+```
+
+그 후 current quant-account value와 새 weight로 quant sleeve를 갱신한다.
+
+```text
+SMA = int(
+    (quant_asset_today / quant_asset_previous_month_end)
+    * (SMA_pre + DMA_pre)
+    * a
+)
+DMA = int(W + D * current_fx_close)
+```
+
+따라서 단순히 pre-rebalance combined value에 weight를 곱해 끝나는 path가 아니다. Current-day
+quant return, integer/truncation, FX trade/fee, residual KRW, close mark가 month-start state에 함께
+반영된다.
+
+### 27.6 Source-derived replay observations
+
+기존 normalized source-derived input을 사용한 Gate B independent binary64 replay:
+
+```text
+quant-driven rows       3897
+month transitions        189
+USD-buy transitions      103
+USD-sell transitions      86
+zero-length vol windows    0
+
+first dynamic rebalance  2007-02-01
+first quant weight       0.2561385412065178
+last dynamic rebalance   2022-10-04
+last quant weight        0.46629285219245653
+
+final date               2022-10-07
+final SMA                328,350,228
+final DMA                368,591,236
+final residual KRW       -4,305,056.2768207975
+final USD holdings       263,436
+final Asset              696,941,464
+observed running MDD     -6.04%
+source-form CAGR         0.18196112182709445
+```
+
+Negative residual KRW row는 3,835개였고 minimum residual KRW는 약
+`-4,305,056.2768207975`였다. 이는 observed source behavior이며 아직 approved compatibility
+semantics가 아니다.
+
+### 27.7 Notebook cross-check and unresolved summary discrepancy
+
+Cell 5에는 `RiskParity` label의 hard-coded plotting point가 있다.
+
+```text
+Daily std = 0.004544486213524228
+CAGR      = 0.18196112182709445
+```
+
+Gate B source-rule replay는 hard-coded CAGR를 exact 재현했지만 daily standard deviation은 약
+`0.004545056085639903`였다. Cell 8 자체에는 stored execution output이 없으므로 cell-5 point는
+secondary historical evidence로만 취급한다. Gate C에서 selected source path를 Python으로 재현하고
+이 summary discrepancy를 해소하거나 명시적으로 bound한 뒤 compatibility oracle을 freeze해야 한다.
+
+### 27.8 Dead/reporting-only state
+
+- imported `random`: cell 8 state path에서 미사용;
+- `TDC = TD["남은 현금"]`: assign 후 미사용;
+- `MonthlyEarningRateList`: allocation에 미사용;
+- annual `earningratelist`, `meanlist`, `stdlist`: reporting-only summary;
+- matplotlib/numpy import: state transition에 불필요.
+
+따라서 selected state path에는 random seed가 필요하지 않다.
+
+### 27.9 Gate B conclusion
+
+**Code cell 8, risk-parity-labeled dynamic quant/USD allocation path의 Gate B를 완료했다.**
+
+Gate C로 진행 가능한 verified evidence:
+
+- exact source revision/notebook/cell/input identity 확인;
+- unused `random` import와 달리 selected path는 deterministic;
+- previous-month return window와 population volatility formula 추적 완료;
+- dynamic 2-sleeve inverse-volatility weight formula 확인;
+- monthly trade/accounting ordering과 numerical convention 추적 완료;
+- 기존 normalized input으로 full 3,897-row source-derived path 독립 replay 가능;
+- stored cell-8 output은 없고 별도 hard-coded summary point만으로 baseline을 주장할 수 없음.
+
+**Next active gate: Gate C — Python source-derived eleventh-target baseline을 freeze하고 daily-standard-deviation discrepancy를 해결한 뒤 migration classification으로 진행한다.**
