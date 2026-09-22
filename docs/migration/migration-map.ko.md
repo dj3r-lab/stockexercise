@@ -1969,9 +1969,34 @@ Cell 5의 hard-coded `RiskParity` point는 source-form CAGR `0.18196112182709445
 ### 20.2 현재 migration 상태
 
 - Gate A: complete for eleventh-target selection;
-- Gate B: **complete**;
-- Gate C: next;
-- Gate D/E/F/G: not started.
+- Gate B: complete;
+- Gate C: **complete**;
+- Gate D: next;
+- Gate E/F/G: not started.
 
-아직 KEEP/REDESIGN/DROP/DEFER classification은 하지 않는다. Gate C에서 Python source-derived
-full-path oracle을 freeze하고 summary-statistic discrepancy를 해소하거나 명시적으로 bound해야 한다.
+Gate C는 `tests/fixtures/usd_quant_inverse_volatility/`에 3,897-row source-derived state/weight oracle을 freeze하고, fifth-slice normalized input은 stable Git blob/SHA-256 identity로 그대로 재사용한다. 별도 cell-5 hard-coded `RiskParity` CAGR는 baseline과 exact 일치하지만 daily standard deviation은 작은 unresolved secondary-summary discrepancy로 남기고 compatibility oracle에서 명시적으로 제외한다.
+
+아직 KEEP/REDESIGN/DROP/DEFER classification은 하지 않는다. Gate D에서 frozen inverse-volatility weighting, rebalance/accounting semantics, negative residual KRW, legacy summary metric, fifth-slice portfolio/accounting structure 재사용 가능성을 분류해야 한다.
+
+
+### 20.3 Gate C baseline identity
+
+```text
+reused FX input
+blob    69a6850eb89723eceac20e3656b1a2a26a4be87d
+sha256  eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4
+
+reused quant input
+blob    89784b81f71556fa75976b5b75c0326b300d5903
+sha256  9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5
+
+expected_states.csv
+rows    3897
+blob    f053a610d6b8085897023827906dc33f4a4d966c
+sha256  553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f
+
+metadata.json
+blob    7c7b0889e9fac3cf8819a15bce9339e38a2af6d4
+```
+
+Frozen terminal summary: final Asset `696,941,464` KRW, MDD `-6.04%`, source-form CAGR `0.18196112182709445`, daily population std `0.004545056085639903`.
