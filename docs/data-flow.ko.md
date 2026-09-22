@@ -3419,3 +3419,38 @@ Deferred:
 Existing fifth-slice normalized input/alignment contract와 shared final running-peak MDD metric 재사용은 승인한다. Fifth-slice production core 자체는 initial eleventh Gate E에서 refactor하지 않는다.
 
 **Gate D 완료. 다음 active gate: Gate E — smallest target-specific inverse-volatility compatibility slice 구현.**
+
+
+### 27.12 Gate E implementation boundary
+
+Target-specific renewal implementation은 현재 다음 boundary를 가진다.
+
+```text
+locked normalized FX/quant inputs
+    ↓
+usd_quant_inverse_volatility
+    ├─ config/input/alignment validation
+    ├─ legacy reverse order previous-month adjacent return 수집
+    ├─ quant/FX sleeve population std
+    ├─ inverse-volatility weights
+    ├─ legacy monthly USD rebalance/accounting
+    ├─ row-level state / running peak / worst MDD
+    └─ legacy CAGR + daily population std + shared final MDD
+```
+
+Initial Gate E slice에서는 fifth-slice core를 new shared accounting kernel로 routing하지 않는다. Existing row type/input alignment contract와 final shared MDD metric만 재사용한다.
+
+Regression surface:
+
+- focused behavioral test: `tests/test_usd_quant_inverse_volatility.py`;
+- full 3,897-row regression: `tests/test_usd_quant_inverse_volatility_regression.py`;
+- frozen oracle: `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv`.
+
+Gate E 직전 user-local baseline:
+
+```text
+99 passed in 1.50s
+All checks passed!
+```
+
+Post-implementation execution은 아직 pending이다. User complete checkout에서 new focused/full test와 Ruff가 통과할 때까지 Gate E는 open 상태다.
