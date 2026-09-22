@@ -11,7 +11,7 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-Eight migration slices are now complete through Gate G:
+Ten migration slices are integrated into `main`; the eleventh migration slice is complete through Gate G on the working branch:
 
 1. **KFAC BTC backtest**
    - full 2,087-row equity regression;
@@ -50,15 +50,28 @@ Eight migration slices are now complete through Gate G:
    - non-negative 38 / negative 27 branches;
    - final TotalAccount 28.150701063417365;
    - historical return provenance and stale notebook MDD remain deferred.
+9. **Domestic-equity fundamental factor calculation**
+   - five-row / twelve-output frozen primary-path regression;
+   - explicit compatibility names isolate the legacy total-assets-based PBR/ROE formulas;
+   - live Selenium acquisition, exact notebook-version provenance, and unsupported fallback paths remain deferred.
+10. **KOSPI/KOSDAQ Small composite market timing**
+   - 2,107 aligned observations -> 2,098 exact signal-oracle rows;
+   - `BUY_CONDITION` 1,500 / `SELL_CONDITION` 598;
+   - live acquisition, execution timing, and downstream portfolio semantics remain deferred.
+11. **Dynamic quant/USD inverse-volatility compatibility**
+   - full 3,897-row source-derived state/weight regression;
+   - 189 monthly rebalances = 103 USD-buy / 86 USD-sell;
+   - final Asset 696,941,464 KRW; legacy MDD -6.04%; legacy CAGR 0.18196112182709445;
+   - inverse-volatility naming replaces the broader legacy `리스크패리티` label; corrected cash accounting and shared accounting-kernel extraction remain deferred.
 
 The current repository validation result is:
 
 ```text
-79 passed in 1.14s
+112 passed in 1.25s
 All checks passed!
 ```
 
-Across the eight completed slices, the repeatedly evidenced shared calculation
+Across the eleven completed slices, the repeatedly evidenced shared calculation
 boundary remains the metrics layer, especially running-peak MDD and approved
 calendar CAGR usage. Execution, portfolio accounting, multi-series alignment,
 and monetary precision remain strategy-specific.
@@ -66,16 +79,16 @@ and monetary precision remain strategy-specific.
 The fifth migration target, **code cell 0 of
 `stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`**, is complete
 through Gate G. The narrow `usd_quant_50_50` compatibility core reproduces the
-frozen 3,897-row source-derived path, and the complete repository validation now
-passes with `61 passed in 1.07s` and Ruff `All checks passed!`. Corrected
+frozen 3,897-row source-derived path. At fifth-slice closure, complete repository
+validation passed with `50 passed in 1.07s` and Ruff `All checks passed!`. Corrected
 non-negative FX accounting and canonical calendar CAGR remain intentionally
 deferred. No generic portfolio/rebalancing engine has been introduced.
 
 The sixth migration target, **code cell 2 of
 `stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb`**, is complete
 through Gate G. The separate `etf_volatility_breakout` compatibility core
-reproduces the frozen 4,181-row state path, and complete current-main validation
-passes with `61 passed in 1.07s` and Ruff `All checks passed!`. Corrected
+reproduces the frozen 4,181-row state path. At sixth-slice closure, complete
+repository validation passed with `61 passed in 1.07s` and Ruff `All checks passed!`. Corrected
 `open == high` execution and broader volatility-breakout execution/accounting
 abstractions remain intentionally deferred.
 
@@ -84,17 +97,32 @@ accounting/analytics workbook, is complete through Gate G. The narrow
 `tradingview_strategy4_accounting_analytics` slice preserves the frozen 2,237-row
 Asset/running-peak/drawdown/MDD path, intentionally replaces the stale legacy
 CAGR with shared `calendar_cagr`, and keeps upstream signal/execution/fee/sizing
-semantics explicitly deferred. Complete repository validation passes with
-`79 passed in 1.14s` and Ruff `All checks passed!`.
+semantics explicitly deferred. At seventh-slice closure, complete repository
+validation passed with `70 passed in 1.04s` and Ruff `All checks passed!`.
 
 The eighth selected target, the fixed-return `Kriskmanagement` transformation
 inside the legacy Upbit/TradingView notebook, is complete through Gate G. The
 target-specific `upbit_risk_management` core reproduces the frozen 65-input /
 66-state / 65-managed-return path and preserves the 38 / 27 branch split.
-Complete repository validation passes with `79 passed in 1.14s` and Ruff
-`All checks passed!`. Historical trade provenance, stale notebook MDD output,
+At eighth-slice closure, complete repository validation passed with
+`79 passed in 1.14s` and Ruff `All checks passed!`. Historical trade provenance, stale notebook MDD output,
 and generic risk-management abstractions remain explicitly outside the
 compatibility claim.
+
+The ninth domestic-equity fundamental-factor slice is complete through Gate G
+and integrated into `main` via PR #4. Its target-specific pure calculator
+reproduces the frozen five-row / twelve-output primary-path fixture while using
+explicit compatibility names for the observed legacy total-assets-based PBR/ROE
+formulas. At ninth-slice closure, complete repository validation passed with
+`90 passed in 0.98s` and Ruff `All checks passed!`.
+
+The tenth KOSPI/KOSDAQ Small composite market-timing slice is complete through
+Gate G and integrated into `main` via PR #5. Its pure signal core reproduces the
+2,098-row frozen oracle exactly from 2,107 normalized aligned closes, with
+1,500 `BUY_CONDITION` and 598 `SELL_CONDITION` states. At tenth-slice closure,
+complete repository validation passed with `99 passed in 1.01s` and Ruff `All checks passed!`.
+
+The eleventh dynamic quant/USD inverse-volatility slice is complete through Gate G on the working branch. Its target-specific compatibility core reproduces the frozen 3,897-row state/weight oracle, including source-specific binary64 rebalance arithmetic. User-local validation passed with `13 passed in 0.35s` for the focused target suite, `112 passed in 1.25s` for the complete repository, and Ruff `All checks passed!`. Shared accounting-kernel extraction remains deferred after post-validation review.
 
 ## Goals
 
@@ -131,7 +159,10 @@ normalized strategy input
     ├─ USD/quant normalized CSV pair ───→ stockexercise.usd_quant_50_50
     ├─ ETF volatility-breakout OHLC CSV → stockexercise.etf_volatility_breakout
     ├─ TradingView account-state CSV ───→ stockexercise.tradingview_strategy4_analytics
-    └─ ordered return CSV ──────────────→ stockexercise.upbit_risk_management
+    ├─ ordered return CSV ──────────────→ stockexercise.upbit_risk_management
+    ├─ normalized fundamental input ────→ stockexercise.domestic_fundamental_factors
+    ├─ aligned small-cap closes ────────→ stockexercise.small_cap_market_timing
+    └─ locked FX/quant rows ────────────→ stockexercise.usd_quant_inverse_volatility
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
@@ -144,7 +175,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-The eight implemented migration slices intentionally retain different execution, sizing,
+The eleven implemented migration slices intentionally retain different execution, sizing,
 accounting, alignment, and precision semantics. Shared abstractions are limited
 to behavior that repeated migration evidence has actually justified.
 
@@ -161,7 +192,7 @@ python -m ruff check .
 Latest completed validation:
 
 ```text
-79 passed in 1.14s
+112 passed in 1.25s
 All checks passed!
 ```
 

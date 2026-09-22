@@ -1634,9 +1634,12 @@ availability는 Gate C에서 제외한다.
 
 - Gate A: complete for ninth-target selection;
 - Gate B: complete;
-- Gate C: **complete**;
-- Gate D: next;
-- Gate E/F/G: not started.
+- Gate C: complete;
+- Gate D: complete;
+- Gate E: implemented;
+- Gate F: validated;
+- Gate G: complete;
+- Integration: PR #4를 통해 `main`에 merge됨 (merge commit `ef89365cf0d9d44d6a7f7446a69685889b54b268`).
 
 Gate D는 특히 legacy PBR/ROE label-formula mismatch를 compatibility로 보존할지,
 corrected semantics를 별도 이름으로 설계할지, 또는 둘을 분리할지를 명시적으로 결정해야 한다.
@@ -1826,9 +1829,12 @@ trade execution timing, downstream portfolio logic, one-state API redesign.
 
 - Gate A: complete;
 - Gate B: complete;
-- Gate C: **complete**;
-- Gate D: next;
-- Gate E/F/G: not started.
+- Gate C: complete;
+- Gate D: complete;
+- Gate E: implemented;
+- Gate F: validated;
+- Gate G: complete;
+- Integration: PR #5를 통해 `main`에 merge됨 (merge commit `66a5cad26acd00953c0c31083dd1ec5351ead847`).
 
 Gate D는 특히 two complementary legacy labels를 그대로 보존할지 하나의 regime state로 redesign할지,
 그리고 parsing/alignment를 production boundary에 어디까지 포함할지 결정해야 한다.
@@ -1932,5 +1938,240 @@ Closure 결과:
 따라서 열 번째 KOSPI/KOSDAQ Small composite market-timing slice를 Gate G까지 완료한다.
 
 Gate A-G status: **complete**.  
-Integration status: **feature branch ready for PR/review**.
+Integration status: **PR #5를 통해 `main`에 merge됨; merge commit `66a5cad26acd00953c0c31083dd1ec5351ead847`**.
 
+
+
+## 20. 열한 번째 selected target — dynamic quant/USD inverse-volatility allocation
+
+### 20.1 Gate B 결과
+
+Selected target은 `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 8이며 notebook blob은
+`f827e2fdca8529faef499d22dad306a84e586b92`, legacy revision은
+`7574aea6b09207b9704261338c3da10071d9cc95`이다.
+
+Source는 이 path를 `리스크패리티`라고 부르지만 observed semantics는 previous-month population
+standard deviation을 사용한 deterministic two-sleeve inverse-volatility allocation이다.
+
+```text
+a_quant = std_fx / (std_quant + std_fx)
+b_fx    = 1 - a_quant
+```
+
+Cell은 fifth target과 동일한 archived FX/quant-account input을 사용한다. Gate B에서 volatility
+window, dynamic weight, USD trade, quant-sleeve rescaling, FX marking, fee/truncation, residual-KRW,
+MDD, reporting flow를 end-to-end 추적했다. Existing fifth-slice normalized input으로 full
+source-derived replay가 가능하지만 eleventh-target Gate C fixture는 아직 freeze하지 않았다.
+
+Cell 5의 hard-coded `RiskParity` point는 source-form CAGR `0.18196112182709445`와 exact
+일치하지만 Gate B replay와 daily standard deviation이 조금 다르므로 baseline evidence로 승격하지 않는다.
+
+### 20.2 현재 migration 상태
+
+- Gate A: complete for eleventh-target selection;
+- Gate B: complete;
+- Gate C: complete;
+- Gate D: complete;
+- Gate E: validated;
+- Gate F: complete;
+- Gate G: **complete**;
+- Integration: PR #6 open; review 완료; merge 대기.
+
+Gate C는 `tests/fixtures/usd_quant_inverse_volatility/`에 3,897-row source-derived state/weight oracle을 freeze하고, fifth-slice normalized input은 stable Git blob/SHA-256 identity로 그대로 재사용한다. 별도 cell-5 hard-coded `RiskParity` CAGR는 baseline과 exact 일치하지만 daily standard deviation은 작은 unresolved secondary-summary discrepancy로 남기고 compatibility oracle에서 명시적으로 제외한다.
+
+Gate D classification은 아래 section 20.4-20.6에 기록한다. Frozen inverse-volatility weighting과 legacy accounting path는 named compatibility slice에서 보존하고, brittle mechanics와 misleading naming은 redesign하며, unsupported/reporting-only behavior는 drop하고 corrected accounting 및 broad shared abstraction은 deferred로 유지한다.
+
+
+### 20.3 Gate C baseline identity
+
+```text
+reused FX input
+blob    69a6850eb89723eceac20e3656b1a2a26a4be87d
+sha256  eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4
+
+reused quant input
+blob    89784b81f71556fa75976b5b75c0326b300d5903
+sha256  9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5
+
+expected_states.csv
+rows    3897
+blob    f053a610d6b8085897023827906dc33f4a4d966c
+sha256  553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f
+
+metadata.json
+blob    7c7b0889e9fac3cf8819a15bce9339e38a2af6d4
+```
+
+Frozen terminal summary: final Asset `696,941,464` KRW, MDD `-6.04%`, source-form CAGR `0.18196112182709445`, daily population std `0.004545056085639903`.
+
+### 20.4 Gate D classification — 열한 번째 target
+
+열한 번째 target은 named **legacy-compatibility inverse-volatility allocation slice**로 migration한다. Gate D는 observed allocation policy와 notebook의 더 넓은 `리스크패리티` label을 분리하며 covariance-aware/general risk-parity model을 추론하지 않는다.
+
+| Legacy behavior / component | Decision | Renewal treatment | Compatibility / evidence |
+|---|---|---|---|
+| Machine-specific path, pandas notebook loading, CP949/thousands source parsing | **REDESIGN** | 이미 lock된 normalized FX/quant input contract를 재사용하고 core는 typed normalized row를 받음 | Structural only; Gate C는 exact fifth-slice normalized input 재사용 |
+| Notebook label/comment `리스크패리티` | **REDESIGN** | Public/domain name은 **two-sleeve inverse-volatility quant/USD allocation**; generic `risk_parity` API를 만들지 않음 | Selected cell은 standalone volatility만 사용; covariance/risk-contribution solver 없음 |
+| Initial KRW 50,000,000, initial 50:50 state, 2007-01-02 / 2007-01-03 initialization | **KEEP SEMANTICS / REIMPLEMENT** | Explicit compatibility config와 initialization validation | Frozen first states가 fifth-target boundary와 동일 |
+| Quant date-driven loop, exact-date FX lookup, FX-only date 무시 | **KEEP SEMANTICS / REUSE CONTRACT** | Fifth-target alignment contract 재사용; interpolation/forward-fill 없음 | Same exact archived inputs/dates |
+| Previous-calendar-month adjacent-return window sampled on quant dates | **KEEP SEMANTICS / REIMPLEMENT** | Adjacent quant observation 기반 date-aware previous-month window; FX close return도 같은 quant dates에서 sample | Gate C가 189개 window/count를 freeze |
+| Previous-month window 내부 reverse/current-first source accumulation order | **KEEP SEMANTICS / REIMPLEMENT** | Mean/variance 계산의 binary64 accumulation order 보존 | Frozen volatility/weight 값에 영향 |
+| Population standard deviation, denominator `N` | **KEEP SEMANTICS / REIMPLEMENT** | Quant/FX sleeve return volatility에 exact 보존 | Frozen `QuantStd` / `FXStd` fields |
+| Empty/invalid window 또는 `std_quant + std_fx == 0` implicit failure | **REDESIGN** | Explicit validation으로 fail loudly; 한 sleeve만 zero-vol이고 합이 양수인 경우는 허용 | Gate C에는 zero-length/zero-denominator가 없어 baseline 불변 |
+| Dynamic weight `a = std_fx / (std_quant + std_fx)`, `b = 1-a` | **KEEP SEMANTICS / REIMPLEMENT** | Named inverse-volatility allocation policy로 보존 | 189 frozen weights; quant-weight range `0.168748...` ~ `0.733836...` |
+| Literal `DateList`/string slicing/month-list mechanics | **REDESIGN** | Parsed date와 explicit previous-month/window helper 사용 | Exact membership/order 및 first-quant-row month transition semantics 보존 |
+| 새 달의 첫 available quant row에서 rebalance | **KEEP SEMANTICS / REIMPLEMENT** | Fifth compatibility slice와 같은 date-aware month-transition rule | 189 frozen rebalances |
+| Weight 계산 후 pre-rebalance `SMA/DMA`로 USD trade를 결정하고 current quant return + new weight로 quant sleeve rescale | **KEEP SEMANTICS / REIMPLEMENT** | Exact ordering 보존 | 3,897-row oracle에 material |
+| Archived `TotalAsset` 기반 exogenous quant sleeve, month-start/intra-month rescaling, integer truncation | **KEEP SEMANTICS / REIMPLEMENT** | Operation order와 Python `int` 보존 | State path에 material |
+| Initial FX buy, integer USD, fee `0.00175`, USD buy/sell formula, sell `ceil`, current-close FX mark | **KEEP SEMANTICS / REIMPLEMENT** | Selected-cell arithmetic 보존 | 103 buy / 86 sell frozen branches |
+| Negative residual KRW | **KEEP SEMANTICS / REIMPLEMENT** for compatibility | Diagnostic count/minimum을 노출하고 clamp/borrow-correct하지 않음 | 3,835 frozen negative-residual rows; corrected intent evidence 없음 |
+| Corrected/non-negative FX cash-transfer accounting | **DEFER** | 별도 intentionally incompatible path + 별도 baseline | Financial result 변경 |
+| Python binary64 + source `int` / `ceil` operation order | **KEEP SEMANTICS / REIMPLEMENT** | Compatibility path에서 Decimal/exact-rational로 변경하지 않음 | Weight/state fixture가 binary64-derived |
+| Running-peak MDD | **KEEP SEMANTICS / REUSE SHARED FINAL METRIC** | Full regression이 `-6.04%`를 재현한 뒤 `stockexercise.metrics.running_peak_mdd`를 final MDD에 재사용; row-level peak/worst는 localization용 유지 | Multiple slices에서 동일 convention 검증됨 |
+| Hard-coded `15.76` CAGR exponent | **KEEP SEMANTICS / REIMPLEMENT** only as explicit `legacy_cagr` reporting | Canonical calendar CAGR라고 부르지 않음 | Gate C source-form CAGR `0.18196112182709445` freeze |
+| Canonical calendar CAGR | **DEFER** | 필요 시 separate corrected/reporting result | Compatibility slice의 legacy report를 silently replace하면 안 됨 |
+| Cell-8 daily-return population std | **KEEP SEMANTICS / REIMPLEMENT** as explicit legacy/source-derived reporting | Produced Asset path에서 population denominator로 계산; broader metric convention 승인 전에는 target-local | Gate C baseline `0.004545056085639903` |
+| Cell-5 hard-coded `RiskParity` daily std `0.004544486213524228` | **DROP FROM EXECUTABLE CONTRACT / RETAIN AS EVIDENCE** | Metadata/docs의 unresolved secondary historical evidence로만 유지 | Stored cell-8 output/recoverable environment 없음; CAGR만 일치 |
+| `random`, NumPy/Matplotlib import, dead `TDC`, `MonthlyEarningRateList`, unused annual mean/std list, print/plot side effects | **DROP** | Runtime equivalent 없음 | Frozen state/weight path에 영향 없음 |
+| Generic project-wide portfolio/execution/rebalancing engine | **DEFER** | 도입하지 않음 | Strategy 간 evidence가 heterogeneous |
+| Fifth slice와 shared quant/USD accounting kernel | **DEFER EXTRACTION; REVIEW AFTER GATE F** | Initial Gate E는 existing input/metric contract만 재사용하고 new allocation/accounting implementation은 target-specific으로 유지; fifth/eleventh regression 모두 통과 후 behavior-preserving abstraction review | Cells 0/6/7/8은 strong common skeleton이지만 cell 10은 FX-state behavior를 추가 변경; second renewal implementation 미검증 |
+
+**KEEP WITH FIX** financial decision은 없다. Negative residual cash는 의도된 corrected semantics가 확인되지 않았기 때문에 named compatibility path 내부에서만 보존한다.
+
+#### Shared-abstraction review
+
+Notebook cells 0, 6, 7, 8, 10 breadth survey 결과:
+
+- cells 0/6/7/8은 같은 quant-driven monthly state loop, FX buy/sell arithmetic, quant-sleeve scaling, current-close marking, integer/truncation skeleton을 공유한다.
+- cells 6/7은 momentum-style weight로 monthly allocation policy를 바꾼다.
+- cell 8은 inverse-volatility policy로 바꾼다.
+- cell 10은 많은 skeleton을 유지하지만 별도 dollar market-timing state path를 추가하므로 universal accounting engine 근거로 사용할 수 없다.
+
+따라서 **existing normalized input/alignment contract와 shared final MDD metric 재사용**은 승인하지만 initial Gate E에서 generic/shared accounting kernel을 추출하지 않는다. Gate F 이후 두 renewal implementation을 비교해 policy-independent exact behavior만 별도 refactor로 추출한다.
+
+### 20.5 Gate E implementation direction — 열한 번째 target
+
+Smallest coherent Gate E slice:
+
+1. generic `risk_parity` module 대신 `src/stockexercise/usd_quant_inverse_volatility.py` 같은 named module을 추가한다.
+2. Raw-source parsing을 중복하지 않고 fifth-slice normalized FX/quant input contract와 exact-date alignment semantics를 재사용한다.
+3. Adjacent quant-date return, same-date FX close, reverse/current-first binary64 accumulation, population standard deviation, explicit degenerate-window validation을 가진 pure previous-month volatility/weight policy를 구현한다.
+4. Initial 50:50 state, compatibility dates, first USD buy, first-quant-row monthly rebalancing, pre-rebalance trade decision, current-return quant rescaling, integer USD, fee, `int`/`ceil` ordering, current-close FX mark, negative residual KRW를 보존한다.
+5. Allocation policy는 explicit inverse-volatility terminology로 노출하고 notebook `리스크패리티` label은 provenance에만 유지한다.
+6. Source-form `legacy_cagr`와 source-derived daily-return population std를 convention이 드러나는 이름으로 노출한다.
+7. Full regression이 exact `-6.04%`를 재현한 뒤 shared `running_peak_mdd`를 final MDD에 재사용한다.
+8. Cell-5 hard-coded daily std는 acceptance target으로 사용하지 않는다.
+9. Previous-month window membership/order, population variance, one-zero-volatility sleeve, all-zero volatility rejection, first dynamic weight, buy/sell branches, December→January, negative residual KRW, missing FX date, invalid/non-finite data focused tests를 추가한다.
+10. `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv` 및 metadata summary에 대한 full regression을 추가한다.
+11. Exact integer/event/date/window field는 exact 비교하고 binary64 weight/std/residual field는 predeclared tight tolerance를 사용한다. Cell 5에 맞추기 위해 tolerance를 넓히지 않는다.
+12. Initial implementation은 target-specific으로 유지하고 같은 Gate E change에서 fifth-slice accounting core를 refactor하지 않는다.
+13. Focused/full regression 통과 후 별도 abstraction review를 수행한다.
+14. Gate F에서 complete repository pytest와 Ruff를 실행한다.
+
+### 20.6 Gate D conclusion — 열한 번째 target
+
+**Dynamic quant/USD inverse-volatility allocation target의 Gate D 완료.**
+
+Compatibility boundary는 literal inverse-volatility allocation과 legacy accounting/numerical path를 보존하고 brittle source mechanics와 misleading naming을 redesign한다. Corrected non-negative cash accounting과 canonical calendar CAGR는 deferred다. Cell-5 hard-coded daily std는 executable compatibility에서 제외한다. Initial Gate E 내부에서는 generic/shared accounting kernel을 승인하지 않고 second renewal implementation regression validation 이후 abstraction review로 넘긴다.
+
+
+### 20.7 Gate E implementation status — 열한 번째 target
+
+Smallest target-specific implementation slice를 working branch에 추가했다.
+
+추가 파일:
+
+- `src/stockexercise/usd_quant_inverse_volatility.py`;
+- `tests/test_usd_quant_inverse_volatility.py`;
+- `tests/test_usd_quant_inverse_volatility_regression.py`.
+
+Implementation은:
+
+- `FXRateRow` / `QuantEquityRow` 및 existing normalized CSV adapter contract 재사용;
+- `usd_quant_50_50.py` 수정/refactor 없음;
+- reverse/current-first previous-month return accumulation 구현;
+- population standard deviation 및 zero-total-volatility explicit rejection 구현;
+- approved inverse-volatility weight와 legacy monthly accounting ordering 보존;
+- integer USD, fee, `int`/`ceil`, current-close marking, negative residual KRW 보존;
+- explicit `legacy_cagr`, source-derived daily-return population std, shared final running-peak MDD 제공;
+- cell-5 hard-coded daily std를 executable acceptance에서 제외.
+
+Focused test는 volatility convention, one-zero/all-zero volatility, previous-month window ordering, buy/sell branch, December→January, missing FX, non-finite input, negative residual compatibility, invalid initialization을 다룬다.
+
+Full regression은 frozen 3,897 rows 전체를 비교한다. Date/event/window/integer state는 exact, binary64 weight/std/residual field는 사전 고정한 `rel=0, abs=1e-9`를 사용한다. 이 tolerance는 cell-5 discrepancy와 무관하게 execution 전에 고정했다.
+
+Connector-side static review에서 >100-char Python line, tab, trailing whitespace, unintended fifth-slice production change가 없음을 확인했다. Repository에는 remote execution 가능한 CI workflow가 없다.
+
+**Gate E validation 완료. User-local focused regression은 `13 passed in 0.35s`, complete repository validation은 `112 passed in 1.25s`, Ruff는 `All checks passed!`로 통과했다. Gate F 완료.**
+
+
+### 20.8 Gate F validation and post-validation abstraction review
+
+User-local post-fix complete working-branch validation:
+
+```text
+python -m pytest -q tests/test_usd_quant_inverse_volatility.py tests/test_usd_quant_inverse_volatility_regression.py
+13 passed in 0.35s
+
+python -m pytest -q
+112 passed in 1.25s
+
+python -m ruff check .
+All checks passed!
+```
+
+Initial `12 passed, 1 failed` residual-KRW mismatch는 legacy `(1 - b)` rebalance arithmetic을 복원하여 수정했다. Frozen Gate C fixture와 사전 고정한 `abs=1e-9` row tolerance는 변경하지 않았다.
+
+Gate F result:
+
+- focused behavioral + 3,897-row regression: PASS;
+- complete repository suite: PASS;
+- Ruff: PASS;
+- frozen final Asset / MDD / CAGR / daily population std: regression-validated;
+- fifth-slice production core: unchanged.
+
+#### Post-validation shared-abstraction review
+
+Validated fifth/eleventh renewal implementation이 공유하는 요소:
+
+- `FXRateRow` / `QuantEquityRow`;
+- input validation shape와 exact-date FX alignment;
+- initialization date와 initial FX purchase structure;
+- first-quant-row monthly rebalance trigger;
+- integer USD, fee, `int` / `ceil`, current-close marking;
+- quant-sleeve month-start/intra-month rescaling;
+- running-peak row diagnostics와 shared final MDD;
+- legacy CAGR structure.
+
+그러나 Gate F는 겉보기의 policy-independent 공통성만으로 shared accounting kernel을 정당화하기 어렵다는 evidence도 제공했다. Eleventh regression failure에서 dynamic path는 stored `a` 대신 `1 - b`를 재계산하는 source-specific binary64 detail에 의존한다는 것이 확인되었다. 지금 generic kernel을 도입하면 policy-specific arithmetic hook이 필요하거나 compatibility semantics를 지울 위험이 있다.
+
+Gate F 이후 결정:
+
+- shared row/input contract와 shared final MDD는 **KEEP**;
+- 각 slice monthly accounting loop는 현재 **KEEP LOCAL**;
+- shared accounting/rebalancing kernel extraction은 **DEFER**;
+- 별도 refactor baseline을 만들고, 가능하면 세 번째 validated allocation-policy slice가 추가된 뒤 재검토.
+
+Eleventh slice closure 안에서는 code refactor를 승인하지 않는다.
+
+**Gate F 완료. 다음 gate: Gate G documentation/handoff 및 PR preparation.**
+
+
+### 20.9 Gate G documentation and handoff
+
+Working branch에서 Gate G 완료.
+
+Current-state documentation 동기화 범위:
+
+- README EN/KO: eleven-slice 상태 및 최신 `112 passed in 1.25s` validation;
+- architecture EN/KO: 구현된 eleventh inverse-volatility boundary 및 post-validation abstraction decision;
+- data-flow EN/KO: Gate E/F 완료와 current validation;
+- validation EN/KO: Gate E failure/fix history 및 Gate F full-suite evidence;
+- backtest-assumptions EN/KO: approved eleventh compatibility assumptions;
+- legacy inventory EN/KO: migrated/validated, integration 대기;
+- migration map EN/KO: Gate A-G complete;
+- operational work log: final Gate F/G handoff.
+
+User-local `112 passed in 1.25s` / Ruff PASS 이후 executable change는 없고 이후 변경은 documentation-only다.
+
+**열한 번째 migration slice status: Gate G까지 완료; PR #6 open, review 완료, merge/integration 대기.**

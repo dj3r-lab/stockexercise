@@ -18,7 +18,11 @@ Current status:
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0 is complete through Gate G; complete current-main validation passed `50 passed in 1.07s` and Ruff `All checks passed!`.
 - **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2, KODEX 반도체 ETF full-period `k=0.2`, is complete through Gate G; complete current-main validation passed `61 passed in 1.07s` and Ruff `All checks passed!`.
 - **Seventh target:** `코인전략/트레이딩뷰 모의투자전략 4_170101-` account-state analytics is complete through Gate G; complete validation passed `70 passed in 1.04s` and Ruff `All checks passed!`.
-- **Eighth target:** the fixed-return `Kriskmanagement` path in `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb` has completed Gate C baseline capture; Gate D migration classification is next.
+- **Eighth target:** the fixed-return `Kriskmanagement` path in `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb` is complete through Gate G; complete validation passed `79 passed in 1.14s` and Ruff `All checks passed!`.
+- **Ninth target:** domestic-equity fundamental-factor primary-path calculation is complete through Gate G and integrated into `main` via PR #4; complete validation passed `90 passed in 0.98s` and Ruff `All checks passed!`.
+- **Tenth target:** KOSPI/KOSDAQ Small composite market timing is complete through Gate G and integrated into `main` via PR #5; complete validation passed `99 passed in 1.01s` and Ruff `All checks passed!`.
+- **Eleventh target:** dynamic quant/USD inverse-volatility compatibility is complete through Gate G on the working branch; focused validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`.
+- **Current complete repository validation:** `112 passed in 1.25s`; Ruff `All checks passed!`.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
@@ -2488,7 +2492,7 @@ Final migration classification remains:
   provenance, and generic/shared factor abstraction;
 - **DROP** — none at project-wide scope.
 
-Ninth target status: **complete through Gate G**.
+Ninth target status: **complete through Gate G and integrated into `main` via PR #4**.
 
 ## 26. Tenth target Gate B — KOSPI/KOSDAQ Small composite market-timing signal
 
@@ -3116,5 +3120,357 @@ Final classification remains:
   timing, downstream portfolio logic, generic/shared abstraction;
 - **DROP** — wall-clock diagnostic print and ad-hoc stdout/debug formatting.
 
-Tenth target status: **complete through Gate G; awaiting PR/integration only**.
+Tenth target status: **complete through Gate G and integrated into `main` via PR #5**.
 
+
+
+## 27. Eleventh target Gate B — risk-parity-labeled dynamic quant/USD allocation
+
+### 27.1 Selected evidence boundary
+
+The eleventh target is code cell 8 of:
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`;
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- selected cell: index 8, source comment `#리스크패리티`;
+- notebook metadata: Python `3.7.11`;
+- selected cell execution count/output: none / none.
+
+The cell consumes the same archived inputs already traced for the fifth slice:
+
+- FX: `실험용/원달러환율.csv`, blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`;
+- quant account: `실험용/2500거래내역.csv`, blob `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+
+For Gate B analysis only, the existing source-derived normalized fifth-slice inputs
+(`tests/fixtures/usd_quant_50_50/fx_input.csv` and `quant_input.csv`) were reused because
+they preserve exactly the Date/Open/Close and Date/TotalAsset fields consumed by cell 8.
+No eleventh-target Gate C fixture has been created yet.
+
+### 27.2 Initialization and unchanged accounting skeleton
+
+The cell begins with the same nominal portfolio/accounting skeleton as cell 0:
+
+```text
+InitialAsset = 50,000,000 KRW
+F = 0.00175
+a = 0.5             # quant-sleeve weight
+b = 1 - a            # FX-sleeve weight
+SMA = 25,000,000
+DMA = 25,000,000
+W = 25,000,000 residual KRW
+D = 0 USD
+```
+
+On 2007-01-03 it buys integer USD at `(1 + F) * current FX open`, keeps residual KRW,
+and marks the FX sleeve using current close. Intra-month quant scaling, integer USD,
+FX close marking, sell-side residual arithmetic, running-peak MDD, and hard-coded
+`15.76`-year CAGR follow the same basic source conventions as the fifth target.
+
+### 27.3 Previous-month volatility window
+
+At each first quant-data row of a new month, the source walks backward through the
+**previous calendar month's adjacent quant dates**. The FX return series is sampled on
+those same quant dates rather than on every FX-only date.
+
+For each adjacent pair it computes simple returns:
+
+```text
+r_quant = (TotalAsset[t] - TotalAsset[t-1]) / TotalAsset[t-1]
+r_fx    = (FXClose[t] - FXClose[t-1]) / FXClose[t-1]
+```
+
+It then computes population standard deviations using division by `N` rather than
+`N-1`.
+
+The first allocation update on 2007-02-01 uses 21 adjacent-return observations from
+January. Across all 189 month transitions in the inspected span, every previous-month
+window has at least one adjacent pair; no zero-length volatility window was observed.
+
+### 27.4 Observed allocation formula
+
+The notebook comment calls the path `리스크패리티`, but Gate B does not treat that
+label as a verified economic definition. The literal source sets:
+
+```text
+a = std_fx / (std_quant + std_fx)
+b = 1 - a
+```
+
+Equivalently, for two positive-volatility sleeves these weights are proportional to
+inverse standalone volatility:
+
+```text
+quant weight a ∝ 1 / std_quant
+FX weight    b ∝ 1 / std_fx
+```
+
+No covariance/correlation term or general risk-contribution solver appears in the
+selected cell. The durable Gate B description is therefore **risk-parity-labeled
+2-sleeve inverse-volatility allocation**, not a claim that a general risk-parity model
+has been established.
+
+Independent source-rule replay over the existing normalized inputs observed quant
+weights from approximately `0.16874832179475482` to `0.7338360280702688`.
+
+### 27.5 Monthly rebalance ordering
+
+After calculating `a` and `b`, the cell first decides the USD trade from the
+**pre-rebalance** sleeve values:
+
+```text
+if b * SMA >= a * DMA:
+    buy USD quantity = int((b * SMA - a * DMA) / ((1 + F) * open))
+else:
+    sell USD quantity = ceil((a * DMA - b * SMA) / open)
+```
+
+It then updates the quant sleeve using the current quant-account value and the new
+weight:
+
+```text
+SMA = int(
+    (quant_asset_today / quant_asset_previous_month_end)
+    * (SMA_pre + DMA_pre)
+    * a
+)
+DMA = int(W + D * current_fx_close)
+```
+
+Thus the source does not simply multiply the pre-rebalance combined value by fixed
+weights and stop. The current-day quant-account return, integer/truncation rules, FX
+trade, fee, residual KRW, and close mark all participate in the recorded month-start
+state.
+
+### 27.6 Source-derived replay observations
+
+A Gate B independent binary64 replay using the existing normalized source-derived
+inputs produced:
+
+```text
+quant-driven rows       3897
+month transitions        189
+USD-buy transitions      103
+USD-sell transitions      86
+zero-length vol windows    0
+
+first dynamic rebalance  2007-02-01
+first quant weight       0.2561385412065178
+last dynamic rebalance   2022-10-04
+last quant weight        0.46629285219245653
+
+final date               2022-10-07
+final SMA                328,350,228
+final DMA                368,591,236
+final residual KRW       -4,305,056.2768207975
+final USD holdings       263,436
+final Asset              696,941,464
+observed running MDD     -6.04%
+source-form CAGR         0.18196112182709445
+```
+
+The replay observed 3,835 rows with negative residual KRW and minimum residual KRW
+approximately `-4,305,056.2768207975`. This is recorded as observed source behavior,
+not approved compatibility semantics.
+
+### 27.7 Notebook cross-check and unresolved summary discrepancy
+
+Cell 5 contains a hard-coded plotting point labeled `RiskParity`:
+
+```text
+Daily std = 0.004544486213524228
+CAGR      = 0.18196112182709445
+```
+
+The Gate B source-rule replay reproduces the hard-coded CAGR exactly but produced daily
+standard deviation approximately `0.004545056085639903`. Cell 8 itself has no stored
+execution output, so the hard-coded cell-5 point is treated only as secondary historical
+evidence. Gate C must reproduce the selected source path in Python and resolve or bound
+this summary discrepancy before freezing a compatibility oracle.
+
+### 27.8 Dead/reporting-only state
+
+The following selected-cell elements do not affect the allocation/account state path:
+
+- imported `random` is unused by cell 8;
+- `TDC = TD["남은 현금"]` is assigned but not consumed;
+- `MonthlyEarningRateList` is appended but does not drive allocation;
+- annual `earningratelist`, `meanlist`, and `stdlist` are reporting-only summaries;
+- matplotlib/numpy imports are not required for the state transition itself.
+
+Therefore no random seed is required for the selected state path.
+
+### 27.9 Gate B conclusion
+
+**Gate B is complete for code cell 8, the risk-parity-labeled dynamic quant/USD allocation path.**
+
+Verified enough for Gate C:
+
+- exact source revision/notebook/cell/input identities are known;
+- the selected path is deterministic despite an unused `random` import;
+- previous-month return-window construction and population-volatility formula are traced;
+- the dynamic 2-sleeve inverse-volatility weight formula is explicit;
+- monthly trade/accounting order and source numerical conventions are traced;
+- the full 3,897-row source-derived path is independently replayable from the existing normalized inputs;
+- no stored cell-8 output exists, and the separate hard-coded summary point is insufficient as a baseline.
+
+**Next active gate: Gate C — freeze a Python source-derived eleventh-target baseline and resolve the daily-standard-deviation discrepancy before any migration classification.**
+
+
+### 27.10 Gate C frozen baseline
+
+Gate C freezes a source-derived full-path oracle for the selected cell-8 semantics while reusing the already locked fifth-slice normalized inputs rather than duplicating them.
+
+Reused locked inputs:
+
+```text
+tests/fixtures/usd_quant_50_50/fx_input.csv
+rows      4117
+git blob  69a6850eb89723eceac20e3656b1a2a26a4be87d
+sha256    eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4
+
+tests/fixtures/usd_quant_50_50/quant_input.csv
+rows      3897
+git blob  89784b81f71556fa75976b5b75c0326b300d5903
+sha256    9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5
+```
+
+New eleventh-target fixture:
+
+```text
+tests/fixtures/usd_quant_inverse_volatility/expected_states.csv
+rows      3897
+git blob  f053a610d6b8085897023827906dc33f4a4d966c
+sha256    553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f
+
+tests/fixtures/usd_quant_inverse_volatility/metadata.json
+git blob  7c7b0889e9fac3cf8819a15bce9339e38a2af6d4
+```
+
+The oracle freezes, per quant-driven row, date/event, previous-month volatility-window count, quant/FX weights, quant/FX population standard deviations at rebalance rows, USD trade quantity, SMA, DMA, residual KRW, USD holdings, total asset, running peak, and worst MDD.
+
+Frozen summary:
+
+```text
+rows                         3897
+month transitions             189
+REBAL_BUY_USD                  103
+REBAL_SELL_USD                  86
+HOLD                          3706
+zero-length vol windows          0
+negative residual rows        3835
+
+first dynamic rebalance  2007-02-01
+first quant weight       0.2561385412065178
+last dynamic rebalance   2022-10-04
+last quant weight        0.46629285219245653
+min quant weight         0.16874832179475482
+max quant weight         0.7338360280702688
+
+final Asset              696,941,464
+running peak             703,213,196 on 2022-09-30
+legacy MDD               -6.04%
+legacy CAGR              0.18196112182709445
+daily population std     0.004545056085639903
+```
+
+The first negative residual-KRW state occurs on 2007-04-02 at approximately `-9,237.686835625045` KRW. The minimum/final residual is approximately `-4,305,056.2768207975` KRW.
+
+The separate cell-5 hard-coded `RiskParity` point remains secondary evidence:
+
+```text
+hard-coded daily std   0.004544486213524228
+Gate C replay std      0.004545056085639903
+absolute difference    5.698721156745593e-7
+relative difference    0.00012539857948708045
+hard-coded CAGR        0.18196112182709445
+Gate C replay CAGR     0.18196112182709445
+```
+
+Common alternative summary conventions tested during Gate C — sample standard deviation, dropping the first or last daily return, and coarse asset rounding — did not reproduce the hard-coded daily std more closely than the literal population-standard-deviation replay. Repository evidence contains no stored cell-8 execution output or package-version/environment state that explains the discrepancy.
+
+Therefore Gate C does **not** widen a numerical tolerance to force agreement with cell 5. The canonical baseline is the literal selected-cell path. The hard-coded scatter point is recorded as stale/unverifiable secondary evidence except for its exact CAGR agreement.
+
+**Gate C is complete. Next gate: Gate D migration classification.**
+
+
+### 27.11 Gate D approved renewal boundary
+
+Gate D keeps the eleventh target as a named **two-sleeve inverse-volatility quant/USD compatibility slice**.
+
+Approved compatibility semantics:
+
+- previous-calendar-month adjacent returns on quant dates;
+- same-date FX-close returns;
+- reverse/current-first binary64 accumulation;
+- population standard deviation;
+- `quant_weight = std_fx / (std_quant + std_fx)`;
+- first-quant-row monthly rebalance timing;
+- weight calculation before the USD trade;
+- pre-rebalance sleeve values for trade sizing;
+- current quant return plus new weight for month-start quant rescaling;
+- integer USD, fee `0.00175`, `int`/`ceil` ordering, close marking;
+- negative residual KRW;
+- explicit legacy `15.76`-year CAGR;
+- source-derived daily population standard deviation.
+
+Approved structural redesigns:
+
+- parsed date/month/window helpers instead of `DateList`/string slicing;
+- explicit invalid/empty/zero-total-volatility validation;
+- inverse-volatility naming instead of a generic risk-parity API;
+- no notebook/pandas/print/plot/dead-state runtime behavior.
+
+Deferred:
+
+- corrected non-negative FX accounting;
+- canonical calendar CAGR;
+- generic portfolio/execution/rebalancing/FX-accounting engine;
+- extraction of a shared fifth/eleventh accounting kernel until after the eleventh implementation passes Gate F.
+
+The existing fifth-slice normalized input/alignment contract and shared final running-peak MDD metric are approved for reuse. The fifth-slice production core itself is not refactored during the initial eleventh Gate E implementation.
+
+**Gate D complete. Next active gate: Gate E — implement the smallest target-specific inverse-volatility compatibility slice.**
+
+
+### 27.12 Gate E implementation boundary
+
+The target-specific renewal implementation is now:
+
+```text
+locked normalized FX/quant inputs
+    ↓
+usd_quant_inverse_volatility
+    ├─ validate config/input/alignment
+    ├─ collect previous-month adjacent returns in legacy reverse order
+    ├─ population std for quant and FX sleeves
+    ├─ inverse-volatility weights
+    ├─ legacy monthly USD rebalance/accounting
+    ├─ row-level state / running peak / worst MDD
+    └─ legacy CAGR + daily population std + shared final MDD
+```
+
+The initial Gate E slice deliberately does **not** route the fifth-slice core through a new shared accounting kernel. Only existing row types/input alignment contracts and the final shared MDD metric are reused.
+
+Regression surface:
+
+- focused behavioral tests in `tests/test_usd_quant_inverse_volatility.py`;
+- complete 3,897-row regression in `tests/test_usd_quant_inverse_volatility_regression.py`;
+- frozen oracle in `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv`.
+
+Pre-Gate-E user-local baseline:
+
+```text
+99 passed in 1.50s
+All checks passed!
+```
+
+Post-implementation validation passed:
+
+```text
+focused target suite: 13 passed in 0.35s
+complete repository:  112 passed in 1.25s
+Ruff:                 All checks passed!
+```
+
+Gate E is validated and Gate F is complete. Post-validation abstraction review keeps the fifth and eleventh accounting loops local; only the existing normalized input contract and shared final MDD remain shared.

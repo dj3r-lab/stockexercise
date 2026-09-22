@@ -18,7 +18,11 @@
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0은 Gate G까지 완료되었으며 complete current-main validation은 `50 passed in 1.07s`, Ruff `All checks passed!`로 통과했다.
 - **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2의 KODEX 반도체 ETF full-period `k=0.2` path는 Gate G까지 완료되었으며 complete current-main validation은 `61 passed in 1.07s`, Ruff `All checks passed!`로 통과했다.
 - **Seventh target:** `코인전략/트레이딩뷰 모의투자전략 4_170101-` account-state analytics는 Gate G까지 완료되었으며 complete validation은 `70 passed in 1.04s`, Ruff `All checks passed!`로 통과했다.
-- **Eighth target:** `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`의 fixed-return `Kriskmanagement` path는 Gate C baseline capture까지 완료했으며 다음 단계는 Gate D migration classification이다.
+- **Eighth target:** `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`의 fixed-return `Kriskmanagement` path는 Gate G까지 완료되었고 complete validation은 `79 passed in 1.14s`, Ruff `All checks passed!`였다.
+- **Ninth target:** domestic-equity fundamental-factor primary-path calculation은 Gate G까지 완료되었고 PR #4를 통해 `main`에 통합되었다. Complete validation은 `90 passed in 0.98s`, Ruff `All checks passed!`였다.
+- **Tenth target:** KOSPI/KOSDAQ Small composite market timing은 Gate G까지 완료되었고 PR #5를 통해 `main`에 통합되었다. Complete validation은 `99 passed in 1.01s`, Ruff `All checks passed!`였다.
+- **Eleventh target:** dynamic quant/USD inverse-volatility compatibility는 working branch에서 Gate G까지 완료되었다. Focused validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`.
+- **Current complete repository validation:** `112 passed in 1.25s`; Ruff `All checks passed!`.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
@@ -3126,3 +3130,336 @@ Final classification remains:
 
 Tenth target status: **complete through Gate G; awaiting PR/integration only**.
 
+
+
+## 27. 열한 번째 target Gate B — risk-parity-labeled dynamic quant/USD allocation
+
+### 27.1 Selected evidence boundary
+
+열한 번째 target은 다음 notebook의 code cell 8이다.
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`;
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- selected cell: index 8, source comment `#리스크패리티`;
+- notebook metadata: Python `3.7.11`;
+- selected cell execution count/output: none / none.
+
+Cell은 다섯 번째 slice와 동일한 archived input을 사용한다.
+
+- FX: `실험용/원달러환율.csv`, blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`;
+- quant account: `실험용/2500거래내역.csv`, blob `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+
+Gate B 분석에서는 cell 8이 소비하는 field를 exact 보존하는 기존 fifth-slice normalized input
+`tests/fixtures/usd_quant_50_50/fx_input.csv`, `quant_input.csv`를 재사용했다. 아직
+열한 번째 target Gate C fixture는 생성하지 않았다.
+
+### 27.2 Initialization and unchanged accounting skeleton
+
+Cell은 cell 0과 동일한 nominal accounting skeleton으로 시작한다.
+
+```text
+InitialAsset = 50,000,000 KRW
+F = 0.00175
+a = 0.5             # quant-sleeve weight
+b = 1 - a            # FX-sleeve weight
+SMA = 25,000,000
+DMA = 25,000,000
+W = 25,000,000 residual KRW
+D = 0 USD
+```
+
+2007-01-03 integer USD initial buy, intra-month quant scaling, FX close marking, sell-side residual
+arithmetic, running-peak MDD, hard-coded `15.76`-year CAGR는 fifth target과 같은 기본 source
+convention을 사용한다.
+
+### 27.3 Previous-month volatility window
+
+각 새 달의 첫 quant-data row에서 source는 **직전 calendar month의 인접 quant date pair**를
+뒤로 순회한다. FX return도 모든 FX-only date가 아니라 동일한 quant date에서 sample한다.
+
+```text
+r_quant = (TotalAsset[t] - TotalAsset[t-1]) / TotalAsset[t-1]
+r_fx    = (FXClose[t] - FXClose[t-1]) / FXClose[t-1]
+```
+
+분산은 `N-1`이 아니라 `N`으로 나누는 population standard deviation을 사용한다.
+첫 dynamic allocation update인 2007-02-01은 January의 adjacent-return observation 21개를
+사용한다. 전체 189 month transition에서 zero-length volatility window는 관찰되지 않았다.
+
+### 27.4 Observed allocation formula
+
+Notebook comment는 이 path를 `리스크패리티`라고 부르지만 Gate B는 그 label 자체를 검증된
+경제적 정의로 취급하지 않는다. Literal source는 다음을 계산한다.
+
+```text
+a = std_fx / (std_quant + std_fx)
+b = 1 - a
+```
+
+두 volatility가 양수이면 이는 standalone volatility의 inverse weight와 동치다.
+
+```text
+quant weight a ∝ 1 / std_quant
+FX weight    b ∝ 1 / std_fx
+```
+
+Selected cell에는 covariance/correlation term이나 general risk-contribution solver가 없다.
+따라서 durable Gate B 설명은 **risk-parity-labeled 2-sleeve inverse-volatility allocation**이다.
+Independent source-rule replay에서 quant weight는 약 `0.16874832179475482`부터
+`0.7338360280702688`까지 관찰되었다.
+
+### 27.5 Monthly rebalance ordering
+
+`a`, `b` 계산 후 source는 먼저 pre-rebalance sleeve value로 USD trade를 결정한다.
+
+```text
+if b * SMA >= a * DMA:
+    buy USD quantity = int((b * SMA - a * DMA) / ((1 + F) * open))
+else:
+    sell USD quantity = ceil((a * DMA - b * SMA) / open)
+```
+
+그 후 current quant-account value와 새 weight로 quant sleeve를 갱신한다.
+
+```text
+SMA = int(
+    (quant_asset_today / quant_asset_previous_month_end)
+    * (SMA_pre + DMA_pre)
+    * a
+)
+DMA = int(W + D * current_fx_close)
+```
+
+따라서 단순히 pre-rebalance combined value에 weight를 곱해 끝나는 path가 아니다. Current-day
+quant return, integer/truncation, FX trade/fee, residual KRW, close mark가 month-start state에 함께
+반영된다.
+
+### 27.6 Source-derived replay observations
+
+기존 normalized source-derived input을 사용한 Gate B independent binary64 replay:
+
+```text
+quant-driven rows       3897
+month transitions        189
+USD-buy transitions      103
+USD-sell transitions      86
+zero-length vol windows    0
+
+first dynamic rebalance  2007-02-01
+first quant weight       0.2561385412065178
+last dynamic rebalance   2022-10-04
+last quant weight        0.46629285219245653
+
+final date               2022-10-07
+final SMA                328,350,228
+final DMA                368,591,236
+final residual KRW       -4,305,056.2768207975
+final USD holdings       263,436
+final Asset              696,941,464
+observed running MDD     -6.04%
+source-form CAGR         0.18196112182709445
+```
+
+Negative residual KRW row는 3,835개였고 minimum residual KRW는 약
+`-4,305,056.2768207975`였다. 이는 observed source behavior이며 아직 approved compatibility
+semantics가 아니다.
+
+### 27.7 Notebook cross-check and unresolved summary discrepancy
+
+Cell 5에는 `RiskParity` label의 hard-coded plotting point가 있다.
+
+```text
+Daily std = 0.004544486213524228
+CAGR      = 0.18196112182709445
+```
+
+Gate B source-rule replay는 hard-coded CAGR를 exact 재현했지만 daily standard deviation은 약
+`0.004545056085639903`였다. Cell 8 자체에는 stored execution output이 없으므로 cell-5 point는
+secondary historical evidence로만 취급한다. Gate C에서 selected source path를 Python으로 재현하고
+이 summary discrepancy를 해소하거나 명시적으로 bound한 뒤 compatibility oracle을 freeze해야 한다.
+
+### 27.8 Dead/reporting-only state
+
+- imported `random`: cell 8 state path에서 미사용;
+- `TDC = TD["남은 현금"]`: assign 후 미사용;
+- `MonthlyEarningRateList`: allocation에 미사용;
+- annual `earningratelist`, `meanlist`, `stdlist`: reporting-only summary;
+- matplotlib/numpy import: state transition에 불필요.
+
+따라서 selected state path에는 random seed가 필요하지 않다.
+
+### 27.9 Gate B conclusion
+
+**Code cell 8, risk-parity-labeled dynamic quant/USD allocation path의 Gate B를 완료했다.**
+
+Gate C로 진행 가능한 verified evidence:
+
+- exact source revision/notebook/cell/input identity 확인;
+- unused `random` import와 달리 selected path는 deterministic;
+- previous-month return window와 population volatility formula 추적 완료;
+- dynamic 2-sleeve inverse-volatility weight formula 확인;
+- monthly trade/accounting ordering과 numerical convention 추적 완료;
+- 기존 normalized input으로 full 3,897-row source-derived path 독립 replay 가능;
+- stored cell-8 output은 없고 별도 hard-coded summary point만으로 baseline을 주장할 수 없음.
+
+**Next active gate: Gate C — Python source-derived eleventh-target baseline을 freeze하고 daily-standard-deviation discrepancy를 해결한 뒤 migration classification으로 진행한다.**
+
+
+### 27.10 Gate C frozen baseline
+
+Gate C에서는 fifth-slice에서 이미 lock된 normalized input을 중복 복사하지 않고 재사용하면서 selected cell-8 semantics의 source-derived full-path oracle을 freeze한다.
+
+Reused locked inputs:
+
+```text
+tests/fixtures/usd_quant_50_50/fx_input.csv
+rows      4117
+git blob  69a6850eb89723eceac20e3656b1a2a26a4be87d
+sha256    eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4
+
+tests/fixtures/usd_quant_50_50/quant_input.csv
+rows      3897
+git blob  89784b81f71556fa75976b5b75c0326b300d5903
+sha256    9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5
+```
+
+새 eleventh-target fixture:
+
+```text
+tests/fixtures/usd_quant_inverse_volatility/expected_states.csv
+rows      3897
+git blob  f053a610d6b8085897023827906dc33f4a4d966c
+sha256    553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f
+
+tests/fixtures/usd_quant_inverse_volatility/metadata.json
+git blob  7c7b0889e9fac3cf8819a15bce9339e38a2af6d4
+```
+
+Oracle은 각 quant-driven row에 대해 date/event, previous-month volatility-window count, quant/FX weight, rebalance row의 quant/FX population standard deviation, USD trade quantity, SMA, DMA, residual KRW, USD holdings, total asset, running peak, worst MDD를 freeze한다.
+
+Frozen summary:
+
+```text
+rows                         3897
+month transitions             189
+REBAL_BUY_USD                  103
+REBAL_SELL_USD                  86
+HOLD                          3706
+zero-length vol windows          0
+negative residual rows        3835
+
+first dynamic rebalance  2007-02-01
+first quant weight       0.2561385412065178
+last dynamic rebalance   2022-10-04
+last quant weight        0.46629285219245653
+min quant weight         0.16874832179475482
+max quant weight         0.7338360280702688
+
+final Asset              696,941,464
+running peak             703,213,196 on 2022-09-30
+legacy MDD               -6.04%
+legacy CAGR              0.18196112182709445
+daily population std     0.004545056085639903
+```
+
+첫 negative residual-KRW state는 2007-04-02 약 `-9,237.686835625045` KRW이며 minimum/final residual은 약 `-4,305,056.2768207975` KRW다.
+
+별도 cell-5 hard-coded `RiskParity` point는 secondary evidence로 남긴다.
+
+```text
+hard-coded daily std   0.004544486213524228
+Gate C replay std      0.004545056085639903
+absolute difference    5.698721156745593e-7
+relative difference    0.00012539857948708045
+hard-coded CAGR        0.18196112182709445
+Gate C replay CAGR     0.18196112182709445
+```
+
+Gate C에서 sample standard deviation, first/last daily-return drop, coarse asset rounding 등 일반적인 alternative summary convention을 점검했지만 literal population-standard-deviation replay보다 hard-coded daily std에 더 근접하지 않았다. Repository evidence에는 discrepancy를 설명할 stored cell-8 output이나 package-version/environment state가 없다.
+
+따라서 cell 5에 맞추기 위해 tolerance를 넓히지 않는다. Canonical baseline은 literal selected-cell path이고 hard-coded scatter point는 exact CAGR agreement를 제외하면 stale/unverifiable secondary evidence로 기록한다.
+
+**Gate C 완료. 다음 gate: Gate D migration classification.**
+
+
+### 27.11 Gate D approved renewal boundary
+
+Gate D는 열한 번째 target을 named **two-sleeve inverse-volatility quant/USD compatibility slice**로 유지한다.
+
+Approved compatibility semantics:
+
+- quant date 기반 previous-calendar-month adjacent return;
+- same-date FX-close return;
+- reverse/current-first binary64 accumulation;
+- population standard deviation;
+- `quant_weight = std_fx / (std_quant + std_fx)`;
+- first-quant-row monthly rebalance timing;
+- USD trade 이전 weight 계산;
+- pre-rebalance sleeve value 기반 trade sizing;
+- current quant return + new weight 기반 month-start quant rescaling;
+- integer USD, fee `0.00175`, `int`/`ceil` ordering, close marking;
+- negative residual KRW;
+- explicit legacy `15.76`-year CAGR;
+- source-derived daily population standard deviation.
+
+Approved structural redesign:
+
+- `DateList`/string slicing 대신 parsed date/month/window helper;
+- invalid/empty/zero-total-volatility explicit validation;
+- generic risk-parity API 대신 inverse-volatility naming;
+- notebook/pandas/print/plot/dead-state runtime behavior 제거.
+
+Deferred:
+
+- corrected non-negative FX accounting;
+- canonical calendar CAGR;
+- generic portfolio/execution/rebalancing/FX-accounting engine;
+- eleventh implementation Gate F 통과 전 fifth/eleventh shared accounting kernel extraction.
+
+Existing fifth-slice normalized input/alignment contract와 shared final running-peak MDD metric 재사용은 승인한다. Fifth-slice production core 자체는 initial eleventh Gate E에서 refactor하지 않는다.
+
+**Gate D 완료. 다음 active gate: Gate E — smallest target-specific inverse-volatility compatibility slice 구현.**
+
+
+### 27.12 Gate E implementation boundary
+
+Target-specific renewal implementation은 현재 다음 boundary를 가진다.
+
+```text
+locked normalized FX/quant inputs
+    ↓
+usd_quant_inverse_volatility
+    ├─ config/input/alignment validation
+    ├─ legacy reverse order previous-month adjacent return 수집
+    ├─ quant/FX sleeve population std
+    ├─ inverse-volatility weights
+    ├─ legacy monthly USD rebalance/accounting
+    ├─ row-level state / running peak / worst MDD
+    └─ legacy CAGR + daily population std + shared final MDD
+```
+
+Initial Gate E slice에서는 fifth-slice core를 new shared accounting kernel로 routing하지 않는다. Existing row type/input alignment contract와 final shared MDD metric만 재사용한다.
+
+Regression surface:
+
+- focused behavioral test: `tests/test_usd_quant_inverse_volatility.py`;
+- full 3,897-row regression: `tests/test_usd_quant_inverse_volatility_regression.py`;
+- frozen oracle: `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv`.
+
+Gate E 직전 user-local baseline:
+
+```text
+99 passed in 1.50s
+All checks passed!
+```
+
+Post-implementation validation 결과:
+
+```text
+focused target suite: 13 passed in 0.35s
+complete repository:  112 passed in 1.25s
+Ruff:                 All checks passed!
+```
+
+Gate E validation 완료, Gate F 완료. Post-validation abstraction review 결과 fifth/eleventh accounting loop는 local 유지하고 existing normalized input contract와 shared final MDD만 공통으로 유지한다.
