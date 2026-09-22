@@ -6,6 +6,15 @@
 
 이 문서는 `stockexercise` 리뉴얼 프로젝트의 재현성과 검증 근거를 기록한다.
 
+열 번째 slice 통합 이후 가장 최근 complete repository validation:
+
+```text
+python -m pytest -q
+99 passed in 1.01s
+python -m ruff check .
+All checks passed!
+```
+
 첫 migration target의 현재 Gate C 상태:
 
 - **Target:** `stockexercise-legacy/KFAC/백테스트.py`
@@ -1868,3 +1877,62 @@ Complete-suite 결과는 Gate D/Gate E compatibility boundary를 확인한다.
 Implementation, regression evidence, canonical documentation, handoff가
 동기화되었으므로 여덟 번째 migration slice를 **Gate G까지 완료**한다.
 
+
+
+## 31. Domestic-equity fundamental factors Gate C baseline
+
+Reference evidence: legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`; `실험용/Values.py` blob `d698d0352b13e13715ad230f1ea41cfcee2f283a`; selected naver KOSPI notebook-family evidence에는 `stock program_ver_naver007KOSPI.ipynb` blob `3e7daaac24717725e0fa6f87ce2e6bbd9be5dc1b`가 포함된다. Historical workbook은 `kospi20220823.xlsx`, blob `a76d6e011aabecfa5adab229214ed2df0d7a789d`이다. Exact generating notebook version은 unresolved다.
+
+Committed fixture는 `tests/fixtures/domestic_fundamental_factors/input_fundamentals.csv`, `expected_factors.csv`, `metadata.json`이다. Input fixture는 5 rows, git blob `007eba747feb56724e736b03ea8468439249d10d`, SHA-256 `2899935bc726c71aa1064c129baeb1d0e7cdb6c0f97b6bdc38490d1dd0703fad`. Expected fixture는 5 rows, git blob `6360e8040445de4c85b41bfd352b36b3f090224e`, SHA-256 `d443f163fcad72931b6abee0b28bdaf40fb752cfe745c7beccad874c01532a45`이다.
+
+각 row는 twelve legacy output을 freeze한다. Maximum absolute replay residual은 `2.2737367544323206e-13`, maximum scale-adjusted relative residual은 `4.4368519110436454e-16`이다. Gate C는 `rel_tol=1e-12`, `abs_tol=1e-12`를 고정한다.
+
+## 32. Domestic-equity fundamental factors Gate E implementation checks
+
+Production: `src/stockexercise/domestic_fundamental_factors.py`. Tests: `tests/test_domestic_fundamental_factors.py`, `tests/test_domestic_fundamental_factors_regression.py`. Gate C fixture/tolerance는 변경하지 않았다. Focused validation은 `11 passed in 0.06s`, Python compile PASS다. Isolated Gate E environment에는 Ruff가 없었다.
+
+## 33. Domestic-equity fundamental factors Gate F complete-repository validation
+
+```text
+python -m pytest -q
+90 passed in 0.98s
+python -m ruff check .
+All checks passed!
+```
+
+Full suite에는 five-row / twelve-output regression과 focused boundary test가 포함된다. Frozen fixture와 tolerance는 변경하지 않았다. 아홉 번째 slice는 Gate G까지 완료되었고 PR #4를 통해 `main`에 통합되었다. Merge commit은 `ef89365cf0d9d44d6a7f7446a69685889b54b268`이다.
+
+## 34. Small-cap market-timing Gate C baseline
+
+Primary source evidence: `실험용/마켓타이머ver2.ipynb` blob `44880f0b168f117833f91811144231cdba8230ba`; `실험용/마켓타이머.ipynb` blob `1c866c4470c2bf20b9363252f2677fa350dd57a3`; KOSPI Small CSV blob `6da3c27db2a871725691c1ae7eafa5f485379787`; KOSDAQ Small CSV blob `7c78ac287b8cc8dec6719483d5397dd47a3cab53`.
+
+Committed fixture는 `tests/fixtures/small_cap_market_timing/aligned_closes.csv`, `expected_signals.csv`, `metadata.json`이다. `aligned_closes.csv`: 2,107 rows, git blob `bba6bdeed5b4f8665736c9d245b329b3e414ccdb`, SHA-256 `dc86dbf81f2bd2bc87aa4728979e8a5cab772a8981749a1fe033c772dca144b0`. `expected_signals.csv`: 2,098 rows, git blob `fa9c37785350e0943b63fe2e23cf6048f5cd8ff0`, SHA-256 `0f67ea6c226c4982003898712e0eb3a76bb8634cdbb8ee6419d21494b0e02030`; `BUY_CONDITION` 1,500, `SELL_CONDITION` 598.
+
+Normalized fixture는 chronological이지만 moving-average sum은 legacy current-first binary64 accumulation을 보존한다. Parsed-float/date/state exact regression을 요구하며 tolerance widening은 승인하지 않았다. Original source-download provenance와 live provider/browser semantics는 claim 밖이다.
+
+## 35. Small-cap market-timing Gate E implementation checks
+
+Production: `src/stockexercise/small_cap_market_timing.py`. Tests: `tests/test_small_cap_market_timing.py`, `tests/test_small_cap_market_timing_regression.py`.
+
+```text
+8 passed in 0.09s
+Python compile: PASS
+input rows: 2107
+oracle/result rows: 2098
+exact mismatches: 0
+BUY_CONDITION: 1500
+SELL_CONDITION: 598
+```
+
+Gate C fixture는 수정하지 않았고 provider/browser acquisition, execution, downstream portfolio logic, generic market-regime abstraction은 추가하지 않았다.
+
+## 36. Small-cap market-timing Gate F complete-repository validation
+
+```text
+python -m pytest -q
+99 passed in 1.01s
+python -m ruff check .
+All checks passed!
+```
+
+Full suite에는 focused boundary test와 exact 2,098-row Gate C regression이 포함된다. Frozen fixture는 변경되지 않았고 Gate D/E semantic drift가 없음을 확인했다. 열 번째 slice는 Gate G까지 완료되었고 PR #5를 통해 `main`에 통합되었다. Merge commit은 `66a5cad26acd00953c0c31083dd1ec5351ead847`이다.
