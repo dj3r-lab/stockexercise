@@ -82,16 +82,16 @@ def test_usd_quant_inverse_volatility_full_source_derived_regression() -> None:
             )
 
         assert actual.usd_trade_qty == int(row["USDTradeQty"])
-        assert actual.sma == int(row["SMA"])
-        assert actual.dma == int(row["DMA"])
+        assert float(actual.sma) == float(row["SMA"])
+        assert float(actual.dma) == float(row["DMA"])
         assert actual.residual_krw == pytest.approx(
             float(row["ResidualKRW"]),
             rel=0,
             abs=FLOAT_ABS_TOLERANCE,
         )
         assert actual.usd_holdings == int(row["USDHoldings"])
-        assert actual.asset == int(row["Asset"])
-        assert actual.running_peak == int(row["RunningPeak"])
+        assert float(actual.asset) == float(row["Asset"])
+        assert float(actual.running_peak) == float(row["RunningPeak"])
         assert actual.worst_mdd_percent == float(row["WorstMDDPercent"])
 
     counts = Counter(row.event for row in result.rows)
