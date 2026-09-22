@@ -1,9 +1,9 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-22 22:19 KST
+Last updated: 2026-09-22 22:29 KST
 Active gate: none — eleventh migration slice complete through Gate G
 Active target: none selected
-Overall status: validated — ten slices integrated to main; eleventh slice complete through Gate G and awaiting PR/review
+Overall status: validated — ten slices integrated to main; eleventh slice complete through Gate G; PR #6 open and reviewed; merge pending
 
 Last completed:
 - COMPLETE: eleventh-target Gate E implementation and executable validation.
@@ -12,8 +12,11 @@ Last completed:
 - USER-VERIFIED: Ruff `All checks passed!`.
 - VERIFIED: initial residual-KRW regression failure was fixed by restoring legacy `1 - b` binary64 rebalance arithmetic; fixture/tolerance unchanged.
 - COMPLETE: Gate F post-validation abstraction review.
-- DECISION: keep shared row/input contracts and shared final MDD; keep fifth/eleventh monthly accounting loops local; defer shared accounting/rebalancing kernel extraction.
 - COMPLETE: Gate G canonical documentation and handoff synchronization.
+- COMPLETE: PR #6 created from `renewal/docs-reconciliation-risk-parity-gate-b` to `main`.
+- COMPLETE: PR review performed; no blocking code finding identified.
+- FIXED DURING REVIEW: stale current validation summary in README EN/KO updated from 99-pass to 112-pass current state.
+- VERIFIED: PR remains mergeable; repository exposes no automated check runs/status checks for the PR head.
 
 Current work:
 - None.
@@ -22,21 +25,20 @@ Blockers:
 - None.
 
 Open questions:
-- Eleventh slice still requires PR/review and integration to `main`.
+- PR #6 merge/integration remains pending explicit user approval.
 - Shared accounting-kernel extraction remains deferred; preferably revisit after a third validated allocation-policy slice or a separately baselined refactor task.
 - Corrected non-negative FX accounting and canonical calendar CAGR remain deferred.
 
 Next action:
-- Review branch diff and, when approved by the user, open a pull request for the eleventh slice and documentation reconciliation. Do not merge without explicit approval.
+- If the user approves merge, merge PR #6 into `main`, then verify the resulting main commit and update integration records. Do not merge without explicit approval.
 
 Relevant evidence:
+- PR: #6 — `renewal: migrate dynamic quant/USD inverse-volatility allocation`.
 - Production: `src/stockexercise/usd_quant_inverse_volatility.py`.
 - Focused tests: `tests/test_usd_quant_inverse_volatility.py`.
 - Regression: `tests/test_usd_quant_inverse_volatility_regression.py`.
 - Gate C oracle: `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv`, SHA-256 `553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f`.
 - Gate F validation: focused `13 passed in 0.35s`; full `112 passed in 1.25s`; Ruff `All checks passed!`.
-- Migration map: `docs/migration/migration-map.*`, sections 20.8-20.9.
-- Validation: `docs/validation.*`, sections 38-39.
 - Working branch: `renewal/docs-reconciliation-risk-parity-gate-b`.
 - Main base remains `f9d1ceae2adca0779d800182f95b2a030d5074c2`.
 
@@ -6817,3 +6819,52 @@ Review the branch diff. If the user approves PR creation, open a PR from `renewa
 - Production: `src/stockexercise/usd_quant_inverse_volatility.py`.
 - Full regression: `tests/test_usd_quant_inverse_volatility_regression.py`.
 - Branch: `renewal/docs-reconciliation-risk-parity-gate-b`.
+
+
+## WL-20260922-07 — PR #6 creation and review
+
+**Time:** 2026-09-22 22:29 KST  
+**Status:** validated  
+**Gate:** post-Gate-G integration review  
+
+### Objective
+
+Eleventh-slice working branch를 `main` 대상으로 PR로 제출하고, merge 전에 PR 범위와 current-state documentation을 review한다.
+
+### Work performed
+
+- PR #6 created:
+  - title: `renewal: migrate dynamic quant/USD inverse-volatility allocation`;
+  - head: `renewal/docs-reconciliation-risk-parity-gate-b`;
+  - base: `main`;
+  - draft: false.
+- PR creation-time diff:
+  - 20 changed files;
+  - executable/test/fixture area contains the new inverse-volatility module, two test modules, and two Gate C fixture files;
+  - no open duplicate PR existed.
+- GitHub reported the PR as mergeable.
+- PR head exposes no automated check runs or commit statuses.
+- Review found one stale current-state documentation issue:
+  - README EN/KO lower validation summary still showed the tenth-slice `99 passed in 1.01s` as latest;
+  - tenth-slice historical statement was reframed as historical;
+  - current latest-validation block was corrected to `112 passed in 1.25s`.
+- Canonical document scan found no remaining current-state `Gate G next`, Gate E pending, or current 99-pass markers.
+
+### Review result
+
+- Blocking code findings: none identified.
+- Documentation finding: one stale current-summary issue, fixed.
+- Mergeability: verified true at review time.
+- Automated CI/check evidence: none available from GitHub.
+- User-local validation remains the acceptance evidence:
+  - focused `13 passed in 0.35s`;
+  - complete repository `112 passed in 1.25s`;
+  - Ruff `All checks passed!`.
+
+### Result
+
+PR #6 is open and reviewed. No merge performed.
+
+### Next action
+
+Merge only after explicit user approval, then verify `main` and record integration closure.
