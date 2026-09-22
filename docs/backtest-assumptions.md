@@ -915,3 +915,201 @@ Corrected canonical CAGR uses `abs=1e-12`.
 
 No production implementation may relax these thresholds or modify the fixture in
 order to pass regression.
+
+
+## 23. Eleventh-target approved compatibility assumptions
+
+Gate D approves the following assumptions **only for the named
+`usd_quant_inverse_volatility` legacy-compatibility slice**.
+
+### 23.1 Naming and scope
+
+The legacy notebook labels code cell 8 `리스크패리티`, but the executable
+formula is a two-sleeve inverse-volatility allocation:
+
+```text
+quant_weight = std_fx / (std_quant + std_fx)
+fx_weight    = 1 - quant_weight
+```
+
+No covariance matrix, correlation term, or general equal-risk-contribution solver
+is present. Renewal therefore uses explicit inverse-volatility terminology and
+does not claim general risk-parity compatibility.
+
+### 23.2 Input and alignment contract
+
+The slice reuses the fifth-target normalized inputs:
+
+- FX: date/open/close;
+- quant: date/total asset;
+- strictly increasing unique dates;
+- every quant date requires an exact FX row;
+- extra FX-only dates are permitted and ignored;
+- no interpolation or forward-fill;
+- frozen 2007-01-02 / 2007-01-03 compatibility initialization boundary.
+
+Machine-specific paths, pandas notebook loading, and raw-source encoding details
+are outside the core.
+
+### 23.3 Previous-month volatility contract
+
+At the first available quant row of each new calendar month, the allocation
+policy uses adjacent return pairs from the previous calendar month.
+
+Quant return:
+
+```text
+(TotalAsset[t] - TotalAsset[t-1]) / TotalAsset[t-1]
+```
+
+FX return:
+
+```text
+(FXClose[t] - FXClose[t-1]) / FXClose[t-1]
+```
+
+FX returns are sampled on the same quant-account dates. The source's
+reverse/current-first binary64 accumulation order is preserved.
+
+Volatility uses population standard deviation:
+
+```text
+sqrt(sum((r - mean_r)^2) / N)
+```
+
+A missing/empty previous-month window is invalid renewal input. If both sleeve
+volatilities are zero, allocation is undefined and the renewal compatibility
+core must fail loudly. A single zero-volatility sleeve is permitted when the
+sum is positive and naturally produces a boundary weight.
+
+### 23.4 Dynamic allocation and monthly ordering
+
+The approved compatibility weights are:
+
+```text
+a = std_fx / (std_quant + std_fx)
+b = 1 - a
+```
+
+where `a` is the quant-sleeve weight and `b` is the FX-sleeve weight.
+
+The exact source ordering is financially material and preserved:
+
+1. calculate previous-month volatilities and new weights;
+2. decide the USD trade using pre-rebalance `SMA` / `DMA` and the new weights;
+3. apply integer USD quantity / fee / residual-KRW arithmetic;
+4. rescale the quant sleeve using the current archived quant-account return and
+   the new quant weight;
+5. mark the FX sleeve using current FX close.
+
+A rebalance remains the first available quant-data row whose calendar
+`(year, month)` differs from the previous quant row.
+
+### 23.5 Portfolio/accounting compatibility
+
+The slice preserves:
+
+- initial asset KRW 50,000,000;
+- nominal initial 50:50 state;
+- FX fee `0.00175`;
+- exogenous archived `TotalAsset` quant sleeve;
+- integer USD holdings;
+- Python binary64 residual KRW;
+- Python `int` / `math.ceil` operation order;
+- current-close FX marking;
+- source month-start and intra-month quant rescaling;
+- negative residual KRW.
+
+Negative residual KRW is suspicious but is not corrected inside the compatibility
+slice because the intended corrected accounting rule is not evidenced. Gate C
+freezes 3,835 negative-residual rows.
+
+Corrected/non-negative FX cash-transfer accounting remains a separate,
+intentionally incompatible future path.
+
+### 23.6 Metrics and reporting
+
+Final running-peak MDD may reuse shared `running_peak_mdd` after regression
+confirms the frozen `-6.04%` result. Row-level running peak and worst-MDD fields
+remain target-specific regression evidence.
+
+The source-form CAGR is preserved only as explicit legacy reporting:
+
+```text
+(final_asset / 50_000_000) ** (1 / 15.76) - 1
+```
+
+Frozen Gate C result:
+
+```text
+legacy_cagr = 0.18196112182709445
+```
+
+A canonical calendar CAGR remains deferred.
+
+Cell 8's daily return standard deviation is preserved as a target-local,
+source-derived **population** standard deviation over the produced Asset path:
+
+```text
+0.004545056085639903
+```
+
+The separate hard-coded cell-5 `RiskParity` daily std
+`0.004544486213524228` is not executable compatibility. It remains
+secondary/unverifiable historical evidence; regression tolerance must not be
+widened to match it.
+
+### 23.7 Dropped source-only behavior
+
+The renewal runtime does not reproduce:
+
+- unused `random` import;
+- NumPy/Matplotlib imports not needed by state calculation;
+- dead `TDC = TD["남은 현금"]` state;
+- reporting-only `MonthlyEarningRateList` and unused annual mean/std lists;
+- per-row print statements;
+- plot side effects;
+- notebook cell execution mechanics.
+
+### 23.8 Shared-abstraction boundary
+
+Gate D breadth survey found strong common accounting structure across legacy
+cells 0/6/7/8, while cell 10 adds materially different FX market-timing state.
+
+Approved reuse for the initial eleventh Gate E slice:
+
+- existing normalized FX/quant input types/contracts;
+- exact-date alignment semantics;
+- existing shared final running-peak MDD metric.
+
+Not approved inside the initial Gate E slice:
+
+- generic portfolio engine;
+- generic execution engine;
+- generic rebalancing engine;
+- generic FX-accounting engine;
+- refactoring the already validated fifth-slice core into a shared accounting
+  kernel.
+
+After the eleventh implementation passes full regression and Gate F, a separate
+behavior-preserving abstraction review may extract only policy-independent
+behavior proven identical across the fifth and eleventh renewal implementations.
+
+### 23.9 Frozen acceptance reference
+
+Gate C reference:
+
+```text
+tests/fixtures/usd_quant_inverse_volatility/expected_states.csv
+rows    3897
+sha256  553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f
+
+final Asset          696,941,464 KRW
+running peak         703,213,196 KRW
+legacy MDD           -6.04%
+legacy CAGR          0.18196112182709445
+daily population std 0.004545056085639903
+```
+
+Gate E must preserve this frozen financial path except for explicitly approved
+structural redesigns above.
