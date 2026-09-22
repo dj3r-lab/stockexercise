@@ -2098,4 +2098,42 @@ Fix: production rebalance arithmetic now explicitly recomputes
 condition and transfer formulas, matching the selected cell-8 source operation
 order. Frozen fixture and tolerance remain unchanged.
 
-Post-fix executable validation is pending user-local rerun.
+Post-fix user-local rerun passed:
+
+```text
+focused target suite: 13 passed in 0.35s
+complete repository:  112 passed in 1.25s
+Ruff:                 All checks passed!
+```
+
+The fixture and predeclared tolerance remained unchanged.
+
+
+## 39. Eleventh target Gate F complete-repository validation
+
+User-local validation after the legacy-arithmetic correction:
+
+```text
+python -m pytest -q tests/test_usd_quant_inverse_volatility.py tests/test_usd_quant_inverse_volatility_regression.py
+13 passed in 0.35s
+
+python -m pytest -q
+112 passed in 1.25s
+
+python -m ruff check .
+All checks passed!
+```
+
+The focused run includes both behavioral tests and the complete 3,897-row source-derived regression. The complete repository run includes all previous slices plus the eleventh slice.
+
+Validation conclusions:
+
+- Gate C fixture unchanged;
+- binary64 row tolerance remains `rel=0, abs=1e-9`;
+- summary CAGR/daily-std tolerance remains `abs=1e-15`;
+- no tolerance relaxation was required;
+- initial failure was fixed by correcting source operation order, not by changing acceptance criteria;
+- `usd_quant_50_50.py` remains unchanged;
+- complete repository suite and Ruff pass.
+
+**Gate F result: PASS.**
