@@ -1964,7 +1964,7 @@ not promoted to baseline evidence.
 - Gate E: validated;
 - Gate F: complete;
 - Gate G: **complete**;
-- Integration: awaiting PR/review.
+- Integration: PR #6 open; review complete; merge pending.
 
 Gate C freezes a 3,897-row source-derived state/weight oracle in `tests/fixtures/usd_quant_inverse_volatility/`, reusing the exact locked fifth-slice normalized inputs by stable Git blob and SHA-256 identity. The separate cell-5 hard-coded `RiskParity` CAGR matches the baseline exactly, while its daily standard deviation remains a small unresolved secondary-summary discrepancy and is explicitly excluded from the compatibility oracle.
 
@@ -2163,4 +2163,4 @@ Synchronized current-state documentation includes:
 
 No executable changes were made after the user-local `112 passed in 1.25s` / Ruff PASS run; subsequent changes are documentation-only.
 
-**Eleventh migration slice status: complete through Gate G; awaiting PR/review and integration.**
+**Eleventh migration slice status: complete through Gate G; PR #6 is open, review is complete, and merge/integration is pending.**
