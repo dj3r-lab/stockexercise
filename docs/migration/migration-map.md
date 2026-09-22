@@ -1928,3 +1928,39 @@ The tenth KOSPI/KOSDAQ Small composite market-timing slice is complete through G
 Gate A-G status: **complete**.  
 Integration status: **merged into `main` via PR #5; merge commit `66a5cad26acd00953c0c31083dd1ec5351ead847`**.
 
+
+
+## 20. Eleventh selected target — dynamic quant/USD inverse-volatility allocation
+
+### 20.1 Gate B result
+
+Selected target: code cell 8 of `실험용/달러+퀀트 백테스트_코드만.ipynb`, notebook blob
+`f827e2fdca8529faef499d22dad306a84e586b92`, legacy revision
+`7574aea6b09207b9704261338c3da10071d9cc95`.
+
+The source labels the path `리스크패리티`, but observed semantics are a deterministic two-sleeve
+inverse-volatility allocation using previous-month population standard deviations:
+
+```text
+a_quant = std_fx / (std_quant + std_fx)
+b_fx    = 1 - a_quant
+```
+
+The cell reuses the same archived FX/quant-account inputs as the fifth target. Gate B traces the
+volatility window, dynamic weight, USD trade, quant-sleeve rescaling, FX marking, fee/truncation,
+residual-KRW, MDD, and reporting flow end to end. Full source-derived replay is possible from the
+existing normalized fifth-slice inputs, but no eleventh-target Gate C fixture has been frozen.
+
+A hard-coded cell-5 `RiskParity` point agrees exactly on source-form CAGR
+`0.18196112182709445` but differs slightly in daily standard deviation from the Gate B replay, so it is
+not promoted to baseline evidence.
+
+### 20.2 Current migration state
+
+- Gate A: complete for eleventh-target selection;
+- Gate B: **complete**;
+- Gate C: next;
+- Gate D/E/F/G: not started.
+
+No KEEP/REDESIGN/DROP/DEFER migration classification is made yet. Gate C must first freeze a Python
+source-derived full-path oracle and resolve or explicitly bound the summary-statistic discrepancy.
