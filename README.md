@@ -11,7 +11,7 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-Ten migration slices are integrated into `main`; the eleventh migration slice is complete through Gate G on the working branch:
+Eleven migration slices are complete through Gate G and integrated into `main`:
 
 1. **KFAC BTC backtest**
    - full 2,087-row equity regression;
@@ -122,7 +122,7 @@ Gate G and integrated into `main` via PR #5. Its pure signal core reproduces the
 1,500 `BUY_CONDITION` and 598 `SELL_CONDITION` states. At tenth-slice closure,
 complete repository validation passed with `99 passed in 1.01s` and Ruff `All checks passed!`.
 
-The eleventh dynamic quant/USD inverse-volatility slice is complete through Gate G on the working branch. Its target-specific compatibility core reproduces the frozen 3,897-row state/weight oracle, including source-specific binary64 rebalance arithmetic. User-local validation passed with `13 passed in 0.35s` for the focused target suite, `112 passed in 1.25s` for the complete repository, and Ruff `All checks passed!`. Shared accounting-kernel extraction remains deferred after post-validation review.
+The eleventh dynamic quant/USD inverse-volatility slice is complete through Gate G and integrated into `main` via PR #6 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`). Its target-specific compatibility core reproduces the frozen 3,897-row state/weight oracle, including source-specific binary64 rebalance arithmetic. User-local validation passed with `13 passed in 0.35s` for the focused target suite, `112 passed in 1.25s` for the complete repository, and Ruff `All checks passed!`. Shared accounting-kernel extraction remains deferred after post-validation review.
 
 ## Goals
 
