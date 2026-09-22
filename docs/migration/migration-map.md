@@ -1922,3 +1922,128 @@ The tenth KOSPI/KOSDAQ Small composite market-timing slice is complete through G
 Gate A-G status: **complete**.  
 Integration status: **feature branch ready for PR/review**.
 
+## 20. Eleventh target selection — domestic cross-sectional factor ranking / stock selection
+
+### 20.1 Gate A selection
+
+The eleventh migration target is the **domestic-equity cross-sectional factor ranking / stock-selection rule
+family**.
+
+Initial intended boundary:
+
+```text
+normalized stock snapshot
+(market cap + factor values)
+        ↓
+eligibility / filtering
+        ↓
+cross-sectional ranking / score
+        ↓
+selected stock set / top-N identifiers
+```
+
+Gate B will trace the **selection rule itself**. Order pricing, fills, portfolio accounting, market timing, and
+performance metrics are not initially part of the same boundary.
+
+This is a Gate A target selection, not a KEEP/REDESIGN/DEFER/DROP migration classification.
+
+### 20.2 Verified legacy evidence
+
+Legacy revision:
+
+```text
+7574aea6b09207b9704261338c3da10071d9cc95
+```
+
+Primary candidate artifacts:
+
+- `정보 정리/엑셀/10시총+per+pbr+pcr+psr+gpa.cell`
+  - blob `a6bba918d03c895eaf94b6503e6457828d2c723f`;
+- `정보 정리/엑셀/단순 트레일링PER_종가.cell`
+  - blob `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`;
+- `정보 정리/엑셀/젠포트 전용 ver1 - 10시총+자산회전율성장율+자본성장율+매출액성장률+T영업이익대비시총+pbr+gpa.cell`
+  - blob `c4b41bb0c8faf08a86abfaa8d9de0f4b236ff47c`.
+
+The `.cell` files are OLE/compound spreadsheet binaries rather than UTF-8 source. Preliminary binary-string
+inspection verifies workbook-level labels such as `CAGR`, monthly standard deviation, profit/loss ratio,
+`CPC INDEX`, `Sharpe Ratio`, and historical title strings containing
+`백테 순위, PBR, 3510MT`. The GenPort v1 artifact also contains a direct legacy path reference to
+`정보 정리/엑셀/1시총2단순PER.xlsx`.
+
+Related historical artifacts with stable blob identity include:
+
+```text
+1시총2단순PER.xlsx
+  d7e8b40779663302747dce2782db2d6fefc501c0
+
+1시총2단순PBR.xlsx
+  6f77963e70ed201bc357102299a84c6b1ef6bdbf
+
+1시총2단순PSR.xlsx
+  9640e72c64ebb49372907a617e413b2bf0eedfc6
+
+백테스트15종목 7월 리밸런싱200101-202102 PSR0.1-0.5 PCR0-2 PER 0-4 ROE 14-.xlsx
+  2b5361869b54b66c0b2e8f720eb16b9f3e4c43bf
+
+직접투자15종목 7월 리밸런싱200101-202102 PSR0.1-0.5 PCR0-2 PER 0-4 ROE 14-.xlsx
+  d03815d9b9a4f79d53eea9505b25a183bda676ed
+
+팩터분석08-1분기.xlsx
+  95c3a86a76dfd088b44d3ccacdbd9e3baaf50849
+
+팩터분석17-1분기_틱.xlsx
+  793cb0e7f44c1f929f55843fed306b7f1d73c3ef
+```
+
+These identities verify a coherent legacy factor/ranking/backtest artifact family. They do **not** yet prove
+the exact ranking formulas, rank direction, top-N rule, rebalance schedule, or input/output relationship.
+
+### 20.3 Why this target is selected now
+
+The renewal already contains stock-level domestic fundamental factor calculation from the ninth slice and a
+domestic small-cap market-timing signal from the tenth slice. The adjacent missing layer is the
+cross-sectional decision that converts stock-level measurements into a selected stock set.
+
+Two inspected alternatives are not selected now:
+
+1. **Portfolio optimizer / n-sphere search** — executable source exists, but the candidate search uses
+   unseeded `random.uniform(...)` repeatedly and no stable historical optimizer output has been identified.
+2. **Current Pine/TradingView strategy signal generation** — explicit Pine v5 source exists, but it depends on
+   `request.security_lower_tf(...)` and intraday array ordering, while a matching archived lower-timeframe
+   input set has not yet been identified.
+
+The factor/ranking family instead has multiple historical strategy/result artifacts and directly extends the
+migrated domestic factor-calculation layer. Its main risk is binary workbook reverse engineering, which is a
+Gate B inspection task rather than an immediate reproducibility blocker.
+
+### 20.4 Gate B questions
+
+Gate B must resolve:
+
+- the primary workbook/cell source for the ranking/selection rule;
+- actual formulas or named expressions behind market-cap/factor filters and ranks;
+- ascending/descending direction for each factor;
+- rank-combination method;
+- stock universe and eligibility exclusions;
+- top-N count and tie handling;
+- rebalance-date semantics;
+- market-timing placement relative to selection;
+- relationships among simple PER/PBR/PSR, composite, backtest, and direct-investment artifacts;
+- availability of a deterministic historical selection list for Gate C;
+- point-in-time, delisting, survivorship, and statement-availability assumptions.
+
+### 20.5 Current state
+
+- Gate A: **complete for eleventh-target selection**;
+- Gate B: next;
+- Gate C-G: not started.
+
+Selected working branch:
+
+```text
+renewal/domestic-factor-ranking-gate-b
+```
+
+**Next action: Gate B source tracing of the selected binary spreadsheet family, starting with the composite
+`10시총+per+pbr+pcr+psr+gpa.cell`, the simple trailing-PER workbook, and their referenced/result artifacts.**
+
