@@ -18,7 +18,10 @@
 - **Fifth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0은 Gate G까지 완료되었으며 complete current-main validation은 `50 passed in 1.07s`, Ruff `All checks passed!`로 통과했다.
 - **Sixth target:** `실험용/변동성돌파/변동성 돌파.ipynb` code cell 2의 KODEX 반도체 ETF full-period `k=0.2` path는 Gate G까지 완료되었으며 complete current-main validation은 `61 passed in 1.07s`, Ruff `All checks passed!`로 통과했다.
 - **Seventh target:** `코인전략/트레이딩뷰 모의투자전략 4_170101-` account-state analytics는 Gate G까지 완료되었으며 complete validation은 `70 passed in 1.04s`, Ruff `All checks passed!`로 통과했다.
-- **Eighth target:** `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`의 fixed-return `Kriskmanagement` path는 Gate C baseline capture까지 완료했으며 다음 단계는 Gate D migration classification이다.
+- **Eighth target:** `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`의 fixed-return `Kriskmanagement` path는 Gate G까지 완료되었고 complete validation은 `79 passed in 1.14s`, Ruff `All checks passed!`였다.
+- **Ninth target:** domestic-equity fundamental-factor primary-path calculation은 Gate G까지 완료되었고 PR #4를 통해 `main`에 통합되었다. Complete validation은 `90 passed in 0.98s`, Ruff `All checks passed!`였다.
+- **Tenth target:** KOSPI/KOSDAQ Small composite market timing은 Gate G까지 완료되었고 PR #5를 통해 `main`에 통합되었다. Complete validation은 `99 passed in 1.01s`, Ruff `All checks passed!`였다.
+- **Current complete repository validation:** `99 passed in 1.01s`; Ruff `All checks passed!`.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
 
