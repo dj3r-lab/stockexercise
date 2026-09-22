@@ -1961,8 +1961,9 @@ not promoted to baseline evidence.
 - Gate B: complete;
 - Gate C: complete;
 - Gate D: complete;
-- Gate E: **implemented; local focused/full regression pending**;
-- Gate F/G: not started.
+- Gate E: **validated**;
+- Gate F: **complete**;
+- Gate G: next.
 
 Gate C freezes a 3,897-row source-derived state/weight oracle in `tests/fixtures/usd_quant_inverse_volatility/`, reusing the exact locked fifth-slice normalized inputs by stable Git blob and SHA-256 identity. The separate cell-5 hard-coded `RiskParity` CAGR matches the baseline exactly, while its daily standard deviation remains a small unresolved secondary-summary discrepancy and is explicitly excluded from the compatibility oracle.
 
@@ -2089,4 +2090,56 @@ The full regression test compares all 3,897 frozen rows. Date/event/window/integ
 
 Static connector-side review found no >100-character Python lines, tabs, trailing whitespace, or unintended fifth-slice production changes. The repository has no CI workflow available for remote execution.
 
-**Gate E code/test implementation is complete, but Gate E validation is not yet claimed. User-local focused/full pytest and Ruff must pass before advancing to Gate F.**
+**Gate E is validated. User-local focused regression passed `13 passed in 0.35s`; complete repository validation passed `112 passed in 1.25s`; Ruff returned `All checks passed!`. Gate F is complete.**
+
+
+### 20.8 Gate F validation and post-validation abstraction review
+
+User-local post-fix validation on the complete working branch:
+
+```text
+python -m pytest -q tests/test_usd_quant_inverse_volatility.py tests/test_usd_quant_inverse_volatility_regression.py
+13 passed in 0.35s
+
+python -m pytest -q
+112 passed in 1.25s
+
+python -m ruff check .
+All checks passed!
+```
+
+The initial `12 passed, 1 failed` residual-KRW mismatch was corrected by restoring the legacy `(1 - b)` rebalance arithmetic. The frozen Gate C fixture and predeclared `abs=1e-9` row tolerance were not changed.
+
+Gate F result:
+
+- focused behavioral + 3,897-row regression: PASS;
+- complete repository suite: PASS;
+- Ruff: PASS;
+- frozen final Asset / MDD / CAGR / daily population std: regression-validated;
+- fifth-slice production core: unchanged.
+
+#### Post-validation shared-abstraction review
+
+The now-validated fifth and eleventh renewal implementations share:
+
+- `FXRateRow` / `QuantEquityRow`;
+- input validation shape and exact-date FX alignment;
+- initialization dates and initial FX purchase structure;
+- first-quant-row monthly rebalance trigger;
+- integer USD, fee, `int` / `ceil`, current-close marking;
+- quant-sleeve month-start/intra-month rescaling;
+- running-peak row diagnostics and shared final MDD;
+- legacy CAGR structure.
+
+However, Gate F also confirms that policy-independent appearance is not enough to justify a shared accounting kernel. The eleventh regression failure demonstrated that the legacy dynamic path depends on a source-specific binary64 detail: trade arithmetic recomputes `1 - b` instead of reusing stored `a`. A generic kernel introduced now would either need policy-specific arithmetic hooks or risk erasing exactly the compatibility semantics the regression is designed to protect.
+
+Decision after Gate F:
+
+- **KEEP** shared row/input contracts and shared final MDD;
+- **KEEP LOCAL** each slice's monthly accounting loop for now;
+- **DEFER** shared accounting/rebalancing kernel extraction;
+- revisit only with a separate refactor baseline, preferably after another allocation-policy slice provides a third validated concrete use.
+
+No code refactor is authorized as part of the eleventh slice closure.
+
+**Gate F is complete. Next gate: Gate G documentation/handoff and PR preparation.**
