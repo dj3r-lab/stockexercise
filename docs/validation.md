@@ -6,11 +6,11 @@
 
 This document records reproducibility and validation evidence for the `stockexercise` renewal project.
 
-Latest complete repository validation after tenth-slice integration:
+Latest complete repository validation after the eleventh-slice Gate F run:
 
 ```text
 python -m pytest -q
-99 passed in 1.01s
+112 passed in 1.25s
 python -m ruff check .
 All checks passed!
 ```
