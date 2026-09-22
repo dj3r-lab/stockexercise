@@ -1972,8 +1972,9 @@ Cell 5의 hard-coded `RiskParity` point는 source-form CAGR `0.18196112182709445
 - Gate B: complete;
 - Gate C: complete;
 - Gate D: complete;
-- Gate E: **implemented; local focused/full regression pending**;
-- Gate F/G: not started.
+- Gate E: **validated**;
+- Gate F: **complete**;
+- Gate G: next.
 
 Gate C는 `tests/fixtures/usd_quant_inverse_volatility/`에 3,897-row source-derived state/weight oracle을 freeze하고, fifth-slice normalized input은 stable Git blob/SHA-256 identity로 그대로 재사용한다. 별도 cell-5 hard-coded `RiskParity` CAGR는 baseline과 exact 일치하지만 daily standard deviation은 작은 unresolved secondary-summary discrepancy로 남기고 compatibility oracle에서 명시적으로 제외한다.
 
@@ -2100,4 +2101,56 @@ Full regression은 frozen 3,897 rows 전체를 비교한다. Date/event/window/i
 
 Connector-side static review에서 >100-char Python line, tab, trailing whitespace, unintended fifth-slice production change가 없음을 확인했다. Repository에는 remote execution 가능한 CI workflow가 없다.
 
-**Gate E code/test implementation은 완료했지만 Gate E validation 완료는 아직 주장하지 않는다. User-local focused/full pytest와 Ruff 통과 후 Gate F로 진행한다.**
+**Gate E validation 완료. User-local focused regression은 `13 passed in 0.35s`, complete repository validation은 `112 passed in 1.25s`, Ruff는 `All checks passed!`로 통과했다. Gate F 완료.**
+
+
+### 20.8 Gate F validation and post-validation abstraction review
+
+User-local post-fix complete working-branch validation:
+
+```text
+python -m pytest -q tests/test_usd_quant_inverse_volatility.py tests/test_usd_quant_inverse_volatility_regression.py
+13 passed in 0.35s
+
+python -m pytest -q
+112 passed in 1.25s
+
+python -m ruff check .
+All checks passed!
+```
+
+Initial `12 passed, 1 failed` residual-KRW mismatch는 legacy `(1 - b)` rebalance arithmetic을 복원하여 수정했다. Frozen Gate C fixture와 사전 고정한 `abs=1e-9` row tolerance는 변경하지 않았다.
+
+Gate F result:
+
+- focused behavioral + 3,897-row regression: PASS;
+- complete repository suite: PASS;
+- Ruff: PASS;
+- frozen final Asset / MDD / CAGR / daily population std: regression-validated;
+- fifth-slice production core: unchanged.
+
+#### Post-validation shared-abstraction review
+
+Validated fifth/eleventh renewal implementation이 공유하는 요소:
+
+- `FXRateRow` / `QuantEquityRow`;
+- input validation shape와 exact-date FX alignment;
+- initialization date와 initial FX purchase structure;
+- first-quant-row monthly rebalance trigger;
+- integer USD, fee, `int` / `ceil`, current-close marking;
+- quant-sleeve month-start/intra-month rescaling;
+- running-peak row diagnostics와 shared final MDD;
+- legacy CAGR structure.
+
+그러나 Gate F는 겉보기의 policy-independent 공통성만으로 shared accounting kernel을 정당화하기 어렵다는 evidence도 제공했다. Eleventh regression failure에서 dynamic path는 stored `a` 대신 `1 - b`를 재계산하는 source-specific binary64 detail에 의존한다는 것이 확인되었다. 지금 generic kernel을 도입하면 policy-specific arithmetic hook이 필요하거나 compatibility semantics를 지울 위험이 있다.
+
+Gate F 이후 결정:
+
+- shared row/input contract와 shared final MDD는 **KEEP**;
+- 각 slice monthly accounting loop는 현재 **KEEP LOCAL**;
+- shared accounting/rebalancing kernel extraction은 **DEFER**;
+- 별도 refactor baseline을 만들고, 가능하면 세 번째 validated allocation-policy slice가 추가된 뒤 재검토.
+
+Eleventh slice closure 안에서는 code refactor를 승인하지 않는다.
+
+**Gate F 완료. 다음 gate: Gate G documentation/handoff 및 PR preparation.**
