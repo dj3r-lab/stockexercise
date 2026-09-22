@@ -1,22 +1,22 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-22 22:29 KST
-Active gate: none — eleventh migration slice complete through Gate G
+Last updated: 2026-09-22 22:31 KST
+Active gate: none — eleven migration slices complete through Gate G and integrated to main
 Active target: none selected
-Overall status: validated — ten slices integrated to main; eleventh slice complete through Gate G; PR #6 open and reviewed; merge pending
+Overall status: validated — eleven migration slices complete through Gate G and integrated into `main`
 
 Last completed:
-- COMPLETE: eleventh-target Gate E implementation and executable validation.
+- COMPLETE: PR #6 merged into `main`.
+- VERIFIED: PR #6 merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`.
+- VERIFIED: PR #6 state is merged/closed.
 - USER-VERIFIED: focused target suite `13 passed in 0.35s`.
 - USER-VERIFIED: complete repository suite `112 passed in 1.25s`.
 - USER-VERIFIED: Ruff `All checks passed!`.
 - VERIFIED: initial residual-KRW regression failure was fixed by restoring legacy `1 - b` binary64 rebalance arithmetic; fixture/tolerance unchanged.
 - COMPLETE: Gate F post-validation abstraction review.
 - COMPLETE: Gate G canonical documentation and handoff synchronization.
-- COMPLETE: PR #6 created from `renewal/docs-reconciliation-risk-parity-gate-b` to `main`.
-- COMPLETE: PR review performed; no blocking code finding identified.
-- FIXED DURING REVIEW: stale current validation summary in README EN/KO updated from 99-pass to 112-pass current state.
-- VERIFIED: PR remains mergeable; repository exposes no automated check runs/status checks for the PR head.
+- COMPLETE: post-merge integration documentation updated on `main`.
+- DECISION: keep shared row/input contracts and shared final MDD; keep fifth/eleventh monthly accounting loops local; defer shared accounting/rebalancing kernel extraction.
 
 Current work:
 - None.
@@ -25,22 +25,21 @@ Blockers:
 - None.
 
 Open questions:
-- PR #6 merge/integration remains pending explicit user approval.
 - Shared accounting-kernel extraction remains deferred; preferably revisit after a third validated allocation-policy slice or a separately baselined refactor task.
 - Corrected non-negative FX accounting and canonical calendar CAGR remain deferred.
+- No fresh executable test run was performed after the merge because all post-merge changes were documentation-only; latest executable acceptance evidence remains the user-local `112 passed in 1.25s` / Ruff PASS run on the exact merged executable code.
 
 Next action:
-- If the user approves merge, merge PR #6 into `main`, then verify the resulting main commit and update integration records. Do not merge without explicit approval.
+- Inspect remaining Gate A candidates and select the twelfth migration target before starting a new Gate B trace.
 
 Relevant evidence:
-- PR: #6 — `renewal: migrate dynamic quant/USD inverse-volatility allocation`.
+- PR #6: merged.
+- Merge commit: `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`.
 - Production: `src/stockexercise/usd_quant_inverse_volatility.py`.
 - Focused tests: `tests/test_usd_quant_inverse_volatility.py`.
 - Regression: `tests/test_usd_quant_inverse_volatility_regression.py`.
 - Gate C oracle: `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv`, SHA-256 `553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f`.
 - Gate F validation: focused `13 passed in 0.35s`; full `112 passed in 1.25s`; Ruff `All checks passed!`.
-- Working branch: `renewal/docs-reconciliation-risk-parity-gate-b`.
-- Main base remains `f9d1ceae2adca0779d800182f95b2a030d5074c2`.
 
 ---
 
@@ -6868,3 +6867,100 @@ PR #6 is open and reviewed. No merge performed.
 ### Next action
 
 Merge only after explicit user approval, then verify `main` and record integration closure.
+
+
+## WL-20260922-08 — PR #6 merge and main integration closure
+
+**Time:** 2026-09-22 22:31 KST  
+**Status:** validated  
+**Gate:** post-Gate-G integration closure  
+
+### Objective
+
+PR #6을 `main`에 merge하고 actual merge commit / PR state / main integration을 검증한 뒤 current-state canonical documentation과 work log를 integration-complete 상태로 닫는다.
+
+### Starting point
+
+- PR #6 open and reviewed.
+- Head: `f6bb746638fcb963ca057174bf50fbff164f2f36`.
+- Base: `main@f9d1ceae2adca0779d800182f95b2a030d5074c2`.
+- GitHub mergeability: clean / mergeable.
+- User-local executable validation:
+  - focused `13 passed in 0.35s`;
+  - complete repository `112 passed in 1.25s`;
+  - Ruff `All checks passed!`.
+
+### Work performed
+
+- Merged PR #6 with merge method `merge` and expected head SHA guard.
+- GitHub returned merge commit:
+  - `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`.
+- Verified:
+  - `refs/heads/main` moved to the merge commit immediately after merge;
+  - PR #6 state became closed / merged;
+  - PR #6 records the same merge commit.
+- Audited current-state docs for pre-merge wording.
+- Updated on `main`:
+  - README EN/KO;
+  - data-flow EN/KO;
+  - legacy inventory EN/KO;
+  - migration map EN/KO;
+  - work log.
+- Also corrected one pre-existing Korean tenth-target current-status line in data-flow from awaiting integration to integrated via PR #5.
+
+### Result
+
+- PASS: PR #6 merged.
+- PASS: eleventh slice integrated into `main`.
+- PASS: eleven migration slices are now complete through Gate G and integrated into `main`.
+- PASS: current-state EN/KO documentation reflects integration.
+- No branch deletion, force-push, or additional executable refactor performed.
+
+### Validation
+
+Merge/integration verification:
+
+```text
+PR #6 merged: true
+merge commit: 0a2b0b1a78f85c64425e33c2654b5aba12aec1a1
+```
+
+Latest executable evidence:
+
+```text
+focused target suite: 13 passed in 0.35s
+complete repository:  112 passed in 1.25s
+Ruff:                 All checks passed!
+```
+
+No fresh executable run was performed after merge. The executable content merged is the same content covered by the user-local validation; subsequent `main` commits are documentation-only integration-closure updates.
+
+### Documentation impact
+
+Current-state integration updates applied to:
+- `README.md` / `README.ko.md`;
+- `docs/data-flow.md` / `docs/data-flow.ko.md`;
+- `docs/migration/legacy-inventory.md` / `.ko.md`;
+- `docs/migration/migration-map.md` / `.ko.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Compatibility
+
+No executable semantics changed during post-merge documentation closure.
+
+### Risks / unknowns
+
+- corrected/non-negative FX accounting remains deferred;
+- canonical calendar CAGR remains deferred;
+- cell-5 hard-coded daily std remains secondary/unverifiable evidence;
+- shared accounting/rebalancing kernel extraction remains deferred.
+
+### Next action
+
+Inspect remaining Gate A candidates and select the twelfth migration target.
+
+### References
+
+- PR #6.
+- Merge commit: `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`.
+- Eleventh production module: `src/stockexercise/usd_quant_inverse_volatility.py`.
