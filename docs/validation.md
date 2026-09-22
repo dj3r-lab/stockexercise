@@ -2069,3 +2069,33 @@ abs = 1e-9
 Summary CAGR/daily-std checks use `abs=1e-15`. The row tolerance is not derived from or widened for the unrelated cell-5 hard-coded daily-std discrepancy.
 
 **Execution status: NOT RUN after Gate E implementation.** User-local focused/full pytest and Ruff are required before Gate E can be marked validated and before Gate F begins.
+
+
+### Gate E local failure 1 — legacy rebalance weight arithmetic
+
+User-local focused/full target validation after the initial Gate E implementation produced:
+
+```text
+12 passed, 1 failed
+
+failure:
+2007-07-02 residual_krw
+actual   -21637.722143382765
+expected -21637.722143384628
+abs diff 1.862645149230957e-9
+```
+
+The predeclared `abs=1e-9` tolerance was **not widened**.
+
+Root cause: the legacy source uses `(1 - b)` inside the rebalance trade
+condition and buy/sell cash-transfer expressions. The first Gate E
+implementation substituted the mathematically equivalent stored
+`quant_weight = a`. In binary64 arithmetic, `a` and `1 - b` need not be
+bit-identical, creating the observed residual-KRW drift.
+
+Fix: production rebalance arithmetic now explicitly recomputes
+`legacy_quant_weight = 1 - fx_weight` and uses that value in the trade
+condition and transfer formulas, matching the selected cell-8 source operation
+order. Frozen fixture and tolerance remain unchanged.
+
+Post-fix executable validation is pending user-local rerun.
