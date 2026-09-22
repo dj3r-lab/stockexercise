@@ -2007,3 +2007,51 @@ Fixture readback으로 3,897 rows, first/last dynamic rebalance field, final sta
 Gate C에서는 production implementation이 바뀌지 않았으므로 repository-wide pytest/Ruff를 재실행하지 않았다. 최신 integrated executable evidence는 `99 passed in 1.01s`, Ruff `All checks passed!`이며 이 fixture-only Gate C 작업 이전의 evidence다.
 
 **Gate C result: PASS. 다음 gate: Gate D migration classification.**
+
+
+## 38. 열한 번째 target Gate E implementation checks
+
+Gate E production/test 추가 파일:
+
+- `src/stockexercise/usd_quant_inverse_volatility.py`;
+- `tests/test_usd_quant_inverse_volatility.py`;
+- `tests/test_usd_quant_inverse_volatility_regression.py`.
+
+Implementation 전 user-local baseline:
+
+```text
+python -m pytest -q
+99 passed in 1.50s
+
+python -m ruff check .
+All checks passed!
+```
+
+이 baseline은 Gate E code change 이전에 사용자가 제공했다.
+
+Implementation 후 connector-side static check:
+
+- 100자를 넘는 Python line 없음;
+- tab indentation 없음;
+- trailing whitespace 없음;
+- `src/stockexercise/usd_quant_50_50.py` 수정 없음;
+- completed Gate D head 대비 Gate E code diff는 documentation update 전 new production module + two new test modules만 추가;
+- remote test execution용 CI workflow 없음.
+
+Regression comparison policy는 실행 전에 다음으로 고정했다.
+
+```text
+exact:
+Date, Event, WindowCount, USDTradeQty,
+SMA/DMA/Asset/RunningPeak numeric state,
+USDHoldings, WorstMDDPercent
+
+binary64 tolerance:
+QuantWeight, FXWeight, QuantStd, FXStd, ResidualKRW
+rel = 0
+abs = 1e-9
+```
+
+Summary CAGR/daily-std check는 `abs=1e-15`를 사용한다. Row tolerance는 별도 cell-5 hard-coded daily-std discrepancy를 맞추기 위해 정하거나 넓힌 값이 아니다.
+
+**Execution status: Gate E implementation 이후 NOT RUN.** Gate E validation 완료 및 Gate F 진입 전 user-local focused/full pytest와 Ruff가 필요하다.
