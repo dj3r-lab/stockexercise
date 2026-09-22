@@ -1,9 +1,9 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-21 23:16 KST
-Active gate: none — tenth migration slice integrated to main
-Active target: none selected
-Overall status: validated — ten migration slices complete through Gate G and merged to main
+Last updated: 2026-09-22 20:42 KST
+Active gate: Gate G — documentation reconciliation
+Active target: repository documentation/current-state reconciliation
+Overall status: in progress — ten migration slices validated/integrated; canonical current-state docs being reconciled
 
 Last completed:
 - MERGED: PR #5 `renewal/small-cap-market-timing-gate-b` -> `main`.
@@ -15,7 +15,7 @@ Last completed:
 - COMPLETE: tenth KOSPI/KOSDAQ Small composite market-timing migration slice integrated to `main`.
 
 Current work:
-- None.
+- Reconcile stale canonical status/validation records with the ten-slice integrated `main` state.
 
 Blockers:
 - None.
@@ -25,7 +25,7 @@ Open questions:
 - Live acquisition, timezone/session-close/freshness, execution timing, downstream portfolio integration, and generic abstraction remain deferred.
 
 Next action:
-- Inspect remaining Gate A candidates and select the eleventh migration target before starting a new Gate B trace.
+- Complete the canonical EN/KO reconciliation, then start Gate B on the selected eleventh target.
 
 Relevant evidence:
 - PR: #5.
@@ -35,7 +35,8 @@ Relevant evidence:
 - Tests: `tests/test_small_cap_market_timing.py`; `tests/test_small_cap_market_timing_regression.py`.
 - Fixtures: `tests/fixtures/small_cap_market_timing/`.
 - Documentation: `docs/data-flow.*`, section 26; `docs/migration/migration-map.*`, section 19.
-- Git: `main@66a5cad26acd00953c0c31083dd1ec5351ead847`.
+- Git base: `main@f9d1ceae2adca0779d800182f95b2a030d5074c2`.
+- Working branch: `renewal/docs-reconciliation-risk-parity-gate-b`.
 
 ---
 
@@ -6006,3 +6007,62 @@ Inspect remaining Gate A candidates and select the eleventh migration target.
 - Fixtures: `tests/fixtures/small_cap_market_timing/`
 - Git: `main@66a5cad26acd00953c0c31083dd1ec5351ead847`
 
+
+
+## WL-20260922-01 — Ten-slice documentation reconciliation
+
+**Time:** 2026-09-22 20:42 KST  
+**Status:** validated  
+**Gate:** Gate G — Documentation and handoff  
+
+### Objective
+현재 ten-slice integrated `main`과 canonical documentation 사이의 stale/missing status를 reconcile한다.
+
+### Starting point
+- VERIFIED: current `main` == `f9d1ceae2adca0779d800182f95b2a030d5074c2`.
+- VERIFIED: ten migration slices complete through Gate G and integrated to `main`.
+- VERIFIED: latest complete validation `99 passed in 1.01s`; Ruff `All checks passed!`.
+
+### Scope inspected
+- `README.*`, `docs/architecture.*`, `docs/data-flow.*`, `docs/validation.*`;
+- `docs/migration/legacy-inventory.*`, `docs/migration/migration-map.*`;
+- ninth/tenth Gate C-F evidence and PR #4/#5 merge records.
+
+### Work performed
+- Current status/validation/integration claims were reconciled to repository evidence.
+- Validation EN/KO gained ninth/tenth Gate C/E/F sections.
+- Historical stage-local “next gate” statements were preserved when they correctly describe the state at that time.
+
+### Result
+- VERIFIED: canonical current-state docs represent ten completed/integrated slices.
+- VERIFIED: ninth/tenth canonical validation evidence is present.
+- VERIFIED: affected EN/KO pairs updated together.
+
+### Decisions
+- `docs/backtest-assumptions.*` unchanged: no new financial/execution assumption was introduced.
+
+### Validation
+```text
+main base: f9d1ceae2adca0779d800182f95b2a030d5074c2
+latest pytest: 99 passed in 1.01s
+latest Ruff: All checks passed!
+PR #4 merge: ef89365cf0d9d44d6a7f7446a69685889b54b268
+PR #5 merge: 66a5cad26acd00953c0c31083dd1ec5351ead847
+```
+No production Python behavior changed.
+
+### Documentation impact
+Updated canonical pairs listed in Scope inspected; operational record updated here.
+
+### Compatibility
+No executable semantics changed.
+
+### Risks / unknowns
+Existing deferred provenance/live-acquisition/execution/portfolio questions remain deferred.
+
+### Next action
+Select the eleventh migration target and perform Gate B as-is tracing.
+
+### References
+- Git base: `f9d1ceae2adca0779d800182f95b2a030d5074c2`.
+- Branch: `renewal/docs-reconciliation-risk-parity-gate-b`.
