@@ -1940,3 +1940,38 @@ Closure 결과:
 Gate A-G status: **complete**.  
 Integration status: **PR #5를 통해 `main`에 merge됨; merge commit `66a5cad26acd00953c0c31083dd1ec5351ead847`**.
 
+
+
+## 20. 열한 번째 selected target — dynamic quant/USD inverse-volatility allocation
+
+### 20.1 Gate B 결과
+
+Selected target은 `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 8이며 notebook blob은
+`f827e2fdca8529faef499d22dad306a84e586b92`, legacy revision은
+`7574aea6b09207b9704261338c3da10071d9cc95`이다.
+
+Source는 이 path를 `리스크패리티`라고 부르지만 observed semantics는 previous-month population
+standard deviation을 사용한 deterministic two-sleeve inverse-volatility allocation이다.
+
+```text
+a_quant = std_fx / (std_quant + std_fx)
+b_fx    = 1 - a_quant
+```
+
+Cell은 fifth target과 동일한 archived FX/quant-account input을 사용한다. Gate B에서 volatility
+window, dynamic weight, USD trade, quant-sleeve rescaling, FX marking, fee/truncation, residual-KRW,
+MDD, reporting flow를 end-to-end 추적했다. Existing fifth-slice normalized input으로 full
+source-derived replay가 가능하지만 eleventh-target Gate C fixture는 아직 freeze하지 않았다.
+
+Cell 5의 hard-coded `RiskParity` point는 source-form CAGR `0.18196112182709445`와 exact
+일치하지만 Gate B replay와 daily standard deviation이 조금 다르므로 baseline evidence로 승격하지 않는다.
+
+### 20.2 현재 migration 상태
+
+- Gate A: complete for eleventh-target selection;
+- Gate B: **complete**;
+- Gate C: next;
+- Gate D/E/F/G: not started.
+
+아직 KEEP/REDESIGN/DROP/DEFER classification은 하지 않는다. Gate C에서 Python source-derived
+full-path oracle을 freeze하고 summary-statistic discrepancy를 해소하거나 명시적으로 bound해야 한다.
