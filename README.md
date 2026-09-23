@@ -11,7 +11,7 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-Eleven migration slices are integrated into `main`; the twelfth migration slice is complete through Gate G on this working branch and is pending integration:
+Twelve migration slices are complete through Gate G and integrated into `main`:
 
 1. **KFAC BTC backtest**
    - full 2,087-row equity regression;
@@ -132,7 +132,7 @@ complete repository validation passed with `99 passed in 1.01s` and Ruff `All ch
 
 The eleventh dynamic quant/USD inverse-volatility slice is complete through Gate G and integrated into `main` via PR #6 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`). Its target-specific compatibility core reproduces the frozen 3,897-row state/weight oracle, including source-specific binary64 rebalance arithmetic. User-local validation passed with `13 passed in 0.35s` for the focused target suite, `112 passed in 1.25s` for the complete repository, and Ruff `All checks passed!`.
 
-The twelfth momentum-score quant/USD slice is complete through Gate G on this working branch and is pending integration. Its target-specific `usd_quant_momentum_score` core reproduces the frozen 3,897-row score/weight/accounting oracle, including the source-defined 50:50 warm-up, current-first 1..12-month cumulative-horizon score, endpoint caps, initial-zero-return daily population standard deviation, and source-specific binary64 rebalance arithmetic. User-local validation passed with `15 passed in 0.72s` for the focused target suite, `127 passed in 3.23s` for the complete repository, and Ruff `All checks passed!`. Post-validation review approves a narrow fifth/eleventh/twelfth quant/USD accounting-kernel candidate for a separate later refactor; no such extraction is included in this slice.
+The twelfth momentum-score quant/USD slice is complete through Gate G and integrated into `main` via PR #7 (merge commit `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`). Its target-specific `usd_quant_momentum_score` core reproduces the frozen 3,897-row score/weight/accounting oracle, including the source-defined 50:50 warm-up, current-first 1..12-month cumulative-horizon score, endpoint caps, initial-zero-return daily population standard deviation, and source-specific binary64 rebalance arithmetic. User-local validation passed with `15 passed in 0.72s` for the focused target suite, `127 passed in 3.23s` for the complete repository, and Ruff `All checks passed!`. Post-validation review approves a narrow fifth/eleventh/twelfth quant/USD accounting-kernel candidate for a separate later refactor; no such extraction is included in this slice.
 
 ## Goals
 
@@ -203,7 +203,7 @@ python -m ruff check .
 Latest completed validation:
 
 ```text
-112 passed in 1.25s
+127 passed in 3.23s
 All checks passed!
 ```
 
