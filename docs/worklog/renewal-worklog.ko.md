@@ -1,28 +1,25 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-23 22:33 KST
-Active gate: Gate G — post-PR #8 canonical documentation reconciliation
-Active target: PR #8 current-state documentation synchronization
-Overall status: validated — reconciliation complete on working branch; `main` integration pending
+Last updated: 2026-09-23 22:55 KST
+Active gate: none — PR #9 documentation reconciliation integrated into `main`
+Active target: none selected
+Overall status: validated — PR #8 shared accounting state and canonical documentation are synchronized on `main`
 
 Last completed:
-- COMPLETE: post-PR #8 canonical documentation reconciliation for README / validation / migration-map EN/KO.
-- VERIFIED: current README and validation summary now record complete repository `135 passed in 1.96s` and Ruff `All checks passed!`.
+- COMPLETE: PR #9 `docs: reconcile canonical state after PR 8` merged into `main`.
+- VERIFIED: PR #9 merge commit `ed63ea5d3de1f92f333e46a8bf32d6382eb3a51b`.
+- COMPLETE: README / validation / migration-map EN/KO current-state reconciliation is integrated.
+- VERIFIED: current README and validation summary record complete repository `135 passed in 1.96s` and Ruff `All checks passed!`.
 - VERIFIED: migration-map section 22 records the implemented/validated/integrated shared accounting boundary and PR #8 merge.
-- COMPLETE: PR #8 merged into `main`.
-- VERIFIED: merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`.
-- USER-VERIFIED: selected refactor + fifth/eleventh/twelfth regressions `13 passed in 1.24s`.
-- USER-VERIFIED: complete repository `135 passed in 1.96s`.
-- USER-VERIFIED: Ruff `All checks passed!`.
-- COMPLETE: `stockexercise.usd_quant_accounting` integrated as the shared monetary transition for fifth/eleventh/twelfth.
+- COMPLETE: `stockexercise.usd_quant_accounting` remains the integrated shared monetary transition for fifth/eleventh/twelfth.
 - PRESERVED: allocation-policy logic remains strategy-local.
 - PRESERVED: frozen fixtures/tolerances unchanged.
 - PRESERVED: corrected/non-negative cash accounting and canonical CAGR remain deferred.
 - PRESERVED: generic project-wide execution/rebalancing abstraction remains unapproved.
-- PRESERVED: no executable code changes after merge; post-merge changes are documentation-only.
+- PRESERVED: no executable code changes in PR #9; documentation/work-log only.
 
 Current work:
-- Documentation reconciliation is complete on `renewal/docs-pr8-reconciliation` and pending integration review.
+- None.
 
 Blockers:
 - None.
@@ -32,16 +29,15 @@ Open questions:
 - Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred.
 
 Next action:
-- Review `renewal/docs-pr8-reconciliation` against `main`; if clean, prepare integration while leaving merge pending explicit user approval.
+- Inspect remaining Gate A candidates and select the thirteenth migration target.
 
 Relevant evidence:
-- PR #8.
-- Merge commit: `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`.
+- PR #8 merge commit: `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`.
+- PR #9 merge commit: `ed63ea5d3de1f92f333e46a8bf32d6382eb3a51b`.
 - Selected validation: `13 passed in 1.24s`.
 - Full validation: `135 passed in 1.96s`.
 - Ruff: `All checks passed!`.
-- Working branch: `renewal/docs-pr8-reconciliation`.
-- Canonical docs on the working branch: `README.md` / `README.ko.md`; `docs/validation.md` / `.ko.md`; `docs/migration/migration-map.md` / `.ko.md`.
+- Canonical docs: `README.md` / `README.ko.md`; `docs/validation.md` / `.ko.md`; `docs/migration/migration-map.md` / `.ko.md`.
 
 ---
 
@@ -7885,3 +7881,67 @@ Inspect remaining Gate A candidates and select the thirteenth migration target.
 - Tests: `tests/test_usd_quant_accounting.py`; `tests/test_usd_quant_accounting_refactor_regression.py`; existing fifth/eleventh/twelfth regressions
 - Docs: README EN/KO; validation EN/KO; migration-map EN/KO; architecture EN/KO
 - Git: PR #8; merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`; reconciliation branch `renewal/docs-pr8-reconciliation`
+
+## WL-20260923-13 — PR #9 documentation reconciliation integration closure
+
+**Time:** 2026-09-23 22:55 KST  
+**Status:** validated / integrated  
+**Gate:** post-Gate-G integration closure
+
+### User authorization
+
+USER-REQUESTED: perform integration review and merge the documentation reconciliation branch into `main`.
+
+### Integration review
+
+Reviewed PR #9 `docs: reconcile canonical state after PR 8`.
+
+Verified before merge:
+
+- branch `renewal/docs-pr8-reconciliation` was 0 commits behind `main`;
+- changed-file scope was exactly 7 documentation/work-log files;
+- no executable code, tests, fixtures, or tolerances changed;
+- README EN/KO current-state wording agreed on PR #8 shared-kernel integration and `135 passed in 1.96s`;
+- validation EN/KO top summary agreed on the same latest executable evidence;
+- migration-map EN/KO both contained section 22 with aligned shared/non-shared/deferred boundaries;
+- historical PR #8 work-log next action was preserved after correcting an integration-review finding;
+- GitHub reported the PR mergeable.
+
+No blocking integration finding remained.
+
+### Merge result
+
+- PR #9: `docs: reconcile canonical state after PR 8`.
+- Head before merge: `078033bf18f1540bf6804c114f50d1e37b7edb4f`.
+- Base: `main`.
+- Merge method: merge commit.
+- Result: merged successfully.
+- Merge commit: `ed63ea5d3de1f92f333e46a8bf32d6382eb3a51b`.
+
+### Validation interpretation
+
+No executable test run was performed for PR #9 because the change was documentation/work-log only.
+
+Latest executable evidence remains:
+
+```text
+selected refactor + fifth/eleventh/twelfth regressions: 13 passed in 1.24s
+complete repository: 135 passed in 1.96s
+Ruff: All checks passed!
+```
+
+### Result
+
+- COMPLETE: post-PR #8 canonical documentation reconciliation integrated into `main`.
+- COMPLETE: Current Handoff Snapshot synchronized to the integrated state.
+- No active migration/refactor/documentation task remains.
+
+### Next action
+
+Inspect remaining Gate A candidates and select the thirteenth migration target.
+
+### References
+
+- Git: PR #9; merge commit `ed63ea5d3de1f92f333e46a8bf32d6382eb3a51b`
+- Prior implementation merge: PR #8; `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`
+- Docs: README EN/KO; validation EN/KO; migration-map EN/KO
