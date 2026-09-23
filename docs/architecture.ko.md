@@ -503,3 +503,10 @@ Allocation-policy history/statistics는 accounting boundary 밖에 둔다. Corre
 - architectural candidate boundary: **approved**;
 - immediate extraction: **post-twelfth Gate F까지 deferred**;
 - generic project-wide portfolio/rebalancing engine: **승인하지 않음**.
+
+
+## 열두 번째 post-validation architecture review
+
+USER-VERIFIED validation은 focused `15 passed in 0.72s`, full repository `127 passed in 3.23s`, Ruff `All checks passed!`다. 따라서 Gate D sequencing condition, 즉 shared accounting extraction 전에 세 번째 allocation-policy implementation을 regression-validated 상태로 만드는 조건이 충족됐다.
+
+Narrow quant/USD accounting boundary는 기존 정의 그대로 approved 상태를 유지한다. Gate F에서는 실제 refactor를 수행하지 않는다. 이후 별도 behavior-preserving refactor에서 fifth fixed-50:50, eleventh inverse-volatility, twelfth momentum-score frozen oracle을 동시에 acceptance contract로 사용해야 한다. Allocation-policy generation, corrected cash accounting, canonical CAGR, project-wide execution semantics는 shared kernel 밖에 둔다.
