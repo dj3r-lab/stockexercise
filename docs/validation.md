@@ -2233,3 +2233,46 @@ python -m ruff check .
 ```
 
 No behavior-preserving refactor acceptance claim is made until all three commands pass.
+
+
+## 44. Shared accounting refactor initial user-local validation — test correction
+
+First user-local validation on 2026-09-23 reported:
+
+```text
+refactor-specific selection:
+3 failed, 10 passed in 1.38s
+
+complete repository:
+3 failed, 132 passed in 2.32s
+
+Ruff:
+UP035 — Callable should be imported from collections.abc
+```
+
+Failure analysis:
+
+- all three failures came from the new synthetic unit tests in `tests/test_usd_quant_accounting.py`;
+- the existing fifth/eleventh/twelfth frozen-oracle regressions did not fail in this run;
+- the shared kernel's source-compatible formula uses `sma_end_of_month` as the quant-account denominator;
+- the synthetic helper jumped directly from FX initialization to a next-month rebalance and omitted the intra-month mark/update that exists on the actual source path;
+- therefore the helper left `sma_end_of_month=500`, producing the kernel's correct results 40/160/44 for that artificial state;
+- the expected 200/800/220 values were based on an invalid synthetic precondition, not on the production rule.
+
+Correction:
+
+- update the unit-test helper to pass through one `mark_accounting_state(... quant_total_asset=100 ...)` before the first rebalance;
+- this places `sma_end_of_month=100` as on the intended source-like test path;
+- production kernel code and all three strategy runners are unchanged;
+- frozen fixtures and tolerances are unchanged;
+- fix Ruff UP035 by importing `Callable` from `collections.abc`.
+
+This is a **test-setup / lint correction**, not a production-behavior correction.
+
+Required rerun:
+
+```text
+python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_accounting_refactor_regression.py tests/test_usd_quant_50_50_regression.py tests/test_usd_quant_inverse_volatility_regression.py tests/test_usd_quant_momentum_score_regression.py
+python -m pytest -q
+python -m ruff check .
+```
