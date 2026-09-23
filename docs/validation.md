@@ -2198,3 +2198,38 @@ All checks passed!
 The frozen Gate C oracle SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8` and predeclared tolerances (score/weight abs=1e-15, other binary64 row fields abs=1e-9, CAGR/daily std abs=1e-15) were unchanged. No tolerance relaxation, fixture change, or post-run correction was required.
 
 **Gate F result: PASS.**
+
+
+## 43. Shared quant/USD accounting-kernel refactor — validation pending
+
+The refactor branch changes the following executable scope:
+
+- add `src/stockexercise/usd_quant_accounting.py`;
+- route monetary state transitions in `usd_quant_50_50`, `usd_quant_inverse_volatility`, and `usd_quant_momentum_score` through the shared kernel;
+- add `tests/test_usd_quant_accounting.py`;
+- add `tests/test_usd_quant_accounting_refactor_regression.py`.
+
+The refactor-specific acceptance test runs all three strategies from the same locked FX/quant inputs and compares the following accounting fields against each strategy's frozen 3,897-row oracle with exact equality:
+
+- Date;
+- Event;
+- USDTradeQty;
+- SMA;
+- DMA;
+- ResidualKRW;
+- USDHoldings;
+- Asset.
+
+Existing strategy-specific regressions remain unchanged and continue to cover policy-specific fields and summary metrics.
+
+This execution environment cannot obtain a runnable checkout of the private repository because outbound network access is unavailable, so pytest/Ruff have not been run here.
+
+Required user-local validation:
+
+```text
+python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_accounting_refactor_regression.py tests/test_usd_quant_50_50_regression.py tests/test_usd_quant_inverse_volatility_regression.py tests/test_usd_quant_momentum_score_regression.py
+python -m pytest -q
+python -m ruff check .
+```
+
+No behavior-preserving refactor acceptance claim is made until all three commands pass.
