@@ -2425,3 +2425,69 @@ PR #7이 merge commit `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`로 `main`에 �
 - merge 이후 executable code change 없음;
 - post-merge 변경은 current-state documentation synchronization only;
 - narrow fifth/eleventh/twelfth accounting-kernel extraction은 별도 후속 refactor로 유지.
+
+## 22. Shared quant/USD accounting-kernel refactor
+
+### 22.1 구현된 boundary
+
+열두 번째 target이 Gate F를 통과한 뒤, 기존에 승인했던
+fifth/eleventh/twelfth quant/USD accounting candidate를 별도
+behavior-preserving refactor로 추출했다.
+
+구현 destination:
+
+- `src/stockexercise/usd_quant_accounting.py`.
+
+공유 책임:
+
+- initial two-sleeve accounting state;
+- source-compatible second-row USD purchase;
+- monthly USD buy/sell rebalance;
+- literal binary64 `b = 1 - a`와 trade-side `1 - b` arithmetic;
+- FX fee, integer USD, Python `int` / `ceil`, residual KRW;
+- intra-month quant rescaling과 current-close FX marking.
+
+다섯 번째 `usd_quant_50_50`, 열한 번째
+`usd_quant_inverse_volatility`, 열두 번째 `usd_quant_momentum_score`
+runner는 이제 해당 monetary transition을 shared module에 위임한다.
+
+다음은 target-specific 또는 deferred 상태로 유지한다.
+
+- fixed / inverse-volatility / momentum-score allocation-policy generation;
+- policy-specific history/statistics와 public result/reporting contract;
+- corrected/non-negative cash accounting;
+- legacy quant/USD portfolio family의 canonical calendar CAGR;
+- generic project-wide execution/rebalancing semantics.
+
+이번 refactor는 section 21에서 승인한 boundary를 구현한 것이며 기존 legacy
+compatibility classification을 변경하거나 generic portfolio engine으로
+확장하지 않는다.
+
+### 22.2 Validation 및 integration
+
+초기 local validation에서 새 synthetic kernel unit test 3건과 Ruff import
+warning 1건이 실패했다. 원인은 first rebalance 전에 source-like intra-month
+mark를 생략한 test precondition이었다. Test helper와 lint import만 수정했고
+production kernel code, strategy runner, frozen fixture, tolerance는 변경하지 않았다.
+
+최종 USER-VERIFIED acceptance:
+
+```text
+selected refactor + fifth/eleventh/twelfth regressions: 13 passed in 1.24s
+complete repository: 135 passed in 1.96s
+Ruff: All checks passed!
+```
+
+PR #8 `refactor: extract shared quant/USD accounting kernel`은 merge commit
+`6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`로 `main`에 통합되었다.
+
+현재 상태:
+
+- shared accounting kernel: **implemented / validated / integrated**;
+- allocation policy: **strategy-local**;
+- corrected cash accounting과 canonical CAGR: **deferred**;
+- generic project-wide execution/rebalancing abstraction: **승인하지 않음**;
+- active migration target: **미선정**.
+
+PR #8 merge 이후 executable code change는 없으며 post-merge reconciliation은
+documentation-only다.
