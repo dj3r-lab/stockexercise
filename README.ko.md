@@ -67,19 +67,20 @@ reference output을 이해한 뒤에만 migration한다.
    - final Asset 3,495,957,225 KRW; legacy MDD -10.62%; legacy CAGR 0.3093112519046879;
    - current-first 1..12개월 cumulative-horizon score와 source binary64 accounting order를 보존; corrected cash accounting과 canonical calendar CAGR는 deferred.
 
-현재 repository validation 결과:
+PR #8 shared-accounting 통합 이후 현재 repository validation 결과:
 
 ```text
-127 passed in 3.23s
+135 passed in 1.96s
 All checks passed!
 ```
 
-열두 completed slice에서 실제 구현된 shared calculation boundary는 metric layer,
-특히 running-peak MDD와 승인된 calendar CAGR 사용이다. Gate F review는 별도로
-**narrow quant/USD-family accounting transition**을 future behavior-preserving
-refactor candidate로 승인했지만 아직 extraction하지 않았다. Allocation-policy logic,
-corrected cash accounting, broader execution semantics, multi-series alignment,
-monetary precision은 해당 shared candidate 밖에 유지한다.
+열두 completed slice에서 실제 구현된 shared calculation boundary는 이제 metric
+layer와 fifth/eleventh/twelfth quant/USD family의 좁은 monetary transition인
+`stockexercise.usd_quant_accounting`을 포함한다. 세 allocation policy는
+strategy-local로 유지하며 shared kernel은 세 frozen oracle 모두에 대해
+regression-validated 상태다. Corrected/non-negative cash accounting, canonical
+calendar CAGR, broader execution semantics, multi-series alignment, monetary
+precision은 이 shared boundary 밖에 유지한다.
 
 다섯 번째 migration target인
 **`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`의 code cell 0**은
@@ -130,6 +131,15 @@ close에서 2,098-row frozen oracle을 exact 재현하며 `BUY_CONDITION` 1,500,
 
 열두 번째 momentum-score quant/USD slice는 Gate G까지 완료되었고 PR #7을 통해 `main`에 통합되었다 (merge commit `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`). Target-specific `usd_quant_momentum_score` core가 frozen 3,897-row score/weight/accounting oracle을 재현하며 source-defined 50:50 warm-up, current-first 1..12개월 cumulative-horizon score, endpoint cap, initial-zero-return daily population std, source-specific binary64 rebalance arithmetic을 보존한다. User-local validation은 focused target suite `15 passed in 0.72s`, complete repository `127 passed in 3.23s`, Ruff `All checks passed!`로 통과했다. Post-validation review는 narrow fifth/eleventh/twelfth quant/USD accounting-kernel candidate를 이후 별도 refactor 대상으로 승인했으며 이번 slice에는 extraction을 포함하지 않는다.
 
+이후 별도 behavior-preserving refactor에서 승인된 boundary를
+`stockexercise.usd_quant_accounting`으로 추출했고 PR #8을 통해 `main`에
+통합했다 (merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`).
+다섯 번째·열한 번째·열두 번째 runner는 monetary state transition을 shared
+kernel에 위임하고 allocation-policy logic은 각각의 strategy module에 유지한다.
+최종 user-local acceptance는 selected refactor + 세 strategy regression
+`13 passed in 1.24s`, complete repository `135 passed in 1.96s`, Ruff
+`All checks passed!`였다. Frozen fixture와 tolerance는 변경하지 않았다.
+
 ## 목표
 
 - economically meaningful legacy behavior를 보존하거나 의도적으로 교체한다.
@@ -170,6 +180,11 @@ normalized strategy input
     ├─ locked FX/quant rows ────────────→ stockexercise.usd_quant_inverse_volatility
     └─ locked FX/quant rows ────────────→ stockexercise.usd_quant_momentum_score
 
+quant/USD family runners
+    ├─ usd_quant_50_50 ────────────────┐
+    ├─ usd_quant_inverse_volatility ───┼─→ stockexercise.usd_quant_accounting
+    └─ usd_quant_momentum_score ───────┘
+
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
     ├─ volatility breakout ────────────┤
@@ -198,7 +213,7 @@ python -m ruff check .
 가장 최근 완료된 validation:
 
 ```text
-127 passed in 3.23s
+135 passed in 1.96s
 All checks passed!
 ```
 

@@ -69,20 +69,20 @@ Twelve migration slices are complete through Gate G and integrated into `main`:
    - final Asset 3,495,957,225 KRW; legacy MDD -10.62%; legacy CAGR 0.3093112519046879;
    - preserves current-first 1..12-month cumulative-horizon scoring and source binary64 accounting order; corrected cash accounting and canonical calendar CAGR remain deferred.
 
-The current repository validation result is:
+The current repository validation result after PR #8 shared-accounting integration is:
 
 ```text
-127 passed in 3.23s
+135 passed in 1.96s
 All checks passed!
 ```
 
-Across the twelve completed slices, the implemented shared calculation boundary
-remains the metrics layer, especially running-peak MDD and approved calendar CAGR
-usage. Gate F review also approves a **narrow quant/USD-family accounting
-transition** as a future behavior-preserving refactor candidate, but it has not
-been extracted yet. Allocation-policy logic, corrected cash accounting, broader
-execution semantics, multi-series alignment, and monetary precision remain
-outside that shared candidate.
+Across the twelve completed slices, the implemented shared calculation boundaries
+now include the metrics layer and the narrow fifth/eleventh/twelfth quant/USD
+monetary transition in `stockexercise.usd_quant_accounting`. The three allocation
+policies remain strategy-local, while the shared kernel is regression-validated
+against all three frozen oracles. Corrected/non-negative cash accounting,
+canonical calendar CAGR, broader execution semantics, multi-series alignment,
+and monetary precision remain outside this shared boundary.
 
 The fifth migration target, **code cell 0 of
 `stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`**, is complete
@@ -134,6 +134,16 @@ The eleventh dynamic quant/USD inverse-volatility slice is complete through Gate
 
 The twelfth momentum-score quant/USD slice is complete through Gate G and integrated into `main` via PR #7 (merge commit `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`). Its target-specific `usd_quant_momentum_score` core reproduces the frozen 3,897-row score/weight/accounting oracle, including the source-defined 50:50 warm-up, current-first 1..12-month cumulative-horizon score, endpoint caps, initial-zero-return daily population standard deviation, and source-specific binary64 rebalance arithmetic. User-local validation passed with `15 passed in 0.72s` for the focused target suite, `127 passed in 3.23s` for the complete repository, and Ruff `All checks passed!`. Post-validation review approves a narrow fifth/eleventh/twelfth quant/USD accounting-kernel candidate for a separate later refactor; no such extraction is included in this slice.
 
+A separate behavior-preserving refactor subsequently extracted that approved
+boundary into `stockexercise.usd_quant_accounting` and integrated it into `main`
+via PR #8 (merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`).
+The fifth, eleventh, and twelfth runners now delegate their monetary state
+transitions to the shared kernel while keeping allocation-policy logic local.
+Final user-local acceptance was `13 passed in 1.24s` for the selected refactor
+plus the three strategy regressions, `135 passed in 1.96s` for the complete
+repository, and Ruff `All checks passed!`. Frozen fixtures and tolerances were
+unchanged.
+
 ## Goals
 
 - Preserve or deliberately replace economically meaningful legacy behavior.
@@ -175,6 +185,11 @@ normalized strategy input
     ├─ locked FX/quant rows ────────────→ stockexercise.usd_quant_inverse_volatility
     └─ locked FX/quant rows ────────────→ stockexercise.usd_quant_momentum_score
 
+quant/USD family runners
+    ├─ usd_quant_50_50 ────────────────┐
+    ├─ usd_quant_inverse_volatility ───┼─→ stockexercise.usd_quant_accounting
+    └─ usd_quant_momentum_score ───────┘
+
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
     ├─ volatility breakout ────────────┤
@@ -203,7 +218,7 @@ python -m ruff check .
 Latest completed validation:
 
 ```text
-127 passed in 3.23s
+135 passed in 1.96s
 All checks passed!
 ```
 
