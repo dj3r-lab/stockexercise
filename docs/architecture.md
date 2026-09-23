@@ -548,4 +548,23 @@ The shared kernel therefore does not erase strategy-specific source expressions.
 
 This refactor does not include corrected cash accounting, canonical CAGR, allocation policy, or a project-wide execution engine.
 
-Acceptance requires simultaneous preservation of all three frozen oracles. A refactor-specific all-three regression and direct kernel unit tests are present; executable validation is still pending.
+Acceptance requires simultaneous preservation of all three frozen oracles. The refactor-specific all-three regression, direct kernel unit tests, complete repository suite, and Ruff now all pass.
+
+
+### Refactor validation closure
+
+USER-VERIFIED:
+
+```text
+selected refactor + fifth/eleventh/twelfth regressions: 13 passed in 1.24s
+complete repository: 135 passed in 1.96s
+Ruff: All checks passed!
+```
+
+The previously approved narrow quant/USD accounting candidate is therefore now an **implemented and regression-validated shared boundary**.
+
+Architecture consequence:
+
+- `usd_quant_accounting` is the validated shared monetary transition for the fifth/eleventh/twelfth family;
+- allocation-policy layers remain strategy-local;
+- corrected accounting, canonical CAGR, and project-wide execution generalization remain unapproved.
