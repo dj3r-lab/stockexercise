@@ -11,7 +11,7 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-Eleven migration slices are complete through Gate G and integrated into `main`:
+Eleven migration slices are integrated into `main`; the twelfth migration slice is complete through Gate G on this working branch and is pending integration:
 
 1. **KFAC BTC backtest**
    - full 2,087-row equity regression;
@@ -62,19 +62,27 @@ Eleven migration slices are complete through Gate G and integrated into `main`:
    - full 3,897-row source-derived state/weight regression;
    - 189 monthly rebalances = 103 USD-buy / 86 USD-sell;
    - final Asset 696,941,464 KRW; legacy MDD -6.04%; legacy CAGR 0.18196112182709445;
-   - inverse-volatility naming replaces the broader legacy `리스크패리티` label; corrected cash accounting and shared accounting-kernel extraction remain deferred.
+   - inverse-volatility naming replaces the broader legacy `리스크패리티` label; corrected cash accounting remains deferred.
+12. **Momentum-score quant/USD compatibility**
+   - full 3,897-row source-derived score/weight/accounting regression;
+   - 189 monthly rebalances = 126 USD-buy / 63 USD-sell; 178 dynamic score updates;
+   - final Asset 3,495,957,225 KRW; legacy MDD -10.62%; legacy CAGR 0.3093112519046879;
+   - preserves current-first 1..12-month cumulative-horizon scoring and source binary64 accounting order; corrected cash accounting and canonical calendar CAGR remain deferred.
 
 The current repository validation result is:
 
 ```text
-112 passed in 1.25s
+127 passed in 3.23s
 All checks passed!
 ```
 
-Across the eleven completed slices, the repeatedly evidenced shared calculation
-boundary remains the metrics layer, especially running-peak MDD and approved
-calendar CAGR usage. Execution, portfolio accounting, multi-series alignment,
-and monetary precision remain strategy-specific.
+Across the twelve completed slices, the implemented shared calculation boundary
+remains the metrics layer, especially running-peak MDD and approved calendar CAGR
+usage. Gate F review also approves a **narrow quant/USD-family accounting
+transition** as a future behavior-preserving refactor candidate, but it has not
+been extracted yet. Allocation-policy logic, corrected cash accounting, broader
+execution semantics, multi-series alignment, and monetary precision remain
+outside that shared candidate.
 
 The fifth migration target, **code cell 0 of
 `stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`**, is complete
@@ -122,7 +130,9 @@ Gate G and integrated into `main` via PR #5. Its pure signal core reproduces the
 1,500 `BUY_CONDITION` and 598 `SELL_CONDITION` states. At tenth-slice closure,
 complete repository validation passed with `99 passed in 1.01s` and Ruff `All checks passed!`.
 
-The eleventh dynamic quant/USD inverse-volatility slice is complete through Gate G and integrated into `main` via PR #6 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`). Its target-specific compatibility core reproduces the frozen 3,897-row state/weight oracle, including source-specific binary64 rebalance arithmetic. User-local validation passed with `13 passed in 0.35s` for the focused target suite, `112 passed in 1.25s` for the complete repository, and Ruff `All checks passed!`. Shared accounting-kernel extraction remains deferred after post-validation review.
+The eleventh dynamic quant/USD inverse-volatility slice is complete through Gate G and integrated into `main` via PR #6 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`). Its target-specific compatibility core reproduces the frozen 3,897-row state/weight oracle, including source-specific binary64 rebalance arithmetic. User-local validation passed with `13 passed in 0.35s` for the focused target suite, `112 passed in 1.25s` for the complete repository, and Ruff `All checks passed!`.
+
+The twelfth momentum-score quant/USD slice is complete through Gate G on this working branch and is pending integration. Its target-specific `usd_quant_momentum_score` core reproduces the frozen 3,897-row score/weight/accounting oracle, including the source-defined 50:50 warm-up, current-first 1..12-month cumulative-horizon score, endpoint caps, initial-zero-return daily population standard deviation, and source-specific binary64 rebalance arithmetic. User-local validation passed with `15 passed in 0.72s` for the focused target suite, `127 passed in 3.23s` for the complete repository, and Ruff `All checks passed!`. Post-validation review approves a narrow fifth/eleventh/twelfth quant/USD accounting-kernel candidate for a separate later refactor; no such extraction is included in this slice.
 
 ## Goals
 
@@ -162,7 +172,8 @@ normalized strategy input
     ├─ ordered return CSV ──────────────→ stockexercise.upbit_risk_management
     ├─ normalized fundamental input ────→ stockexercise.domestic_fundamental_factors
     ├─ aligned small-cap closes ────────→ stockexercise.small_cap_market_timing
-    └─ locked FX/quant rows ────────────→ stockexercise.usd_quant_inverse_volatility
+    ├─ locked FX/quant rows ────────────→ stockexercise.usd_quant_inverse_volatility
+    └─ locked FX/quant rows ────────────→ stockexercise.usd_quant_momentum_score
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
@@ -175,7 +186,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-The eleven implemented migration slices intentionally retain different execution, sizing,
+The twelve implemented migration slices intentionally retain different execution, sizing,
 accounting, alignment, and precision semantics. Shared abstractions are limited
 to behavior that repeated migration evidence has actually justified.
 
