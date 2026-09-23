@@ -1,42 +1,40 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-23 21:26 KST
-Active gate: none — twelve migration slices complete through Gate G and integrated into `main`
-Active target: none selected
-Overall status: validated — twelfth momentum-score quant/USD slice integrated via PR #7
+Last updated: 2026-09-23 22:03 KST
+Active gate: separate behavior-preserving refactor — executable validation pending
+Active target: narrow fifth/eleventh/twelfth quant/USD accounting kernel
+Overall status: implemented — all-three regression and kernel unit tests added; pytest/Ruff pending
 
 Last completed:
-- COMPLETE: PR #7 merged into `main`.
-- VERIFIED: merge commit `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`.
-- COMPLETE: twelfth target Gates A-G and post-merge main-integration documentation synchronization.
-- USER-VERIFIED: focused twelfth suite `15 passed in 0.72s`.
-- USER-VERIFIED: complete repository suite `127 passed in 3.23s`.
-- USER-VERIFIED: Ruff `All checks passed!`.
-- PRESERVED: Gate C fixture/checksum and regression tolerances unchanged.
-- PRESERVED: no executable code changes after merge; post-merge updates are documentation-only.
-- ARCHITECTURE: narrow fifth/eleventh/twelfth quant/USD accounting-kernel candidate remains approved for a separate behavior-preserving refactor.
+- COMPLETE: created branch `renewal/refactor-usd-quant-accounting-kernel` from current `main`.
+- COMPLETE: added `src/stockexercise/usd_quant_accounting.py`.
+- COMPLETE: routed fifth fixed-50:50, eleventh inverse-volatility, and twelfth momentum-score monetary state transitions through the shared kernel.
+- PRESERVED: allocation-policy generation, public strategy runner/result APIs, corrected-accounting deferrals, and strategy-specific metrics remain outside the kernel.
+- PRESERVED: fifth initial FX quant-side SMA uses source form `TotalAsset`; eleventh/twelfth use `2 * TotalAsset * quant_weight`.
+- COMPLETE: added direct kernel unit tests.
+- COMPLETE: added all-three frozen-oracle accounting regression over 3,897 rows per strategy.
+- VERIFIED: branch is based directly on current `main`; compare scope is limited to shared kernel, the three strategy modules, and new refactor tests before documentation updates.
+- NOT VERIFIED: executable pytest/Ruff has not been run in this environment because the private repository cannot be checked out over the unavailable network.
 
 Current work:
-- None.
+- User-local executable validation.
 
 Blockers:
-- None.
+- No code-design blocker.
+- This environment cannot run the private repository test suite from a local checkout.
 
 Open questions:
-- Shared fifth/eleventh/twelfth accounting-kernel extraction remains a separate follow-up refactor.
-- Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred.
-- No thirteenth migration target has been selected.
+- Any regression failure must be localized without changing frozen fixtures or loosening existing acceptance criteria.
+- PR/integration should wait until refactor-specific, complete repository, and Ruff validation pass.
 
 Next action:
-- Inspect remaining Gate A candidates and select the thirteenth migration target, unless the separate shared quant/USD accounting-kernel refactor is intentionally prioritized first.
+- Run the documented refactor-specific pytest command, then complete repository pytest and Ruff on the refactor branch.
 
 Relevant evidence:
-- PR #7.
-- Merge commit: `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`.
-- Twelfth fixture SHA-256: `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`.
-- Focused validation: `15 passed in 0.72s`.
-- Full validation: `127 passed in 3.23s`.
-- Ruff: `All checks passed!`.
+- Branch: `renewal/refactor-usd-quant-accounting-kernel`.
+- Shared module: `src/stockexercise/usd_quant_accounting.py`.
+- Refactor regression: `tests/test_usd_quant_accounting_refactor_regression.py`.
+- Kernel unit tests: `tests/test_usd_quant_accounting.py`.
 
 ---
 
@@ -7475,3 +7473,91 @@ Ruff: All checks passed!
 ### Next action
 
 Inspect remaining Gate A candidates and select the thirteenth migration target, unless the separately approved narrow quant/USD accounting-kernel refactor is prioritized first.
+
+
+## WL-20260923-07 — Shared quant/USD accounting-kernel refactor implementation
+
+**Time:** 2026-09-23 22:03 KST  
+**Status:** implemented — executable validation pending  
+**Gate:** separate behavior-preserving refactor  
+
+### Objective
+
+Gate D/F에서 승인된 fifth/eleventh/twelfth narrow quant/USD accounting transition을 실제 shared module로 추출하되 세 frozen behavior를 동시에 보존한다.
+
+### Scope
+
+Changed executable scope:
+- new `src/stockexercise/usd_quant_accounting.py`;
+- refactor `src/stockexercise/usd_quant_50_50.py`;
+- refactor `src/stockexercise/usd_quant_inverse_volatility.py`;
+- refactor `src/stockexercise/usd_quant_momentum_score.py`;
+- new `tests/test_usd_quant_accounting.py`;
+- new `tests/test_usd_quant_accounting_refactor_regression.py`.
+
+### Boundary implemented
+
+Shared:
+- initial two-sleeve accounting state;
+- second-row USD purchase/close mark;
+- monthly buy/sell rebalance;
+- literal `b = 1 - a` and trade-side `1 - b`;
+- fee, integer USD, `int`/`ceil`, residual KRW;
+- intra-month quant rescaling and FX-close marking.
+
+Kept target-specific:
+- fixed / inverse-volatility / momentum-score allocation policy;
+- inverse-volatility history/statistics;
+- momentum monthly-return/horizon state;
+- public row/result types and result metrics;
+- corrected accounting / canonical CAGR decisions.
+
+### Compatibility safeguards
+
+- Fifth caller supplies second-row quant SMA as archived `TotalAsset`.
+- Eleventh/twelfth callers supply `2 * TotalAsset * quant_weight`.
+- Shared rebalance recomputes `legacy_quant_weight = 1 - fx_weight` rather than substituting the caller's target weight.
+- Existing frozen fixtures are unchanged.
+
+### Test additions
+
+Direct kernel unit tests cover:
+- initial state;
+- buy rebalance;
+- sell rebalance;
+- intra-month marking;
+- uninitialized mark failure.
+
+All-three refactor regression:
+- same locked FX/quant input;
+- fifth, eleventh, twelfth runner;
+- each full 3,897-row frozen oracle;
+- exact comparison of Date, Event, USDTradeQty, SMA, DMA, ResidualKRW, USDHoldings, Asset.
+
+### Validation status
+
+NOT RUN in this environment:
+- refactor-specific pytest;
+- complete repository pytest;
+- Ruff.
+
+Reason: private GitHub repository cannot be checked out because outbound network access is unavailable.
+
+### Required next validation
+
+```text
+python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_accounting_refactor_regression.py tests/test_usd_quant_50_50_regression.py tests/test_usd_quant_inverse_volatility_regression.py tests/test_usd_quant_momentum_score_regression.py
+python -m pytest -q
+python -m ruff check .
+```
+
+### Result
+
+- IMPLEMENTED: narrow shared accounting kernel.
+- IMPLEMENTED: simultaneous three-oracle acceptance test.
+- PENDING: executable validation.
+- No PR opened yet.
+
+### Next action
+
+Run the three validation commands locally and report exact outputs.
