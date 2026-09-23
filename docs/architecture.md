@@ -509,3 +509,10 @@ Therefore:
 - architectural candidate boundary: **approved**;
 - immediate extraction: **deferred until post-twelfth Gate F**;
 - generic project-wide portfolio/rebalancing engine: **not approved**.
+
+
+## Twelfth post-validation architecture review
+
+USER-VERIFIED validation is focused `15 passed in 0.72s`, full repository `127 passed in 3.23s`, and Ruff `All checks passed!`. The Gate D sequencing condition is therefore satisfied: the third allocation-policy implementation is regression-validated before any shared-accounting extraction.
+
+The narrow quant/USD accounting boundary remains approved exactly as defined. Gate F does not perform the refactor. A later behavior-preserving refactor must use the fifth fixed-50:50, eleventh inverse-volatility, and twelfth momentum-score frozen oracles simultaneously as acceptance evidence. Allocation-policy generation, corrected cash accounting, canonical CAGR, and project-wide execution semantics remain outside the shared kernel.
