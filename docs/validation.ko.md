@@ -6,14 +6,19 @@
 
 이 문서는 `stockexercise` 리뉴얼 프로젝트의 재현성과 검증 근거를 기록한다.
 
-열한 번째 slice Gate F 이후 가장 최근 complete repository validation:
+PR #8 shared-accounting refactor acceptance 이후 가장 최근 complete repository validation:
 
 ```text
 python -m pytest -q
-112 passed in 1.25s
+135 passed in 1.96s
 python -m ruff check .
 All checks passed!
 ```
+
+Selected refactor + fifth/eleventh/twelfth strategy regression도
+`13 passed in 1.24s`로 통과했다. PR #8은 merge commit
+`6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`로 `main`에 통합되었다.
+Merge 이후 executable code change는 없으며 이후 동기화는 documentation-only다.
 
 첫 migration target의 현재 Gate C 상태:
 
