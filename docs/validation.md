@@ -2323,3 +2323,18 @@ Validated non-shared boundary:
 - corrected cash accounting;
 - canonical CAGR;
 - generic project-wide execution semantics.
+
+
+## 46. Shared accounting refactor — main integration closure
+
+PR #8 was merged into `main` with merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`.
+
+Latest executable acceptance remains the pre-merge USER-VERIFIED evidence:
+
+```text
+selected refactor + fifth/eleventh/twelfth regressions: 13 passed in 1.24s
+complete repository: 135 passed in 1.96s
+Ruff: All checks passed!
+```
+
+No executable code changed after merge; post-merge changes are documentation synchronization only.
