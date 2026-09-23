@@ -7781,7 +7781,7 @@ All checks passed!
 
 ### Next action
 
-Review `renewal/docs-pr8-reconciliation` against `main`; if clean, prepare integration while leaving merge pending explicit user approval.
+Inspect remaining Gate A candidates and select the thirteenth migration target.
 
 ## WL-20260923-12 — Post-PR #8 canonical documentation reconciliation
 
