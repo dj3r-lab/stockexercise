@@ -2276,3 +2276,50 @@ python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_acco
 python -m pytest -q
 python -m ruff check .
 ```
+
+
+## 45. Shared quant/USD accounting-kernel refactor — executable acceptance
+
+USER-VERIFIED retry on 2026-09-23:
+
+```text
+refactor-specific + three legacy regressions:
+13 passed in 1.24s
+
+complete repository:
+135 passed in 1.96s
+
+Ruff:
+All checks passed!
+```
+
+Acceptance interpretation:
+
+- direct kernel unit tests in `tests/test_usd_quant_accounting.py` pass;
+- the all-three frozen-oracle regression in `tests/test_usd_quant_accounting_refactor_regression.py` passes;
+- fifth / eleventh / twelfth existing regressions all pass in the same selected command;
+- the complete repository suite passes 135 tests;
+- Ruff passes;
+- production kernel/strategy runner code was not changed after the initial failed validation;
+- frozen fixtures/tolerances remain unchanged;
+- the initial failure correction was limited to synthetic test preconditions and a lint-only import.
+
+The narrow quant/USD accounting extraction therefore has **executable acceptance as a behavior-preserving refactor**.
+
+Validated shared boundary:
+
+- two-sleeve accounting state;
+- second-row USD purchase;
+- monthly buy/sell rebalance;
+- source binary64 `b = 1 - a` / trade-side `1 - b`;
+- fee, integer USD, `int`/`ceil`, residual KRW;
+- intra-month quant rescaling and FX-close marking.
+
+Validated non-shared boundary:
+
+- fixed / inverse-volatility / momentum-score allocation policy;
+- policy-specific state/statistics;
+- public strategy result/report semantics;
+- corrected cash accounting;
+- canonical CAGR;
+- generic project-wide execution semantics.
