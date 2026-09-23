@@ -2219,3 +2219,46 @@ python -m ruff check .
 ```
 
 이 세 명령이 통과하기 전에는 behavior-preserving refactor acceptance를 주장하지 않는다.
+
+
+## 44. Shared accounting refactor initial user-local validation — test correction
+
+2026-09-23 첫 user-local validation 결과:
+
+```text
+refactor-specific selection:
+3 failed, 10 passed in 1.38s
+
+complete repository:
+3 failed, 132 passed in 2.32s
+
+Ruff:
+UP035 — Callable should be imported from collections.abc
+```
+
+Failure analysis:
+
+- 실패 3건은 모두 새 `tests/test_usd_quant_accounting.py`의 synthetic expectation에서 발생;
+- 기존 fifth/eleventh/twelfth frozen-oracle regression은 이 실행에서 실패하지 않음;
+- shared kernel의 source-compatible formula는 `sma_end_of_month`를 quant-account denominator로 사용;
+- synthetic helper가 FX initialization 직후 바로 next-month rebalance를 호출하여, 실제 source path에서 존재하는 intra-month mark/update를 생략함;
+- 그 결과 helper state의 `sma_end_of_month`가 500으로 남아 있었고 실제 kernel 결과 40/160/44가 산출됨;
+- unit test expectation 200/800/220은 production rule이 아니라 잘못 구성된 synthetic precondition에 기반한 값이었음.
+
+Correction:
+
+- unit-test helper를 first rebalance 전에 `mark_accounting_state(... quant_total_asset=100 ...)`를 한 번 통과하도록 수정;
+- 따라서 source path처럼 `sma_end_of_month=100` 상태에서 rebalance를 테스트;
+- production kernel code와 세 strategy runner는 변경하지 않음;
+- frozen fixture/tolerance 변경 없음;
+- Ruff UP035는 `typing.Callable` -> `collections.abc.Callable`로 수정.
+
+이 correction은 production behavior correction이 아니라 **test setup / lint correction**이다.
+
+Required rerun:
+
+```text
+python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_accounting_refactor_regression.py tests/test_usd_quant_50_50_regression.py tests/test_usd_quant_inverse_volatility_regression.py tests/test_usd_quant_momentum_score_regression.py
+python -m pytest -q
+python -m ruff check .
+```
