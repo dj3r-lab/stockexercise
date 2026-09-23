@@ -1,40 +1,40 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-23 22:03 KST
-Active gate: separate behavior-preserving refactor — executable validation pending
+Last updated: 2026-09-23 22:11 KST
+Active gate: separate behavior-preserving refactor — executable validation retry pending
 Active target: narrow fifth/eleventh/twelfth quant/USD accounting kernel
-Overall status: implemented — all-three regression and kernel unit tests added; pytest/Ruff pending
+Overall status: implementation intact; initial user-local validation found only synthetic unit-test expectation errors plus one Ruff import issue
 
 Last completed:
-- COMPLETE: created branch `renewal/refactor-usd-quant-accounting-kernel` from current `main`.
-- COMPLETE: added `src/stockexercise/usd_quant_accounting.py`.
-- COMPLETE: routed fifth fixed-50:50, eleventh inverse-volatility, and twelfth momentum-score monetary state transitions through the shared kernel.
-- PRESERVED: allocation-policy generation, public strategy runner/result APIs, corrected-accounting deferrals, and strategy-specific metrics remain outside the kernel.
-- PRESERVED: fifth initial FX quant-side SMA uses source form `TotalAsset`; eleventh/twelfth use `2 * TotalAsset * quant_weight`.
-- COMPLETE: added direct kernel unit tests.
-- COMPLETE: added all-three frozen-oracle accounting regression over 3,897 rows per strategy.
-- VERIFIED: branch is based directly on current `main`; compare scope is limited to shared kernel, the three strategy modules, and new refactor tests before documentation updates.
-- NOT VERIFIED: executable pytest/Ruff has not been run in this environment because the private repository cannot be checked out over the unavailable network.
+- USER-VERIFIED: initial refactor-specific selection `3 failed, 10 passed in 1.38s`.
+- USER-VERIFIED: initial complete repository `3 failed, 132 passed in 2.32s`.
+- USER-VERIFIED: Ruff UP035 on `typing.Callable`.
+- VERIFIED: all three pytest failures were confined to new synthetic kernel unit tests.
+- VERIFIED: fifth/eleventh/twelfth frozen-oracle regressions did not fail in the reported run.
+- DIAGNOSED: synthetic helper skipped the real source-path intra-month mark before first monthly rebalance, leaving `sma_end_of_month=500` rather than source-like 100.
+- FIXED: unit-test helper now performs one intra-month mark before first rebalance.
+- FIXED: `Callable` import moved from `typing` to `collections.abc`.
+- PRESERVED: production kernel and all three strategy runners unchanged by this correction.
+- PRESERVED: frozen fixtures/tolerances unchanged.
 
 Current work:
-- User-local executable validation.
+- Retry executable validation after test/lint correction.
 
 Blockers:
-- No code-design blocker.
-- This environment cannot run the private repository test suite from a local checkout.
+- None known.
 
 Open questions:
-- Any regression failure must be localized without changing frozen fixtures or loosening existing acceptance criteria.
-- PR/integration should wait until refactor-specific, complete repository, and Ruff validation pass.
+- Any remaining failure after retry must be treated as a potential implementation defect until localized.
+- PR/integration remains blocked until refactor-specific, complete repository, and Ruff checks all pass.
 
 Next action:
-- Run the documented refactor-specific pytest command, then complete repository pytest and Ruff on the refactor branch.
+- Pull the latest refactor branch and rerun the three validation commands.
 
 Relevant evidence:
 - Branch: `renewal/refactor-usd-quant-accounting-kernel`.
-- Shared module: `src/stockexercise/usd_quant_accounting.py`.
-- Refactor regression: `tests/test_usd_quant_accounting_refactor_regression.py`.
-- Kernel unit tests: `tests/test_usd_quant_accounting.py`.
+- Initial focused result: `3 failed, 10 passed in 1.38s`.
+- Initial full result: `3 failed, 132 passed in 2.32s`.
+- Initial Ruff result: UP035 only.
 
 ---
 
@@ -7561,3 +7561,62 @@ python -m ruff check .
 ### Next action
 
 Run the three validation commands locally and report exact outputs.
+
+
+## WL-20260923-08 — Shared accounting refactor initial validation failure analysis
+
+**Time:** 2026-09-23 22:11 KST  
+**Status:** corrected — executable retry pending  
+**Gate:** separate behavior-preserving refactor validation  
+
+### User-local evidence
+
+```text
+refactor-specific selection:
+3 failed, 10 passed in 1.38s
+
+complete repository:
+3 failed, 132 passed in 2.32s
+
+Ruff:
+UP035 typing.Callable -> collections.abc.Callable
+```
+
+### Failure localization
+
+All three pytest failures were in the newly added synthetic kernel unit tests.
+
+Observed kernel values:
+- buy branch SMA: 40;
+- sell branch SMA: 160;
+- post-mark SMA: 44.
+
+These values are correct for the synthetic state that the test had actually built because:
+- FX initialization set `sma=500`;
+- helper did not run an intra-month mark;
+- therefore `sma_end_of_month` remained 500;
+- rebalance formula correctly used `quant_total_asset / sma_end_of_month`.
+
+The intended expectation 200/800/220 assumed `sma_end_of_month=100`, which requires the source-like intra-month update that the helper had omitted.
+
+### Correction
+
+- Added one `mark_accounting_state(... quant_total_asset=100 ...)` in the helper before first rebalance.
+- Changed `Callable` import to `collections.abc`.
+- Did not change production kernel code.
+- Did not change any strategy runner.
+- Did not change frozen fixture or tolerance.
+
+### Interpretation
+
+This is a test-precondition/lint defect, not evidence of frozen-oracle behavior drift. The reported run did not show failures in the existing fifth/eleventh/twelfth regression tests.
+
+### Next action
+
+Pull latest branch and rerun:
+
+```text
+python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_accounting_refactor_regression.py tests/test_usd_quant_50_50_regression.py tests/test_usd_quant_inverse_volatility_regression.py tests/test_usd_quant_momentum_score_regression.py
+python -m pytest -q
+python -m ruff check .
+```
