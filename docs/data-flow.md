@@ -22,8 +22,8 @@ Current status:
 - **Ninth target:** domestic-equity fundamental-factor primary-path calculation is complete through Gate G and integrated into `main` via PR #4; complete validation passed `90 passed in 0.98s` and Ruff `All checks passed!`.
 - **Tenth target:** KOSPI/KOSDAQ Small composite market timing is complete through Gate G and integrated into `main` via PR #5; complete validation passed `99 passed in 1.01s` and Ruff `All checks passed!`.
 - **Eleventh target:** dynamic quant/USD inverse-volatility compatibility is complete through Gate G and integrated into `main` via PR #6 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`); focused validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`.
-- **Twelfth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 6 (`#동적자분`) is complete through Gate D. Gate C remains frozen at SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`. The literal momentum-score policy/accounting path is approved for named compatibility migration; the narrow quant/USD accounting kernel is an approved post-Gate-F refactor candidate, not part of initial Gate E.
-- **Current complete repository validation:** `112 passed in 1.25s`; Ruff `All checks passed!`.
+- **Twelfth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 6 (`#동적자분`) is complete through Gate G and integrated into `main` via PR #7 (merge commit `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`). Gate C remains frozen at SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`. The literal momentum-score policy/accounting path is approved for named compatibility migration; the narrow quant/USD accounting kernel is an approved post-Gate-F refactor candidate, not part of initial Gate E.
+- **Current complete repository validation:** `127 passed in 3.23s`; Ruff `All checks passed!`.
 
 Observed behavior and inferred intent are intentionally separated. Unknown legacy semantics are labeled rather than filled in.
 
