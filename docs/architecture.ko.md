@@ -542,4 +542,23 @@ Public strategy runner/result API와 allocation-policy logic은 각 fifth/eleven
 
 이번 refactor는 corrected cash accounting, canonical CAGR, allocation policy, project-wide execution engine을 포함하지 않는다.
 
-Acceptance contract는 세 frozen oracle을 동시에 유지하는 것이다. Refactor-specific all-three regression과 kernel unit tests를 추가했으며 executable validation은 아직 pending이다.
+Acceptance contract는 세 frozen oracle을 동시에 유지하는 것이다. Refactor-specific all-three regression, direct kernel unit tests, complete repository suite, Ruff가 모두 통과하여 executable validation을 완료했다.
+
+
+### Refactor validation closure
+
+USER-VERIFIED:
+
+```text
+selected refactor + fifth/eleventh/twelfth regressions: 13 passed in 1.24s
+complete repository: 135 passed in 1.96s
+Ruff: All checks passed!
+```
+
+따라서 previously approved narrow quant/USD accounting candidate는 이제 **implemented and regression-validated shared boundary**다.
+
+Architecture consequence:
+
+- `usd_quant_accounting`는 fifth/eleventh/twelfth family의 validated shared monetary transition;
+- allocation-policy layer는 strategy-local 유지;
+- corrected accounting/canonical CAGR/project-wide execution 일반화는 여전히 승인하지 않음.
