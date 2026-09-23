@@ -2198,3 +2198,128 @@ All checks passed!
 The frozen Gate C oracle SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8` and predeclared tolerances (score/weight abs=1e-15, other binary64 row fields abs=1e-9, CAGR/daily std abs=1e-15) were unchanged. No tolerance relaxation, fixture change, or post-run correction was required.
 
 **Gate F result: PASS.**
+
+
+## 43. Shared quant/USD accounting-kernel refactor — validation pending
+
+The refactor branch changes the following executable scope:
+
+- add `src/stockexercise/usd_quant_accounting.py`;
+- route monetary state transitions in `usd_quant_50_50`, `usd_quant_inverse_volatility`, and `usd_quant_momentum_score` through the shared kernel;
+- add `tests/test_usd_quant_accounting.py`;
+- add `tests/test_usd_quant_accounting_refactor_regression.py`.
+
+The refactor-specific acceptance test runs all three strategies from the same locked FX/quant inputs and compares the following accounting fields against each strategy's frozen 3,897-row oracle with exact equality:
+
+- Date;
+- Event;
+- USDTradeQty;
+- SMA;
+- DMA;
+- ResidualKRW;
+- USDHoldings;
+- Asset.
+
+Existing strategy-specific regressions remain unchanged and continue to cover policy-specific fields and summary metrics.
+
+This execution environment cannot obtain a runnable checkout of the private repository because outbound network access is unavailable, so pytest/Ruff have not been run here.
+
+Required user-local validation:
+
+```text
+python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_accounting_refactor_regression.py tests/test_usd_quant_50_50_regression.py tests/test_usd_quant_inverse_volatility_regression.py tests/test_usd_quant_momentum_score_regression.py
+python -m pytest -q
+python -m ruff check .
+```
+
+No behavior-preserving refactor acceptance claim is made until all three commands pass.
+
+
+## 44. Shared accounting refactor initial user-local validation — test correction
+
+First user-local validation on 2026-09-23 reported:
+
+```text
+refactor-specific selection:
+3 failed, 10 passed in 1.38s
+
+complete repository:
+3 failed, 132 passed in 2.32s
+
+Ruff:
+UP035 — Callable should be imported from collections.abc
+```
+
+Failure analysis:
+
+- all three failures came from the new synthetic unit tests in `tests/test_usd_quant_accounting.py`;
+- the existing fifth/eleventh/twelfth frozen-oracle regressions did not fail in this run;
+- the shared kernel's source-compatible formula uses `sma_end_of_month` as the quant-account denominator;
+- the synthetic helper jumped directly from FX initialization to a next-month rebalance and omitted the intra-month mark/update that exists on the actual source path;
+- therefore the helper left `sma_end_of_month=500`, producing the kernel's correct results 40/160/44 for that artificial state;
+- the expected 200/800/220 values were based on an invalid synthetic precondition, not on the production rule.
+
+Correction:
+
+- update the unit-test helper to pass through one `mark_accounting_state(... quant_total_asset=100 ...)` before the first rebalance;
+- this places `sma_end_of_month=100` as on the intended source-like test path;
+- production kernel code and all three strategy runners are unchanged;
+- frozen fixtures and tolerances are unchanged;
+- fix Ruff UP035 by importing `Callable` from `collections.abc`.
+
+This is a **test-setup / lint correction**, not a production-behavior correction.
+
+Required rerun:
+
+```text
+python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_accounting_refactor_regression.py tests/test_usd_quant_50_50_regression.py tests/test_usd_quant_inverse_volatility_regression.py tests/test_usd_quant_momentum_score_regression.py
+python -m pytest -q
+python -m ruff check .
+```
+
+
+## 45. Shared quant/USD accounting-kernel refactor — executable acceptance
+
+USER-VERIFIED retry on 2026-09-23:
+
+```text
+refactor-specific + three legacy regressions:
+13 passed in 1.24s
+
+complete repository:
+135 passed in 1.96s
+
+Ruff:
+All checks passed!
+```
+
+Acceptance interpretation:
+
+- direct kernel unit tests in `tests/test_usd_quant_accounting.py` pass;
+- the all-three frozen-oracle regression in `tests/test_usd_quant_accounting_refactor_regression.py` passes;
+- fifth / eleventh / twelfth existing regressions all pass in the same selected command;
+- the complete repository suite passes 135 tests;
+- Ruff passes;
+- production kernel/strategy runner code was not changed after the initial failed validation;
+- frozen fixtures/tolerances remain unchanged;
+- the initial failure correction was limited to synthetic test preconditions and a lint-only import.
+
+The narrow quant/USD accounting extraction therefore has **executable acceptance as a behavior-preserving refactor**.
+
+Validated shared boundary:
+
+- two-sleeve accounting state;
+- second-row USD purchase;
+- monthly buy/sell rebalance;
+- source binary64 `b = 1 - a` / trade-side `1 - b`;
+- fee, integer USD, `int`/`ceil`, residual KRW;
+- intra-month quant rescaling and FX-close marking.
+
+Validated non-shared boundary:
+
+- fixed / inverse-volatility / momentum-score allocation policy;
+- policy-specific state/statistics;
+- public strategy result/report semantics;
+- corrected cash accounting;
+- canonical CAGR;
+- generic project-wide execution semantics.

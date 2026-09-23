@@ -2184,3 +2184,128 @@ All checks passed!
 Frozen Gate C oracle SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`와 사전 선언 tolerance(score/weight abs=1e-15, 기타 binary64 row field abs=1e-9, CAGR/daily std abs=1e-15)는 unchanged다. Tolerance relaxation, fixture change, post-run correction 없이 통과했다.
 
 **Gate F result: PASS.**
+
+
+## 43. Shared quant/USD accounting-kernel refactor — validation pending
+
+Refactor branch는 다음 executable scope를 변경한다.
+
+- add `src/stockexercise/usd_quant_accounting.py`;
+- route `usd_quant_50_50`, `usd_quant_inverse_volatility`, `usd_quant_momentum_score`의 monetary state transition을 shared kernel로 이동;
+- add `tests/test_usd_quant_accounting.py`;
+- add `tests/test_usd_quant_accounting_refactor_regression.py`.
+
+Refactor-specific acceptance test는 동일 locked FX/quant input으로 세 runner를 실행하고 각 frozen oracle의 다음 accounting field를 3,897 row 전체에서 exact compare한다.
+
+- Date;
+- Event;
+- USDTradeQty;
+- SMA;
+- DMA;
+- ResidualKRW;
+- USDHoldings;
+- Asset.
+
+기존 strategy-specific regression도 그대로 유지하므로 policy-specific field와 summary metric은 기존 acceptance contract가 계속 감시한다.
+
+현재 환경에서는 private GitHub repository를 실행 가능한 local checkout으로 가져올 network access가 없어 pytest/Ruff를 실행하지 못했다.
+
+필수 user-local validation:
+
+```text
+python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_accounting_refactor_regression.py tests/test_usd_quant_50_50_regression.py tests/test_usd_quant_inverse_volatility_regression.py tests/test_usd_quant_momentum_score_regression.py
+python -m pytest -q
+python -m ruff check .
+```
+
+이 세 명령이 통과하기 전에는 behavior-preserving refactor acceptance를 주장하지 않는다.
+
+
+## 44. Shared accounting refactor initial user-local validation — test correction
+
+2026-09-23 첫 user-local validation 결과:
+
+```text
+refactor-specific selection:
+3 failed, 10 passed in 1.38s
+
+complete repository:
+3 failed, 132 passed in 2.32s
+
+Ruff:
+UP035 — Callable should be imported from collections.abc
+```
+
+Failure analysis:
+
+- 실패 3건은 모두 새 `tests/test_usd_quant_accounting.py`의 synthetic expectation에서 발생;
+- 기존 fifth/eleventh/twelfth frozen-oracle regression은 이 실행에서 실패하지 않음;
+- shared kernel의 source-compatible formula는 `sma_end_of_month`를 quant-account denominator로 사용;
+- synthetic helper가 FX initialization 직후 바로 next-month rebalance를 호출하여, 실제 source path에서 존재하는 intra-month mark/update를 생략함;
+- 그 결과 helper state의 `sma_end_of_month`가 500으로 남아 있었고 실제 kernel 결과 40/160/44가 산출됨;
+- unit test expectation 200/800/220은 production rule이 아니라 잘못 구성된 synthetic precondition에 기반한 값이었음.
+
+Correction:
+
+- unit-test helper를 first rebalance 전에 `mark_accounting_state(... quant_total_asset=100 ...)`를 한 번 통과하도록 수정;
+- 따라서 source path처럼 `sma_end_of_month=100` 상태에서 rebalance를 테스트;
+- production kernel code와 세 strategy runner는 변경하지 않음;
+- frozen fixture/tolerance 변경 없음;
+- Ruff UP035는 `typing.Callable` -> `collections.abc.Callable`로 수정.
+
+이 correction은 production behavior correction이 아니라 **test setup / lint correction**이다.
+
+Required rerun:
+
+```text
+python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_accounting_refactor_regression.py tests/test_usd_quant_50_50_regression.py tests/test_usd_quant_inverse_volatility_regression.py tests/test_usd_quant_momentum_score_regression.py
+python -m pytest -q
+python -m ruff check .
+```
+
+
+## 45. Shared quant/USD accounting-kernel refactor — executable acceptance
+
+2026-09-23 USER-VERIFIED retry:
+
+```text
+refactor-specific + three legacy regressions:
+13 passed in 1.24s
+
+complete repository:
+135 passed in 1.96s
+
+Ruff:
+All checks passed!
+```
+
+Acceptance 해석:
+
+- `tests/test_usd_quant_accounting.py` direct kernel unit tests 통과;
+- `tests/test_usd_quant_accounting_refactor_regression.py` all-three frozen-oracle regression 통과;
+- fifth / eleventh / twelfth 기존 regression 모두 같은 selected command에서 통과;
+- complete repository suite 135 tests 통과;
+- Ruff 통과;
+- production kernel/strategy runner는 initial failure 이후 수정하지 않음;
+- frozen fixtures/tolerances 변경 없음;
+- initial failure correction은 synthetic test precondition과 lint import에만 한정.
+
+따라서 narrow quant/USD accounting extraction은 **behavior-preserving refactor로 executable acceptance 완료**다.
+
+Validated shared boundary:
+
+- two-sleeve accounting state;
+- second-row USD purchase;
+- monthly buy/sell rebalance;
+- source binary64 `b = 1 - a` / trade-side `1 - b`;
+- fee, integer USD, `int`/`ceil`, residual KRW;
+- intra-month quant rescaling 및 FX-close mark.
+
+Validated non-shared boundary:
+
+- fixed / inverse-volatility / momentum-score allocation policy;
+- policy-specific state/statistics;
+- public strategy result/report semantics;
+- corrected cash accounting;
+- canonical CAGR;
+- generic project-wide execution semantics.

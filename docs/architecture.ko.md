@@ -510,3 +510,55 @@ Allocation-policy history/statistics는 accounting boundary 밖에 둔다. Corre
 USER-VERIFIED validation은 focused `15 passed in 0.72s`, full repository `127 passed in 3.23s`, Ruff `All checks passed!`다. 따라서 Gate D sequencing condition, 즉 shared accounting extraction 전에 세 번째 allocation-policy implementation을 regression-validated 상태로 만드는 조건이 충족됐다.
 
 Narrow quant/USD accounting boundary는 기존 정의 그대로 approved 상태를 유지한다. Gate F에서는 실제 refactor를 수행하지 않는다. 이후 별도 behavior-preserving refactor에서 fifth fixed-50:50, eleventh inverse-volatility, twelfth momentum-score frozen oracle을 동시에 acceptance contract로 사용해야 한다. Allocation-policy generation, corrected cash accounting, canonical CAGR, project-wide execution semantics는 shared kernel 밖에 둔다.
+
+
+## Narrow quant/USD accounting-kernel refactor — implementation pending validation
+
+승인된 fifth/eleventh/twelfth shared accounting candidate를 별도 behavior-preserving refactor branch에서 실제 module로 추출했다.
+
+추출된 shared boundary:
+
+```text
+target-specific allocation policy
+        ↓ target quant weight
+usd_quant_accounting
+    ├─ initial two-sleeve accounting state
+    ├─ source-compatible second-row USD purchase
+    ├─ monthly buy/sell rebalance
+    ├─ legacy b = 1 - a / trade-side 1 - b binary64 order
+    ├─ fee + integer USD + int/ceil + residual KRW
+    └─ intra-month quant rescaling + FX-close mark
+        ↓
+target-specific row/result + metrics
+```
+
+Public strategy runner/result API와 allocation-policy logic은 각 fifth/eleventh/twelfth module에 남긴다.
+
+특히 first FX initialization의 quant-side SMA는 caller가 계산하여 kernel에 전달한다.
+- fifth: archived source form과 동일하게 `TotalAsset`;
+- eleventh/twelfth: `2 * TotalAsset * quant_weight`.
+
+따라서 shared kernel이 strategy-specific source expression까지 일반화하지 않는다.
+
+이번 refactor는 corrected cash accounting, canonical CAGR, allocation policy, project-wide execution engine을 포함하지 않는다.
+
+Acceptance contract는 세 frozen oracle을 동시에 유지하는 것이다. Refactor-specific all-three regression, direct kernel unit tests, complete repository suite, Ruff가 모두 통과하여 executable validation을 완료했다.
+
+
+### Refactor validation closure
+
+USER-VERIFIED:
+
+```text
+selected refactor + fifth/eleventh/twelfth regressions: 13 passed in 1.24s
+complete repository: 135 passed in 1.96s
+Ruff: All checks passed!
+```
+
+따라서 previously approved narrow quant/USD accounting candidate는 이제 **implemented and regression-validated shared boundary**다.
+
+Architecture consequence:
+
+- `usd_quant_accounting`는 fifth/eleventh/twelfth family의 validated shared monetary transition;
+- allocation-policy layer는 strategy-local 유지;
+- corrected accounting/canonical CAGR/project-wide execution 일반화는 여전히 승인하지 않음.
