@@ -8,7 +8,7 @@ from stockexercise.usd_quant_accounting import (
 )
 
 
-def _initialized_state():
+def _state_ready_for_first_rebalance():
     state = initialize_accounting_state(1_000, 0.5)
     qty = initialize_fx_purchase(
         state,
@@ -19,6 +19,14 @@ def _initialized_state():
         fx_fee_rate=0,
     )
     assert qty == 50
+
+    # Mirror the source path: at least one intra-month row updates the
+    # quant-account month-end denominator before the next-month rebalance.
+    mark_accounting_state(
+        state,
+        quant_total_asset=100,
+        fx_close=10,
+    )
     return state
 
 
@@ -35,7 +43,7 @@ def test_initialize_accounting_state_preserves_two_sleeve_split() -> None:
 
 
 def test_rebalance_buy_branch_uses_supplied_target_weight() -> None:
-    state = _initialized_state()
+    state = _state_ready_for_first_rebalance()
 
     event, qty, fx_weight = rebalance_accounting_state(
         state,
@@ -56,7 +64,7 @@ def test_rebalance_buy_branch_uses_supplied_target_weight() -> None:
 
 
 def test_rebalance_sell_branch_uses_supplied_target_weight() -> None:
-    state = _initialized_state()
+    state = _state_ready_for_first_rebalance()
 
     event, qty, fx_weight = rebalance_accounting_state(
         state,
@@ -77,7 +85,7 @@ def test_rebalance_sell_branch_uses_supplied_target_weight() -> None:
 
 
 def test_mark_accounting_state_updates_quant_and_fx_sleeves() -> None:
-    state = _initialized_state()
+    state = _state_ready_for_first_rebalance()
     rebalance_accounting_state(
         state,
         quant_total_asset=100,
