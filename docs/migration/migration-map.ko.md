@@ -2199,13 +2199,13 @@ Final source-derived result는 Asset `3,495,957,225` KRW, legacy MDD `-10.62%`, 
 - Gate D: **complete**;
 - Gate E: **complete / validated**;
 - Gate F: **complete**;
-- Gate G: not started.
+- Gate G: **complete — integration pending**;
 
 Gate D classification은 아래에 기록한다. Narrow shared-accounting의 evidence threshold는 충족했지만 initial Gate E와 refactor를 섞지 않기 위해 extraction은 twelfth executable validation 이후로 순서를 분리한다.
 
-### 21.3 다음 gate
+### 21.3 현재 integration 상태
 
-Gate C는 section 21.4에서 완료되었다. Gate D classification과 Gate E acceptance boundary는 아래에 기록한다.
+Gate A-G는 모두 완료되었다. 현재 branch는 integration review / PR 단계이며 merge는 별도 명시적 승인 전까지 수행하지 않는다.
 
 
 ### 21.4 Gate C baseline identity
