@@ -1,37 +1,39 @@
 # Current Handoff Snapshot
 
 Last updated: 2026-09-23 22:18 KST
-Active gate: separate behavior-preserving refactor — integration review
-Active target: narrow fifth/eleventh/twelfth quant/USD accounting kernel
-Overall status: validated — refactor-specific, complete repository, and Ruff checks pass; PR pending
+Active gate: none — shared quant/USD accounting refactor validated and integration-reviewed
+Active target: none
+Overall status: validated — PR #8 open / review-ready; merge pending explicit approval
 
 Last completed:
-- USER-VERIFIED: refactor-specific + fifth/eleventh/twelfth regression selection `13 passed in 1.24s`.
+- USER-VERIFIED: selected refactor + fifth/eleventh/twelfth regressions `13 passed in 1.24s`.
 - USER-VERIFIED: complete repository `135 passed in 1.96s`.
 - USER-VERIFIED: Ruff `All checks passed!`.
-- PASS: direct kernel unit tests.
-- PASS: all-three frozen-oracle accounting regression.
-- PASS: existing fifth / eleventh / twelfth strategy regressions in the same selected command.
-- PRESERVED: production kernel/strategy runner code unchanged after the initial failed validation.
-- PRESERVED: frozen fixtures and tolerances unchanged.
-- FIXED ONLY: synthetic test precondition and lint-only Callable import.
-- ARCHITECTURE: `usd_quant_accounting` is now an implemented and regression-validated shared monetary transition for the fifth/eleventh/twelfth family.
+- COMPLETE: behavior-preserving refactor executable acceptance.
+- COMPLETE: PR #8 opened against `main`: `refactor: extract shared quant/USD accounting kernel`.
+- VERIFIED: PR #8 changed-file scope = 11 expected code/test/documentation files.
+- VERIFIED: PR #8 `mergeable=true`.
+- VERIFIED: GitHub commit status checks `total_count=0`; no automated CI evidence exposed.
+- REVIEWED: no blocking code/regression/documentation findings identified.
+- PRESERVED: frozen fixtures/tolerances unchanged.
+- PRESERVED: allocation-policy logic remains strategy-local.
+- PRESERVED: corrected cash accounting, canonical CAGR, and generic project-wide execution remain outside scope.
 
 Current work:
-- PR preparation and integration review.
+- None. PR #8 is review-ready.
 
 Blockers:
 - None.
 
 Open questions:
-- Corrected/non-negative cash accounting and canonical CAGR remain deferred.
-- Generic project-wide execution/rebalancing abstraction remains unapproved.
+- Merge decision for PR #8 requires explicit user approval.
 
 Next action:
-- Review branch diff against `main`, open PR if scope is clean, and leave merge pending explicit user approval.
+- Await explicit user approval before merging PR #8.
 
 Relevant evidence:
-- Branch: `renewal/refactor-usd-quant-accounting-kernel`.
+- PR #8: `https://github.com/dj3r-lab/stockexercise/pull/8`.
+- Head SHA at review: `8f8cee99aca07aced7aed6906b16cbe4b2835bee`.
 - Selected validation: `13 passed in 1.24s`.
 - Full validation: `135 passed in 1.96s`.
 - Ruff: `All checks passed!`.
@@ -7681,3 +7683,46 @@ Not shared:
 ### Next action
 
 Review diff against `main`; if clean, open PR and leave merge pending explicit user approval.
+
+
+## WL-20260923-10 — Shared accounting refactor PR #8 integration review
+
+**Time:** 2026-09-23 22:18 KST  
+**Status:** validated — PR open, merge pending  
+**Gate:** post-validation integration review  
+
+### Work performed
+
+- Opened PR #8 against `main`.
+- Reviewed PR changed-file scope.
+- Confirmed shared-accounting extraction remains narrow.
+- Confirmed allocation-policy logic remains strategy-local.
+- Confirmed corrected accounting/canonical CAGR/generic execution remain excluded.
+- Confirmed GitHub reports `mergeable=true`.
+- Checked commit status endpoint: `total_count=0`.
+- Added PR integration-review summary comment.
+
+### Validation evidence
+
+USER-VERIFIED:
+
+```text
+selected refactor + fifth/eleventh/twelfth regressions:
+13 passed in 1.24s
+
+complete repository:
+135 passed in 1.96s
+
+Ruff:
+All checks passed!
+```
+
+### Result
+
+- No blocking code/regression/documentation findings.
+- PR #8 is review-ready.
+- Merge not performed.
+
+### Next action
+
+Await explicit user approval before merging PR #8.
