@@ -2197,8 +2197,8 @@ Final source-derived result는 Asset `3,495,957,225` KRW, legacy MDD `-10.62%`, 
 - Gate B: 완료;
 - Gate C: **complete**;
 - Gate D: **complete**;
-- Gate E: **implemented — executable validation pending**;
-- Gate F: not started;
+- Gate E: **complete / validated**;
+- Gate F: **complete**;
 - Gate G: not started.
 
 Gate D classification은 아래에 기록한다. Narrow shared-accounting의 evidence threshold는 충족했지만 initial Gate E와 refactor를 섞지 않기 위해 extraction은 twelfth executable validation 이후로 순서를 분리한다.
@@ -2358,3 +2358,20 @@ CAGR / daily std:            1e-15
 따라서 Gate E implementation 자체는 완료했지만 executable acceptance는 pending이다. Fifth/eleventh production loop는 unchanged다.
 
 **Next action:** twelfth focused tests -> complete repository pytest -> Ruff를 실행하고 결과를 기록한다. 통과 전에는 Gate F로 진행하지 않는다.
+
+
+### 21.10 Gate E acceptance 및 Gate F validation — 열두 번째 target
+
+USER-VERIFIED executable validation:
+
+```text
+focused twelfth suite: 15 passed in 0.72s
+complete repository: 127 passed in 3.23s
+Ruff: All checks passed!
+```
+
+Frozen Gate C fixture와 사전 선언 tolerance는 변경하지 않았다. Tolerance widening, fixture 수정, post-run production correction 없이 full 3,897-row regression과 complete repository regression/lint가 통과했다.
+
+Gate F review 결과 narrow quant/USD accounting-kernel candidate는 계속 approved 상태를 유지한다. 다만 extraction은 twelfth migration closure와 분리된 별도 behavior-preserving refactor로 남기며 fifth/eleventh/twelfth frozen oracle을 동시에 acceptance contract로 사용해야 한다.
+
+**Gate E: PASS. Gate F: PASS. Next gate: Gate G.**
