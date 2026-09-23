@@ -10,7 +10,7 @@
 Legacy code, data, research note는 역사적 근거로 취급하며 behavior, assumption,
 reference output을 이해한 뒤에만 migration한다.
 
-현재 migration slice 열한 개는 `main`에 통합되었고, 열두 번째 migration slice는 이 working branch에서 Gate G까지 완료되어 integration 대기 상태다.
+현재 migration slice 열두 개가 Gate G까지 완료되었고 `main`에 통합되었다.
 
 1. **KFAC BTC backtest**
    - 2,087-row equity full regression;
@@ -128,7 +128,7 @@ close에서 2,098-row frozen oracle을 exact 재현하며 `BUY_CONDITION` 1,500,
 
 열한 번째 dynamic quant/USD inverse-volatility slice는 Gate G까지 완료되었고 PR #6을 통해 `main`에 통합되었다 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`). Target-specific compatibility core가 frozen 3,897-row state/weight oracle과 source-specific binary64 rebalance arithmetic을 재현한다. User-local validation은 focused target suite `13 passed in 0.35s`, complete repository `112 passed in 1.25s`, Ruff `All checks passed!`로 통과했다.
 
-열두 번째 momentum-score quant/USD slice는 이 working branch에서 Gate G까지 완료되었고 integration 대기 상태다. Target-specific `usd_quant_momentum_score` core가 frozen 3,897-row score/weight/accounting oracle을 재현하며 source-defined 50:50 warm-up, current-first 1..12개월 cumulative-horizon score, endpoint cap, initial-zero-return daily population std, source-specific binary64 rebalance arithmetic을 보존한다. User-local validation은 focused target suite `15 passed in 0.72s`, complete repository `127 passed in 3.23s`, Ruff `All checks passed!`로 통과했다. Post-validation review는 narrow fifth/eleventh/twelfth quant/USD accounting-kernel candidate를 이후 별도 refactor 대상으로 승인했으며 이번 slice에는 extraction을 포함하지 않는다.
+열두 번째 momentum-score quant/USD slice는 Gate G까지 완료되었고 PR #7을 통해 `main`에 통합되었다 (merge commit `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`). Target-specific `usd_quant_momentum_score` core가 frozen 3,897-row score/weight/accounting oracle을 재현하며 source-defined 50:50 warm-up, current-first 1..12개월 cumulative-horizon score, endpoint cap, initial-zero-return daily population std, source-specific binary64 rebalance arithmetic을 보존한다. User-local validation은 focused target suite `15 passed in 0.72s`, complete repository `127 passed in 3.23s`, Ruff `All checks passed!`로 통과했다. Post-validation review는 narrow fifth/eleventh/twelfth quant/USD accounting-kernel candidate를 이후 별도 refactor 대상으로 승인했으며 이번 slice에는 extraction을 포함하지 않는다.
 
 ## 목표
 
@@ -198,7 +198,7 @@ python -m ruff check .
 가장 최근 완료된 validation:
 
 ```text
-112 passed in 1.25s
+127 passed in 3.23s
 All checks passed!
 ```
 
