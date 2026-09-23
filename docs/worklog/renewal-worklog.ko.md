@@ -1,40 +1,40 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-23 22:11 KST
-Active gate: separate behavior-preserving refactor — executable validation retry pending
+Last updated: 2026-09-23 22:18 KST
+Active gate: separate behavior-preserving refactor — integration review
 Active target: narrow fifth/eleventh/twelfth quant/USD accounting kernel
-Overall status: implementation intact; initial user-local validation found only synthetic unit-test expectation errors plus one Ruff import issue
+Overall status: validated — refactor-specific, complete repository, and Ruff checks pass; PR pending
 
 Last completed:
-- USER-VERIFIED: initial refactor-specific selection `3 failed, 10 passed in 1.38s`.
-- USER-VERIFIED: initial complete repository `3 failed, 132 passed in 2.32s`.
-- USER-VERIFIED: Ruff UP035 on `typing.Callable`.
-- VERIFIED: all three pytest failures were confined to new synthetic kernel unit tests.
-- VERIFIED: fifth/eleventh/twelfth frozen-oracle regressions did not fail in the reported run.
-- DIAGNOSED: synthetic helper skipped the real source-path intra-month mark before first monthly rebalance, leaving `sma_end_of_month=500` rather than source-like 100.
-- FIXED: unit-test helper now performs one intra-month mark before first rebalance.
-- FIXED: `Callable` import moved from `typing` to `collections.abc`.
-- PRESERVED: production kernel and all three strategy runners unchanged by this correction.
-- PRESERVED: frozen fixtures/tolerances unchanged.
+- USER-VERIFIED: refactor-specific + fifth/eleventh/twelfth regression selection `13 passed in 1.24s`.
+- USER-VERIFIED: complete repository `135 passed in 1.96s`.
+- USER-VERIFIED: Ruff `All checks passed!`.
+- PASS: direct kernel unit tests.
+- PASS: all-three frozen-oracle accounting regression.
+- PASS: existing fifth / eleventh / twelfth strategy regressions in the same selected command.
+- PRESERVED: production kernel/strategy runner code unchanged after the initial failed validation.
+- PRESERVED: frozen fixtures and tolerances unchanged.
+- FIXED ONLY: synthetic test precondition and lint-only Callable import.
+- ARCHITECTURE: `usd_quant_accounting` is now an implemented and regression-validated shared monetary transition for the fifth/eleventh/twelfth family.
 
 Current work:
-- Retry executable validation after test/lint correction.
+- PR preparation and integration review.
 
 Blockers:
-- None known.
+- None.
 
 Open questions:
-- Any remaining failure after retry must be treated as a potential implementation defect until localized.
-- PR/integration remains blocked until refactor-specific, complete repository, and Ruff checks all pass.
+- Corrected/non-negative cash accounting and canonical CAGR remain deferred.
+- Generic project-wide execution/rebalancing abstraction remains unapproved.
 
 Next action:
-- Pull the latest refactor branch and rerun the three validation commands.
+- Review branch diff against `main`, open PR if scope is clean, and leave merge pending explicit user approval.
 
 Relevant evidence:
 - Branch: `renewal/refactor-usd-quant-accounting-kernel`.
-- Initial focused result: `3 failed, 10 passed in 1.38s`.
-- Initial full result: `3 failed, 132 passed in 2.32s`.
-- Initial Ruff result: UP035 only.
+- Selected validation: `13 passed in 1.24s`.
+- Full validation: `135 passed in 1.96s`.
+- Ruff: `All checks passed!`.
 
 ---
 
@@ -7620,3 +7620,64 @@ python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_acco
 python -m pytest -q
 python -m ruff check .
 ```
+
+
+## WL-20260923-09 — Shared accounting refactor executable acceptance
+
+**Time:** 2026-09-23 22:18 KST  
+**Status:** validated  
+**Gate:** separate behavior-preserving refactor validation  
+
+### User-local evidence
+
+```text
+refactor-specific + fifth/eleventh/twelfth regression selection:
+13 passed in 1.24s
+
+complete repository:
+135 passed in 1.96s
+
+Ruff:
+All checks passed!
+```
+
+### Acceptance interpretation
+
+- Direct shared-kernel unit tests PASS.
+- All-three frozen-oracle accounting regression PASS.
+- Existing fifth / eleventh / twelfth strategy regressions PASS.
+- Complete repository suite PASS.
+- Ruff PASS.
+- Frozen fixtures unchanged.
+- Existing acceptance tolerances unchanged.
+- No production code correction after initial failed validation.
+- Initial failure correction was limited to synthetic test setup and lint import.
+
+### Architecture result
+
+The narrow quant/USD accounting candidate is now implemented and executable-validated as `stockexercise.usd_quant_accounting`.
+
+Shared:
+- initial two-sleeve monetary state;
+- second-row USD purchase;
+- monthly buy/sell transition;
+- source binary64 `b = 1 - a` / trade-side `1 - b`;
+- fee / integer USD / int / ceil / residual KRW;
+- intra-month quant rescaling and FX-close mark.
+
+Not shared:
+- allocation policy;
+- policy-specific history/statistics;
+- corrected cash accounting;
+- canonical CAGR;
+- generic project-wide execution semantics.
+
+### Result
+
+- PASS: behavior-preserving refactor acceptance.
+- Ready for PR/integration review.
+- Merge not authorized yet.
+
+### Next action
+
+Review diff against `main`; if clean, open PR and leave merge pending explicit user approval.
