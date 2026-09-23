@@ -2388,3 +2388,20 @@ No new intentional incompatibility or verified legacy-defect correction is intro
 The README now distinguishes eleven slices integrated into `main` from the twelfth slice completed through Gate G on the working branch and pending integration. Current complete-repository validation is synchronized to `127 passed in 3.23s` with Ruff `All checks passed!`.
 
 The twelfth slice has completed Gates A-G. Integration/merge is a separate Git action and is not performed without explicit user approval.
+
+
+### 21.12 Integration review / PR #7
+
+PR #7 `renewal: migrate momentum-score quant/USD allocation` is open against `main`.
+
+Integration review result:
+
+- changed files: 20;
+- PR scope is limited to the twelfth production module, Gate C fixture/metadata, focused/regression tests, canonical EN/KO docs, and work log;
+- fifth/eleventh production accounting modules are unchanged;
+- GitHub reports `mergeable=true`;
+- commit status checks report `total_count=0`, so no automated CI evidence is exposed;
+- USER-VERIFIED executable evidence remains focused `15 passed in 0.72s`, full `127 passed in 3.23s`, and Ruff `All checks passed!`;
+- no blocking code or documentation findings were identified.
+
+The PR is review-ready and has not been merged. Merge requires separate explicit approval.
