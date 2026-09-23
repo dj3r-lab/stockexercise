@@ -6,14 +6,19 @@
 
 This document records reproducibility and validation evidence for the `stockexercise` renewal project.
 
-Latest complete repository validation after the eleventh-slice Gate F run:
+Latest complete repository validation after PR #8 shared-accounting refactor acceptance:
 
 ```text
 python -m pytest -q
-112 passed in 1.25s
+135 passed in 1.96s
 python -m ruff check .
 All checks passed!
 ```
+
+The selected refactor plus fifth/eleventh/twelfth strategy regressions also passed
+with `13 passed in 1.24s`. PR #8 was merged into `main` as
+`6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`. No executable code changed after
+that merge; subsequent synchronization is documentation-only.
 
 Current Gate C status for the first migration target:
 
