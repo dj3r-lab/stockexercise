@@ -2188,13 +2188,13 @@ Final source-derived result: Asset `3,495,957,225` KRW; legacy MDD `-10.62%`; CA
 - Gate D: **complete**;
 - Gate E: **complete / validated**;
 - Gate F: **complete**;
-- Gate G: not started.
+- Gate G: **complete — integration pending**;
 
 Gate D classification is recorded below. The narrow shared-accounting evidence threshold is now met, but extraction is deliberately sequenced after twelfth-target executable validation rather than mixed into the initial Gate E slice.
 
-### 21.3 Next gate
+### 21.3 Current integration state
 
-Gate C is complete in section 21.4. Gate D classification and the Gate E acceptance boundary are recorded below.
+Gates A-G are complete. The working branch is at integration review / PR preparation; merge remains a separate action requiring explicit approval.
 
 
 ### 21.4 Gate C baseline identity
