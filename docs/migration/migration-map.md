@@ -2186,8 +2186,8 @@ Final source-derived result: Asset `3,495,957,225` KRW; legacy MDD `-10.62%`; CA
 - Gate B: complete;
 - Gate C: **complete**;
 - Gate D: **complete**;
-- Gate E: **implemented — executable validation pending**;
-- Gate F: not started;
+- Gate E: **complete / validated**;
+- Gate F: **complete**;
 - Gate G: not started.
 
 Gate D classification is recorded below. The narrow shared-accounting evidence threshold is now met, but extraction is deliberately sequenced after twelfth-target executable validation rather than mixed into the initial Gate E slice.
@@ -2349,3 +2349,20 @@ Available execution evidence in this environment:
 Therefore Gate E implementation is complete, but executable acceptance remains pending. Fifth/eleventh production loops remain unchanged.
 
 **Next action:** run the focused twelfth tests, then the full repository pytest suite and Ruff; do not advance to Gate F until those results are recorded.
+
+
+### 21.10 Gate E acceptance and Gate F validation — twelfth target
+
+USER-VERIFIED executable validation:
+
+```text
+focused twelfth suite: 15 passed in 0.72s
+complete repository: 127 passed in 3.23s
+Ruff: All checks passed!
+```
+
+The frozen Gate C fixture and predeclared tolerances were unchanged. The full 3,897-row regression and complete repository regression/lint passed without tolerance widening, fixture edits, or post-run production correction.
+
+Gate F keeps the narrow quant/USD accounting-kernel candidate approved, but extraction remains a separate behavior-preserving refactor after twelfth migration closure with fifth/eleventh/twelfth frozen oracles as simultaneous acceptance evidence.
+
+**Gate E: PASS. Gate F: PASS. Next gate: Gate G.**
