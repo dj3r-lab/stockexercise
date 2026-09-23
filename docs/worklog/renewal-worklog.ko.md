@@ -1,39 +1,40 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-23 21:17 KST
-Active gate: Gate E — executable validation pending
+Last updated: 2026-09-23 21:26 KST
+Active gate: Gate G — Documentation / handoff
 Active target: twelfth migration target — momentum-score dynamic quant/USD allocation (legacy code cell 6)
-Overall status: in progress — Gate E implementation committed; focused/full pytest and Ruff pending
+Overall status: validated — Gate E/F complete; Gate G pending
 
 Last completed:
-- COMPLETE: target-specific `src/stockexercise/usd_quant_momentum_score.py` implementation.
-- COMPLETE: focused test module and full 3,897-row regression test module added.
-- PRESERVED: fifth/eleventh production accounting loops unchanged; shared-kernel extraction not performed.
-- VERIFIED: Python syntax compilation PASS for module and both test files.
-- VERIFIED: direct focused sanity PASS for score 0/1 endpoints, current-first horizon order, initialization, warm-up buy, sell/negative residual, and initial-zero-return daily std.
-- VERIFIED: source daily std requires the initial 50,000,000 -> first-row 0 return; omitting it gives approximately `0.006258854443712557` instead of frozen `0.00625807662553407`.
-- LOCKED: regression tolerances predeclared as score/weight `abs=1e-15`, other binary64 row fields `abs=1e-9`, CAGR/std `abs=1e-15`.
+- USER-VERIFIED: focused twelfth suite `15 passed in 0.72s`.
+- USER-VERIFIED: complete repository suite `127 passed in 3.23s`.
+- USER-VERIFIED: Ruff `All checks passed!`.
+- PASS: Gate E executable acceptance under unchanged Gate C fixture and predeclared tolerances.
+- PASS: Gate F complete-repository regression/lint validation.
+- COMPLETE: Gate F post-validation abstraction review.
+- PRESERVED: no tolerance widening, fixture change, or post-run production correction.
+- PRESERVED: fifth/eleventh production accounting loops unchanged.
+- ARCHITECTURE: narrow quant/USD accounting-kernel candidate remains approved; extraction is a separate behavior-preserving refactor after twelfth migration closure.
 
 Current work:
-- Executable pytest/Ruff validation has not been run in this environment.
+- Gate G canonical documentation / handoff synchronization and integration preparation have not started.
 
 Blockers:
-- GitHub repository exposes no runnable CI in the current workflow and Ruff is unavailable in the sandbox; user-local validation is required for Gate E acceptance.
+- None.
 
 Open questions:
-- Any focused/full failure must be investigated without widening the predeclared tolerance merely to pass.
-- Post-Gate-F shared accounting refactor remains a separate task.
+- Narrow shared-accounting refactor remains a separate post-twelfth task and must use all three frozen oracles simultaneously.
+- Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred.
 
 Next action:
-- Run:
-  `python -m pytest -q tests/test_usd_quant_momentum_score.py tests/test_usd_quant_momentum_score_regression.py`
-  then `python -m pytest -q`
-  then `python -m ruff check .`
-- Record exact outputs before advancing to Gate F.
+- Complete Gate G canonical documentation / handoff synchronization for the twelfth slice and prepare integration review; do not merge without explicit approval.
 
 Relevant evidence:
 - Production commit: `47981575a9737c792e09fc20cd7351abf22f2c0b`.
 - Gate C fixture SHA-256: `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`.
+- Focused validation: `15 passed in 0.72s`.
+- Full validation: `127 passed in 3.23s`.
+- Ruff: `All checks passed!`.
 
 ---
 
@@ -7280,3 +7281,62 @@ The sandbox does not have Ruff installed, and this environment does not expose r
 ### Next action
 
 Run the focused twelfth pytest modules, then complete repository pytest and Ruff locally; provide exact outputs for Gate E acceptance/Gate F.
+
+
+## WL-20260923-03 — Twelfth target Gate E acceptance and Gate F validation
+
+**Time:** 2026-09-23 21:26 KST  
+**Status:** validated  
+**Gate:** Gate E acceptance / Gate F validation  
+
+### Validation evidence
+
+USER-VERIFIED:
+
+```text
+python -m pytest -q tests/test_usd_quant_momentum_score.py tests/test_usd_quant_momentum_score_regression.py
+15 passed in 0.72s
+
+python -m pytest -q
+127 passed in 3.23s
+
+python -m ruff check .
+All checks passed!
+```
+
+### Acceptance result
+
+- PASS: focused policy/accounting tests.
+- PASS: full 3,897-row Gate C regression.
+- PASS: complete repository regression.
+- PASS: Ruff.
+- Gate C fixture unchanged.
+- Predeclared tolerances unchanged:
+  - score/weight abs=1e-15;
+  - other binary64 row fields abs=1e-9;
+  - CAGR/daily std abs=1e-15.
+- No post-run production correction required.
+
+### Gate F abstraction review
+
+The Gate D sequencing condition is satisfied: the third allocation-policy implementation is regression-validated.
+
+Decision:
+- KEEP momentum policy target-local.
+- KEEP existing typed input/alignment contracts and shared final MDD.
+- KEEP narrow quant/USD accounting-kernel candidate approved.
+- DO NOT extract it inside twelfth migration closure.
+- Schedule extraction as a separate behavior-preserving refactor using fifth/eleventh/twelfth frozen oracles simultaneously.
+- DO NOT broaden to a generic project-wide portfolio/rebalancing engine.
+
+### Result
+
+- Gate E: PASS / complete.
+- Gate F: PASS / complete.
+- Gate G: next.
+- Twelfth implementation is executable-compatible with the frozen source-derived baseline.
+- Fifth/eleventh production modules remain unchanged.
+
+### Next action
+
+Complete Gate G documentation/handoff and prepare integration review. No merge without explicit user approval.
