@@ -1,39 +1,39 @@
 # Current Handoff Snapshot
 
 Last updated: 2026-09-23 22:18 KST
-Active gate: none — shared quant/USD accounting refactor validated and integration-reviewed
-Active target: none
-Overall status: validated — PR #8 open / review-ready; merge pending explicit approval
+Active gate: none — shared quant/USD accounting refactor integrated into `main`
+Active target: none selected
+Overall status: validated — PR #8 merged; shared accounting kernel is production-integrated
 
 Last completed:
+- COMPLETE: PR #8 merged into `main`.
+- VERIFIED: merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`.
 - USER-VERIFIED: selected refactor + fifth/eleventh/twelfth regressions `13 passed in 1.24s`.
 - USER-VERIFIED: complete repository `135 passed in 1.96s`.
 - USER-VERIFIED: Ruff `All checks passed!`.
-- COMPLETE: behavior-preserving refactor executable acceptance.
-- COMPLETE: PR #8 opened against `main`: `refactor: extract shared quant/USD accounting kernel`.
-- VERIFIED: PR #8 changed-file scope = 11 expected code/test/documentation files.
-- VERIFIED: PR #8 `mergeable=true`.
-- VERIFIED: GitHub commit status checks `total_count=0`; no automated CI evidence exposed.
-- REVIEWED: no blocking code/regression/documentation findings identified.
-- PRESERVED: frozen fixtures/tolerances unchanged.
+- COMPLETE: `stockexercise.usd_quant_accounting` integrated as the shared monetary transition for fifth/eleventh/twelfth.
 - PRESERVED: allocation-policy logic remains strategy-local.
-- PRESERVED: corrected cash accounting, canonical CAGR, and generic project-wide execution remain outside scope.
+- PRESERVED: frozen fixtures/tolerances unchanged.
+- PRESERVED: corrected/non-negative cash accounting and canonical CAGR remain deferred.
+- PRESERVED: generic project-wide execution/rebalancing abstraction remains unapproved.
+- PRESERVED: no executable code changes after merge; post-merge changes are documentation-only.
 
 Current work:
-- None. PR #8 is review-ready.
+- None.
 
 Blockers:
 - None.
 
 Open questions:
-- Merge decision for PR #8 requires explicit user approval.
+- No thirteenth migration target has been selected.
+- Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred.
 
 Next action:
-- Await explicit user approval before merging PR #8.
+- Inspect remaining Gate A candidates and select the thirteenth migration target.
 
 Relevant evidence:
-- PR #8: `https://github.com/dj3r-lab/stockexercise/pull/8`.
-- Head SHA at review: `8f8cee99aca07aced7aed6906b16cbe4b2835bee`.
+- PR #8.
+- Merge commit: `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`.
 - Selected validation: `13 passed in 1.24s`.
 - Full validation: `135 passed in 1.96s`.
 - Ruff: `All checks passed!`.
@@ -7726,3 +7726,54 @@ All checks passed!
 ### Next action
 
 Await explicit user approval before merging PR #8.
+
+
+## WL-20260923-11 — PR #8 merge and shared-accounting main integration closure
+
+**Time:** 2026-09-23 22:18 KST  
+**Status:** validated / integrated  
+**Gate:** post-validation integration closure  
+
+### User authorization
+
+USER-REQUESTED: merge PR #8.
+
+### Merge result
+
+- PR #8: `refactor: extract shared quant/USD accounting kernel`.
+- Expected head before merge: `329f8302510dc4f019f81b03ca7698db5a159036`.
+- Pre-merge state: open, non-draft, mergeable, base `main`.
+- Merge method: merge commit.
+- Result: merged successfully.
+- Merge commit: `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`.
+
+### Post-merge state
+
+- Shared `usd_quant_accounting` kernel is integrated into `main`.
+- Fifth/eleventh/twelfth monetary transitions now use the validated shared boundary.
+- Allocation policies remain target-specific.
+- Frozen fixtures and tolerances remain unchanged.
+- No executable code changes after merge.
+- Post-merge changes are documentation synchronization only.
+
+### Latest executable evidence
+
+```text
+selected refactor + fifth/eleventh/twelfth regressions:
+13 passed in 1.24s
+
+complete repository:
+135 passed in 1.96s
+
+Ruff:
+All checks passed!
+```
+
+### Result
+
+- COMPLETE: behavior-preserving shared-accounting refactor integrated into `main`.
+- No active refactor or migration target.
+
+### Next action
+
+Inspect remaining Gate A candidates and select the thirteenth migration target.
