@@ -2188,13 +2188,13 @@ Final source-derived result: Asset `3,495,957,225` KRW; legacy MDD `-10.62%`; CA
 - Gate D: **complete**;
 - Gate E: **complete / validated**;
 - Gate F: **complete**;
-- Gate G: **complete — integration pending**;
+- Gate G: **complete — integrated into `main` via PR #7**;
 
 Gate D classification is recorded below. The narrow shared-accounting evidence threshold is now met, but extraction is deliberately sequenced after twelfth-target executable validation rather than mixed into the initial Gate E slice.
 
 ### 21.3 Current integration state
 
-Gates A-G are complete. The working branch is at integration review / PR preparation; merge remains a separate action requiring explicit approval.
+Gates A-G are complete and the slice is integrated into `main` via PR #7 (merge commit `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`).
 
 
 ### 21.4 Gate C baseline identity
@@ -2405,3 +2405,14 @@ Integration review result:
 - no blocking code or documentation findings were identified.
 
 The PR is review-ready and has not been merged. Merge requires separate explicit approval.
+
+
+### 21.13 Main integration closure — PR #7
+
+PR #7 was merged into `main` with merge commit `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`.
+
+- twelfth momentum-score quant/USD slice: Gates A-G complete / integrated;
+- user-local executable evidence: focused `15 passed in 0.72s`, full `127 passed in 3.23s`, Ruff `All checks passed!`;
+- no executable code change after merge;
+- post-merge changes are current-state documentation synchronization only;
+- narrow fifth/eleventh/twelfth accounting-kernel extraction remains a separate follow-up refactor.
