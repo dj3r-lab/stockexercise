@@ -1,33 +1,34 @@
 # Current Handoff Snapshot
 
 Last updated: 2026-09-23 21:26 KST
-Active gate: Gate G — Documentation / handoff
-Active target: twelfth migration target — momentum-score dynamic quant/USD allocation (legacy code cell 6)
-Overall status: validated — Gate E/F complete; Gate G pending
+Active gate: none — twelfth migration slice complete through Gate G; integration review pending
+Active target: none selected after twelfth Gate G closure
+Overall status: validated — twelfth migration slice complete through Gate G on working branch; merge not performed
 
 Last completed:
+- COMPLETE: twelfth target Gate G canonical documentation / handoff synchronization.
 - USER-VERIFIED: focused twelfth suite `15 passed in 0.72s`.
 - USER-VERIFIED: complete repository suite `127 passed in 3.23s`.
 - USER-VERIFIED: Ruff `All checks passed!`.
-- PASS: Gate E executable acceptance under unchanged Gate C fixture and predeclared tolerances.
-- PASS: Gate F complete-repository regression/lint validation.
-- COMPLETE: Gate F post-validation abstraction review.
-- PRESERVED: no tolerance widening, fixture change, or post-run production correction.
+- VERIFIED: README EN/KO now distinguishes eleven slices integrated to `main` from twelfth Gate G-complete working-branch state.
+- VERIFIED: twelfth financially material assumptions added to `docs/backtest-assumptions.md` / `.ko.md`.
+- COMPLETE: migration map Gate G status closed in EN/KO.
+- PRESERVED: Gate C fixture/checksum and regression tolerances unchanged.
 - PRESERVED: fifth/eleventh production accounting loops unchanged.
-- ARCHITECTURE: narrow quant/USD accounting-kernel candidate remains approved; extraction is a separate behavior-preserving refactor after twelfth migration closure.
+- ARCHITECTURE: narrow quant/USD accounting-kernel candidate remains approved for a separate later behavior-preserving refactor.
 
 Current work:
-- Gate G canonical documentation / handoff synchronization and integration preparation have not started.
+- Integration review / PR preparation.
 
 Blockers:
 - None.
 
 Open questions:
-- Narrow shared-accounting refactor remains a separate post-twelfth task and must use all three frozen oracles simultaneously.
+- Shared fifth/eleventh/twelfth accounting-kernel extraction remains a separate post-twelfth refactor.
 - Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred.
 
 Next action:
-- Complete Gate G canonical documentation / handoff synchronization for the twelfth slice and prepare integration review; do not merge without explicit approval.
+- Review the working-branch diff against `main`, open an integration PR if no blocker is found, and leave merge pending explicit user approval.
 
 Relevant evidence:
 - Production commit: `47981575a9737c792e09fc20cd7351abf22f2c0b`.
@@ -7340,3 +7341,45 @@ Decision:
 ### Next action
 
 Complete Gate G documentation/handoff and prepare integration review. No merge without explicit user approval.
+
+
+## WL-20260923-04 — Twelfth target Gate G documentation and handoff closure
+
+**Time:** 2026-09-23 21:26 KST  
+**Status:** validated  
+**Gate:** Gate G — Documentation and handoff  
+
+### Objective
+
+Twelfth momentum-score quant/USD slice의 canonical documentation과 handoff를 executable state에 맞게 동기화하고 integration review-ready 상태로 닫는다.
+
+### Documentation synchronized
+
+- `README.md` / `README.ko.md`
+- `docs/architecture.md` / `docs/architecture.ko.md`
+- `docs/data-flow.md` / `docs/data-flow.ko.md`
+- `docs/backtest-assumptions.md` / `docs/backtest-assumptions.ko.md`
+- `docs/validation.md` / `docs/validation.ko.md`
+- `docs/migration/legacy-inventory.md` / `docs/migration/legacy-inventory.ko.md`
+- `docs/migration/migration-map.md` / `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Gate G decisions
+
+- README current state: eleven slices integrated to `main`; twelfth complete through Gate G on working branch and pending integration.
+- Current validation: focused `15 passed in 0.72s`, full `127 passed in 3.23s`, Ruff PASS.
+- Twelfth approved compatibility assumptions are recorded in backtest-assumptions EN/KO.
+- No new intentional incompatibility or verified legacy-defect correction was introduced; no new `legacy-deviations` document is required.
+- Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred.
+- Narrow shared quant/USD accounting extraction remains a separate post-twelfth behavior-preserving refactor.
+
+### Result
+
+- PASS: Gate G documentation/handoff complete.
+- PASS: twelfth migration slice complete through Gates A-G.
+- Integration review remains before merge.
+- Merge not performed.
+
+### Next action
+
+Review branch diff against `main`; if clean, open PR and leave merge pending explicit user approval.
