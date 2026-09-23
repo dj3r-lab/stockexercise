@@ -1,36 +1,39 @@
 # Current Handoff Snapshot
 
 Last updated: 2026-09-23 21:26 KST
-Active gate: none — twelfth migration slice complete through Gate G; integration review pending
+Active gate: none — twelfth migration slice complete through Gate G
 Active target: none selected after twelfth Gate G closure
-Overall status: validated — twelfth migration slice complete through Gate G on working branch; merge not performed
+Overall status: validated — PR #7 open and integration-reviewed; merge pending explicit approval
 
 Last completed:
-- COMPLETE: twelfth target Gate G canonical documentation / handoff synchronization.
+- COMPLETE: twelfth target Gates A-G.
+- COMPLETE: PR #7 opened against `main`: `renewal: migrate momentum-score quant/USD allocation`.
+- VERIFIED: PR #7 changed-file scope = 20 expected production/test/fixture/documentation files.
+- VERIFIED: PR #7 `mergeable=true`.
+- VERIFIED: GitHub commit status checks `total_count=0`; no automated CI evidence exposed.
 - USER-VERIFIED: focused twelfth suite `15 passed in 0.72s`.
 - USER-VERIFIED: complete repository suite `127 passed in 3.23s`.
 - USER-VERIFIED: Ruff `All checks passed!`.
-- VERIFIED: README EN/KO now distinguishes eleven slices integrated to `main` from twelfth Gate G-complete working-branch state.
-- VERIFIED: twelfth financially material assumptions added to `docs/backtest-assumptions.md` / `.ko.md`.
-- COMPLETE: migration map Gate G status closed in EN/KO.
-- PRESERVED: Gate C fixture/checksum and regression tolerances unchanged.
+- REVIEWED: no blocking code/documentation findings identified.
 - PRESERVED: fifth/eleventh production accounting loops unchanged.
-- ARCHITECTURE: narrow quant/USD accounting-kernel candidate remains approved for a separate later behavior-preserving refactor.
+- PRESERVED: shared quant/USD accounting-kernel extraction remains a separate later refactor.
 
 Current work:
-- Integration review / PR preparation.
+- None. PR #7 is review-ready.
 
 Blockers:
 - None.
 
 Open questions:
+- Merge decision for PR #7 requires explicit user approval.
 - Shared fifth/eleventh/twelfth accounting-kernel extraction remains a separate post-twelfth refactor.
 - Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred.
 
 Next action:
-- Review the working-branch diff against `main`, open an integration PR if no blocker is found, and leave merge pending explicit user approval.
+- Await explicit approval before merging PR #7.
 
 Relevant evidence:
+- PR: `https://github.com/dj3r-lab/stockexercise/pull/7`.
 - Production commit: `47981575a9737c792e09fc20cd7351abf22f2c0b`.
 - Gate C fixture SHA-256: `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`.
 - Focused validation: `15 passed in 0.72s`.
@@ -7383,3 +7386,35 @@ Twelfth momentum-score quant/USD slice의 canonical documentation과 handoff를 
 ### Next action
 
 Review branch diff against `main`; if clean, open PR and leave merge pending explicit user approval.
+
+
+## WL-20260923-05 — Twelfth integration review and PR #7
+
+**Time:** 2026-09-23 21:26 KST  
+**Status:** validated — PR open, merge pending  
+**Gate:** post-Gate-G integration review  
+
+### Work performed
+
+- Opened PR #7 against `main`.
+- Reviewed PR changed-file scope.
+- Confirmed fifth/eleventh production accounting modules are unchanged.
+- Confirmed GitHub reports `mergeable=true`.
+- Checked commit status endpoint: `total_count=0`, so no automated CI evidence is exposed.
+- Added PR review summary comment.
+
+### Validation evidence
+
+- USER-VERIFIED focused: `15 passed in 0.72s`.
+- USER-VERIFIED full repository: `127 passed in 3.23s`.
+- USER-VERIFIED Ruff: `All checks passed!`.
+
+### Result
+
+- No blocking integration findings.
+- PR #7 is review-ready.
+- Merge not performed.
+
+### Next action
+
+Await explicit user approval before merging PR #7.
