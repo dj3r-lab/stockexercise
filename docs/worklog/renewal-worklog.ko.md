@@ -1,9 +1,9 @@
 # Current Handoff Snapshot
 
 Last updated: 2026-09-23 22:33 KST
-Active gate: none — PR #8 integration and post-merge canonical documentation reconciliation complete
-Active target: none selected
-Overall status: validated — shared accounting kernel integrated; current canonical docs synchronized
+Active gate: Gate G — post-PR #8 canonical documentation reconciliation
+Active target: PR #8 current-state documentation synchronization
+Overall status: validated — reconciliation complete on working branch; `main` integration pending
 
 Last completed:
 - COMPLETE: post-PR #8 canonical documentation reconciliation for README / validation / migration-map EN/KO.
@@ -22,7 +22,7 @@ Last completed:
 - PRESERVED: no executable code changes after merge; post-merge changes are documentation-only.
 
 Current work:
-- None.
+- Documentation reconciliation is complete on `renewal/docs-pr8-reconciliation` and pending integration review.
 
 Blockers:
 - None.
@@ -32,7 +32,7 @@ Open questions:
 - Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred.
 
 Next action:
-- Inspect remaining Gate A candidates and select the thirteenth migration target.
+- Review `renewal/docs-pr8-reconciliation` against `main`; if clean, prepare integration while leaving merge pending explicit user approval.
 
 Relevant evidence:
 - PR #8.
@@ -40,7 +40,8 @@ Relevant evidence:
 - Selected validation: `13 passed in 1.24s`.
 - Full validation: `135 passed in 1.96s`.
 - Ruff: `All checks passed!`.
-- Canonical docs: `README.md` / `README.ko.md`; `docs/validation.md` / `.ko.md`; `docs/migration/migration-map.md` / `.ko.md`.
+- Working branch: `renewal/docs-pr8-reconciliation`.
+- Canonical docs on the working branch: `README.md` / `README.ko.md`; `docs/validation.md` / `.ko.md`; `docs/migration/migration-map.md` / `.ko.md`.
 
 ---
 
@@ -7780,7 +7781,7 @@ All checks passed!
 
 ### Next action
 
-Inspect remaining Gate A candidates and select the thirteenth migration target.
+Review `renewal/docs-pr8-reconciliation` against `main`; if clean, prepare integration while leaving merge pending explicit user approval.
 
 ## WL-20260923-12 — Post-PR #8 canonical documentation reconciliation
 
@@ -7825,8 +7826,9 @@ PR #8 merge 이후 executable repository state와 canonical current-state 문서
 
 ### Result
 
-- VERIFIED: PR #8 이후 current-state documentation gap이 제거되었다.
-- VERIFIED: README / validation / migration-map EN/KO가 shared accounting kernel의 implemented / validated / integrated 상태와 동일한 latest validation evidence를 가리킨다.
+- VERIFIED: working branch에서 PR #8 이후 current-state documentation gap이 제거되었다.
+- VERIFIED: working branch의 README / validation / migration-map EN/KO가 shared accounting kernel의 implemented / validated / integrated 상태와 동일한 latest validation evidence를 가리킨다.
+- PENDING: 이 reconciliation branch의 `main` integration.
 - VERIFIED: historical PR #7 / Gate E/F 기록은 당시 시점 기록으로 보존하고, PR #8 결과는 후속 current-state/refactor section으로 추가했다.
 - 코드, test, fixture, tolerance는 변경하지 않았다.
 
@@ -7882,4 +7884,4 @@ Inspect remaining Gate A candidates and select the thirteenth migration target.
 - Code: `src/stockexercise/usd_quant_accounting.py`; fifth/eleventh/twelfth quant/USD runners
 - Tests: `tests/test_usd_quant_accounting.py`; `tests/test_usd_quant_accounting_refactor_regression.py`; existing fifth/eleventh/twelfth regressions
 - Docs: README EN/KO; validation EN/KO; migration-map EN/KO; architecture EN/KO
-- Git: PR #8; merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`
+- Git: PR #8; merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`; reconciliation branch `renewal/docs-pr8-reconciliation`
