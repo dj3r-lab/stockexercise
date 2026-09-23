@@ -1,11 +1,14 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-23 22:18 KST
-Active gate: none — shared quant/USD accounting refactor integrated into `main`
+Last updated: 2026-09-23 22:33 KST
+Active gate: none — PR #8 integration and post-merge canonical documentation reconciliation complete
 Active target: none selected
-Overall status: validated — PR #8 merged; shared accounting kernel is production-integrated
+Overall status: validated — shared accounting kernel integrated; current canonical docs synchronized
 
 Last completed:
+- COMPLETE: post-PR #8 canonical documentation reconciliation for README / validation / migration-map EN/KO.
+- VERIFIED: current README and validation summary now record complete repository `135 passed in 1.96s` and Ruff `All checks passed!`.
+- VERIFIED: migration-map section 22 records the implemented/validated/integrated shared accounting boundary and PR #8 merge.
 - COMPLETE: PR #8 merged into `main`.
 - VERIFIED: merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`.
 - USER-VERIFIED: selected refactor + fifth/eleventh/twelfth regressions `13 passed in 1.24s`.
@@ -37,6 +40,7 @@ Relevant evidence:
 - Selected validation: `13 passed in 1.24s`.
 - Full validation: `135 passed in 1.96s`.
 - Ruff: `All checks passed!`.
+- Canonical docs: `README.md` / `README.ko.md`; `docs/validation.md` / `.ko.md`; `docs/migration/migration-map.md` / `.ko.md`.
 
 ---
 
@@ -7777,3 +7781,105 @@ All checks passed!
 ### Next action
 
 Inspect remaining Gate A candidates and select the thirteenth migration target.
+
+## WL-20260923-12 — Post-PR #8 canonical documentation reconciliation
+
+**Time:** 2026-09-23 22:33 KST  
+**Status:** validated  
+**Gate:** Gate G — Documentation and handoff
+
+### Objective
+
+PR #8 merge 이후 executable repository state와 canonical current-state 문서 사이에 남아 있던 stale summary를 제거하고 README, validation, migration-map EN/KO와 handoff snapshot을 실제 `main` 상태에 맞춰 동기화한다.
+
+### Starting point
+
+- VERIFIED: PR #8 shared quant/USD accounting-kernel refactor는 merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`로 `main`에 이미 통합되어 있었다.
+- VERIFIED: latest executable acceptance는 selected regression `13 passed in 1.24s`, complete repository `135 passed in 1.96s`, Ruff `All checks passed!`였다.
+- STALE: README EN/KO current summary는 complete repository `127 passed in 3.23s`와 accounting kernel 미추출 상태를 아직 표시하고 있었다.
+- STALE: validation EN/KO 상단 current summary는 eleventh-slice 시점 `112 passed in 1.25s`를 latest validation으로 표시하고 있었다.
+- STALE: migration-map EN/KO는 PR #7 main integration에서 끝나 PR #8 refactor validation/integration closure가 canonical status map에 없었다.
+- VERIFIED: architecture EN/KO와 validation 후반부는 이미 PR #8 shared-kernel state와 `135 passed` evidence를 포함하고 있었다.
+
+### Scope inspected
+
+- `README.md`
+- `README.ko.md`
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/architecture.md`
+- `docs/architecture.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+- PR #8 / merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`
+
+### Work performed
+
+- README EN/KO current validation을 `135 passed in 1.96s` / Ruff PASS로 갱신했다.
+- README EN/KO에 `stockexercise.usd_quant_accounting`이 fifth/eleventh/twelfth runner의 validated shared monetary transition으로 integrated되었음을 반영했다.
+- README current architecture diagram에 quant/USD family runner -> shared accounting kernel boundary를 추가했다.
+- Validation EN/KO 상단 latest validation summary를 PR #8 acceptance 기준으로 갱신했다.
+- Migration-map EN/KO에 section 22를 추가하여 shared-kernel implementation scope, non-shared/deferred boundary, initial test-precondition correction, final acceptance, PR #8 merge 및 current status를 기록했다.
+- Current Handoff Snapshot을 canonical documentation reconciliation 완료 상태로 갱신했다.
+
+### Result
+
+- VERIFIED: PR #8 이후 current-state documentation gap이 제거되었다.
+- VERIFIED: README / validation / migration-map EN/KO가 shared accounting kernel의 implemented / validated / integrated 상태와 동일한 latest validation evidence를 가리킨다.
+- VERIFIED: historical PR #7 / Gate E/F 기록은 당시 시점 기록으로 보존하고, PR #8 결과는 후속 current-state/refactor section으로 추가했다.
+- 코드, test, fixture, tolerance는 변경하지 않았다.
+
+### Decisions
+
+None.  
+이번 작업은 이미 승인·통합된 PR #8 상태를 canonical documentation과 handoff에 반영한 reconciliation이며 새로운 migration semantics 또는 architecture decision을 도입하지 않는다.
+
+### Validation
+
+Documentation consistency review:
+
+- README EN/KO current validation: `135 passed in 1.96s`, Ruff PASS.
+- Validation EN/KO current summary: same evidence.
+- Migration-map EN/KO section 22: PR #8 merge commit 및 shared/non-shared boundary semantic alignment 확인.
+- README EN/KO shared-kernel architecture wording semantic alignment 확인.
+- Historical twelfth-slice `127 passed in 3.23s` 기록은 historical evidence로 유지.
+- Executable tests: NOT RUN — documentation-only reconciliation이며 executable code 변경 없음.
+
+### Documentation impact
+
+Updated canonical pairs:
+
+- `README.md` / `README.ko.md`
+- `docs/validation.md` / `docs/validation.ko.md`
+- `docs/migration/migration-map.md` / `docs/migration/migration-map.ko.md`
+
+Updated operational record:
+
+- `docs/worklog/renewal-worklog.ko.md`
+
+No architecture/data-flow/backtest-assumption fact changed beyond state already recorded there, so no additional canonical document change was required.
+
+### Compatibility
+
+- Executable code change: none.
+- Financial/backtest behavior change: none.
+- Frozen fixture/tolerance change: none.
+- Existing PR #8 regression compatibility claim unchanged.
+
+### Risks / unknowns
+
+- No thirteenth migration target has been selected.
+- Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred.
+- Historical `renewal/domestic-factor-ranking-gate-b` work remains a separate candidate workstream and is not resumed by this documentation task.
+
+### Next action
+
+Inspect remaining Gate A candidates and select the thirteenth migration target.
+
+### References
+
+- Code: `src/stockexercise/usd_quant_accounting.py`; fifth/eleventh/twelfth quant/USD runners
+- Tests: `tests/test_usd_quant_accounting.py`; `tests/test_usd_quant_accounting_refactor_regression.py`; existing fifth/eleventh/twelfth regressions
+- Docs: README EN/KO; validation EN/KO; migration-map EN/KO; architecture EN/KO
+- Git: PR #8; merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`
