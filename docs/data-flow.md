@@ -3681,4 +3681,17 @@ row state + legacy CAGR + source daily population std + shared final MDD
 
 The daily-return standard deviation intentionally includes the source's initial Asset list entry (50,000,000) before the first output row. Because the first row is also 50,000,000, this inserts the source's initial zero return; omitting it produces a different standard deviation.
 
-No shared accounting-kernel extraction is performed in this implementation. Fifth and eleventh production modules are unchanged. Full executable validation is pending.
+No shared accounting-kernel extraction is performed in this implementation. Fifth and eleventh production modules are unchanged. USER-VERIFIED focused/full pytest and Ruff validation now pass; Gate F is complete.
+
+
+### 28.10 Gate E/F validation closure
+
+USER-VERIFIED validation:
+
+```text
+focused target: 15 passed in 0.72s
+full repository: 127 passed in 3.23s
+Ruff: All checks passed!
+```
+
+The Gate C fixture and predeclared tolerances are unchanged. The target-specific implementation therefore reproduces the frozen score/weight/accounting path and source-form summary metrics inside the approved compatibility contract. Shared accounting-kernel extraction remains a later separate refactor.
