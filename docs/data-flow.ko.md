@@ -3645,3 +3645,29 @@ Raw-score-zero branch (`a = 1/12`)는 source-defined이나 Gate C에서 미실�
 별도 three-oracle diagnostic replay에서 monthly target quant weight만 common dynamic-form accounting transition에 공급했다. Fifth/eleventh/twelfth 각각 3,897 frozen row 전체에서 Event, USD trade quantity, SMA, DMA, residual KRW, USD holdings, Asset가 **0 mismatch**였다. 따라서 **narrow quant/USD-family accounting-kernel candidate**의 architectural evidence는 충분하다.
 
 다만 initial Gate E에서 추출하지 않는다. 먼저 twelfth 자체 regression을 통과시키고, 이후 별도 refactor에서 세 frozen oracle을 동시에 무변경 acceptance contract로 사용한다.
+
+
+### 28.9 Gate E implementation
+
+Target-specific runtime을 `stockexercise.usd_quant_momentum_score`로 추가했다.
+
+Flow:
+
+```text
+locked FX / quant rows
+        ↓
+monthly quant gross-return history
+        ↓
+<12 months -> 0.5
+>=12 months -> 1..12 current-first cumulative horizon flags
+        ↓
+raw MomentumScore -> endpoint mapping -> target quant weight
+        ↓
+legacy quant/USD monthly accounting
+        ↓
+row state + legacy CAGR + source daily population std + shared final MDD
+```
+
+Daily-return std는 source의 initial Asset list entry 50,000,000을 first output row 앞에 포함한다. First row도 50,000,000이므로 source의 initial zero return이 들어가며, 이를 제외하면 std가 달라진다.
+
+이번 implementation에서는 shared accounting-kernel extraction을 하지 않았다. Fifth/eleventh production module은 unchanged이며 full executable validation은 pending이다.

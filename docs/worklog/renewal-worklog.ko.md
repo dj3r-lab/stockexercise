@@ -1,38 +1,39 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-23 20:11 KST
-Active gate: Gate E — Smallest coherent implementation
+Last updated: 2026-09-23 21:17 KST
+Active gate: Gate E — executable validation pending
 Active target: twelfth migration target — momentum-score dynamic quant/USD allocation (legacy code cell 6)
-Overall status: in progress — twelfth target Gate D complete; Gate E pending
+Overall status: in progress — Gate E implementation committed; focused/full pytest and Ruff pending
 
 Last completed:
-- COMPLETE: twelfth-target Gate D KEEP / REDESIGN / DROP / DEFER classification.
-- DECISION: preserve literal momentum-score policy, warm-up, endpoint mapping, binary64/accounting order, negative residual KRW, legacy CAGR, and daily population std inside named compatibility slice.
-- DECISION: redesign machine-specific I/O and brittle month mechanics; drop dead imports/state, unused annual-stat bookkeeping, and print/plot side effects.
-- DEFER: corrected non-negative FX accounting and canonical calendar CAGR.
-- VERIFIED: raw MomentumScore 0 branch is source-defined but unexercised by the frozen historical path; Gate E needs a constructed focused boundary test.
-- VERIFIED: one common dynamic-form accounting transition driven by externally supplied monthly quant weight reproduces fifth, eleventh, and twelfth frozen accounting paths with 0 mismatches across 3,897 rows each for Event/USDTradeQty/SMA/DMA/ResidualKRW/USDHoldings/Asset.
-- ARCHITECTURE: narrow quant/USD-family accounting-kernel candidate approved; extraction deferred until after twelfth Gate F and must be a separate all-three-oracle refactor.
-- PRESERVED: Gate C oracle/checksum unchanged; no production code changed in Gate D.
+- COMPLETE: target-specific `src/stockexercise/usd_quant_momentum_score.py` implementation.
+- COMPLETE: focused test module and full 3,897-row regression test module added.
+- PRESERVED: fifth/eleventh production accounting loops unchanged; shared-kernel extraction not performed.
+- VERIFIED: Python syntax compilation PASS for module and both test files.
+- VERIFIED: direct focused sanity PASS for score 0/1 endpoints, current-first horizon order, initialization, warm-up buy, sell/negative residual, and initial-zero-return daily std.
+- VERIFIED: source daily std requires the initial 50,000,000 -> first-row 0 return; omitting it gives approximately `0.006258854443712557` instead of frozen `0.00625807662553407`.
+- LOCKED: regression tolerances predeclared as score/weight `abs=1e-15`, other binary64 row fields `abs=1e-9`, CAGR/std `abs=1e-15`.
 
 Current work:
-- Gate E implementation has not started.
+- Executable pytest/Ruff validation has not been run in this environment.
 
 Blockers:
-- None.
+- GitHub repository exposes no runnable CI in the current workflow and Ruff is unavailable in the sandbox; user-local validation is required for Gate E acceptance.
 
 Open questions:
-- Tight floating comparison tolerance for twelfth executable regression must be declared before running regression and must not be widened merely to pass.
-- Raw-score-zero endpoint needs constructed focused coverage because historical oracle does not exercise it.
-- Shared-kernel extraction timing is post-twelfth Gate F, not initial Gate E.
+- Any focused/full failure must be investigated without widening the predeclared tolerance merely to pass.
+- Post-Gate-F shared accounting refactor remains a separate task.
 
 Next action:
-- Implement the smallest target-specific `usd_quant_momentum_score` compatibility slice and focused/full regression tests without modifying fifth/eleventh production accounting loops.
+- Run:
+  `python -m pytest -q tests/test_usd_quant_momentum_score.py tests/test_usd_quant_momentum_score_regression.py`
+  then `python -m pytest -q`
+  then `python -m ruff check .`
+- Record exact outputs before advancing to Gate F.
 
 Relevant evidence:
-- Gate C fixture: `tests/fixtures/usd_quant_momentum_score/expected_states.csv`.
-- Gate C SHA-256: `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`.
-- Architecture decision: narrow quant/USD accounting candidate approved for later refactor, immediate extraction deferred.
+- Production commit: `47981575a9737c792e09fc20cd7351abf22f2c0b`.
+- Gate C fixture SHA-256: `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`.
 
 ---
 
@@ -7203,3 +7204,79 @@ Evidence is sufficient to approve a narrow quant/USD-family accounting transitio
 ### Next action
 
 Implement the smallest target-specific Gate E momentum-score compatibility slice.
+
+
+## WL-20260923-02 — Twelfth target Gate E implementation
+
+**Time:** 2026-09-23 21:17 KST  
+**Status:** in progress — implementation complete, executable validation pending  
+**Gate:** Gate E — Smallest coherent implementation  
+
+### Objective
+
+Gate D에서 승인한 momentum-score compatibility boundary를 target-specific module로 구현하고 focused/full regression tests를 추가하되 fifth/eleventh accounting loop와 shared-kernel refactor는 분리한다.
+
+### Work performed
+
+- Added `src/stockexercise/usd_quant_momentum_score.py`.
+- Added `tests/test_usd_quant_momentum_score.py`.
+- Added `tests/test_usd_quant_momentum_score_regression.py`.
+- Reused existing typed FX/quant/event contracts and shared final MDD.
+- Implemented monthly gross-return history, current-first 1..12 cumulative horizon flags, raw score, endpoint mappings, warm-up, and legacy monthly accounting.
+- Preserved trade-side `1 - b` recomputation and binary64 order.
+- Implemented source-form daily population std including the initial zero return.
+- Left fifth/eleventh production modules unchanged.
+- Did not extract shared accounting kernel.
+
+### Test contract
+
+Focused tests cover:
+- raw score 0 -> 1/12;
+- raw score 1 -> 11/12;
+- current-first horizon accumulation;
+- <12 rejection helper boundary;
+- source initial-zero-return daily std;
+- frozen initialization;
+- warm-up behavior;
+- buy and sell branches;
+- negative residual KRW;
+- December->January;
+- missing FX;
+- non-finite input;
+- invalid initialization dates.
+
+Full regression covers all 3,897 Gate C rows and final metadata summary.
+
+Predeclared tolerances:
+
+```text
+score/weight: abs=1e-15
+DMA/residual/Asset: abs=1e-9
+CAGR/daily std: abs=1e-15
+```
+
+### Validation performed
+
+PASS:
+- Python syntax compilation of module;
+- Python syntax compilation of focused/regression tests;
+- direct focused Python sanity for key policy/accounting boundaries.
+
+NOT RUN:
+- focused pytest command;
+- complete repository pytest;
+- Ruff.
+
+The sandbox does not have Ruff installed, and this environment does not expose repository CI execution. Therefore Gate E executable acceptance remains pending rather than inferred from static checks.
+
+### Result
+
+- Gate E code/test implementation: COMPLETE.
+- Executable validation: PENDING.
+- Frozen fixture: unchanged.
+- Fifth/eleventh production code: unchanged.
+- Shared-kernel extraction: deferred per Gate D.
+
+### Next action
+
+Run the focused twelfth pytest modules, then complete repository pytest and Ruff locally; provide exact outputs for Gate E acceptance/Gate F.

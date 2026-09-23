@@ -3656,3 +3656,29 @@ The raw-score-zero branch (`a = 1/12`) is source-defined but unexercised by Gate
 A separate three-oracle diagnostic replay supplied only monthly target quant weight to a common dynamic-form accounting transition. Fifth, eleventh, and twelfth each matched all 3,897 frozen rows with zero mismatches on Event, USD trade quantity, SMA, DMA, residual KRW, USD holdings, and Asset. This is sufficient evidence to approve a **narrow quant/USD-family accounting-kernel candidate**.
 
 Extraction is deliberately not part of initial Gate E. Twelfth must first pass its own regression. A later dedicated refactor must preserve all three frozen oracles simultaneously.
+
+
+### 28.9 Gate E implementation
+
+The target-specific runtime now exists as `stockexercise.usd_quant_momentum_score`.
+
+Flow:
+
+```text
+locked FX / quant rows
+        ↓
+monthly quant gross-return history
+        ↓
+<12 months -> 0.5
+>=12 months -> 1..12 current-first cumulative horizon flags
+        ↓
+raw MomentumScore -> endpoint mapping -> target quant weight
+        ↓
+legacy quant/USD monthly accounting
+        ↓
+row state + legacy CAGR + source daily population std + shared final MDD
+```
+
+The daily-return standard deviation intentionally includes the source's initial Asset list entry (50,000,000) before the first output row. Because the first row is also 50,000,000, this inserts the source's initial zero return; omitting it produces a different standard deviation.
+
+No shared accounting-kernel extraction is performed in this implementation. Fifth and eleventh production modules are unchanged. Full executable validation is pending.

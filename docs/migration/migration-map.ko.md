@@ -2197,7 +2197,7 @@ Final source-derived result는 Asset `3,495,957,225` KRW, legacy MDD `-10.62%`, 
 - Gate B: 완료;
 - Gate C: **complete**;
 - Gate D: **complete**;
-- Gate E: not started;
+- Gate E: **implemented — executable validation pending**;
 - Gate F: not started;
 - Gate G: not started.
 
@@ -2312,3 +2312,49 @@ Literal momentum-score policy와 legacy numerical/accounting path를 compatibili
 세 번째 allocation-policy case로 narrow shared quant/USD accounting transition을 정의할 evidence는 충분해졌다. 세 frozen oracle 모두에 대한 zero-mismatch replay도 확보했다. 그러나 extraction은 twelfth executable regression validation 뒤 별도 behavior-preserving refactor로 수행하며 initial Gate E migration과 섞지 않는다.
 
 **Next gate: Gate E — smallest coherent target-specific implementation.**
+
+
+### 21.9 Gate E implementation status — 열두 번째 target
+
+Gate E target-specific implementation을 working branch에 추가했다.
+
+추가 파일:
+
+- `src/stockexercise/usd_quant_momentum_score.py`;
+- `tests/test_usd_quant_momentum_score.py`;
+- `tests/test_usd_quant_momentum_score_regression.py`.
+
+Gate D boundary를 그대로 따른다.
+
+- `FXRateRow`, `QuantEquityRow`, `USDQuantEvent`, normalized CSV input, shared final MDD 재사용;
+- momentum monthly-return history / cumulative-horizon scoring은 target-local 유지;
+- <12개월 50:50 warm-up 보존;
+- score 0 -> 1/12, score 1 -> 11/12 endpoint 보존;
+- trade-side `legacy_quant_weight = 1 - fx_weight` binary64 order 보존;
+- fee, integer USD, `int`/`ceil`, negative residual KRW, current-close marking, quant rescaling 보존;
+- source cell 6처럼 initial 50,000,000 -> first row return까지 포함하여 daily population std 계산;
+- fifth/eleventh production module은 수정하지 않았고 approved shared accounting candidate도 아직 추출하지 않음.
+
+Focused test는 score floor/cap, current-first horizon, 12개월 requirement, initial-zero-return daily std, frozen initialization, warm-up, buy/sell, negative residual, December->January, missing FX, non-finite input, invalid initialization date를 포함한다.
+
+Full regression test의 사전 tolerance:
+
+```text
+score / weight abs tolerance: 1e-15
+other binary64 row fields:   1e-9
+CAGR / daily std:            1e-15
+```
+
+3,897-row Gate C oracle 전체와 first/last dynamic state, final summary를 비교한다.
+
+현재 환경에서 확보한 execution evidence:
+
+- 새 module/test Python syntax compilation: PASS;
+- score endpoint/order, initialization, warm-up buy, sell/negative residual, initial-zero-return std 직접 Python sanity: PASS;
+- repository pytest: NOT RUN;
+- full 3,897-row pytest regression command: NOT RUN;
+- Ruff: NOT RUN (sandbox에 없음).
+
+따라서 Gate E implementation 자체는 완료했지만 executable acceptance는 pending이다. Fifth/eleventh production loop는 unchanged다.
+
+**Next action:** twelfth focused tests -> complete repository pytest -> Ruff를 실행하고 결과를 기록한다. 통과 전에는 Gate F로 진행하지 않는다.

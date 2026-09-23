@@ -2186,7 +2186,7 @@ Final source-derived result: Asset `3,495,957,225` KRW; legacy MDD `-10.62%`; CA
 - Gate B: complete;
 - Gate C: **complete**;
 - Gate D: **complete**;
-- Gate E: not started;
+- Gate E: **implemented — executable validation pending**;
 - Gate F: not started;
 - Gate G: not started.
 
@@ -2303,3 +2303,49 @@ The compatibility boundary preserves the literal momentum-score policy and the l
 The third allocation-policy case provides sufficient evidence to define a narrow shared quant/USD accounting transition, including an exact zero-mismatch replay against all three frozen oracles. Extraction itself remains deferred until the twelfth executable implementation is regression-validated, and must be a separate behavior-preserving refactor rather than part of the initial Gate E migration.
 
 **Next gate: Gate E — smallest coherent target-specific implementation.**
+
+
+### 21.9 Gate E implementation status — twelfth target
+
+Gate E target-specific implementation is now present on the working branch.
+
+Added:
+
+- `src/stockexercise/usd_quant_momentum_score.py`;
+- `tests/test_usd_quant_momentum_score.py`;
+- `tests/test_usd_quant_momentum_score_regression.py`.
+
+The implementation follows the Gate D boundary:
+
+- reuses `FXRateRow`, `QuantEquityRow`, `USDQuantEvent`, normalized CSV inputs, and shared final MDD;
+- keeps momentum monthly-return history / cumulative-horizon scoring target-local;
+- preserves <12-month 50:50 warm-up;
+- preserves score-0 -> 1/12 and score-1 -> 11/12 endpoints;
+- preserves trade-side `legacy_quant_weight = 1 - fx_weight` binary64 order;
+- preserves fee, integer USD, `int`/`ceil`, negative residual KRW, current-close marking, and quant rescaling;
+- computes source-form daily population std with the initial 50,000,000 -> first-row return included, matching cell-6 source semantics;
+- does not modify fifth/eleventh production modules and does not extract the approved shared accounting candidate yet.
+
+Focused test coverage includes score floor/cap, current-first horizon accumulation, 12-month requirement, initial-zero-return daily std, frozen initialization, warm-up, buy/sell branches, negative residual KRW, December->January, missing FX, non-finite input, and invalid initialization dates.
+
+The full regression test predeclares:
+
+```text
+score / weight abs tolerance: 1e-15
+other binary64 row fields:   1e-9
+CAGR / daily std:            1e-15
+```
+
+and compares the entire 3,897-row Gate C oracle plus first/last dynamic state and final summary.
+
+Available execution evidence in this environment:
+
+- Python syntax compilation for new module and both test files: PASS;
+- focused direct Python sanity execution of score endpoints/order, initialization, warm-up buy, sell/negative residual, and initial-zero-return std: PASS;
+- repository pytest: NOT RUN;
+- full 3,897-row pytest regression: NOT RUN as pytest test command;
+- Ruff: NOT RUN (not available in the sandbox).
+
+Therefore Gate E implementation is complete, but executable acceptance remains pending. Fifth/eleventh production loops remain unchanged.
+
+**Next action:** run the focused twelfth tests, then the full repository pytest suite and Ruff; do not advance to Gate F until those results are recorded.
