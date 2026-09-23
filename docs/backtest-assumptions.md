@@ -1113,3 +1113,131 @@ daily population std 0.004545056085639903
 
 Gate E must preserve this frozen financial path except for explicitly approved
 structural redesigns above.
+
+
+## 24. Twelfth-target approved compatibility assumptions — momentum-score quant/USD
+
+Gate D approves the following assumptions **only for the named `usd_quant_momentum_score` legacy-compatibility slice**.
+
+### 24.1 Input and alignment
+
+The slice reuses the same normalized FX/quant input contract as the fifth and eleventh slices:
+
+- FX: date/open/close;
+- quant: date/total asset;
+- strictly increasing unique dates;
+- every quant date requires an exact FX row;
+- extra FX-only rows are permitted and ignored;
+- no interpolation or forward-fill;
+- frozen 2007-01-02 / 2007-01-03 initialization boundary.
+
+### 24.2 Monthly momentum-score policy
+
+At the first available quant row of each new calendar month, append:
+
+```text
+1 + (SMA_end - SMA_begin) / SMA_begin
+```
+
+as the monthly quant-sleeve gross return.
+
+With fewer than 12 monthly observations, the quant weight remains 0.5.
+
+With 12 or more observations, calculate current-first trailing cumulative gross returns for horizons 1..12 months. Each horizon receives flag 1 when cumulative gross return is at least 1, otherwise 0.
+
+```text
+MomentumScore = sum(12 horizon flags) / 12
+```
+
+Weight mapping:
+
+```text
+raw score 0 -> quant weight 1/12
+raw score 1 -> quant weight 11/12
+otherwise   -> quant weight = raw score
+fx weight   -> 1 - quant weight
+```
+
+Raw score 0 does not occur in the frozen historical path, but the explicit source branch is preserved as compatibility semantics and covered by a focused constructed test.
+
+### 24.3 Monthly accounting order
+
+The financially material source ordering is preserved:
+
+1. compute monthly score and new quant/FX weights;
+2. decide the USD trade using pre-rebalance SMA/DMA and new weights;
+3. recompute `1 - fx_weight` inside trade arithmetic rather than substituting the stored quant weight;
+4. apply FX fee 0.00175, integer USD, Python `int` / `ceil`, and residual-KRW arithmetic;
+5. rescale the quant sleeve using current archived quant TotalAsset return and the new quant weight;
+6. mark the FX sleeve using current FX close.
+
+Negative residual KRW is preserved for compatibility and is not silently clamped or corrected.
+
+### 24.4 Warm-up, calendar, and source mechanics
+
+- rebalance on the first quant-data row whose calendar `(year, month)` differs from the previous quant row;
+- redesign string slicing / MonthList mechanics as date-aware transitions while preserving outcomes;
+- do not reproduce machine-specific paths, pandas notebook loading, or print/plot side effects;
+- drop dead TDC state and unused annual mean/std bookkeeping.
+
+### 24.5 Metrics
+
+Final running-peak MDD reuses shared `running_peak_mdd`.
+
+The source-form CAGR is preserved only as explicit legacy reporting:
+
+```text
+(final_asset / 50_000_000) ** (1 / 15.76) - 1
+```
+
+Frozen value:
+
+```text
+legacy CAGR = 0.3093112519046879
+```
+
+Daily return population standard deviation includes the source's initial Asset list value of 50,000,000 before the first output row. Because the first output row is also 50,000,000, the population includes one initial zero return.
+
+Frozen value:
+
+```text
+daily population std = 0.00625807662553407
+```
+
+Omitting that initial zero return would produce approximately `0.006258854443712557`, which is not source-compatible.
+
+Canonical calendar CAGR remains deferred.
+
+### 24.6 Frozen acceptance reference
+
+```text
+tests/fixtures/usd_quant_momentum_score/expected_states.csv
+rows    3897
+sha256  e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8
+
+final Asset          3,495,957,225 KRW
+running peak         3,868,929,250 KRW
+legacy MDD           -10.62%
+legacy CAGR          0.3093112519046879
+daily population std 0.00625807662553407
+```
+
+User-local acceptance:
+
+```text
+focused target: 15 passed in 0.72s
+full repository: 127 passed in 3.23s
+Ruff: All checks passed!
+```
+
+### 24.7 Shared-abstraction boundary
+
+Gate F approves the policy-independent fifth/eleventh/twelfth quant/USD accounting transition as a narrow future refactor candidate. It is not extracted inside this slice.
+
+Any later refactor must use all three frozen oracles simultaneously and keep the following outside the shared kernel:
+
+- fixed / inverse-volatility / momentum-score allocation policy;
+- policy-specific history/statistics;
+- corrected/non-negative cash accounting;
+- canonical CAGR;
+- generic project-wide execution/portfolio semantics.
