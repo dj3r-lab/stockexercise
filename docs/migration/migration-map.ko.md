@@ -2199,13 +2199,13 @@ Final source-derived result는 Asset `3,495,957,225` KRW, legacy MDD `-10.62%`, 
 - Gate D: **complete**;
 - Gate E: **complete / validated**;
 - Gate F: **complete**;
-- Gate G: **complete — integration pending**;
+- Gate G: **complete — integrated into `main` via PR #7**;
 
 Gate D classification은 아래에 기록한다. Narrow shared-accounting의 evidence threshold는 충족했지만 initial Gate E와 refactor를 섞지 않기 위해 extraction은 twelfth executable validation 이후로 순서를 분리한다.
 
 ### 21.3 현재 integration 상태
 
-Gate A-G는 모두 완료되었다. 현재 branch는 integration review / PR 단계이며 merge는 별도 명시적 승인 전까지 수행하지 않는다.
+Gate A-G는 모두 완료되었고 PR #7을 통해 `main`에 통합되었다 (merge commit `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`).
 
 
 ### 21.4 Gate C baseline identity
@@ -2414,3 +2414,14 @@ Integration review 결과:
 - blocking code/documentation finding 없음.
 
 PR은 review-ready 상태이며 merge는 아직 수행하지 않았다. Merge는 별도 explicit approval이 필요하다.
+
+
+### 21.13 Main integration closure — PR #7
+
+PR #7이 merge commit `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`로 `main`에 통합되었다.
+
+- twelfth momentum-score quant/USD slice: Gate A-G complete / integrated;
+- user-local executable evidence: focused `15 passed in 0.72s`, full `127 passed in 3.23s`, Ruff `All checks passed!`;
+- merge 이후 executable code change 없음;
+- post-merge 변경은 current-state documentation synchronization only;
+- narrow fifth/eleventh/twelfth accounting-kernel extraction은 별도 후속 refactor로 유지.
