@@ -2375,3 +2375,25 @@ Frozen Gate C fixture와 사전 선언 tolerance는 변경하지 않았다. Tole
 Gate F review 결과 narrow quant/USD accounting-kernel candidate는 계속 approved 상태를 유지한다. 다만 extraction은 twelfth migration closure와 분리된 별도 behavior-preserving refactor로 남기며 fifth/eleventh/twelfth frozen oracle을 동시에 acceptance contract로 사용해야 한다.
 
 **Gate E: PASS. Gate F: PASS. Next gate: Gate G.**
+
+
+### 21.11 Gate G documentation / handoff closure — 열두 번째 target
+
+Gate G canonical synchronization을 완료했다.
+
+Updated/reviewed canonical pairs:
+
+- `README.md` / `README.ko.md`;
+- `docs/architecture.md` / `docs/architecture.ko.md`;
+- `docs/data-flow.md` / `docs/data-flow.ko.md`;
+- `docs/backtest-assumptions.md` / `docs/backtest-assumptions.ko.md`;
+- `docs/validation.md` / `docs/validation.ko.md`;
+- `docs/migration/legacy-inventory.md` / `docs/migration/legacy-inventory.ko.md`;
+- `docs/migration/migration-map.md` / `docs/migration/migration-map.ko.md`;
+- operational `docs/worklog/renewal-worklog.ko.md`.
+
+새 intentional incompatibility나 verified legacy defect correction은 이번 slice에서 도입하지 않았으므로 별도 `legacy-deviations` 문서는 생성하지 않는다. Corrected/non-negative FX accounting과 canonical calendar CAGR는 여전히 deferred이며 현재 compatibility result를 silently 대체하지 않는다.
+
+README는 eleven slices integrated to `main`, twelfth slice Gate G complete on working branch / integration pending 상태를 명확히 구분한다. Current complete-repository validation은 `127 passed in 3.23s`, Ruff `All checks passed!`로 동기화했다.
+
+Twelfth slice는 Gate A-G를 모두 완료했다. Integration/merge는 별도 Git action이며 사용자 승인 없이 merge하지 않는다.
