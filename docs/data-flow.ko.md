@@ -3670,4 +3670,17 @@ row state + legacy CAGR + source daily population std + shared final MDD
 
 Daily-return std는 source의 initial Asset list entry 50,000,000을 first output row 앞에 포함한다. First row도 50,000,000이므로 source의 initial zero return이 들어가며, 이를 제외하면 std가 달라진다.
 
-이번 implementation에서는 shared accounting-kernel extraction을 하지 않았다. Fifth/eleventh production module은 unchanged이며 full executable validation은 pending이다.
+이번 implementation에서는 shared accounting-kernel extraction을 하지 않았다. Fifth/eleventh production module은 unchanged이며 USER-VERIFIED focused/full pytest와 Ruff가 모두 통과해 Gate F까지 완료했다.
+
+
+### 28.10 Gate E/F validation closure
+
+USER-VERIFIED validation:
+
+```text
+focused target: 15 passed in 0.72s
+full repository: 127 passed in 3.23s
+Ruff: All checks passed!
+```
+
+Gate C fixture와 사전 선언 tolerance는 unchanged다. 따라서 target-specific implementation은 frozen score/weight/accounting path와 source-form summary metric을 approved compatibility contract 안에서 재현한다. Shared accounting-kernel extraction은 이후 별도 refactor로 유지한다.
