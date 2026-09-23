@@ -2184,3 +2184,38 @@ All checks passed!
 Frozen Gate C oracle SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`와 사전 선언 tolerance(score/weight abs=1e-15, 기타 binary64 row field abs=1e-9, CAGR/daily std abs=1e-15)는 unchanged다. Tolerance relaxation, fixture change, post-run correction 없이 통과했다.
 
 **Gate F result: PASS.**
+
+
+## 43. Shared quant/USD accounting-kernel refactor — validation pending
+
+Refactor branch는 다음 executable scope를 변경한다.
+
+- add `src/stockexercise/usd_quant_accounting.py`;
+- route `usd_quant_50_50`, `usd_quant_inverse_volatility`, `usd_quant_momentum_score`의 monetary state transition을 shared kernel로 이동;
+- add `tests/test_usd_quant_accounting.py`;
+- add `tests/test_usd_quant_accounting_refactor_regression.py`.
+
+Refactor-specific acceptance test는 동일 locked FX/quant input으로 세 runner를 실행하고 각 frozen oracle의 다음 accounting field를 3,897 row 전체에서 exact compare한다.
+
+- Date;
+- Event;
+- USDTradeQty;
+- SMA;
+- DMA;
+- ResidualKRW;
+- USDHoldings;
+- Asset.
+
+기존 strategy-specific regression도 그대로 유지하므로 policy-specific field와 summary metric은 기존 acceptance contract가 계속 감시한다.
+
+현재 환경에서는 private GitHub repository를 실행 가능한 local checkout으로 가져올 network access가 없어 pytest/Ruff를 실행하지 못했다.
+
+필수 user-local validation:
+
+```text
+python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_accounting_refactor_regression.py tests/test_usd_quant_50_50_regression.py tests/test_usd_quant_inverse_volatility_regression.py tests/test_usd_quant_momentum_score_regression.py
+python -m pytest -q
+python -m ruff check .
+```
+
+이 세 명령이 통과하기 전에는 behavior-preserving refactor acceptance를 주장하지 않는다.
