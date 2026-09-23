@@ -2366,3 +2366,25 @@ The frozen Gate C fixture and predeclared tolerances were unchanged. The full 3,
 Gate F keeps the narrow quant/USD accounting-kernel candidate approved, but extraction remains a separate behavior-preserving refactor after twelfth migration closure with fifth/eleventh/twelfth frozen oracles as simultaneous acceptance evidence.
 
 **Gate E: PASS. Gate F: PASS. Next gate: Gate G.**
+
+
+### 21.11 Gate G documentation / handoff closure — twelfth target
+
+Gate G canonical synchronization is complete.
+
+Updated/reviewed canonical pairs:
+
+- `README.md` / `README.ko.md`;
+- `docs/architecture.md` / `docs/architecture.ko.md`;
+- `docs/data-flow.md` / `docs/data-flow.ko.md`;
+- `docs/backtest-assumptions.md` / `docs/backtest-assumptions.ko.md`;
+- `docs/validation.md` / `docs/validation.ko.md`;
+- `docs/migration/legacy-inventory.md` / `docs/migration/legacy-inventory.ko.md`;
+- `docs/migration/migration-map.md` / `docs/migration/migration-map.ko.md`;
+- operational `docs/worklog/renewal-worklog.ko.md`.
+
+No new intentional incompatibility or verified legacy-defect correction is introduced by this slice, so a new `legacy-deviations` document is not created. Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred and do not silently replace compatibility results.
+
+The README now distinguishes eleven slices integrated into `main` from the twelfth slice completed through Gate G on the working branch and pending integration. Current complete-repository validation is synchronized to `127 passed in 3.23s` with Ruff `All checks passed!`.
+
+The twelfth slice has completed Gates A-G. Integration/merge is a separate Git action and is not performed without explicit user approval.
