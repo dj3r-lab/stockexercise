@@ -2178,3 +2178,23 @@ Not yet executed here:
 - Ruff.
 
 No executable compatibility claim is made until those commands pass. No fifth/eleventh production code changed.
+
+
+## 42. Twelfth target Gate E/F executable acceptance
+
+2026-09-23 USER-VERIFIED validation:
+
+```text
+python -m pytest -q tests/test_usd_quant_momentum_score.py tests/test_usd_quant_momentum_score_regression.py
+15 passed in 0.72s
+
+python -m pytest -q
+127 passed in 3.23s
+
+python -m ruff check .
+All checks passed!
+```
+
+The frozen Gate C oracle SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8` and predeclared tolerances (score/weight abs=1e-15, other binary64 row fields abs=1e-9, CAGR/daily std abs=1e-15) were unchanged. No tolerance relaxation, fixture change, or post-run correction was required.
+
+**Gate F result: PASS.**
