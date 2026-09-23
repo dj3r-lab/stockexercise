@@ -2397,3 +2397,20 @@ Updated/reviewed canonical pairs:
 README는 eleven slices integrated to `main`, twelfth slice Gate G complete on working branch / integration pending 상태를 명확히 구분한다. Current complete-repository validation은 `127 passed in 3.23s`, Ruff `All checks passed!`로 동기화했다.
 
 Twelfth slice는 Gate A-G를 모두 완료했다. Integration/merge는 별도 Git action이며 사용자 승인 없이 merge하지 않는다.
+
+
+### 21.12 Integration review / PR #7
+
+PR #7 `renewal: migrate momentum-score quant/USD allocation`을 `main` 대상으로 열었다.
+
+Integration review 결과:
+
+- changed files: 20;
+- PR scope는 twelfth production module, Gate C fixture/metadata, focused/regression tests, canonical EN/KO docs, work log에 한정;
+- fifth/eleventh production accounting module 변경 없음;
+- GitHub `mergeable=true`;
+- commit status checks는 `total_count=0`으로 자동 CI evidence 없음;
+- USER-VERIFIED executable evidence는 focused `15 passed in 0.72s`, full `127 passed in 3.23s`, Ruff `All checks passed!`;
+- blocking code/documentation finding 없음.
+
+PR은 review-ready 상태이며 merge는 아직 수행하지 않았다. Merge는 별도 explicit approval이 필요하다.
