@@ -10,7 +10,7 @@
 Legacy code, data, research note는 역사적 근거로 취급하며 behavior, assumption,
 reference output을 이해한 뒤에만 migration한다.
 
-현재 migration slice 열한 개가 Gate G까지 완료되었고 `main`에 통합되었다.
+현재 migration slice 열한 개는 `main`에 통합되었고, 열두 번째 migration slice는 이 working branch에서 Gate G까지 완료되어 integration 대기 상태다.
 
 1. **KFAC BTC backtest**
    - 2,087-row equity full regression;
@@ -60,19 +60,26 @@ reference output을 이해한 뒤에만 migration한다.
    - full 3,897-row source-derived state/weight regression;
    - 189 monthly rebalance = 103 USD-buy / 86 USD-sell;
    - final Asset 696,941,464 KRW; legacy MDD -6.04%; legacy CAGR 0.18196112182709445;
-   - broader legacy `리스크패리티` label 대신 inverse-volatility naming 사용; corrected cash accounting과 shared accounting-kernel extraction은 deferred.
+   - broader legacy `리스크패리티` label 대신 inverse-volatility naming 사용; corrected cash accounting은 deferred.
+12. **Momentum-score quant/USD compatibility**
+   - full 3,897-row source-derived score/weight/accounting regression;
+   - 189 monthly rebalance = 126 USD-buy / 63 USD-sell; dynamic score update 178회;
+   - final Asset 3,495,957,225 KRW; legacy MDD -10.62%; legacy CAGR 0.3093112519046879;
+   - current-first 1..12개월 cumulative-horizon score와 source binary64 accounting order를 보존; corrected cash accounting과 canonical calendar CAGR는 deferred.
 
 현재 repository validation 결과:
 
 ```text
-112 passed in 1.25s
+127 passed in 3.23s
 All checks passed!
 ```
 
-열한 completed slice에서 반복 evidence로 확인된 shared calculation boundary는
-metric layer, 특히 running-peak MDD와 승인된 calendar CAGR 사용이다. Execution,
-portfolio accounting, multi-series alignment, monetary precision은 계속
-strategy-specific이다.
+열두 completed slice에서 실제 구현된 shared calculation boundary는 metric layer,
+특히 running-peak MDD와 승인된 calendar CAGR 사용이다. Gate F review는 별도로
+**narrow quant/USD-family accounting transition**을 future behavior-preserving
+refactor candidate로 승인했지만 아직 extraction하지 않았다. Allocation-policy logic,
+corrected cash accounting, broader execution semantics, multi-series alignment,
+monetary precision은 해당 shared candidate 밖에 유지한다.
 
 다섯 번째 migration target인
 **`stockexercise-legacy/실험용/달러+퀀트 백테스트_코드만.ipynb`의 code cell 0**은
@@ -119,7 +126,9 @@ close에서 2,098-row frozen oracle을 exact 재현하며 `BUY_CONDITION` 1,500,
 `SELL_CONDITION` 598을 보존한다. 열 번째 slice 종료 시점 complete repository validation은
 `99 passed in 1.01s`, Ruff `All checks passed!`였다.
 
-열한 번째 dynamic quant/USD inverse-volatility slice는 Gate G까지 완료되었고 PR #6을 통해 `main`에 통합되었다 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`). Target-specific compatibility core가 frozen 3,897-row state/weight oracle과 source-specific binary64 rebalance arithmetic을 재현한다. User-local validation은 focused target suite `13 passed in 0.35s`, complete repository `112 passed in 1.25s`, Ruff `All checks passed!`로 통과했다. Post-validation review 결과 shared accounting-kernel extraction은 deferred로 유지한다.
+열한 번째 dynamic quant/USD inverse-volatility slice는 Gate G까지 완료되었고 PR #6을 통해 `main`에 통합되었다 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`). Target-specific compatibility core가 frozen 3,897-row state/weight oracle과 source-specific binary64 rebalance arithmetic을 재현한다. User-local validation은 focused target suite `13 passed in 0.35s`, complete repository `112 passed in 1.25s`, Ruff `All checks passed!`로 통과했다.
+
+열두 번째 momentum-score quant/USD slice는 이 working branch에서 Gate G까지 완료되었고 integration 대기 상태다. Target-specific `usd_quant_momentum_score` core가 frozen 3,897-row score/weight/accounting oracle을 재현하며 source-defined 50:50 warm-up, current-first 1..12개월 cumulative-horizon score, endpoint cap, initial-zero-return daily population std, source-specific binary64 rebalance arithmetic을 보존한다. User-local validation은 focused target suite `15 passed in 0.72s`, complete repository `127 passed in 3.23s`, Ruff `All checks passed!`로 통과했다. Post-validation review는 narrow fifth/eleventh/twelfth quant/USD accounting-kernel candidate를 이후 별도 refactor 대상으로 승인했으며 이번 slice에는 extraction을 포함하지 않는다.
 
 ## 목표
 
@@ -158,7 +167,8 @@ normalized strategy input
     ├─ ordered return CSV ──────────────→ stockexercise.upbit_risk_management
     ├─ normalized fundamental input ────→ stockexercise.domestic_fundamental_factors
     ├─ aligned small-cap closes ────────→ stockexercise.small_cap_market_timing
-    └─ locked FX/quant rows ────────────→ stockexercise.usd_quant_inverse_volatility
+    ├─ locked FX/quant rows ────────────→ stockexercise.usd_quant_inverse_volatility
+    └─ locked FX/quant rows ────────────→ stockexercise.usd_quant_momentum_score
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
@@ -171,7 +181,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-구현된 열한 migration slice는 서로 다른 execution, sizing, accounting, alignment,
+구현된 열두 migration slice는 서로 다른 execution, sizing, accounting, alignment,
 precision semantics를 의도적으로 보존한다. Shared abstraction은 반복 migration
 evidence가 실제로 정당화한 behavior에만 제한한다.
 

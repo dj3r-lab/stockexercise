@@ -2137,3 +2137,64 @@ Validation conclusions:
 - complete repository suite and Ruff pass.
 
 **Gate F result: PASS.**
+
+
+## 40. Twelfth target Gate C baseline — momentum-score dynamic quant/USD allocation
+
+`tests/fixtures/usd_quant_momentum_score/expected_states.csv`: 3,897 rows; blob `545515ad2ed99d1296e830bd678fe799a4655061`; SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`. Metadata blob: `b1f7b68ead997769f5bd1073e51205266ac2e374`.
+
+Readback validation confirms the recorded row count/SHA-256. Frozen events: INIT 1, FX_INIT_BUY 1, REBAL_BUY_USD 126, REBAL_SELL_USD 63, HOLD 3,706; 189 month transitions and 178 dynamic updates. First dynamic row: 2008-01-02, raw score 1, quant weight 11/12, 29,244-USD sell. Last dynamic rebalance: 2022-10-04, raw score 1, 27,881-USD sell. Final Asset 3,495,957,225; running peak 3,868,929,250 on 2022-01-05; MDD -10.62%; CAGR 0.3093112519046879; daily population std 0.00625807662553407. Cell-5 hard-coded `dynamic` CAGR/std match exactly. Raw score 0 is unexercised, so the source-defined 1/12 endpoint needs focused testing if preserved. No production code changed; repository-wide pytest/Ruff were not rerun for this fixture/documentation-only Gate C step.
+
+
+## 41. Twelfth target Gate E implementation checks
+
+Added target-specific production and tests:
+
+- `src/stockexercise/usd_quant_momentum_score.py`;
+- `tests/test_usd_quant_momentum_score.py`;
+- `tests/test_usd_quant_momentum_score_regression.py`.
+
+Predeclared regression tolerances:
+
+```text
+RawMomentumScore / QuantWeight / FXWeight: rel=0, abs=1e-15
+DMA / ResidualKRW / Asset:                rel=0, abs=1e-9
+legacy CAGR / daily population std:       rel=0, abs=1e-15
+```
+
+Discrete fields, event/date/counts, USD quantity/holdings, SMA, running peak, and worst MDD are exact.
+
+Static/sanity evidence available in the current execution environment:
+
+- Python compilation of the new module: PASS;
+- Python compilation of both new test files: PASS;
+- direct focused sanity execution: PASS for score-zero floor, score-one cap, current-first cumulative horizon order, frozen initialization, warm-up buy, sell/negative residual, and source initial-zero-return daily std;
+- direct check confirmed that omitting the source's initial zero return would change daily std from the frozen `0.00625807662553407` to approximately `0.006258854443712557`.
+
+Not yet executed here:
+
+- `pytest` focused twelfth suite;
+- complete repository `pytest`;
+- Ruff.
+
+No executable compatibility claim is made until those commands pass. No fifth/eleventh production code changed.
+
+
+## 42. Twelfth target Gate E/F executable acceptance
+
+2026-09-23 USER-VERIFIED validation:
+
+```text
+python -m pytest -q tests/test_usd_quant_momentum_score.py tests/test_usd_quant_momentum_score_regression.py
+15 passed in 0.72s
+
+python -m pytest -q
+127 passed in 3.23s
+
+python -m ruff check .
+All checks passed!
+```
+
+The frozen Gate C oracle SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8` and predeclared tolerances (score/weight abs=1e-15, other binary64 row fields abs=1e-9, CAGR/daily std abs=1e-15) were unchanged. No tolerance relaxation, fixture change, or post-run correction was required.
+
+**Gate F result: PASS.**

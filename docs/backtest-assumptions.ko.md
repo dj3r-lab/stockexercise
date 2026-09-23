@@ -1080,3 +1080,129 @@ daily population std 0.004545056085639903
 
 Gate E는 위에서 명시적으로 승인한 structural redesign을 제외하고 frozen financial path를
 보존해야 한다.
+
+
+## 24. 열두 번째 target approved compatibility assumptions — momentum-score quant/USD
+
+Gate D는 다음 assumption을 **named `usd_quant_momentum_score` legacy-compatibility slice에만** 승인한다.
+
+### 24.1 Input 및 alignment
+
+Fifth/eleventh와 동일한 normalized FX/quant input contract를 재사용한다.
+
+- FX: date/open/close;
+- quant: date/total asset;
+- strictly increasing unique date;
+- 모든 quant date에 exact FX row 필요;
+- extra FX-only row는 허용하되 state loop에서 무시;
+- interpolation/forward-fill 없음;
+- frozen 2007-01-02 / 2007-01-03 initialization boundary.
+
+### 24.2 Monthly momentum-score policy
+
+새 calendar month의 첫 available quant row에서 다음 monthly gross return을 append한다.
+
+```text
+1 + (SMA_end - SMA_begin) / SMA_begin
+```
+
+Monthly observation이 12개 미만이면 quant weight는 0.5를 유지한다.
+
+12개 이상이면 current-first order로 trailing 1..12개월 cumulative gross return을 계산한다. 각 horizon의 cumulative value가 1 이상이면 flag 1, 아니면 0이다.
+
+```text
+MomentumScore = sum(12 horizon flags) / 12
+```
+
+Weight mapping:
+
+```text
+raw score 0 -> quant weight 1/12
+raw score 1 -> quant weight 11/12
+otherwise   -> quant weight = raw score
+fx weight   -> 1 - quant weight
+```
+
+Historical frozen path에서 raw score 0은 발생하지 않지만 source branch 자체는 compatibility semantics로 보존하며 focused test로 검증한다.
+
+### 24.3 Monthly accounting order
+
+Financially material source ordering을 보존한다.
+
+1. monthly score와 new quant/FX weight 계산;
+2. pre-rebalance SMA/DMA와 new weight로 USD trade side/quantity 결정;
+3. trade expression에서 stored quant weight 대신 source와 같이 `1 - fx_weight`를 다시 계산;
+4. FX fee 0.00175, integer USD, Python `int` / `ceil`, residual KRW arithmetic 적용;
+5. current archived quant TotalAsset return과 new quant weight로 quant sleeve rescale;
+6. current FX close로 FX sleeve mark.
+
+Negative residual KRW는 compatibility path에서 보존하며 silent clamp/correction하지 않는다.
+
+### 24.4 Warm-up, calendar 및 source mechanics
+
+- rebalance는 이전 quant row와 calendar `(year, month)`가 달라지는 첫 quant-data row;
+- string slicing/MonthList mechanics는 date-aware transition으로 redesign하되 결과를 보존;
+- machine-specific path, pandas notebook loading, print/plot side effect는 runtime에 재현하지 않음;
+- dead TDC 및 사용되지 않는 annual mean/std bookkeeping은 drop.
+
+### 24.5 Metrics
+
+Final running-peak MDD는 shared `running_peak_mdd`를 재사용한다.
+
+Source-form CAGR는 explicit legacy reporting으로만 보존한다.
+
+```text
+(final_asset / 50_000_000) ** (1 / 15.76) - 1
+```
+
+Frozen value:
+
+```text
+legacy CAGR = 0.3093112519046879
+```
+
+Daily return population std는 source의 initial Asset list value 50,000,000을 first row 앞에 포함한다. First output row도 50,000,000이므로 initial 0-return 하나가 population sample에 포함된다.
+
+Frozen value:
+
+```text
+daily population std = 0.00625807662553407
+```
+
+Initial 0-return을 제외하면 약 `0.006258854443712557`가 되어 source-compatible summary와 달라진다.
+
+Canonical calendar CAGR는 deferred다.
+
+### 24.6 Frozen acceptance reference
+
+```text
+tests/fixtures/usd_quant_momentum_score/expected_states.csv
+rows    3897
+sha256  e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8
+
+final Asset          3,495,957,225 KRW
+running peak         3,868,929,250 KRW
+legacy MDD           -10.62%
+legacy CAGR          0.3093112519046879
+daily population std 0.00625807662553407
+```
+
+User-local acceptance:
+
+```text
+focused target: 15 passed in 0.72s
+full repository: 127 passed in 3.23s
+Ruff: All checks passed!
+```
+
+### 24.7 Shared-abstraction boundary
+
+Gate F는 fifth/eleventh/twelfth의 policy-independent quant/USD accounting transition을 narrow future refactor candidate로 승인한다. 이번 slice에서는 extraction하지 않는다.
+
+향후 refactor는 세 frozen oracle을 동시에 acceptance contract로 사용해야 하며 다음은 shared kernel 밖에 유지한다.
+
+- fixed / inverse-volatility / momentum-score allocation policy;
+- policy-specific history/statistics;
+- corrected/non-negative cash accounting;
+- canonical CAGR;
+- generic project-wide execution/portfolio semantics.

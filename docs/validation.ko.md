@@ -2123,3 +2123,64 @@ Validation conclusion:
 - complete repository suite와 Ruff PASS.
 
 **Gate F result: PASS.**
+
+
+## 40. 열두 번째 target Gate C baseline — momentum-score dynamic quant/USD allocation
+
+`tests/fixtures/usd_quant_momentum_score/expected_states.csv`: 3,897 rows; blob `545515ad2ed99d1296e830bd678fe799a4655061`; SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`. Metadata blob: `b1f7b68ead997769f5bd1073e51205266ac2e374`.
+
+Readback validation에서 row count/SHA-256을 확인했다. Frozen event: INIT 1, FX_INIT_BUY 1, REBAL_BUY_USD 126, REBAL_SELL_USD 63, HOLD 3,706; month transition 189회, dynamic update 178회. First dynamic row는 2008-01-02, raw score 1, quant weight 11/12, USD sell 29,244이고 마지막 dynamic rebalance는 2022-10-04, raw score 1, USD sell 27,881이다. Final Asset 3,495,957,225; running peak 3,868,929,250 (2022-01-05); MDD -10.62%; CAGR 0.3093112519046879; daily population std 0.00625807662553407. Cell-5 hard-coded `dynamic` CAGR/std가 exact 일치한다. Raw score 0은 미실행이므로 source-defined 1/12 endpoint는 보존 시 focused test가 필요하다. Production code 변경은 없으며 fixture/documentation-only Gate C이므로 repository-wide pytest/Ruff를 재실행하지 않았다.
+
+
+## 41. 열두 번째 target Gate E implementation checks
+
+Target-specific production/test를 추가했다.
+
+- `src/stockexercise/usd_quant_momentum_score.py`;
+- `tests/test_usd_quant_momentum_score.py`;
+- `tests/test_usd_quant_momentum_score_regression.py`.
+
+사전 선언한 regression tolerance:
+
+```text
+RawMomentumScore / QuantWeight / FXWeight: rel=0, abs=1e-15
+DMA / ResidualKRW / Asset:                rel=0, abs=1e-9
+legacy CAGR / daily population std:       rel=0, abs=1e-15
+```
+
+Discrete field, event/date/count, USD quantity/holdings, SMA, running peak, worst MDD는 exact compare한다.
+
+현재 실행 환경에서 확보한 static/sanity evidence:
+
+- 새 module Python compilation: PASS;
+- 새 test file 2개 Python compilation: PASS;
+- direct focused sanity: score-zero floor, score-one cap, current-first cumulative horizon order, frozen initialization, warm-up buy, sell/negative residual, source initial-zero-return daily std PASS;
+- source initial zero return을 제외하면 frozen `0.00625807662553407`가 아니라 약 `0.006258854443712557`가 됨을 별도 확인.
+
+아직 실행하지 않은 항목:
+
+- twelfth focused `pytest`;
+- complete repository `pytest`;
+- Ruff.
+
+이 명령들이 통과하기 전에는 executable compatibility claim을 하지 않는다. Fifth/eleventh production code 변경은 없다.
+
+
+## 42. 열두 번째 target Gate E/F executable acceptance
+
+2026-09-23 USER-VERIFIED validation:
+
+```text
+python -m pytest -q tests/test_usd_quant_momentum_score.py tests/test_usd_quant_momentum_score_regression.py
+15 passed in 0.72s
+
+python -m pytest -q
+127 passed in 3.23s
+
+python -m ruff check .
+All checks passed!
+```
+
+Frozen Gate C oracle SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`와 사전 선언 tolerance(score/weight abs=1e-15, 기타 binary64 row field abs=1e-9, CAGR/daily std abs=1e-15)는 unchanged다. Tolerance relaxation, fixture change, post-run correction 없이 통과했다.
+
+**Gate F result: PASS.**

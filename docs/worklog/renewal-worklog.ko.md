@@ -1,45 +1,44 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-22 22:31 KST
-Active gate: none — eleven migration slices complete through Gate G and integrated to main
-Active target: none selected
-Overall status: validated — eleven migration slices complete through Gate G and integrated into `main`
+Last updated: 2026-09-23 21:26 KST
+Active gate: none — twelfth migration slice complete through Gate G
+Active target: none selected after twelfth Gate G closure
+Overall status: validated — PR #7 open and integration-reviewed; merge pending explicit approval
 
 Last completed:
-- COMPLETE: PR #6 merged into `main`.
-- VERIFIED: PR #6 merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`.
-- VERIFIED: PR #6 state is merged/closed.
-- USER-VERIFIED: focused target suite `13 passed in 0.35s`.
-- USER-VERIFIED: complete repository suite `112 passed in 1.25s`.
+- COMPLETE: twelfth target Gates A-G.
+- COMPLETE: PR #7 opened against `main`: `renewal: migrate momentum-score quant/USD allocation`.
+- VERIFIED: PR #7 changed-file scope = 20 expected production/test/fixture/documentation files.
+- VERIFIED: PR #7 `mergeable=true`.
+- VERIFIED: GitHub commit status checks `total_count=0`; no automated CI evidence exposed.
+- USER-VERIFIED: focused twelfth suite `15 passed in 0.72s`.
+- USER-VERIFIED: complete repository suite `127 passed in 3.23s`.
 - USER-VERIFIED: Ruff `All checks passed!`.
-- VERIFIED: initial residual-KRW regression failure was fixed by restoring legacy `1 - b` binary64 rebalance arithmetic; fixture/tolerance unchanged.
-- COMPLETE: Gate F post-validation abstraction review.
-- COMPLETE: Gate G canonical documentation and handoff synchronization.
-- COMPLETE: post-merge integration documentation updated on `main`.
-- DECISION: keep shared row/input contracts and shared final MDD; keep fifth/eleventh monthly accounting loops local; defer shared accounting/rebalancing kernel extraction.
+- REVIEWED: no blocking code/documentation findings identified.
+- PRESERVED: fifth/eleventh production accounting loops unchanged.
+- PRESERVED: shared quant/USD accounting-kernel extraction remains a separate later refactor.
 
 Current work:
-- None.
+- None. PR #7 is review-ready.
 
 Blockers:
 - None.
 
 Open questions:
-- Shared accounting-kernel extraction remains deferred; preferably revisit after a third validated allocation-policy slice or a separately baselined refactor task.
-- Corrected non-negative FX accounting and canonical calendar CAGR remain deferred.
-- No fresh executable test run was performed after the merge because all post-merge changes were documentation-only; latest executable acceptance evidence remains the user-local `112 passed in 1.25s` / Ruff PASS run on the exact merged executable code.
+- Merge decision for PR #7 requires explicit user approval.
+- Shared fifth/eleventh/twelfth accounting-kernel extraction remains a separate post-twelfth refactor.
+- Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred.
 
 Next action:
-- Inspect remaining Gate A candidates and select the twelfth migration target before starting a new Gate B trace.
+- Await explicit approval before merging PR #7.
 
 Relevant evidence:
-- PR #6: merged.
-- Merge commit: `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`.
-- Production: `src/stockexercise/usd_quant_inverse_volatility.py`.
-- Focused tests: `tests/test_usd_quant_inverse_volatility.py`.
-- Regression: `tests/test_usd_quant_inverse_volatility_regression.py`.
-- Gate C oracle: `tests/fixtures/usd_quant_inverse_volatility/expected_states.csv`, SHA-256 `553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f`.
-- Gate F validation: focused `13 passed in 0.35s`; full `112 passed in 1.25s`; Ruff `All checks passed!`.
+- PR: `https://github.com/dj3r-lab/stockexercise/pull/7`.
+- Production commit: `47981575a9737c792e09fc20cd7351abf22f2c0b`.
+- Gate C fixture SHA-256: `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`.
+- Focused validation: `15 passed in 0.72s`.
+- Full validation: `127 passed in 3.23s`.
+- Ruff: `All checks passed!`.
 
 ---
 
@@ -6964,3 +6963,458 @@ Inspect remaining Gate A candidates and select the twelfth migration target.
 - PR #6.
 - Merge commit: `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`.
 - Eleventh production module: `src/stockexercise/usd_quant_inverse_volatility.py`.
+
+
+## WL-20260922-09 — Twelfth target selection and Gate B trace
+
+**Time:** 2026-09-22 22:38 KST  
+**Status:** in progress — Gate B complete, Gate C pending  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+열두 번째 migration target을 evidence에 기반해 확정하고 implementation 또는 abstraction 변경 전에 exact legacy input-to-output flow를 추적한다.
+
+### Starting point
+
+Eleven migration slices were complete through Gate G and integrated into `main`. No active target was selected. Fifth and eleventh targets already covered fixed 50:50 and inverse-volatility policies in the same USD/quant family, while shared accounting/rebalancing-kernel extraction remained deferred.
+
+### Scope inspected
+
+- legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`
+- `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 6 and cell-5 hard-coded summary
+- source FX / quant-account input blobs
+- locked fifth-slice normalized input fixtures
+- current fifth/eleventh renewal modules and canonical migration/data-flow documentation
+
+### Work performed
+
+- Cell 6 `#동적자분`을 열두 번째 migration target으로 확정.
+- Exact source/input identity와 initialization, monthly return, 1~12개월 cumulative-horizon score, endpoint cap, FX rebalance, quant rescaling, close marking, MDD/CAGR/std flow를 추적.
+- Locked fifth-slice normalized input을 수정하지 않고 full source-derived replay 수행.
+- Cell-5 hard-coded `dynamic` summary와 replay 결과 비교.
+- EN/KO canonical data-flow, migration inventory, migration map과 work-log handoff 동기화.
+
+### Result
+
+VERIFIED:
+- MomentumScore는 개별 월수익 부호 비율이 아니라 1~12개월 trailing cumulative gross-return horizon 12개의 `>= 1` flag 평균.
+- First dynamic update: 2008-01-02.
+- Replay: 3,897 rows; 189 month transitions; 178 dynamic updates; USD buy 126 / sell 63.
+- Observed applied quant-weight range: 0.25 through 11/12.
+- Raw score 0은 관찰되지 않아 `a = 1/12` endpoint는 historical path에서 미실행.
+- Negative residual KRW first occurs on 2008-01-02 and occurs on 3,651 rows.
+- Final Asset = `3,495,957,225`; legacy MDD = `-10.62%`.
+- CAGR = `0.3093112519046879`; daily population std = `0.00625807662553407`.
+- Both summary values exactly match the notebook cell-5 `dynamic` point.
+
+Gate B is complete. Gate C has not started.
+
+### Decisions
+
+- USER-REQUESTED / EXECUTED: cell 6 `#동적자분`을 twelfth migration target으로 선정.
+- No Gate D classification.
+- No shared accounting/rebalancing kernel introduced or approved.
+- Fifth-slice normalized inputs may be reused by stable identity for Gate C because cell 6 consumes the same exact source fields.
+
+### Validation
+
+- Exact legacy source/input Git blob identities verified.
+- Full 3,897-row source-derived replay completed from locked normalized values.
+- Hard-coded `dynamic` CAGR and daily population std both matched exactly.
+- No repository code changed.
+- Repository-wide pytest/Ruff NOT rerun because this Gate B step is documentation-only; latest executable evidence remains `112 passed in 1.25s` and Ruff PASS.
+
+### Documentation impact
+
+Updated:
+- `docs/data-flow.md` / `docs/data-flow.ko.md`
+- `docs/migration/legacy-inventory.md` / `.ko.md`
+- `docs/migration/migration-map.md` / `.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+No architecture change required yet: Gate B adds a third allocation-policy candidate but does not establish a validated shared accounting abstraction. No backtest-assumption or validation document change required yet because no renewal behavior or Gate C oracle has been approved/frozen.
+
+### Compatibility
+
+No production implementation change, regression-compatibility claim, fixture change, or tolerance change. Source-derived replay is Gate B evidence, not yet a locked Gate C oracle.
+
+### Risks / unknowns
+
+- Cell 6 has no stored row-level notebook output.
+- Raw MomentumScore 0 / applied `a = 1/12` is unexercised by the observed historical path.
+- Literal `1 - b` arithmetic may be binary64-sensitive; classification belongs to Gate D after Gate C.
+- Shared accounting-kernel extraction remains premature until the twelfth path is frozen and validated.
+
+### Next action
+
+Create and verify `tests/fixtures/usd_quant_momentum_score/` Gate C metadata and source-derived expected-state oracle, reusing the locked fifth-slice normalized FX/quant inputs by stable identity.
+
+### References
+
+- Code: legacy notebook cell 6; `src/stockexercise/usd_quant_50_50.py`; `src/stockexercise/usd_quant_inverse_volatility.py`
+- Tests: no twelfth-target test yet; reused input fixtures under `tests/fixtures/usd_quant_50_50/`
+- Docs: `docs/data-flow.*`, `docs/migration/legacy-inventory.*`, `docs/migration/migration-map.*`, `docs/worklog/renewal-worklog.ko.md`
+- Git: base `ee590587a8a7ccd33ae1bf6b755bd3ab67bf52f0`; legacy reference `7574aea6b09207b9704261338c3da10071d9cc95`
+
+
+## WL-20260922-10 — Twelfth target Gate C baseline capture
+
+**Time:** 2026-09-22 22:54 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+Gate B의 cell 6 momentum-score quant/USD path를 deterministic source-derived row-level oracle로 freeze한다.
+
+### Work performed
+
+- Fifth-slice locked normalized FX/quant inputs를 identity로 재사용.
+- 3,897-row oracle을 `tests/fixtures/usd_quant_momentum_score/expected_states.csv`에 freeze.
+- `metadata.json`에 source/input/config/allocation contract/expected summary/comparison contract를 기록.
+- Fixture SHA-256 helper를 standard `abc` vector로 검증한 뒤 unreferenced Git blob을 readback하여 row count, SHA-256, first/last dynamic row, final row를 재확인.
+- Data-flow, validation, migration map, inventory EN/KO와 work log 동기화.
+
+### Frozen identities
+
+```text
+expected_states.csv
+rows    3897
+blob    545515ad2ed99d1296e830bd678fe799a4655061
+sha256  e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8
+
+metadata.json
+blob    b1f7b68ead997769f5bd1073e51205266ac2e374
+```
+
+### Frozen result
+
+189 rebalances, 178 dynamic updates, USD buy 126 / sell 63. First dynamic 2008-01-02; raw score 1 -> quant weight 11/12. Raw score 0 count 0. Final SMA 3,209,794,250; DMA 286,162,975; residual KRW -1,206,787.3002100151; USD holdings 203,015; Asset 3,495,957,225; running peak 3,868,929,250 on 2022-01-05; MDD -10.62%; CAGR 0.3093112519046879; daily population std 0.00625807662553407.
+
+Cell-5 hard-coded `dynamic` CAGR/std가 모두 exact 일치한다.
+
+### Result
+
+- PASS: Gate C baseline captured and readback verified.
+- COMPLETE: twelfth target Gate C.
+- No production implementation change.
+- Repository-wide pytest/Ruff not rerun; latest executable evidence remains prior eleven-slice `112 passed in 1.25s` / Ruff PASS.
+
+### Risks / unknowns
+
+Raw score 0 / applied 1/12 is source-defined but unexercised. Negative residual KRW, hard-coded 15.76-year CAGR, literal binary64 `1 - b` arithmetic remain classification items. Shared accounting kernel remains deferred.
+
+### Next action
+
+Gate D에서 frozen semantics를 KEEP SEMANTICS / KEEP WITH FIX / REDESIGN / DROP / DEFER로 분류하고 narrow shared-accounting boundary를 검토한다.
+
+
+## WL-20260923-01 — Twelfth target Gate D migration classification
+
+**Time:** 2026-09-23 20:11 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Frozen Gate C evidence를 기반으로 cell 6 momentum-score quant/USD path의 financially material semantics를 KEEP / REDESIGN / DROP / DEFER로 분류하고, fifth/eleventh/twelfth 세 allocation-policy case가 shared accounting/rebalancing abstraction을 정당화하는지 검증한다.
+
+### Evidence reviewed
+
+- Legacy notebook cells 0, 6, 7, 8, 10.
+- Twelfth Gate B trace and Gate C 3,897-row oracle/metadata.
+- Existing fifth and eleventh Gate D classifications and validated production cores.
+- Existing architecture decision that deferred accounting extraction until preferably a third validated allocation-policy implementation.
+
+### Classification result
+
+KEEP SEMANTICS / REIMPLEMENT:
+- monthly quant gross-return construction;
+- <12-observation 50:50 warm-up;
+- current-first 1..12 cumulative-horizon products;
+- cumulative >= 1 flags;
+- raw MomentumScore average;
+- raw-score endpoint mappings including source-defined 0 -> 1/12 and exercised 1 -> 11/12;
+- monthly rebalance timing and order;
+- source binary64 arithmetic including trade-side `1 - b`;
+- integer USD / fee / int / ceil / current-close mark;
+- archived TotalAsset quant rescaling;
+- negative residual KRW compatibility behavior;
+- explicit legacy CAGR and daily population std;
+- shared final running-peak MDD after regression.
+
+REDESIGN:
+- machine-specific paths / pandas notebook I/O;
+- generic `동적자분` naming;
+- string-sliced month mechanics.
+
+DROP:
+- dead `TDC`;
+- unused random/NumPy/Matplotlib imports;
+- print/plot side effects;
+- unused annual earning-rate mean/std bookkeeping.
+
+DEFER:
+- corrected/non-negative FX accounting;
+- canonical calendar CAGR;
+- generic project-wide portfolio/execution engine.
+
+No KEEP WITH FIX financial classification is made.
+
+### Shared-abstraction experiment
+
+A diagnostic common accounting transition was evaluated against all three frozen paths.
+
+Method:
+- treat monthly target quant weight as allocation-policy output;
+- use common dynamic-form accounting arithmetic with `b = 1 - a` and trade-side `legacy_quant_weight = 1 - b`;
+- for fifth, supply constant 0.5;
+- for eleventh/twelfth, supply each frozen row's quant weight.
+
+Result:
+
+```text
+fifth:    3897 rows, 0 mismatches
+eleventh: 3897 rows, 0 mismatches
+twelfth:  3897 rows, 0 mismatches
+```
+
+Compared fields: Event, USDTradeQty, SMA, DMA, ResidualKRW, USDHoldings, Asset.
+
+The fifth source-specialized half-difference formula is empirically binary64-identical to the common dynamic form over the complete frozen fifth oracle.
+
+### Architecture decision
+
+Evidence is sufficient to approve a narrow quant/USD-family accounting transition as a refactor candidate. Allocation-policy generation remains outside the boundary. Extraction is postponed until the twelfth target passes Gate E/F regression, then must be a separate change with all three frozen oracles as simultaneous acceptance evidence.
+
+### Gate E acceptance direction
+
+- Add a named target-specific `usd_quant_momentum_score` module.
+- Reuse existing typed input/alignment contracts.
+- Do not refactor fifth/eleventh production loops in initial Gate E.
+- Add focused raw-score 0/1, mixed-score, warm-up, horizon-order, buy/sell, negative-residual, invalid-input, and month-transition tests.
+- Add full 3,897-row regression against the frozen twelfth oracle.
+- Declare tight binary64 tolerance before executable regression and do not widen merely to pass.
+- Run focused tests, complete pytest, and Ruff before Gate F.
+
+### Result
+
+- PASS: Gate D classification complete.
+- PASS: shared abstraction evidence review complete.
+- APPROVED: narrow quant/USD accounting-kernel candidate.
+- DEFERRED: actual extraction until post-twelfth Gate F.
+- No production code or frozen fixture changed.
+
+### Next action
+
+Implement the smallest target-specific Gate E momentum-score compatibility slice.
+
+
+## WL-20260923-02 — Twelfth target Gate E implementation
+
+**Time:** 2026-09-23 21:17 KST  
+**Status:** in progress — implementation complete, executable validation pending  
+**Gate:** Gate E — Smallest coherent implementation  
+
+### Objective
+
+Gate D에서 승인한 momentum-score compatibility boundary를 target-specific module로 구현하고 focused/full regression tests를 추가하되 fifth/eleventh accounting loop와 shared-kernel refactor는 분리한다.
+
+### Work performed
+
+- Added `src/stockexercise/usd_quant_momentum_score.py`.
+- Added `tests/test_usd_quant_momentum_score.py`.
+- Added `tests/test_usd_quant_momentum_score_regression.py`.
+- Reused existing typed FX/quant/event contracts and shared final MDD.
+- Implemented monthly gross-return history, current-first 1..12 cumulative horizon flags, raw score, endpoint mappings, warm-up, and legacy monthly accounting.
+- Preserved trade-side `1 - b` recomputation and binary64 order.
+- Implemented source-form daily population std including the initial zero return.
+- Left fifth/eleventh production modules unchanged.
+- Did not extract shared accounting kernel.
+
+### Test contract
+
+Focused tests cover:
+- raw score 0 -> 1/12;
+- raw score 1 -> 11/12;
+- current-first horizon accumulation;
+- <12 rejection helper boundary;
+- source initial-zero-return daily std;
+- frozen initialization;
+- warm-up behavior;
+- buy and sell branches;
+- negative residual KRW;
+- December->January;
+- missing FX;
+- non-finite input;
+- invalid initialization dates.
+
+Full regression covers all 3,897 Gate C rows and final metadata summary.
+
+Predeclared tolerances:
+
+```text
+score/weight: abs=1e-15
+DMA/residual/Asset: abs=1e-9
+CAGR/daily std: abs=1e-15
+```
+
+### Validation performed
+
+PASS:
+- Python syntax compilation of module;
+- Python syntax compilation of focused/regression tests;
+- direct focused Python sanity for key policy/accounting boundaries.
+
+NOT RUN:
+- focused pytest command;
+- complete repository pytest;
+- Ruff.
+
+The sandbox does not have Ruff installed, and this environment does not expose repository CI execution. Therefore Gate E executable acceptance remains pending rather than inferred from static checks.
+
+### Result
+
+- Gate E code/test implementation: COMPLETE.
+- Executable validation: PENDING.
+- Frozen fixture: unchanged.
+- Fifth/eleventh production code: unchanged.
+- Shared-kernel extraction: deferred per Gate D.
+
+### Next action
+
+Run the focused twelfth pytest modules, then complete repository pytest and Ruff locally; provide exact outputs for Gate E acceptance/Gate F.
+
+
+## WL-20260923-03 — Twelfth target Gate E acceptance and Gate F validation
+
+**Time:** 2026-09-23 21:26 KST  
+**Status:** validated  
+**Gate:** Gate E acceptance / Gate F validation  
+
+### Validation evidence
+
+USER-VERIFIED:
+
+```text
+python -m pytest -q tests/test_usd_quant_momentum_score.py tests/test_usd_quant_momentum_score_regression.py
+15 passed in 0.72s
+
+python -m pytest -q
+127 passed in 3.23s
+
+python -m ruff check .
+All checks passed!
+```
+
+### Acceptance result
+
+- PASS: focused policy/accounting tests.
+- PASS: full 3,897-row Gate C regression.
+- PASS: complete repository regression.
+- PASS: Ruff.
+- Gate C fixture unchanged.
+- Predeclared tolerances unchanged:
+  - score/weight abs=1e-15;
+  - other binary64 row fields abs=1e-9;
+  - CAGR/daily std abs=1e-15.
+- No post-run production correction required.
+
+### Gate F abstraction review
+
+The Gate D sequencing condition is satisfied: the third allocation-policy implementation is regression-validated.
+
+Decision:
+- KEEP momentum policy target-local.
+- KEEP existing typed input/alignment contracts and shared final MDD.
+- KEEP narrow quant/USD accounting-kernel candidate approved.
+- DO NOT extract it inside twelfth migration closure.
+- Schedule extraction as a separate behavior-preserving refactor using fifth/eleventh/twelfth frozen oracles simultaneously.
+- DO NOT broaden to a generic project-wide portfolio/rebalancing engine.
+
+### Result
+
+- Gate E: PASS / complete.
+- Gate F: PASS / complete.
+- Gate G: next.
+- Twelfth implementation is executable-compatible with the frozen source-derived baseline.
+- Fifth/eleventh production modules remain unchanged.
+
+### Next action
+
+Complete Gate G documentation/handoff and prepare integration review. No merge without explicit user approval.
+
+
+## WL-20260923-04 — Twelfth target Gate G documentation and handoff closure
+
+**Time:** 2026-09-23 21:26 KST  
+**Status:** validated  
+**Gate:** Gate G — Documentation and handoff  
+
+### Objective
+
+Twelfth momentum-score quant/USD slice의 canonical documentation과 handoff를 executable state에 맞게 동기화하고 integration review-ready 상태로 닫는다.
+
+### Documentation synchronized
+
+- `README.md` / `README.ko.md`
+- `docs/architecture.md` / `docs/architecture.ko.md`
+- `docs/data-flow.md` / `docs/data-flow.ko.md`
+- `docs/backtest-assumptions.md` / `docs/backtest-assumptions.ko.md`
+- `docs/validation.md` / `docs/validation.ko.md`
+- `docs/migration/legacy-inventory.md` / `docs/migration/legacy-inventory.ko.md`
+- `docs/migration/migration-map.md` / `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Gate G decisions
+
+- README current state: eleven slices integrated to `main`; twelfth complete through Gate G on working branch and pending integration.
+- Current validation: focused `15 passed in 0.72s`, full `127 passed in 3.23s`, Ruff PASS.
+- Twelfth approved compatibility assumptions are recorded in backtest-assumptions EN/KO.
+- No new intentional incompatibility or verified legacy-defect correction was introduced; no new `legacy-deviations` document is required.
+- Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred.
+- Narrow shared quant/USD accounting extraction remains a separate post-twelfth behavior-preserving refactor.
+
+### Result
+
+- PASS: Gate G documentation/handoff complete.
+- PASS: twelfth migration slice complete through Gates A-G.
+- Integration review remains before merge.
+- Merge not performed.
+
+### Next action
+
+Review branch diff against `main`; if clean, open PR and leave merge pending explicit user approval.
+
+
+## WL-20260923-05 — Twelfth integration review and PR #7
+
+**Time:** 2026-09-23 21:26 KST  
+**Status:** validated — PR open, merge pending  
+**Gate:** post-Gate-G integration review  
+
+### Work performed
+
+- Opened PR #7 against `main`.
+- Reviewed PR changed-file scope.
+- Confirmed fifth/eleventh production accounting modules are unchanged.
+- Confirmed GitHub reports `mergeable=true`.
+- Checked commit status endpoint: `total_count=0`, so no automated CI evidence is exposed.
+- Added PR review summary comment.
+
+### Validation evidence
+
+- USER-VERIFIED focused: `15 passed in 0.72s`.
+- USER-VERIFIED full repository: `127 passed in 3.23s`.
+- USER-VERIFIED Ruff: `All checks passed!`.
+
+### Result
+
+- No blocking integration findings.
+- PR #7 is review-ready.
+- Merge not performed.
+
+### Next action
+
+Await explicit user approval before merging PR #7.

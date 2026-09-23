@@ -464,3 +464,49 @@ Architecture decision:
 - shared accounting/rebalancing kernel은 별도 refactor baseline과 가능하면 세 번째 validated allocation-policy implementation 이후 재검토.
 
 Gate F evidence는 focused target validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`다. Initial residual-KRW regression failure는 frozen fixture/tolerance 변경 없이 legacy `1 - b` rebalance arithmetic을 복원하여 해결했다.
+
+
+## 열두 번째 slice Gate D architecture decision — narrow quant/USD accounting candidate
+
+열두 번째 Gate D review로 deferred quant/USD accounting abstraction의 상태를 갱신한다.
+
+이제 **narrow family-specific accounting transition**을 정의할 evidence threshold는 충족한다.
+
+- fifth fixed-50:50과 eleventh inverse-volatility는 validated renewal implementation;
+- twelfth momentum-score는 full-state Gate C oracle freeze 완료;
+- cell 6/8은 post-policy accounting block이 동일하고 cell 7도 breadth-survey evidence를 추가;
+- monthly target quant weight만 policy output으로 공급하는 common transition diagnostic replay가 fifth/eleventh/twelfth 각각의 3,897 frozen row에서 accounting field 0 mismatch;
+- same common dynamic-form arithmetic이 fifth의 source-specialized 50:50 formula도 full oracle에서 exact 재현.
+
+Candidate boundary는 의도적으로 좁게 제한한다.
+
+```text
+allocation policy
+(fixed / momentum score / inverse volatility)
+            ↓ target quant weight
+quant/USD compatibility accounting transition
+    ├─ established initialization
+    ├─ legacy b = 1 - a and trade-side 1 - b arithmetic
+    ├─ USD buy/sell + fee + int/ceil
+    ├─ residual KRW + current-close FX mark
+    └─ quant sleeve rescaling
+            ↓
+target-local row/result + shared final MDD
+```
+
+Allocation-policy history/statistics는 accounting boundary 밖에 둔다. Corrected cash accounting, canonical CAGR, project-wide execution model도 포함하지 않는다.
+
+**Initial twelfth Gate E에서는 extraction하지 않는다.** 먼저 twelfth 자체 focused/full 3,897-row regression을 통과시킨다. 그 뒤 별도 refactor에서 all-three frozen oracle 무변경을 acceptance contract로 하여 fifth/eleventh/twelfth를 narrow kernel로 이동할 수 있다. Target migration risk와 refactor risk를 분리하고 regression locality를 보존하기 위한 sequencing이다.
+
+결론:
+
+- architectural candidate boundary: **approved**;
+- immediate extraction: **post-twelfth Gate F까지 deferred**;
+- generic project-wide portfolio/rebalancing engine: **승인하지 않음**.
+
+
+## 열두 번째 post-validation architecture review
+
+USER-VERIFIED validation은 focused `15 passed in 0.72s`, full repository `127 passed in 3.23s`, Ruff `All checks passed!`다. 따라서 Gate D sequencing condition, 즉 shared accounting extraction 전에 세 번째 allocation-policy implementation을 regression-validated 상태로 만드는 조건이 충족됐다.
+
+Narrow quant/USD accounting boundary는 기존 정의 그대로 approved 상태를 유지한다. Gate F에서는 실제 refactor를 수행하지 않는다. 이후 별도 behavior-preserving refactor에서 fifth fixed-50:50, eleventh inverse-volatility, twelfth momentum-score frozen oracle을 동시에 acceptance contract로 사용해야 한다. Allocation-policy generation, corrected cash accounting, canonical CAGR, project-wide execution semantics는 shared kernel 밖에 둔다.
