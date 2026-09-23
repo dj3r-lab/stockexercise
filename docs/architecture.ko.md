@@ -562,3 +562,18 @@ Architecture consequence:
 - `usd_quant_accounting`는 fifth/eleventh/twelfth family의 validated shared monetary transition;
 - allocation-policy layer는 strategy-local 유지;
 - corrected accounting/canonical CAGR/project-wide execution 일반화는 여전히 승인하지 않음.
+
+
+## 46. Shared accounting refactor — main integration closure
+
+PR #8이 merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`로 `main`에 통합되었다.
+
+최신 executable acceptance는 merge 전 USER-VERIFIED 결과를 그대로 사용한다.
+
+```text
+selected refactor + fifth/eleventh/twelfth regressions: 13 passed in 1.24s
+complete repository: 135 passed in 1.96s
+Ruff: All checks passed!
+```
+
+Merge 이후 executable code change는 없고, post-merge 변경은 documentation synchronization only다.
