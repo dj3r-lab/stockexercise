@@ -2262,3 +2262,50 @@ python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_acco
 python -m pytest -q
 python -m ruff check .
 ```
+
+
+## 45. Shared quant/USD accounting-kernel refactor — executable acceptance
+
+2026-09-23 USER-VERIFIED retry:
+
+```text
+refactor-specific + three legacy regressions:
+13 passed in 1.24s
+
+complete repository:
+135 passed in 1.96s
+
+Ruff:
+All checks passed!
+```
+
+Acceptance 해석:
+
+- `tests/test_usd_quant_accounting.py` direct kernel unit tests 통과;
+- `tests/test_usd_quant_accounting_refactor_regression.py` all-three frozen-oracle regression 통과;
+- fifth / eleventh / twelfth 기존 regression 모두 같은 selected command에서 통과;
+- complete repository suite 135 tests 통과;
+- Ruff 통과;
+- production kernel/strategy runner는 initial failure 이후 수정하지 않음;
+- frozen fixtures/tolerances 변경 없음;
+- initial failure correction은 synthetic test precondition과 lint import에만 한정.
+
+따라서 narrow quant/USD accounting extraction은 **behavior-preserving refactor로 executable acceptance 완료**다.
+
+Validated shared boundary:
+
+- two-sleeve accounting state;
+- second-row USD purchase;
+- monthly buy/sell rebalance;
+- source binary64 `b = 1 - a` / trade-side `1 - b`;
+- fee, integer USD, `int`/`ceil`, residual KRW;
+- intra-month quant rescaling 및 FX-close mark.
+
+Validated non-shared boundary:
+
+- fixed / inverse-volatility / momentum-score allocation policy;
+- policy-specific state/statistics;
+- public strategy result/report semantics;
+- corrected cash accounting;
+- canonical CAGR;
+- generic project-wide execution semantics.
