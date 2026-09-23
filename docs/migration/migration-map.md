@@ -2416,3 +2416,71 @@ PR #7 was merged into `main` with merge commit `63efd6257fc385aa57a454f1ddbdbbf0
 - no executable code change after merge;
 - post-merge changes are current-state documentation synchronization only;
 - narrow fifth/eleventh/twelfth accounting-kernel extraction remains a separate follow-up refactor.
+
+## 22. Shared quant/USD accounting-kernel refactor
+
+### 22.1 Implemented boundary
+
+After the twelfth target passed Gate F, the previously approved narrow
+fifth/eleventh/twelfth quant/USD accounting candidate was extracted as a separate
+behavior-preserving refactor.
+
+Implemented destination:
+
+- `src/stockexercise/usd_quant_accounting.py`.
+
+Shared responsibility:
+
+- initial two-sleeve accounting state;
+- source-compatible second-row USD purchase;
+- monthly USD buy/sell rebalance;
+- literal binary64 `b = 1 - a` and trade-side `1 - b` arithmetic;
+- FX fee, integer USD, Python `int` / `ceil`, residual KRW;
+- intra-month quant rescaling and current-close FX marking.
+
+The fifth `usd_quant_50_50`, eleventh `usd_quant_inverse_volatility`, and
+twelfth `usd_quant_momentum_score` runners now delegate that monetary transition
+to the shared module.
+
+The following remain target-specific or deferred:
+
+- fixed / inverse-volatility / momentum-score allocation-policy generation;
+- policy-specific history/statistics and public result/reporting contracts;
+- corrected/non-negative cash accounting;
+- canonical calendar CAGR for the legacy quant/USD portfolio family;
+- generic project-wide execution/rebalancing semantics.
+
+This refactor implements the boundary approved in section 21; it does not revise
+the earlier legacy compatibility classifications or broaden them to a generic
+portfolio engine.
+
+### 22.2 Validation and integration
+
+Initial local validation found three failures in newly added synthetic kernel
+unit tests plus one Ruff import warning. The failures were traced to test
+preconditions that omitted the source-like intra-month mark before the first
+rebalance. The test helper and lint import were corrected; production kernel
+code, strategy runners, frozen fixtures, and tolerances were unchanged.
+
+Final USER-VERIFIED acceptance:
+
+```text
+selected refactor + fifth/eleventh/twelfth regressions: 13 passed in 1.24s
+complete repository: 135 passed in 1.96s
+Ruff: All checks passed!
+```
+
+PR #8, `refactor: extract shared quant/USD accounting kernel`, was merged into
+`main` with merge commit
+`6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`.
+
+Current status:
+
+- shared accounting kernel: **implemented / validated / integrated**;
+- allocation policies: **strategy-local**;
+- corrected cash accounting and canonical CAGR: **deferred**;
+- generic project-wide execution/rebalancing abstraction: **not approved**;
+- active migration target: **none selected**.
+
+No executable code changed after the PR #8 merge; post-merge reconciliation is
+documentation-only.
