@@ -518,7 +518,7 @@ USER-VERIFIED validation is focused `15 passed in 0.72s`, full repository `127 p
 The narrow quant/USD accounting boundary remains approved exactly as defined. Gate F does not perform the refactor. A later behavior-preserving refactor must use the fifth fixed-50:50, eleventh inverse-volatility, and twelfth momentum-score frozen oracles simultaneously as acceptance evidence. Allocation-policy generation, corrected cash accounting, canonical CAGR, and project-wide execution semantics remain outside the shared kernel.
 
 
-## Narrow quant/USD accounting-kernel refactor — implementation pending validation
+## Narrow quant/USD accounting-kernel refactor — integrated
 
 The approved fifth/eleventh/twelfth shared-accounting candidate has now been extracted on a separate behavior-preserving refactor branch.
 
@@ -568,3 +568,14 @@ Architecture consequence:
 - `usd_quant_accounting` is the validated shared monetary transition for the fifth/eleventh/twelfth family;
 - allocation-policy layers remain strategy-local;
 - corrected accounting, canonical CAGR, and project-wide execution generalization remain unapproved.
+
+
+### Main integration closure — PR #8
+
+PR #8 `refactor: extract shared quant/USD accounting kernel` was merged into `main` with merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`.
+
+- the `usd_quant_accounting` shared boundary is now in production;
+- allocation-policy layers remain strategy-local;
+- frozen fixtures/tolerances are unchanged;
+- no executable code correction was made after merge;
+- corrected accounting, canonical CAGR, and generic project-wide execution abstraction remain unapproved.
