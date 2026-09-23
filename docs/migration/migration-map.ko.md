@@ -2196,18 +2196,119 @@ Final source-derived result는 Asset `3,495,957,225` KRW, legacy MDD `-10.62%`, 
 - Gate A: twelfth-target selection 완료;
 - Gate B: 완료;
 - Gate C: **complete**;
-- Gate D: not started;
+- Gate D: **complete**;
 - Gate E: not started;
 - Gate F: not started;
 - Gate G: not started.
 
-이번 Gate B에서는 migration classification을 하지 않는다. Shared accounting/rebalancing-kernel extraction은 frozen Gate C oracle과 이후 behavioral validation이 생길 때까지 deferred 유지한다.
+Gate D classification은 아래에 기록한다. Narrow shared-accounting의 evidence threshold는 충족했지만 initial Gate E와 refactor를 섞지 않기 위해 extraction은 twelfth executable validation 이후로 순서를 분리한다.
 
 ### 21.3 다음 gate
 
-Gate C에서는 exact cell-6 path의 source-derived row-level oracle을 freeze하되 locked fifth-slice normalized input blob을 stable identity로 재사용한다. Date/event, raw momentum score, applied weight, USD trade quantity, SMA, DMA, residual KRW, USD holdings, Asset, running peak, worst MDD 및 summary CAGR/daily population standard deviation과 hard-coded `dynamic` summary exact match를 기록해야 한다.
+Gate C는 section 21.4에서 완료되었다. Gate D classification과 Gate E acceptance boundary는 아래에 기록한다.
 
 
 ### 21.4 Gate C baseline identity
 
 `expected_states.csv`: 3,897 rows; blob `545515ad2ed99d1296e830bd678fe799a4655061`; SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`. `metadata.json` blob `b1f7b68ead997769f5bd1073e51205266ac2e374`. Locked fifth-slice input을 identity로 재사용한다. 현재 다음 gate는 **Gate D — migration classification**이며 이번 capture로 shared accounting/rebalancing kernel을 승인하지 않는다.
+
+
+### 21.5 Gate D classification — 열두 번째 target
+
+열두 번째 target은 named **legacy-compatibility momentum-score quant/USD allocation slice**로 migration한다. Notebook comment `#동적자분`은 provenance로만 남기고 renewal public/domain name은 관찰된 policy를 직접 표현한다.
+
+| Legacy behavior / component | Decision | Renewal treatment | Compatibility / evidence |
+|---|---|---|---|
+| Machine-specific path, pandas notebook loading, CP949/thousands parsing | **REDESIGN** | Locked normalized FX/quant input contract 재사용; core는 typed normalized row 입력 | Structural only |
+| Generic source label `#동적자분` | **REDESIGN** | **momentum-score quant/USD allocation** 명칭 사용 | 실제 rule은 1..12개월 cumulative-horizon score |
+| Dead `TDC`, unused `random`/NumPy/Matplotlib import, print side effect | **DROP** | Runtime equivalent 없음 | Frozen state path에 영향 없음 |
+| Initial 50,000,000 KRW, initial 50:50, 2007-01-02 / 2007-01-03 initialization | **KEEP SEMANTICS / REUSE CONTRACT** | 기존 quant/USD compatibility initialization contract 재사용 | Fifth/eleventh와 동일 boundary |
+| Quant date driver, exact-date FX lookup, FX-only date 무시 | **KEEP SEMANTICS / REUSE CONTRACT** | Fifth-slice alignment contract 재사용; interpolation/forward-fill 없음 | 동일 locked input |
+| String slicing / mutable `MonthList` transition mechanics | **REDESIGN** | Parsed date와 explicit year-month transition | First-quant-row-of-new-month outcome 보존 |
+| 새 달 첫 quant row에서 rebalance | **KEEP SEMANTICS / REIMPLEMENT** | Date-aware monthly transition | 189 frozen transition |
+| Monthly quant gross return formula | **KEEP SEMANTICS / REIMPLEMENT** | Target-local allocation-policy state | Score input 정의 |
+| Monthly return 12개 미만 -> quant weight 0.5 | **KEEP SEMANTICS / REIMPLEMENT** | Explicit warm-up | 첫 11 transition |
+| Current-first trailing 1..12 horizon cumulative product | **KEEP SEMANTICS / REIMPLEMENT** | Literal order와 binary64 multiplication order 보존 | Frozen score path 정의 |
+| Horizon flag: cumulative gross return `>= 1` | **KEEP SEMANTICS / REIMPLEMENT** | Explicit predicate | Gate C positive-horizon count |
+| Raw `MomentumScore = sum(flags) / 12` | **KEEP SEMANTICS / REIMPLEMENT** | Named policy output | 178 dynamic update |
+| Raw score 0 -> `1/12` | **KEEP SEMANTICS / REIMPLEMENT WITH FOCUSED BOUNDARY TEST** | Source branch 보존 | Historical fixture occurrence 0 |
+| Raw score 1 -> `11/12` | **KEEP SEMANTICS / REIMPLEMENT** | Endpoint cap 보존 | Gate C에서 137회 실행 |
+| 기타 score -> raw score 그대로; FX weight = `1 - a` | **KEEP SEMANTICS / REIMPLEMENT** | Exact 보존 | Applied quant weight 0.25..11/12 |
+| Weight update -> pre-rebalance SMA/DMA trade -> new weight로 quant rescale 순서 | **KEEP SEMANTICS / REIMPLEMENT** | Operation order 보존 | Row oracle에 material |
+| Archived `TotalAsset` 기반 quant sleeve, month-start/intra-month rescaling, Python `int` | **KEEP SEMANTICS / REIMPLEMENT** | Literal numerical order 보존 | 3,897-row path에 material |
+| Initial FX buy, fee 0.00175, integer USD, buy/sell formula, `ceil`, current-close mark | **KEEP SEMANTICS / REIMPLEMENT** | Quant/USD compatibility arithmetic 보존 | Buy 126 / sell 63 |
+| Trade arithmetic에서 stored `a` 대신 `1 - b` 재계산 | **KEEP SEMANTICS / REIMPLEMENT** | Literal binary64 order 보존 | Eleventh regression에서 material함 확인 |
+| Negative residual KRW | **KEEP SEMANTICS / REIMPLEMENT** for compatibility | Diagnostic 노출; clamp/correct 금지 | 3,651 frozen rows |
+| Corrected/non-negative FX accounting | **DEFER** | 별도 intentionally incompatible path/baseline | Financial result 변경 |
+| Running-peak MDD | **KEEP SEMANTICS / REUSE SHARED FINAL METRIC** | Regression 후 existing final MDD reuse | 이미 multi-slice validated |
+| Daily-return population std | **KEEP SEMANTICS / REIMPLEMENT** as legacy/source report | Asset path에서 denominator N | Cell-5 `dynamic` exact match |
+| Hard-coded `15.76` CAGR | **KEEP SEMANTICS / REIMPLEMENT** as explicit `legacy_cagr` | Canonical CAGR로 표현 금지 | Cell-5 `dynamic` exact match |
+| Canonical calendar CAGR | **DEFER** | 별도 corrected/reporting result | Silent replacement 금지 |
+| Final contract에서 사용되지 않는 annual `earningratelist` mean/std bookkeeping | **DROP** | 재현하지 않음 | State/CAGR/daily std에 영향 없음 |
+| Generic project-wide portfolio/execution engine | **DEFER** | Source family 밖으로 일반화하지 않음 | 다른 strategy semantics가 heterogeneous |
+| Narrow fifth/eleventh/twelfth quant/USD accounting transition | **DEFER EXTRACTION; POST-GATE-F REFACTOR CANDIDATE로 승인** | Initial twelfth Gate E는 target-specific. Regression validation 후 별도 behavior-preserving refactor에서만 추출 | Three-oracle diagnostic replay가 exact reproduction을 제공 |
+
+**KEEP WITH FIX** financial decision은 없다. 의심스러운 legacy accounting/reporting은 named compatibility path에서 보존하거나 intentionally incompatible future path로 defer한다.
+
+### 21.6 세 번째 frozen allocation policy 이후 shared-abstraction review
+
+현재 evidence는 **narrow quant/USD-family accounting transition**을 정의하기에 충분하지만 project-wide portfolio engine을 정당화하지는 않는다.
+
+근거:
+
+- fifth/eleventh는 validated renewal implementation;
+- twelfth는 3,897-row Gate C oracle freeze 완료;
+- legacy cell 6과 8의 post-policy rebalance/accounting source block은 동일;
+- breadth survey상 cell 7도 allocation policy만 바꾸고 동일 block을 유지;
+- cell 10은 별도 dollar market-timing state를 추가하므로 boundary 확장 근거가 아님;
+- monthly target quant weight를 외부 policy output으로 취급하는 하나의 common dynamic-form accounting transition을 fifth/eleventh/twelfth frozen path에 적용해 진단 replay 수행;
+- 세 path 각각 3,897행에 대해 `Event`, `USDTradeQty`, `SMA`, `DMA`, `ResidualKRW`, `USDHoldings`, `Asset` **0 mismatch**;
+- fifth fixed 50:50에서도 common `b*SMA` / `(1-b)*DMA` form은 전체 frozen oracle에서 source의 half-difference form과 binary64-identical했다.
+
+Twelfth validation 이후 candidate shared responsibility:
+
+1. typed FX/quant row contract와 exact-date alignment;
+2. compatibility initialization 및 first USD purchase;
+3. externally supplied target quant weight를 입력으로 하는 monthly/intra-month accounting transition;
+4. `b = 1-a` 후 trade에서 `legacy_quant_weight = 1-b` 재계산;
+5. integer USD, fee, `int`/`ceil`, residual KRW, current-close FX mark;
+6. quant-sleeve rescaling과 accounting row state.
+
+공유 범위에서 제외:
+
+- fixed / momentum-score / inverse-volatility weight generation;
+- momentum return history/horizon score;
+- inverse-volatility window/statistics;
+- corrected cash accounting;
+- canonical CAGR;
+- project-wide execution semantics.
+
+**Timing:** initial twelfth Gate E에서는 kernel을 추출하지 않는다. Twelfth full regression이 통과한 뒤 all-three frozen oracle을 acceptance contract로 사용하는 별도 refactor를 수행한다. 이제 defer 이유는 architectural evidence 부족이 아니라 sequencing과 regression locality다.
+
+### 21.7 Gate E implementation direction — 열두 번째 target
+
+1. `src/stockexercise/usd_quant_momentum_score.py` 같은 named module 추가;
+2. 기존 `FXRateRow`, `QuantEquityRow`, event/input validation 및 normalized input contract 재사용;
+3. target-local monthly gross-return history와 exact current-first 1..12 cumulative-horizon score 구현;
+4. <12 warm-up 50:50, raw-score endpoint mapping, `b=1-a` 보존;
+5. trade-side `1-b` 재계산, fee, integer USD, `int`/`ceil`, residual KRW, quant rescaling, current-close mark 보존;
+6. explicit `legacy_cagr`와 daily-return population std 제공;
+7. full regression 후 shared final running-peak MDD reuse;
+8. raw-score 0/1 endpoint, mixed score, warm-up, horizon order, month transition focused test;
+9. buy/sell, negative residual, missing FX, invalid/non-finite input, December→January focused test;
+10. `tests/fixtures/usd_quant_momentum_score/expected_states.csv` 3,897-row regression;
+11. discrete/integer field exact compare, score/weight/residual binary64 field는 predeclared tight tolerance;
+12. Gate C CAGR/daily std summary tight comparison;
+13. 이 Gate E에서 fifth/eleventh production accounting loop는 변경하지 않음;
+14. focused/full pytest와 Ruff 후 Gate F 진행;
+15. Gate F 통과 뒤 별도 all-three-oracle shared-kernel refactor task 수행.
+
+### 21.8 Gate D conclusion — 열두 번째 target
+
+**Momentum-score dynamic quant/USD allocation의 Gate D 완료.**
+
+Literal momentum-score policy와 legacy numerical/accounting path를 compatibility boundary에서 보존하고 brittle notebook mechanics와 dead/reporting-only state는 제거한다. Corrected non-negative FX accounting과 canonical calendar CAGR는 계속 deferred다.
+
+세 번째 allocation-policy case로 narrow shared quant/USD accounting transition을 정의할 evidence는 충분해졌다. 세 frozen oracle 모두에 대한 zero-mismatch replay도 확보했다. 그러나 extraction은 twelfth executable regression validation 뒤 별도 behavior-preserving refactor로 수행하며 initial Gate E migration과 섞지 않는다.
+
+**Next gate: Gate E — smallest coherent target-specific implementation.**

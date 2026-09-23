@@ -22,7 +22,7 @@
 - **Ninth target:** domestic-equity fundamental-factor primary-path calculation은 Gate G까지 완료되었고 PR #4를 통해 `main`에 통합되었다. Complete validation은 `90 passed in 0.98s`, Ruff `All checks passed!`였다.
 - **Tenth target:** KOSPI/KOSDAQ Small composite market timing은 Gate G까지 완료되었고 PR #5를 통해 `main`에 통합되었다. Complete validation은 `99 passed in 1.01s`, Ruff `All checks passed!`였다.
 - **Eleventh target:** dynamic quant/USD inverse-volatility compatibility는 Gate G까지 완료되었고 PR #6을 통해 `main`에 통합되었다 (merge commit `0a2b0b1a78f85c64425e33c2654b5aba12aec1a1`). Focused validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`.
-- **Twelfth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 6 (`#동적자분`)은 Gate C까지 완료했다. Frozen 3,897-row oracle SHA-256은 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`이며 cell-5 `dynamic` CAGR/std가 모두 exact 일치한다. 다음 단계는 Gate D다.
+- **Twelfth target:** `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 6 (`#동적자분`)은 Gate D까지 완료했다. Gate C oracle SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`는 그대로 유지한다. Literal momentum-score policy/accounting path는 named compatibility migration 대상으로 승인했고, narrow quant/USD accounting kernel은 initial Gate E가 아니라 post-Gate-F refactor candidate로 승인했다.
 - **Current complete repository validation:** `112 passed in 1.25s`; Ruff `All checks passed!`.
 
 관찰된 behavior와 추론된 intent는 의도적으로 구분한다. 불확실한 legacy semantics는 임의로 채우지 않고 그대로 표시한다.
@@ -3632,3 +3632,16 @@ blob    b1f7b68ead997769f5bd1073e51205266ac2e374
 Oracle에는 month-return count, positive cumulative-horizon count, raw MomentumScore, 적용 quant/FX weight, trade event/quantity, SMA/DMA, residual KRW, USD holdings, total Asset, running peak, worst MDD를 기록한다. Fifth-slice normalized FX/quant input은 복제하지 않고 locked identity로 재사용한다.
 
 Frozen summary: rebalance 189회, dynamic update 178회, first dynamic row 2008-01-02, 적용 quant-weight 범위 0.25..11/12, final Asset 3,495,957,225 KRW, running peak 3,868,929,250 KRW (2022-01-05), legacy MDD -10.62%, CAGR 0.3093112519046879, daily population std 0.00625807662553407. Cell-5 hard-coded `dynamic` CAGR/std가 exact 일치한다. Raw MomentumScore 0은 historical path에서 실행되지 않아 이후 boundary test/classification 항목으로 남긴다. Gate C는 implementation semantics나 shared-accounting extraction을 승인하지 않으며 다음 단계는 Gate D다.
+
+
+### 28.8 Gate D classification 및 accounting-boundary decision
+
+Gate D를 완료했다.
+
+열두 번째 compatibility slice에서는 literal monthly momentum-score policy, warm-up, endpoint mapping, source binary64 order, quant/USD rebalance/accounting semantics, negative residual KRW, legacy CAGR, daily population-standard-deviation reporting을 보존한다. Machine-specific I/O, string month mechanics, dead import/state, final result contract에 쓰이지 않는 annual statistics, print/plot side effect는 redesign/drop한다. Corrected non-negative accounting과 canonical calendar CAGR는 계속 defer한다.
+
+Raw-score-zero branch (`a = 1/12`)는 source-defined이나 Gate C에서 미실행이므로 Gate E에서 constructed focused boundary test로 보존 여부를 검증해야 한다.
+
+별도 three-oracle diagnostic replay에서 monthly target quant weight만 common dynamic-form accounting transition에 공급했다. Fifth/eleventh/twelfth 각각 3,897 frozen row 전체에서 Event, USD trade quantity, SMA, DMA, residual KRW, USD holdings, Asset가 **0 mismatch**였다. 따라서 **narrow quant/USD-family accounting-kernel candidate**의 architectural evidence는 충분하다.
+
+다만 initial Gate E에서 추출하지 않는다. 먼저 twelfth 자체 regression을 통과시키고, 이후 별도 refactor에서 세 frozen oracle을 동시에 무변경 acceptance contract로 사용한다.

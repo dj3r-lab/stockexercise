@@ -470,3 +470,42 @@ Architecture decisions:
 - defer a shared accounting/rebalancing kernel until a separate refactor baseline and preferably a third validated allocation-policy implementation exist.
 
 Gate F evidence is complete: focused target validation `13 passed in 0.35s`, complete repository validation `112 passed in 1.25s`, Ruff `All checks passed!`. The initial residual-KRW regression failure was fixed by restoring the legacy `1 - b` rebalance arithmetic without changing the frozen fixture or tolerance.
+
+
+## Gate D architecture decision for the twelfth slice — narrow quant/USD accounting candidate
+
+The twelfth Gate D review changes the status of the deferred quant/USD accounting abstraction.
+
+The evidence threshold is now met for a **narrow family-specific accounting transition**:
+
+- fifth fixed-50:50 and eleventh inverse-volatility are validated renewal implementations;
+- twelfth momentum-score has a frozen full-state Gate C oracle;
+- cells 6 and 8 have the same post-policy accounting block, and cell 7 provides another breadth-survey instance;
+- a policy-independent diagnostic replay, supplied only with the target monthly quant weight, reproduced the frozen accounting fields for fifth, eleventh, and twelfth with zero mismatches across all 3,897 rows of each oracle;
+- the common dynamic-form arithmetic also reproduces the fifth source-specialized 50:50 formulas exactly over its oracle.
+
+The candidate boundary is intentionally narrow:
+
+```text
+allocation policy
+(fixed / momentum score / inverse volatility)
+            ↓ target quant weight
+quant/USD compatibility accounting transition
+    ├─ established initialization
+    ├─ legacy b = 1 - a and trade-side 1 - b arithmetic
+    ├─ USD buy/sell + fee + int/ceil
+    ├─ residual KRW + current-close FX mark
+    └─ quant sleeve rescaling
+            ↓
+target-local row/result + shared final MDD
+```
+
+Allocation-policy history/statistics remain outside the accounting boundary. Corrected cash accounting, canonical CAGR, and any project-wide execution model also remain outside it.
+
+**Extraction is not performed during the initial twelfth Gate E slice.** The twelfth implementation must first pass its own focused and 3,897-row regression validation. A subsequent dedicated refactor may migrate fifth/eleventh/twelfth to the narrow kernel only if all three frozen oracles remain unchanged. This separates target migration risk from refactor risk and preserves regression locality.
+
+Therefore:
+
+- architectural candidate boundary: **approved**;
+- immediate extraction: **deferred until post-twelfth Gate F**;
+- generic project-wide portfolio/rebalancing engine: **not approved**.

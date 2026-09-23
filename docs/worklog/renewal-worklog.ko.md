@@ -1,38 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-22 22:54 KST
-Active gate: Gate D — Migration decision
+Last updated: 2026-09-23 20:11 KST
+Active gate: Gate E — Smallest coherent implementation
 Active target: twelfth migration target — momentum-score dynamic quant/USD allocation (legacy code cell 6)
-Overall status: in progress — twelfth target Gate C baseline frozen; Gate D pending
+Overall status: in progress — twelfth target Gate D complete; Gate E pending
 
 Last completed:
-- COMPLETE: twelfth-target Gate C source-derived baseline capture.
-- VERIFIED: expected-state oracle 3,897 data rows; blob `545515ad2ed99d1296e830bd678fe799a4655061`; SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`.
-- VERIFIED: metadata blob `b1f7b68ead997769f5bd1073e51205266ac2e374`.
-- VERIFIED: first dynamic row 2008-01-02; 178 dynamic updates; 189 rebalances; USD buy 126 / sell 63.
-- VERIFIED: final Asset `3,495,957,225`; running peak `3,868,929,250` on 2022-01-05; legacy MDD `-10.62%`.
-- VERIFIED: CAGR `0.3093112519046879` and daily population std `0.00625807662553407` exactly match cell-5 hard-coded `dynamic` summary.
-- PRESERVED: no production code change; latest executable acceptance remains prior eleven-slice `112 passed in 1.25s` / Ruff PASS.
+- COMPLETE: twelfth-target Gate D KEEP / REDESIGN / DROP / DEFER classification.
+- DECISION: preserve literal momentum-score policy, warm-up, endpoint mapping, binary64/accounting order, negative residual KRW, legacy CAGR, and daily population std inside named compatibility slice.
+- DECISION: redesign machine-specific I/O and brittle month mechanics; drop dead imports/state, unused annual-stat bookkeeping, and print/plot side effects.
+- DEFER: corrected non-negative FX accounting and canonical calendar CAGR.
+- VERIFIED: raw MomentumScore 0 branch is source-defined but unexercised by the frozen historical path; Gate E needs a constructed focused boundary test.
+- VERIFIED: one common dynamic-form accounting transition driven by externally supplied monthly quant weight reproduces fifth, eleventh, and twelfth frozen accounting paths with 0 mismatches across 3,897 rows each for Event/USDTradeQty/SMA/DMA/ResidualKRW/USDHoldings/Asset.
+- ARCHITECTURE: narrow quant/USD-family accounting-kernel candidate approved; extraction deferred until after twelfth Gate F and must be a separate all-three-oracle refactor.
+- PRESERVED: Gate C oracle/checksum unchanged; no production code changed in Gate D.
 
 Current work:
-- Gate D migration classification has not started.
+- Gate E implementation has not started.
 
 Blockers:
 - None.
 
 Open questions:
-- Raw MomentumScore 0 is not exercised by the archived path; source-defined `a = 1/12` needs focused testing if preserved.
-- Literal `1 - b` arithmetic is binary64-sensitive and must be classified explicitly.
-- Shared fifth/eleventh/twelfth accounting/rebalancing extraction remains deferred until Gate D and later regression evidence.
-- Corrected non-negative FX accounting and canonical calendar CAGR remain deferred.
+- Tight floating comparison tolerance for twelfth executable regression must be declared before running regression and must not be widened merely to pass.
+- Raw-score-zero endpoint needs constructed focused coverage because historical oracle does not exercise it.
+- Shared-kernel extraction timing is post-twelfth Gate F, not initial Gate E.
 
 Next action:
-- Perform Gate D KEEP SEMANTICS / KEEP WITH FIX / REDESIGN / DROP / DEFER classification for the frozen twelfth path, including a narrow shared-accounting review.
+- Implement the smallest target-specific `usd_quant_momentum_score` compatibility slice and focused/full regression tests without modifying fifth/eleventh production accounting loops.
 
 Relevant evidence:
-- Fixture: `tests/fixtures/usd_quant_momentum_score/expected_states.csv`.
-- Fixture SHA-256: `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`.
-- Metadata: `tests/fixtures/usd_quant_momentum_score/metadata.json`.
+- Gate C fixture: `tests/fixtures/usd_quant_momentum_score/expected_states.csv`.
+- Gate C SHA-256: `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`.
+- Architecture decision: narrow quant/USD accounting candidate approved for later refactor, immediate extraction deferred.
 
 ---
 
@@ -7102,3 +7102,104 @@ Raw score 0 / applied 1/12 is source-defined but unexercised. Negative residual 
 ### Next action
 
 Gate D에서 frozen semantics를 KEEP SEMANTICS / KEEP WITH FIX / REDESIGN / DROP / DEFER로 분류하고 narrow shared-accounting boundary를 검토한다.
+
+
+## WL-20260923-01 — Twelfth target Gate D migration classification
+
+**Time:** 2026-09-23 20:11 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Frozen Gate C evidence를 기반으로 cell 6 momentum-score quant/USD path의 financially material semantics를 KEEP / REDESIGN / DROP / DEFER로 분류하고, fifth/eleventh/twelfth 세 allocation-policy case가 shared accounting/rebalancing abstraction을 정당화하는지 검증한다.
+
+### Evidence reviewed
+
+- Legacy notebook cells 0, 6, 7, 8, 10.
+- Twelfth Gate B trace and Gate C 3,897-row oracle/metadata.
+- Existing fifth and eleventh Gate D classifications and validated production cores.
+- Existing architecture decision that deferred accounting extraction until preferably a third validated allocation-policy implementation.
+
+### Classification result
+
+KEEP SEMANTICS / REIMPLEMENT:
+- monthly quant gross-return construction;
+- <12-observation 50:50 warm-up;
+- current-first 1..12 cumulative-horizon products;
+- cumulative >= 1 flags;
+- raw MomentumScore average;
+- raw-score endpoint mappings including source-defined 0 -> 1/12 and exercised 1 -> 11/12;
+- monthly rebalance timing and order;
+- source binary64 arithmetic including trade-side `1 - b`;
+- integer USD / fee / int / ceil / current-close mark;
+- archived TotalAsset quant rescaling;
+- negative residual KRW compatibility behavior;
+- explicit legacy CAGR and daily population std;
+- shared final running-peak MDD after regression.
+
+REDESIGN:
+- machine-specific paths / pandas notebook I/O;
+- generic `동적자분` naming;
+- string-sliced month mechanics.
+
+DROP:
+- dead `TDC`;
+- unused random/NumPy/Matplotlib imports;
+- print/plot side effects;
+- unused annual earning-rate mean/std bookkeeping.
+
+DEFER:
+- corrected/non-negative FX accounting;
+- canonical calendar CAGR;
+- generic project-wide portfolio/execution engine.
+
+No KEEP WITH FIX financial classification is made.
+
+### Shared-abstraction experiment
+
+A diagnostic common accounting transition was evaluated against all three frozen paths.
+
+Method:
+- treat monthly target quant weight as allocation-policy output;
+- use common dynamic-form accounting arithmetic with `b = 1 - a` and trade-side `legacy_quant_weight = 1 - b`;
+- for fifth, supply constant 0.5;
+- for eleventh/twelfth, supply each frozen row's quant weight.
+
+Result:
+
+```text
+fifth:    3897 rows, 0 mismatches
+eleventh: 3897 rows, 0 mismatches
+twelfth:  3897 rows, 0 mismatches
+```
+
+Compared fields: Event, USDTradeQty, SMA, DMA, ResidualKRW, USDHoldings, Asset.
+
+The fifth source-specialized half-difference formula is empirically binary64-identical to the common dynamic form over the complete frozen fifth oracle.
+
+### Architecture decision
+
+Evidence is sufficient to approve a narrow quant/USD-family accounting transition as a refactor candidate. Allocation-policy generation remains outside the boundary. Extraction is postponed until the twelfth target passes Gate E/F regression, then must be a separate change with all three frozen oracles as simultaneous acceptance evidence.
+
+### Gate E acceptance direction
+
+- Add a named target-specific `usd_quant_momentum_score` module.
+- Reuse existing typed input/alignment contracts.
+- Do not refactor fifth/eleventh production loops in initial Gate E.
+- Add focused raw-score 0/1, mixed-score, warm-up, horizon-order, buy/sell, negative-residual, invalid-input, and month-transition tests.
+- Add full 3,897-row regression against the frozen twelfth oracle.
+- Declare tight binary64 tolerance before executable regression and do not widen merely to pass.
+- Run focused tests, complete pytest, and Ruff before Gate F.
+
+### Result
+
+- PASS: Gate D classification complete.
+- PASS: shared abstraction evidence review complete.
+- APPROVED: narrow quant/USD accounting-kernel candidate.
+- DEFERRED: actual extraction until post-twelfth Gate F.
+- No production code or frozen fixture changed.
+
+### Next action
+
+Implement the smallest target-specific Gate E momentum-score compatibility slice.
