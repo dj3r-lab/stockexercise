@@ -5,18 +5,16 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
-from math import ceil, isfinite
-from typing import Literal
+from math import isfinite
 
 from stockexercise.metrics import running_peak_mdd
-
-USDQuantEvent = Literal[
-    "INIT",
-    "FX_INIT_BUY",
-    "REBAL_BUY_USD",
-    "REBAL_SELL_USD",
-    "HOLD",
-]
+from stockexercise.usd_quant_accounting import (
+    USDQuantEvent,
+    initialize_accounting_state,
+    initialize_fx_purchase,
+    mark_accounting_state,
+    rebalance_accounting_state,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -153,14 +151,11 @@ def run_usd_quant_50_50(
     if missing_fx_dates:
         raise ValueError(f"missing FX row for quant date {missing_fx_dates[0].isoformat()}")
 
-    initial_half = config.initial_asset_krw / 2
-    sma_end_of_month = initial_half
-    residual_krw = initial_half
-    usd_holdings = 0
-    sma: int | float = initial_half
-    dma: int | float = residual_krw
-    sma_beginning_of_month: int | float = sma
-    quant_month_open_asset: float | None = None
+    quant_weight = 0.5
+    accounting = initialize_accounting_state(
+        config.initial_asset_krw,
+        quant_weight,
+    )
 
     running_peak: int | float = 0
     worst_mdd = 0.0
@@ -175,71 +170,40 @@ def run_usd_quant_50_50(
 
         if quant_row.date == config.initial_date:
             event = "INIT"
-            sma = initial_half
-            dma = initial_half
-            sma_beginning_of_month = sma
         elif quant_row.date == config.fx_initialization_date:
             event = "FX_INIT_BUY"
-            sma = quant_row.total_asset
-            buy_fx = (1 + config.fx_fee_rate) * fx_row.open
-            usd_holdings = int(dma / buy_fx)
-            usd_trade_qty = usd_holdings
-            residual_krw = dma - buy_fx * usd_holdings
-            dma = residual_krw + usd_holdings * fx_row.close
-            quant_month_open_asset = quant_row.total_asset
+            usd_trade_qty = initialize_fx_purchase(
+                accounting,
+                quant_sma=quant_row.total_asset,
+                quant_total_asset=quant_row.total_asset,
+                fx_open=fx_row.open,
+                fx_close=fx_row.close,
+                fx_fee_rate=config.fx_fee_rate,
+            )
         elif _is_new_month(quant_rows[index - 1].date, quant_row.date):
             rebalance_count += 1
-            pre_rebalance_sma = sma
-            pre_rebalance_dma = dma
-
-            if pre_rebalance_sma >= pre_rebalance_dma:
-                event = "REBAL_BUY_USD"
-                buy_fx = (1 + config.fx_fee_rate) * fx_row.open
-                buy_qty = int((pre_rebalance_sma - pre_rebalance_dma) / (2 * buy_fx))
-                usd_trade_qty = buy_qty
-                usd_holdings += buy_qty
-                residual_krw = (
-                    residual_krw
-                    + (pre_rebalance_sma - pre_rebalance_dma) / 2
-                    - buy_qty * buy_fx
-                )
-            else:
-                event = "REBAL_SELL_USD"
-                raw_sell_qty = (pre_rebalance_dma - pre_rebalance_sma) / (2 * fx_row.open)
-                sell_qty = ceil(raw_sell_qty)
-                usd_trade_qty = sell_qty
-                usd_holdings -= sell_qty
-                residual_krw = (
-                    residual_krw
-                    + fx_row.open * (sell_qty - int(raw_sell_qty))
-                    - config.fx_fee_rate * fx_row.open * sell_qty
-                )
-
-            sma = int(
-                (quant_row.total_asset / sma_end_of_month)
-                * (pre_rebalance_sma + pre_rebalance_dma)
-                / 2
+            event, usd_trade_qty, _ = rebalance_accounting_state(
+                accounting,
+                quant_total_asset=quant_row.total_asset,
+                target_quant_weight=quant_weight,
+                fx_open=fx_row.open,
+                fx_close=fx_row.close,
+                fx_fee_rate=config.fx_fee_rate,
             )
-            dma = int(residual_krw + usd_holdings * fx_row.close)
-            quant_month_open_asset = quant_row.total_asset
-            sma_beginning_of_month = sma
         else:
-            if quant_month_open_asset is None:
-                raise RuntimeError("quant month-open state was not initialized")
-            sma = int(
-                (quant_row.total_asset / quant_month_open_asset)
-                * sma_beginning_of_month
+            mark_accounting_state(
+                accounting,
+                quant_total_asset=quant_row.total_asset,
+                fx_close=fx_row.close,
             )
-            dma = int(residual_krw + usd_holdings * fx_row.close)
-            sma_end_of_month = quant_row.total_asset
 
-        asset = sma + dma
+        asset = accounting.sma + accounting.dma
         if asset >= running_peak:
             running_peak = asset
         drawdown = 100 * (asset - running_peak) / running_peak
         if drawdown <= worst_mdd:
             worst_mdd = round(drawdown, 2)
-        if residual_krw < 0:
+        if accounting.residual_krw < 0:
             negative_residual_rows += 1
 
         rows.append(
@@ -247,10 +211,10 @@ def run_usd_quant_50_50(
                 date=quant_row.date,
                 event=event,
                 usd_trade_qty=usd_trade_qty,
-                sma=sma,
-                dma=dma,
-                residual_krw=residual_krw,
-                usd_holdings=usd_holdings,
+                sma=accounting.sma,
+                dma=accounting.dma,
+                residual_krw=accounting.residual_krw,
+                usd_holdings=accounting.usd_holdings,
                 asset=asset,
                 running_peak=running_peak,
                 worst_mdd_percent=worst_mdd,
@@ -262,10 +226,10 @@ def run_usd_quant_50_50(
 
     return USDQuant5050Result(
         rows=tuple(rows),
-        final_sma=sma,
-        final_dma=dma,
-        final_residual_krw=residual_krw,
-        final_usd_holdings=usd_holdings,
+        final_sma=accounting.sma,
+        final_dma=accounting.dma,
+        final_residual_krw=accounting.residual_krw,
+        final_usd_holdings=accounting.usd_holdings,
         negative_residual_rows=negative_residual_rows,
         rebalance_count=rebalance_count,
         legacy_cagr=_legacy_cagr(float(rows[-1].asset), config),
