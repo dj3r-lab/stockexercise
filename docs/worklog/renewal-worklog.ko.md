@@ -1,41 +1,39 @@
 # Current Handoff Snapshot
 
 Last updated: 2026-09-23 21:26 KST
-Active gate: none — twelfth migration slice complete through Gate G
-Active target: none selected after twelfth Gate G closure
-Overall status: validated — PR #7 open and integration-reviewed; merge pending explicit approval
+Active gate: none — twelve migration slices complete through Gate G and integrated into `main`
+Active target: none selected
+Overall status: validated — twelfth momentum-score quant/USD slice integrated via PR #7
 
 Last completed:
-- COMPLETE: twelfth target Gates A-G.
-- COMPLETE: PR #7 opened against `main`: `renewal: migrate momentum-score quant/USD allocation`.
-- VERIFIED: PR #7 changed-file scope = 20 expected production/test/fixture/documentation files.
-- VERIFIED: PR #7 `mergeable=true`.
-- VERIFIED: GitHub commit status checks `total_count=0`; no automated CI evidence exposed.
+- COMPLETE: PR #7 merged into `main`.
+- VERIFIED: merge commit `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`.
+- COMPLETE: twelfth target Gates A-G and post-merge main-integration documentation synchronization.
 - USER-VERIFIED: focused twelfth suite `15 passed in 0.72s`.
 - USER-VERIFIED: complete repository suite `127 passed in 3.23s`.
 - USER-VERIFIED: Ruff `All checks passed!`.
-- REVIEWED: no blocking code/documentation findings identified.
-- PRESERVED: fifth/eleventh production accounting loops unchanged.
-- PRESERVED: shared quant/USD accounting-kernel extraction remains a separate later refactor.
+- PRESERVED: Gate C fixture/checksum and regression tolerances unchanged.
+- PRESERVED: no executable code changes after merge; post-merge updates are documentation-only.
+- ARCHITECTURE: narrow fifth/eleventh/twelfth quant/USD accounting-kernel candidate remains approved for a separate behavior-preserving refactor.
 
 Current work:
-- None. PR #7 is review-ready.
+- None.
 
 Blockers:
 - None.
 
 Open questions:
-- Merge decision for PR #7 requires explicit user approval.
-- Shared fifth/eleventh/twelfth accounting-kernel extraction remains a separate post-twelfth refactor.
+- Shared fifth/eleventh/twelfth accounting-kernel extraction remains a separate follow-up refactor.
 - Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred.
+- No thirteenth migration target has been selected.
 
 Next action:
-- Await explicit approval before merging PR #7.
+- Inspect remaining Gate A candidates and select the thirteenth migration target, unless the separate shared quant/USD accounting-kernel refactor is intentionally prioritized first.
 
 Relevant evidence:
-- PR: `https://github.com/dj3r-lab/stockexercise/pull/7`.
-- Production commit: `47981575a9737c792e09fc20cd7351abf22f2c0b`.
-- Gate C fixture SHA-256: `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`.
+- PR #7.
+- Merge commit: `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`.
+- Twelfth fixture SHA-256: `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`.
 - Focused validation: `15 passed in 0.72s`.
 - Full validation: `127 passed in 3.23s`.
 - Ruff: `All checks passed!`.
@@ -7418,3 +7416,62 @@ Review branch diff against `main`; if clean, open PR and leave merge pending exp
 ### Next action
 
 Await explicit user approval before merging PR #7.
+
+
+## WL-20260923-06 — PR #7 merge and twelfth main integration closure
+
+**Time:** 2026-09-23 21:26 KST  
+**Status:** validated / integrated  
+**Gate:** post-Gate-G integration closure  
+
+### User authorization
+
+USER-REQUESTED: merge PR #7.
+
+### Merge result
+
+- PR #7: `renewal: migrate momentum-score quant/USD allocation`.
+- Expected head before merge: `727a508f52ca90e5c4d06ad537b891d7c80400fa`.
+- GitHub pre-merge state: open, non-draft, mergeable, base `main`.
+- Merge method: merge commit.
+- Result: merged successfully.
+- Merge commit: `63efd6257fc385aa57a454f1ddbdbbf0864c9d83`.
+
+### Post-merge synchronization
+
+Current-state documentation on `main` updated to reflect:
+- twelve slices complete through Gate G and integrated;
+- twelfth slice integrated via PR #7;
+- current validation `127 passed in 3.23s`, Ruff PASS;
+- migration inventory status `migrated / validated`;
+- migration map Gate G integrated state;
+- no active migration target.
+
+Updated current-state files:
+- `README.md` / `README.ko.md`;
+- `docs/data-flow.md` / `docs/data-flow.ko.md`;
+- `docs/migration/legacy-inventory.md` / `.ko.md`;
+- `docs/migration/migration-map.md` / `.ko.md`;
+- `docs/worklog/renewal-worklog.ko.md`.
+
+### Validation interpretation
+
+No fresh executable test run was performed after merge because executable content is the exact PR content already covered by USER-VERIFIED focused/full pytest and Ruff evidence. Post-merge changes are documentation-only.
+
+Latest executable acceptance remains:
+
+```text
+focused target: 15 passed in 0.72s
+full repository: 127 passed in 3.23s
+Ruff: All checks passed!
+```
+
+### Result
+
+- COMPLETE: twelfth migration slice integrated into `main`.
+- COMPLETE: post-merge current-state docs synchronized.
+- No executable semantics changed after acceptance.
+
+### Next action
+
+Inspect remaining Gate A candidates and select the thirteenth migration target, unless the separately approved narrow quant/USD accounting-kernel refactor is prioritized first.
