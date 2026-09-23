@@ -516,3 +516,36 @@ Therefore:
 USER-VERIFIED validation is focused `15 passed in 0.72s`, full repository `127 passed in 3.23s`, and Ruff `All checks passed!`. The Gate D sequencing condition is therefore satisfied: the third allocation-policy implementation is regression-validated before any shared-accounting extraction.
 
 The narrow quant/USD accounting boundary remains approved exactly as defined. Gate F does not perform the refactor. A later behavior-preserving refactor must use the fifth fixed-50:50, eleventh inverse-volatility, and twelfth momentum-score frozen oracles simultaneously as acceptance evidence. Allocation-policy generation, corrected cash accounting, canonical CAGR, and project-wide execution semantics remain outside the shared kernel.
+
+
+## Narrow quant/USD accounting-kernel refactor — implementation pending validation
+
+The approved fifth/eleventh/twelfth shared-accounting candidate has now been extracted on a separate behavior-preserving refactor branch.
+
+Extracted boundary:
+
+```text
+target-specific allocation policy
+        ↓ target quant weight
+usd_quant_accounting
+    ├─ initial two-sleeve accounting state
+    ├─ source-compatible second-row USD purchase
+    ├─ monthly buy/sell rebalance
+    ├─ legacy b = 1 - a / trade-side 1 - b binary64 order
+    ├─ fee + integer USD + int/ceil + residual KRW
+    └─ intra-month quant rescaling + FX-close mark
+        ↓
+target-specific row/result + metrics
+```
+
+Public strategy runner/result APIs and allocation-policy logic remain in the fifth, eleventh, and twelfth target modules.
+
+The first FX-initialization quant-side SMA is deliberately supplied by each caller:
+- fifth preserves the source form `TotalAsset`;
+- eleventh/twelfth preserve `2 * TotalAsset * quant_weight`.
+
+The shared kernel therefore does not erase strategy-specific source expressions.
+
+This refactor does not include corrected cash accounting, canonical CAGR, allocation policy, or a project-wide execution engine.
+
+Acceptance requires simultaneous preservation of all three frozen oracles. A refactor-specific all-three regression and direct kernel unit tests are present; executable validation is still pending.
