@@ -2614,3 +2614,13 @@ Diagnostic replay에서도 surviving textual interpretation들이 서로 동치�
 다음 preferred evidence는 local `kospi20221004.xlsx` + `kosdaq20221004.xlsx`다. Archived legacy repository에 `20221004추천종목.txt`가 이미 존재하므로 actual selected-output side와 exact replay comparison이 가능하다.
 
 Gate C baseline은 아직 freeze하지 않는다.
+
+### 23.8 Gate B 2022-10 partial replay
+
+업로드된 KOSPI는 필요한 2022-10-04 snapshot이지만 KOSDAQ은 verified 2022-10-14 snapshot이다.
+
+`20221004추천종목.txt`의 exact KOSPI half에서 selected KOSPI 11개를 식별했다. 그중 4개는 negative PER, 2개는 negative PCR, 11개 전부 ROE < 14이므로 이전에 관찰된 positive-PER / positive-PCR / ROE>=14 filter는 이 recommendation set 전체의 rule이 될 수 없다.
+
+같은 11개는 low-market-cap tail에 집중되어 있으며 시가총액 오름차순 rank는 1, 4, 9, 10, 15, 16, 24, 29, 40, 43, 65다. 이는 market-cap preference를 지지하지만 unique formula를 확정하지는 않는다.
+
+Gate B는 계속 **진행 중**이다. Exact joint/separate-market replay에는 `kosdaq20221004.xlsx`가 필요하다. Mixed-date bundle로 Gate C baseline을 만들지 않는다.

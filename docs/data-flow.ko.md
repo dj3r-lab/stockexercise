@@ -3912,3 +3912,83 @@ selected identifier exact 비교
 ```
 
 Archived legacy repository에는 이미 `20221004추천종목.txt`가 존재한다. Local archive에 `kospi20221004.xlsx`, `kosdaq20221004.xlsx`가 있다면 selected-output side가 Git history에 이미 보존되어 있으므로 이 날짜가 다음 evidence로 가장 적합하다.
+
+### 29.12 2022-10-04 / 2022-10-14 업로드 날짜 불일치와 partial exact replay
+
+추가로 다음 local-archive snapshot 두 개를 제공받았다.
+
+- `kospi20221004.xlsx`
+  - workbook core created/modified: `2022-10-04T09:31:16Z`
+  - active `저장` row: 768
+  - uploaded-byte Git blob: `6d8865d77a3c0abf47f302bea5529e084e5f0d8f`
+  - SHA-256: `a23280812be8c9e2dfb651af61cff497a7dcd8f4f118bb85001c6d5653aafc20`
+- `kosdaq20221014.xlsx`
+  - workbook core created/modified: `2022-10-14T11:59:56Z`
+  - active `저장` row: 1,498
+  - uploaded-byte Git blob: `fdbf0d71b7897e14ea87c6670e5be63a952784a0`
+  - SHA-256: `e2812b5ea8d74b613711fc9b158b043077bafe8805c60a9f471a4513fe515879`
+
+따라서 KOSDAQ 파일은 단순 filename typo가 아니라 실제 2022-10-14 snapshot이다. 2022-10-04 KOSPI와 결합하여 exact point-in-time universe로 사용할 수 없다.
+
+Archived `20221004추천종목.txt`에는 35개 selected name이 있다. Exact-name matching과 historical `한솔pns` -> `한솔피엔에스` naming normalization을 적용하면 이 중 11개가 exact 2022-10-04 KOSPI snapshot에 존재한다.
+
+```text
+한솔피엔에스
+진도
+동원금속
+동원수산
+형지엘리트
+우신시스템
+코아스
+성문전자
+한국전자홀딩스
+비케이탑스
+한성기업
+```
+
+이 exact KOSPI-side ground truth만으로도, 해당 추천 파일이 같은 factor snapshot에서 생성됐다고 가정할 때 일부 기존 filter interpretation은 배제할 수 있다.
+
+- 11개 중 4개는 PER < 0
+- 2개는 PCR < 0
+- 11개 전부 ROE < 14
+- 11개 전부 PBR <= 1
+- 11개 전부 PSR <= 0.6
+
+따라서 positive-PER / positive-PCR / ROE>=14 조건은 2022-10-04 전체 recommendation list를 설명하는 rule일 수 없다.
+
+가장 강한 공통 특징은 작은 시가총액이다. 11개 KOSPI selected name의 KOSPI 내 시가총액 오름차순 rank는 다음과 같다.
+
+```text
+1, 4, 9, 10, 15, 16, 24, 29, 40, 43, 65
+```
+
+이는 market-cap preference가 실제로 중요하다는 evidence지만 final cross-sectional formula 또는 joint/separate-market ranking을 확정하기에는 부족하다.
+
+KOSPI 2022-10-04 + KOSDAQ 2022-10-14 mixed-date universe에서는 name normalization 후 35개 추천종목을 모두 찾을 수 있지만 market half 사이가 10 calendar days 차이나므로 Gate C oracle로는 사용할 수 없다.
+
+### 29.13 Gate B 결론
+
+Gate B는 계속 **진행 중**이다.
+
+새로 해결된 사항:
+
+- supplied KOSDAQ file이 실제 2022-10-14임을 확정
+- exact 2022-10-04 KOSPI recommendation subset 식별
+- strict positive-PER / positive-PCR / high-ROE interpretation 배제
+- KOSPI selected subset에서 low market-cap preference를 강하게 관찰
+
+Exact closure에 아직 필요한 것:
+
+```text
+kosdaq20221004.xlsx
+        +
+kospi20221004.xlsx
+        +
+archived 20221004추천종목.txt
+        ↓
+same-date joint/separate candidate replay
+        ↓
+35-name exact comparison
+```
+
+Mixed-date pair로 Gate C를 freeze하지 않는다.

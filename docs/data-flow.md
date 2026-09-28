@@ -3921,3 +3921,83 @@ exact identifier comparison
 ```
 
 The archived legacy repository already contains `20221004추천종목.txt`. If the local archive contains `kospi20221004.xlsx` and `kosdaq20221004.xlsx`, that date is the preferred next evidence pair because the selected-output side is already preserved in Git history.
+
+### 29.12 2022-10-04/2022-10-14 upload mismatch and partial exact replay
+
+Two additional local-archive snapshots were supplied:
+
+- `kospi20221004.xlsx`
+  - workbook core created/modified timestamp: `2022-10-04T09:31:16Z`;
+  - active `저장` rows: 768;
+  - uploaded-byte Git blob: `6d8865d77a3c0abf47f302bea5529e084e5f0d8f`;
+  - SHA-256: `a23280812be8c9e2dfb651af61cff497a7dcd8f4f118bb85001c6d5653aafc20`.
+- `kosdaq20221014.xlsx`
+  - workbook core created/modified timestamp: `2022-10-14T11:59:56Z`;
+  - active `저장` rows: 1,498;
+  - uploaded-byte Git blob: `fdbf0d71b7897e14ea87c6670e5be63a952784a0`;
+  - SHA-256: `e2812b5ea8d74b613711fc9b158b043077bafe8805c60a9f471a4513fe515879`.
+
+The KOSDAQ file is therefore a genuine 2022-10-14 snapshot, not a filename typo for 2022-10-04. It cannot be combined with the 2022-10-04 KOSPI snapshot to form an exact point-in-time universe.
+
+The archived `20221004추천종목.txt` contains 35 selected names. Using exact-name matching plus the historical `한솔pns` -> `한솔피엔에스` naming normalization, 11 of those names are present in the exact 2022-10-04 KOSPI snapshot:
+
+```text
+한솔피엔에스
+진도
+동원금속
+동원수산
+형지엘리트
+우신시스템
+코아스
+성문전자
+한국전자홀딩스
+비케이탑스
+한성기업
+```
+
+This exact KOSPI-side ground truth already falsifies several previously documented filter interpretations if the 2022-10-04 recommendation file was generated from the same factor snapshot:
+
+- 4 of the 11 KOSPI selected names have negative PER;
+- 2 have negative PCR;
+- all 11 have ROE below 14;
+- all 11 have PBR <= 1;
+- all 11 have PSR <= 0.6.
+
+Therefore positive-PER / positive-PCR / ROE>=14 filters cannot describe the complete 2022-10-04 recommendation list under this snapshot contract.
+
+The strongest shared characteristic is small market capitalization: the 11 KOSPI selected names occupy KOSPI market-cap ascending ranks:
+
+```text
+1, 4, 9, 10, 15, 16, 24, 29, 40, 43, 65
+```
+
+This is evidence that market-cap preference is materially relevant, but it is not enough to establish the final cross-sectional formula or joint/separate-market ranking.
+
+A diagnostic mixed-date universe (KOSPI 2022-10-04 + KOSDAQ 2022-10-14) can find all 35 recommendation names after name normalization, but it is not admissible as a Gate C oracle because its market halves are ten calendar days apart.
+
+### 29.13 Gate B consequence
+
+Gate B remains **in progress**.
+
+Newly resolved:
+
+- the supplied KOSDAQ file is definitively 2022-10-14;
+- the exact 2022-10-04 KOSPI recommendation subset can be identified;
+- strict positive-PER / positive-PCR / high-ROE interpretations are incompatible with the exact KOSPI selected subset;
+- low market capitalization is a strong observed feature of the KOSPI selected subset.
+
+Still required for exact closure:
+
+```text
+kosdaq20221004.xlsx
+        +
+kospi20221004.xlsx
+        +
+archived 20221004추천종목.txt
+        ↓
+same-date joint/separate candidate replay
+        ↓
+exact 35-name comparison
+```
+
+No Gate C freeze is made from the mixed-date pair.

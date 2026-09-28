@@ -2607,3 +2607,13 @@ Gate B therefore cannot select an authoritative rule from this date alone.
 Preferred next evidence: local `kospi20221004.xlsx` + `kosdaq20221004.xlsx`, because `20221004추천종목.txt` already exists in the archived legacy repository and can serve as the selected-output side of an exact replay comparison.
 
 No Gate C baseline is frozen.
+
+### 23.8 Gate B 2022-10 partial replay
+
+The uploaded KOSPI file is the required 2022-10-04 snapshot, but the KOSDAQ file is a verified 2022-10-14 snapshot.
+
+The exact KOSPI half of `20221004추천종목.txt` identifies 11 selected KOSPI names. Four have negative PER, two negative PCR, and all eleven have ROE below 14; therefore the previously observed positive-PER / positive-PCR / ROE>=14 historical filter cannot be the complete rule for this recommendation set.
+
+The same eleven names are concentrated in the low-market-cap tail (ascending market-cap ranks 1, 4, 9, 10, 15, 16, 24, 29, 40, 43, 65), supporting market-cap preference but not yet a unique formula.
+
+Gate B remains **in progress**. Exact joint/separate-market replay requires `kosdaq20221004.xlsx`. No Gate C baseline is created from the mixed-date bundle.

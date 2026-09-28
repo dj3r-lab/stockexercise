@@ -1,43 +1,41 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-28 22:36 KST
+Last updated: 2026-09-28 22:40 KST
 Active gate: Gate B — As-is behavior and data flow
 Active target: thirteenth migration target — domestic-equity cross-sectional factor ranking / stock selection
-Overall status: in progress — 2022-01-06 universe snapshot verified; uploaded recommendation XLSX is not a selected-stock oracle
+Overall status: in progress — exact KOSPI 2022-10-04 half verified; supplied KOSDAQ is 2022-10-14 and cannot close same-date replay
 
 Last completed:
-- VERIFIED: 2022-01-06 KOSDAQ snapshot = 1,455 data rows; KOSPI snapshot = 770 data rows.
-- VERIFIED: `20220106추천종목.xlsx` = exactly KOSDAQ company/code order followed by KOSPI company/code order, total 2,225 rows.
-- VERIFIED: all non-numeric fields match source snapshots exactly; numeric differences are binary64 serialization level only (max scale-adjusted relative difference `1.5104044869390428e-16`).
-- VERIFIED: recommendation-named XLSX has no hidden rows, auto-filter, conditional formatting, formulas, or selection flag.
-- VERIFIED: candidate-rule diagnostic top-20 sets materially disagree (pairwise overlap 0 / 0 / 1).
-- VERIFIED: historical PSR/PCR/PER/ROE/PBR strict filter leaves only one stock on this date, so the old 15-stock artifact cannot be directly mapped onto the 2022-01-06 universe.
-- INFERRED: `20220106추천종목.xlsx` is a combined candidate-data export, not a final selected-only output.
+- VERIFIED: `kospi20221004.xlsx` is an actual 2022-10-04 snapshot (768 active rows; core timestamp 2022-10-04T09:31:16Z).
+- VERIFIED: `kosdaq20221014.xlsx` is an actual 2022-10-14 snapshot (1,498 active rows; core timestamp 2022-10-14T11:59:56Z), not a filename typo.
+- VERIFIED: archived `20221004추천종목.txt` contains 35 names; 11 map to the exact 2022-10-04 KOSPI snapshot after `한솔pns` -> `한솔피엔에스` normalization.
+- VERIFIED: among those 11 KOSPI selected names, 4 have PER < 0, 2 have PCR < 0, and all 11 have ROE < 14.
+- REJECTED: positive-PER / positive-PCR / ROE>=14 as a complete rule for the 2022-10-04 recommendation set under this snapshot contract.
+- VERIFIED: KOSPI selected names are concentrated in low market capitalization ranks: 1, 4, 9, 10, 15, 16, 24, 29, 40, 43, 65.
 - VERIFIED: production code/tests/fixtures and legacy repository remain unchanged.
 
 Current work:
-- Locate a date with both archived factor snapshots and a true selected-only recommendation output.
+- Await exact 2022-10-04 KOSDAQ half for same-date replay.
 
 Blockers:
-- 2022-01-06 bundle contains no selected-stock ground truth.
-- Authoritative ranking rule cannot be distinguished by replay without selected identifiers.
+- Supplied KOSDAQ snapshot is 10 days later than the recommendation/KOSPI date.
+- Mixed-date ranking output is diagnostic only and cannot serve as Gate C ground truth.
 
 Open questions:
-- Which ranking/filter variant generated historical recommendation TXT outputs.
-- Whether KOSPI/KOSDAQ were ranked jointly or separately.
-- Exact top-N/tie behavior and exclusion rules.
-- Point-in-time/universe/survivorship semantics of the source snapshot.
+- Joint vs separate KOSPI/KOSDAQ ranking.
+- Exact score/rank combination.
+- Top-N/tie/exclusion behavior.
+- Point-in-time/survivorship semantics.
 
 Next action:
-- Obtain local `kospi20221004.xlsx` and `kosdaq20221004.xlsx`, then replay candidate rules against archived `20221004추천종목.txt` and compare selected identifiers exactly.
+- Obtain `kosdaq20221004.xlsx`; then run exact same-date replay against archived `20221004추천종목.txt`, testing joint and per-market candidate ranking paths and comparing all 35 selected identifiers.
 
 Relevant evidence:
-- `kosdaq20220106.xlsx` Git blob `127d2c6ad953b7714671acc882f843ea1072e2f8`
-- `kospi20220106.xlsx` Git blob `c79888f95473c46129bec33adcb547ed6d30d7fc`
-- `20220106추천종목.xlsx` Git blob `94cbebf97266fb098ce737c5ce3dba27e08d9687`
-- legacy `20221004추천종목.txt`
-- data-flow sections 29.9–29.11
-- migration-map section 23.7
+- `kospi20221004.xlsx` Git blob `6d8865d77a3c0abf47f302bea5529e084e5f0d8f`
+- `kosdaq20221014.xlsx` Git blob `fdbf0d71b7897e14ea87c6670e5be63a952784a0`
+- archived `20221004추천종목.txt` blob `b9bc503e79b21d94f34127e525461a3793947bae`
+- data-flow sections 29.12–29.13
+- migration-map section 23.8
 
 ---
 
@@ -8183,4 +8181,43 @@ Local archive에서 `kospi20221004.xlsx`와 `kosdaq20221004.xlsx`를 확보하�
 
 - Docs: data-flow 29.9–29.11, migration-map 23.7, inventory 11.6
 - Git: working branch `renewal/domestic-factor-ranking-gate-b-v2`
+
+## WL-20260928-05 — 2022-10 exact KOSPI partial replay and KOSDAQ date mismatch
+
+**Time:** 2026-09-28 22:40 KST  
+**Status:** blocked on same-date KOSDAQ evidence  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+2022-10-04 recommendation ground truth와 same-date factor snapshots를 결합하여 authoritative ranking rule을 재생하려 했다.
+
+### Evidence inspected
+
+- uploaded `kospi20221004.xlsx`
+- uploaded `kosdaq20221014.xlsx`
+- archived `20221004추천종목.txt`
+
+### Verified findings
+
+- KOSPI workbook은 실제 2022-10-04 snapshot.
+- KOSDAQ workbook은 실제 2022-10-14 snapshot이며 filename typo가 아님.
+- Recommendation 35개 중 11개를 exact KOSPI snapshot에서 확인.
+- Exact KOSPI selected subset은 negative PER/PCR 및 low ROE를 포함하므로 strict positive-PER/PCR/high-ROE filter를 배제.
+- Selected KOSPI names는 시가총액 하위권에 강하게 집중.
+
+### Blocker
+
+Exact joint/separate-market replay에는 `kosdaq20221004.xlsx`가 필요하다. 2022-10-14 KOSDAQ을 섞으면 point-in-time baseline이 깨지므로 Gate C evidence로 사용할 수 없다.
+
+### Validation
+
+- raw XLSX core metadata/schema inspection
+- exact recommendation-name matching
+- exact-date KOSPI factor comparison
+- market-cap rank diagnostics
+
+### Next action
+
+`kosdaq20221004.xlsx`를 확보한 뒤 35-name exact replay를 수행한다.
 

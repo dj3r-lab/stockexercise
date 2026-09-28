@@ -253,3 +253,14 @@ Inventory consequence:
 - 실제 selected-only TXT/XLSX output이 Gate B oracle candidate로 여전히 필요
 
 2022-01-06 bundle은 provenance evidence로 보존하며 migration 또는 DROP classification은 하지 않는다.
+
+### 11.7 2022-10 업로드 날짜 검증
+
+새로 제공된 두 파일은 same-date pair가 아니다.
+
+- `kospi20221004.xlsx`: verified 2022-10-04 snapshot
+- `kosdaq20221014.xlsx`: filename과 workbook core timestamp 모두 actual 2022-10-14 snapshot
+
+Inventory consequence: 두 파일 모두 **INSPECT / provenance evidence**로 보존하되 하나의 historical universe baseline으로 결합하지 않는다.
+
+Exact 2022-10-04 KOSPI half만으로도 여러 strict legacy-filter interpretation을 배제할 수 있다. Exact joint replay에는 `kosdaq20221004.xlsx`가 계속 필요하다.
