@@ -1,0 +1,155 @@
+{
+  "target": "domestic_fundamental_factors",
+  "gate": "Gate C — Baseline capture",
+  "baseline_kind": "source-family-attributed historical workbook rows with independently replayable primary-path factor outputs",
+  "legacy_revision": "7574aea6b09207b9704261338c3da10071d9cc95",
+  "source_artifacts": {
+    "primary_source_family": {
+      "paths": [
+        "실험용/stock program_ver_naver004KOSPI.ipynb",
+        "실험용/stock program_ver_naver005KOSPI.ipynb",
+        "실험용/stock program_ver_naver006KOSPI.ipynb",
+        "실험용/stock program_ver_naver007KOSPI.ipynb"
+      ],
+      "provenance_level": "verified at source-family level; exact generating notebook version unresolved"
+    },
+    "selected_notebook_evidence": {
+      "path": "실험용/stock program_ver_naver007KOSPI.ipynb",
+      "git_blob_sha": "3e7daaac24717725e0fa6f87ce2e6bbd9be5dc1b"
+    },
+    "helper_module_evidence": {
+      "path": "실험용/Values.py",
+      "git_blob_sha": "d698d0352b13e13715ad230f1ea41cfcee2f283a",
+      "note": "11 of 12 inspected helpers materially match the selected notebook; standalone Values.py::EPSGrowthYOY lacks return A and is not the direct producing path for the selected workbook."
+    },
+    "historical_workbook": {
+      "path": "kospi20220823.xlsx",
+      "git_blob_sha": "a76d6e011aabecfa5adab229214ed2df0d7a789d",
+      "sheet": "저장",
+      "sheet_dimension": "A1:BE769",
+      "role": "historical output workbook used to freeze reconstructable primary-path factor examples"
+    }
+  },
+  "fixture_boundary": {
+    "rows": 5,
+    "selected_workbook_rows": [6, 13, 15, 18, 20],
+    "selected_companies": [
+      {"row": 6, "company": "LG에너지솔루션", "stock_code": "373220"},
+      {"row": 13, "company": "현대중공업", "stock_code": "329180"},
+      {"row": 15, "company": "일진하이솔루스", "stock_code": "271940"},
+      {"row": 18, "company": "롯데렌탈", "stock_code": "089860"},
+      {"row": 20, "company": "크래프톤", "stock_code": "259960"}
+    ],
+    "selection_rule": "representative rows where all twelve reconstructable primary-path outputs are numeric and independently replayable from exported workbook raw fields",
+    "randomness": "none"
+  },
+  "input_contract": {
+    "file": "input_fundamentals.csv",
+    "rows": 5,
+    "columns": [
+      "CaseId",
+      "SourceWorkbookRow",
+      "CompanyName",
+      "StockCode",
+      "MarketCapWon",
+      "OperatingCashFlow4QtrEokKRW",
+      "OperatingCashFlow3QtrEokKRW",
+      "OperatingCashFlow2QtrEokKRW",
+      "OperatingCashFlow1QtrEokKRW",
+      "Sales5QtrEokKRW",
+      "Sales4QtrEokKRW",
+      "Sales3QtrEokKRW",
+      "Sales2QtrEokKRW",
+      "Sales1QtrEokKRW",
+      "GrossProfit4QtrEokKRW",
+      "GrossProfit3QtrEokKRW",
+      "GrossProfit2QtrEokKRW",
+      "GrossProfit1QtrEokKRW",
+      "NetIncome5QtrEokKRW",
+      "NetIncome4QtrEokKRW",
+      "NetIncome3QtrEokKRW",
+      "NetIncome2QtrEokKRW",
+      "NetIncome1QtrEokKRW",
+      "TotalAssets1QtrEokKRW"
+    ],
+    "units": {
+      "MarketCapWon": "KRW",
+      "OperatingCashFlow*": "억원 as serialized in legacy workbook",
+      "Sales*": "억원 as serialized in legacy workbook",
+      "GrossProfit*": "억원 as serialized in legacy workbook",
+      "NetIncome*": "억원 as serialized in legacy workbook",
+      "TotalAssets1QtrEokKRW": "억원 as serialized in legacy workbook"
+    }
+  },
+  "expected_contract": {
+    "file": "expected_factors.csv",
+    "rows": 5,
+    "columns": [
+      "CaseId",
+      "SourceWorkbookRow",
+      "StockCode",
+      "LegacyPER",
+      "LegacyPBR",
+      "LegacyPCR",
+      "LegacyPSR",
+      "LegacyROEPercent",
+      "LegacyGPARatio",
+      "SalesQoQPercent",
+      "SalesYoYPercent",
+      "NetIncomeQoQPercent",
+      "NetIncomeYoYPercent",
+      "TrailingOperatingCashFlowEokKRW",
+      "TrailingNetIncomeEokKRW"
+    ]
+  },
+  "frozen_formula_semantics": {
+    "SalesQoQPercent": "100 * (Sales1Qtr - Sales2Qtr) / Sales2Qtr",
+    "SalesYoYPercent": "100 * (Sales1Qtr - Sales5Qtr) / Sales5Qtr",
+    "NetIncomeQoQPercent": "100 * (NetIncome1Qtr - NetIncome2Qtr) / NetIncome2Qtr",
+    "NetIncomeYoYPercent": "100 * (NetIncome1Qtr - NetIncome5Qtr) / NetIncome5Qtr",
+    "TrailingOperatingCashFlowEokKRW": "OperatingCashFlow4Qtr + OperatingCashFlow3Qtr + OperatingCashFlow2Qtr + OperatingCashFlow1Qtr",
+    "TrailingNetIncomeEokKRW": "NetIncome4Qtr + NetIncome3Qtr + NetIncome2Qtr + NetIncome1Qtr",
+    "LegacyPER": "MarketCapWon / (100000000 * TrailingNetIncomeEokKRW)",
+    "LegacyPBR": "MarketCapWon / (100000000 * TotalAssets1QtrEokKRW)",
+    "LegacyPCR": "MarketCapWon / (100000000 * TrailingOperatingCashFlowEokKRW)",
+    "LegacyPSR": "MarketCapWon / (100000000 * (Sales4Qtr + Sales3Qtr + Sales2Qtr + Sales1Qtr))",
+    "LegacyROEPercent": "100 * TrailingNetIncomeEokKRW / TotalAssets1QtrEokKRW",
+    "LegacyGPARatio": "(GrossProfit4Qtr + GrossProfit3Qtr + GrossProfit2Qtr + GrossProfit1Qtr) / TotalAssets1QtrEokKRW"
+  },
+  "comparison_policy": {
+    "serialized_expected_values": "expected_factors.csv is the frozen historical oracle for these five examples",
+    "binary64_replay": {
+      "relative_tolerance": 1e-12,
+      "absolute_tolerance": 1e-12,
+      "observed_max_absolute_difference": 2.2737367544323206e-13,
+      "observed_max_scale_adjusted_relative_difference": 4.4368519110436454e-16,
+      "interpretation": "differences are binary64 arithmetic/serialization level only"
+    }
+  },
+  "fixtures": {
+    "input_fundamentals.csv": {
+      "path": "tests/fixtures/domestic_fundamental_factors/input_fundamentals.csv",
+      "git_blob_sha": "007eba747feb56724e736b03ea8468439249d10d",
+      "sha256": "2899935bc726c71aa1064c129baeb1d0e7cdb6c0f97b6bdc38490d1dd0703fad"
+    },
+    "expected_factors.csv": {
+      "path": "tests/fixtures/domestic_fundamental_factors/expected_factors.csv",
+      "git_blob_sha": "6360e8040445de4c85b41bfd352b36b3f090224e",
+      "sha256": "d443f163fcad72931b6abee0b28bdaf40fb752cfe745c7beccad874c01532a45"
+    }
+  },
+  "excluded_from_baseline": [
+    "EPS QoQ/YoY growth because required historical share-count positional inputs are not fully exported",
+    "two labeled share-count-change outputs because N2[154:156] semantics remain unresolved",
+    "annual fallback branches because annual raw inputs are not fully persisted in the selected workbook",
+    "live KRX KIND, WiseReport, and Naver Finance acquisition behavior",
+    "point-in-time filing availability and revision/restatement timing",
+    "correction of legacy PBR/ROE label-formula mismatch"
+  ],
+  "environment": {
+    "historical_python_version": "unknown",
+    "historical_pandas_version": "unknown",
+    "historical_xlsxwriter_version": "unknown",
+    "network_required_for_fixture_replay": false
+  }
+}

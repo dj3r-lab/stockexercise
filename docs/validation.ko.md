@@ -1,0 +1,2331 @@
+# 검증
+
+[English version](validation.md)
+
+## 1. 목적과 상태
+
+이 문서는 `stockexercise` 리뉴얼 프로젝트의 재현성과 검증 근거를 기록한다.
+
+PR #8 shared-accounting refactor acceptance 이후 가장 최근 complete repository validation:
+
+```text
+python -m pytest -q
+135 passed in 1.96s
+python -m ruff check .
+All checks passed!
+```
+
+Selected refactor + fifth/eleventh/twelfth strategy regression도
+`13 passed in 1.24s`로 통과했다. PR #8은 merge commit
+`6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`로 `main`에 통합되었다.
+Merge 이후 executable code change는 없으며 이후 동기화는 documentation-only다.
+
+첫 migration target의 현재 Gate C 상태:
+
+- **Target:** `stockexercise-legacy/KFAC/백테스트.py`
+- **Legacy reference revision:** `7574aea6b09207b9704261338c3da10071d9cc95`
+- **Baseline 상태:** **inspected legacy semantics 기준 capture 및 검증 완료**
+- **Input identity 및 구조적 무결성:** 검증됨
+- **Legacy execution/reference output:** 저장된 full-period workbook과 비교하여 검증됨
+- **Renewal implementation:** Gate E 구현 완료
+- **Renewal validation:** **Gate F 검증 완료 — 2,087-row / 500-trade full regression을 포함한 전체 local pytest suite 통과**
+
+Historical Python/package environment 자체를 재구성한 것은 아니다. 현재 검증된 주장은 더 좁다. 즉, 고정한 exact input과 inspected legacy source가 정의하는 동작을 재현했을 때 저장된 full-period reference output과 row-by-row로 일치한다.
+
+## 2. KFAC input workbook identity
+
+Gate C 입력은 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`에 저장된 다음 exact workbook이다.
+
+`KFAC/KRW-BTC_20230613.xlsx`
+
+Stable identity:
+
+| 항목 | 검증된 값 |
+|---|---|
+| Git blob SHA | `db2c9ff361f5e972e7d8b016deed028652c2a600` |
+| File size | 162,265 bytes |
+| SHA-256 | `17069b227d7082601fa2f060ea1f2d10a92e0c41af1f205b967a130ebf6646f8` |
+| Workbook sheet | `Sheet1` |
+| Used range | `A1:G2088` |
+| Header rows | 1 |
+| Data rows | 2,087 |
+
+Reference revision의 정확한 GitHub blob bytes를 대상으로 workbook을 검사했다. 검사 과정에서 workbook 자체는 수정하지 않았다.
+
+## 3. 검증된 schema
+
+Workbook에는 다음 column이 순서대로 존재한다.
+
+| Column | Field | Missing values | 관찰된 numeric range |
+|---|---|---:|---:|
+| A | `Date` | 0 | 20170925 to 20230612 |
+| B | `open` | 0 | 3,620,000 to 81,402,000 |
+| C | `high` | 0 | 3,685,000 to 82,700,000 |
+| D | `low` | 0 | 3,562,000 to 79,987,000 |
+| E | `close` | 0 | 3,619,000 to 81,403,000 |
+| F | `volume` | 0 | 3.35282452 to 101681.96225121 |
+| G | `value` | 0 | 21667485.97149 to 2070532197879.682 |
+
+확인한 legacy backtest가 직접 참조하는 `Date`, `open`, `high`, `low`, `close` column은 모두 존재한다.
+
+## 4. Date 무결성
+
+전체 2,087개 data row에 대해 다음을 검증했다.
+
+- 첫 날짜: `20170925`;
+- 마지막 날짜: `20230612`;
+- 날짜는 strictly increasing;
+- unique date count: 2,087;
+- duplicate date: 0;
+- 유효하지 않은 YYYYMMDD calendar date: 0;
+- 인접 row 사이 calendar-day gap: 0.
+
+따라서 이 input은 2017-09-25부터 2023-06-12까지 모든 calendar day에 대해 정확히 한 row를 가진다.
+
+확인한 worksheet에는 timezone metadata 또는 exchange/trading-calendar object가 인코딩되어 있지 않다. Upstream timezone/data-provider semantics는 여전히 미확인이다.
+
+## 5. 기본 구조적 무결성 검사
+
+전체 data row에 대해 다음을 검증했다.
+
+- 관찰된 7개 column의 missing cell: 0;
+- `high >= max(open, low, close)` 및 `low <= min(open, high, close)` 기준 OHLC ordering violation: 0;
+- 음수 `volume` row: 0;
+- 음수 `value` row: 0;
+- worksheet formula: 0.
+
+이 검사는 기본적인 input integrity만 확립한다. 외부 data provider와 비교한 시장 데이터의 정확성, provenance 또는 point-in-time semantics를 확립하는 것은 아니다.
+
+## 6. Legacy execution parameter
+
+Inspected source에 다음 값이 encode되어 있다.
+
+- `DateFrom = 20170925`
+- `DateTo = 20230612`
+- initial cash = `250000`
+- fixed trade notional = `100000`
+- fee `F = 0.0005`
+- SMA window = `5`
+- elapsed period = `2086 / 365 = 5.715068493150685` years
+- signal 평가, trade execution, mark-to-market에 모두 same-row `close`를 사용
+- drawdown 추적 전에 각 row의 equity를 소수점 둘째 자리로 round
+
+처음 네 row는 5-row rolling mean이 완성되지 않아 `sma = 0`으로 바뀌며, 이 구간에서는 거래가 발생하지 않는다.
+
+## 7. 재현된 intermediate behavior
+
+대표 warm-up 및 최초 transition:
+
+| Date | close | SMA | Action | Cash after row | BTC after row | Equity |
+|---:|---:|---:|---|---:|---:|---:|
+| 20170925 | 4,322,000 | 0 | — | 250,000 | 0 | 250,000.00 |
+| 20170926 | 4,321,000 | 0 | — | 250,000 | 0 | 250,000.00 |
+| 20170927 | 4,657,000 | 0 | — | 250,000 | 0 | 250,000.00 |
+| 20170928 | 4,586,000 | 0 | — | 250,000 | 0 | 250,000.00 |
+| 20170929 | 4,657,000 | 4,508,600 | BUY | 149,950 | 0.021473051320592657 | 249,950.00 |
+| 20171004 | 4,895,000 | 4,948,200 | SELL | 255,008.03092119392 | 0 | 255,008.03 |
+
+전체 기간 trade event 수:
+
+- BUY: 250
+- SELL: 250
+- total trade events: 500
+- final position: flat
+
+마지막 매도는 `20230607`, 가격 `34,952,000`에서 발생하며, 이후 cash는 `800356.5522959797`, BTC는 0이다.
+
+최악의 drawdown은 `20171214`에 처음 도달한다.
+
+- equity: `406277.33`
+- running peak: `475087.39`
+- MDD: `-14.48%`
+
+## 8. 검증된 reference output
+
+저장된 full-period output workbook:
+
+`KFAC/KRW-BTC_20230613_Asset_20170925-20230612.xlsx`
+
+Stable identity:
+
+| 항목 | 검증된 값 |
+|---|---|
+| Git blob SHA | `38857ea05f9deb6cb7857dae0acbd7276e9b3e70` |
+| File size | 64,489 bytes |
+| SHA-256 | `a5abea4cf9eb1fea95c43f7fb7d78f0238f24d05ba098a5c53d181aa096b4fc2` |
+| Workbook sheet | `Sheet1` |
+| Used range | `A1:E2088` |
+| Data rows | 2,087 |
+| Stored columns | pandas index, `Date`, `Asset`, `CAGR`, `MDD` |
+
+재현된 최종 값:
+
+| Metric | Reproduced | Stored workbook |
+|---|---:|---:|
+| Final cash | 800356.5522959797 | 별도 저장되지 않음 |
+| Final BTC | 0 | 별도 저장되지 않음 |
+| Final equity / Asset | 800356.55 | 800356.55 |
+| CAGR | 0.2258095453047788 | 0.2258095453047788 |
+| MDD | -14.48% | -14.48% |
+
+## 9. Row-by-row 비교 결과
+
+저장된 2,087개 data row 전체를 재현 결과와 비교했다.
+
+비교 결과:
+
+- pandas index mismatch: **0**
+- `Date` mismatch: **0**
+- `Asset` mismatch: **0**
+- maximum absolute `Asset` difference: **0**
+- absolute tolerance `1e-12` 기준 `CAGR` mismatch: **0**
+- absolute tolerance `1e-12` 기준 `MDD` mismatch: **0**
+
+모든 stored row가 일치했으므로 first divergence는 존재하지 않는다.
+
+따라서 저장된 full-period workbook은 위에서 고정한 exact input과 inspected source semantics에 대한 **검증된 Gate C reference output**으로 사용할 수 있다.
+
+## 10. 남아 있는 limitation
+
+성공적인 재현만으로 다음 사항까지 확인된 것은 아니다.
+
+- 원본 market-data provider 및 acquisition process;
+- upstream timezone convention;
+- historical Python, pandas, openpyxl, matplotlib 및 관련 dependency version;
+- same-row close signal/execution이 의도된 trading convention이었는지 implementation shortcut이었는지;
+- final forced liquidation 및 exit fee 생략이 의도된 것인지.
+
+이 항목들은 이후 migration decision에서 해석해야 하지만, inspected legacy semantics의 regression reference로 현재 output을 사용하는 것을 더 이상 막지는 않는다.
+
+## 11. Gate C / Gate E 현재 상태
+
+**Gate C baseline capture와 Gate E implementation은 완료되었다.**
+
+현재 renewal implementation은 `src/stockexercise/kfac.py`, `src/stockexercise/kfac_csv.py`에 존재한다. Gate D에서 승인한 same-row close execution, fee, fixed notional, accounting, rounding, CAGR/MDD semantics를 구현했다.
+
+Full renewal-vs-reference regression까지 통과했으므로 renewal compatibility는 frozen Gate C baseline에 대해 validated 상태다.
+
+## 12. Renewal implementation 및 Gate F 검증
+
+Gate E에서 compatibility slice를 다음 위치에 구현했다.
+
+- `src/stockexercise/kfac.py`
+- `src/stockexercise/kfac_csv.py`
+
+Deterministic fixture와 test는 `tests/fixtures/kfac/`, `tests/test_kfac*.py`에 존재한다.
+
+Gate E 과정에서 먼저 실행한 fixture-independent check:
+
+```text
+PYTHONPATH=src python -m pytest -q tests/test_kfac.py tests/test_kfac_csv.py
+6 passed in 0.04s
+```
+
+Syntax/import check:
+
+```text
+PYTHONPATH=src python -m compileall -q src tests/test_kfac.py tests/test_kfac_csv.py tests/test_kfac_regression.py
+PASS
+```
+
+2026-09-20 KST에 사용자가 local environment에서 전체 pytest suite를 실행하고 다음 결과를 제공했다.
+
+```text
+........                                                                 [100%]
+8 passed in 0.55s
+```
+
+현재 repository의 test inventory는 정확히 8개다.
+
+- package smoke test 1개;
+- KFAC core/unit test 4개;
+- CSV adapter test 2개;
+- full legacy-regression test 1개.
+
+따라서 사용자가 제공한 전체 suite 통과 결과에는 `test_kfac_full_legacy_regression`이 포함된다. 이 regression test는 다음을 assert한다.
+
+- input/result 2,087 row;
+- 2,087개 전체 row의 date 및 equity exact equality;
+- 500개 trade event의 date, side, price exact equality;
+- BUY 250 / SELL 250;
+- representative first BUY 및 first SELL의 cash/BTC state;
+- final cash `800356.5522959797`;
+- final BTC `0`;
+- final equity `800356.55`;
+- CAGR `0.2258095453047788`을 `1e-12` tolerance로 비교;
+- MDD `-14.48`.
+
+사용자가 제공한 command output에는 local Git commit SHA가 별도로 포함되어 있지 않았으므로, 이 문서는 tested SHA를 독립적으로 capture했다고 주장하지 않는다. 결과를 받은 시점의 repository `main`에는 위의 8-test suite가 존재했다.
+
+### Gate F 결론
+
+**첫 legacy-compatible KFAC migration slice의 Gate F는 완료되었다.**
+
+Renewal implementation은 frozen Gate C compatibility baseline에 대해 validated 상태다. 이번 slice에는 intentional financial deviation이 도입되지 않았다.
+
+이 검증은 기존 limitation을 바꾸지 않는다. Same-row close execution은 계속 compatibility-only이며, future canonical execution timing은 deferred 상태다.
+
+
+## 13. BTC 변동성 돌파 Gate C baseline
+
+### 13.1 범위
+
+두 번째 migration target:
+
+- source: `stockexercise-legacy/실험용/변동성돌파/변동성 돌파.ipynb`;
+- source cell: `BTC ver`로 표시된 code cell index 11;
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- representative configuration:
+  - `filename1 = KRW-BTC_20230613`
+  - `DateFrom = 20170925`
+  - `DateTo = 20230612`
+  - `k = 0.2`.
+
+Gate B behavior는 `docs/data-flow.ko.md`에 기록되어 있다.
+
+### 13.2 검증된 input identity
+
+변동성 돌파 target은 KFAC에서 이미 검증한 것과 동일한 BTC workbook blob을 사용한다.
+
+`실험용/변동성돌파/KRW-BTC_20230613.xlsx`
+
+| 항목 | 검증된 값 |
+|---|---|
+| Git blob SHA | `db2c9ff361f5e972e7d8b016deed028652c2a600` |
+| File size | 162,265 bytes |
+| SHA-256 | `17069b227d7082601fa2f060ea1f2d10a92e0c41af1f205b967a130ebf6646f8` |
+| Used range | `A1:G2088` |
+| Data rows | 2,087 |
+
+Git blob이 동일하므로 schema/date-integrity evidence는 이미 검증된 KFAC input과 공유한다.
+
+### 13.3 검증된 reference output identity
+
+저장된 full-period output:
+
+`실험용/변동성돌파/KRW-BTC_20230613_Asset_20170925-20230612_k=0.2.xlsx`
+
+| 항목 | 검증된 값 |
+|---|---|
+| Git blob SHA | `142dd587019eea8adf40818a94a70ff7d3b554bd` |
+| File size | 71,034 bytes |
+| SHA-256 | `a95273c0b304d3817bfe783577fe26704fc1114a7967f9ba0fac0a37af731c6d` |
+| Workbook sheet | `Sheet1` |
+| Used range | `A1:E2088` |
+| Data rows | 2,087 |
+| Stored columns | pandas index, `Date`, `Asset`, `CAGR`, `MDD` |
+| Worksheet formulas | 0 |
+
+다섯 stored column 모두 전체 data row에서 값이 존재한다.
+
+### 13.4 Numerical reproduction method
+
+Source는 financially material한 위치에서 Python `Decimal(float)` 이후 `int(...)`를 사용한다.
+
+일반 IEEE-754 multiplication으로 수행한 첫 재현은 date/index/MDD는 일치했지만 2019-02-12부터 integer cash가 1원 차이 나기 시작했다. 이를 legacy divergence로 판정하지 않았다.
+
+최종 재현에서는 다음 truncation operation에서 Python float가 `Decimal(float)`로 전달하는 exact binary value를 명시적으로 모델링했다.
+
+- `int((1 + Decimal(F)) * goaln)`;
+- `int(Decimal(Lbudget) * Decimal(LGoal))`.
+
+이렇게 approximation artifact를 제거한 뒤 아래 tolerance 기준으로 stored legacy output을 재현했다.
+
+### 13.5 대표 state transition
+
+첫 entry, 2017-09-27:
+
+| Field | Value |
+|---|---:|
+| current open | 4,322,000 |
+| current high | 4,677,000 |
+| previous high | 4,418,000 |
+| previous low | 4,311,000 |
+| target | 4,343,000 |
+| fee-adjusted integer `LGoal` | 4,345,171 |
+| quantity step | 0.001 BTC |
+| entry 전 available cash | 250,000 |
+| entry 후 BTC | 0.057 |
+| residual cash | 2,326 |
+| close-marked equity | 267,775 |
+
+2017-09-28에는 carry한 0.057 BTC를 current open에서 먼저 청산한 뒤 다음 entry logic을 실행한다. 이때 available cash는 267,642다.
+
+전체 기간 observed execution count:
+
+- entry event: **1,491**;
+- next-row liquidation event: **1,490**;
+- final position: **open**;
+- final BTC: `0.0285`.
+
+마지막 row인 2023-06-12에도 다시 entry가 발생하고 same-row close로 mark한다. Final forced liquidation 또는 hypothetical final sell fee는 없다.
+
+### 13.6 최종 재현 값
+
+| Metric | Reproduced | Stored workbook |
+|---|---:|---:|
+| Final cash | 1,157 | 별도 저장되지 않음 |
+| Final BTC | 0.0285 | 별도 저장되지 않음 |
+| Final equity / Asset | 971,838.5 | 971,838.5 |
+| CAGR | 0.2681637426495731 | 0.2681637426495731 |
+| MDD | -66.79% | -66.79% |
+
+Worst drawdown은 이후 numerical-sensitivity 구간보다 앞선 2018-12-16에 처음 도달한다.
+
+Source는 별도의 close-to-close Buy-and-Hold CAGR도 console에 출력하지만, 이 benchmark는 persisted `AssetDF` reference에 포함되지 않으므로 이번 Gate C compatibility criterion에는 포함하지 않는다.
+
+### 13.7 Row-by-row 비교
+
+저장된 2,087개 row 전체를 reproduced legacy behavior와 비교했다.
+
+결과:
+
+- pandas index mismatch: **0**
+- `Date` mismatch: **0**
+- absolute tolerance `1e-9` 기준 `Asset` mismatch: **0**
+- maximum absolute `Asset` difference: `4.656612873077393e-10`
+- absolute tolerance `1e-12` 기준 `CAGR` mismatch: **0**
+- absolute tolerance `1e-12` 기준 `MDD` mismatch: **0**
+
+Documented tolerance 기준 first divergence는 존재하지 않는다.
+
+Sub-nanowon 수준의 `Asset` maximum difference는 original Python runtime 밖에서 Python numerical path를 재현하면서 생기는 차이다. Source의 integer cash truncation보다 여러 자릿수 작으며 stored economic state를 바꾸지 않는다.
+
+### 13.8 Gate C 결론
+
+**BTC volatility-breakout `k=0.2` target의 Gate C는 완료되었다.**
+
+Stored `k=0.2` workbook은 candidate artifact에서 inspected source semantics와 exact input에 대한 verified regression reference로 승격된다.
+
+First-two-row skip, tick/quantity rule, integer truncation, strict `high > goal`, benchmark mismatch, final open position 등을 보존할지는 Gate D에서 결정한다. 이번 validation result 자체는 migration classification을 하지 않는다.
+
+## 14. BTC 변동성 돌파 Gate E implementation 검증
+
+Gate E implementation은 다음 위치에 존재한다.
+
+- `src/stockexercise/volatility_breakout.py`;
+- `src/stockexercise/volatility_breakout_csv.py`;
+- `src/stockexercise/metrics.py`;
+- shared metric을 사용하도록 최소 refactor한 `src/stockexercise/kfac.py`.
+
+Deterministic regression fixture는 `tests/fixtures/volatility_breakout/`에 있으며 verified Gate C input/output identity와 연결되어 있다.
+
+### 14.1 실제 실행한 check
+
+Shared metrics, volatility-breakout implementation, KFAC shared-metric refactor와 fixture-independent unit/adapter test를 포함한 isolated local test workspace에서 다음 결과를 확인했다.
+
+```text
+14 passed in 0.06s
+```
+
+검증 범위:
+
+- shared calendar CAGR;
+- shared running-peak MDD;
+- shared metric 추출 후 KFAC warm-up/accounting/metric behavior;
+- volatility-breakout AP price-step boundary;
+- MinimumOrder quantity-step boundary;
+- 첫 Gate C entry target 및 `LGoal=4345171` Decimal(float) behavior;
+- 첫 entry BTC/cash/equity state;
+- next-row liquidation state;
+- two-row warm-up;
+- strict `high > target` behavior;
+- invalid/non-monotonic OHLC reject;
+- CSV schema 및 integer-OHLC validation.
+
+Python bytecode compile도 통과했다.
+
+```text
+python -m compileall -q src tests
+PASS
+```
+
+현재 sandbox에는 `ruff` executable이 설치되어 있지 않아 lint는 실행하지 못했다.
+
+### 14.2 Full regression 미실행
+
+현재 repository에는 두 full regression을 포함해 총 17개 pytest test가 존재한다.
+
+- `test_kfac_full_legacy_regression`;
+- `test_volatility_breakout_full_legacy_regression`.
+
+현재 connector boundary에서는 private repository fixture를 sandbox filesystem으로 직접 materialize할 수 없으므로 Gate E 변경 이후 repository 전체 suite는 아직 실행하지 못했다.
+
+따라서 현재 상태:
+
+- Gate E: **implemented**;
+- Gate F: **full repository regression pending**.
+
+Gate F에서는 shared metric 추출 후에도 KFAC frozen baseline이 유지되는지, 그리고 volatility breakout이 Gate C tolerance 내에서 2,087개 expected equity row와 entry/liquidation/final-state assertion을 모두 만족하는지 확인해야 한다.
+
+### 14.3 사용자 local Gate F pre-validation 및 Ruff cleanup
+
+2026-09-20 KST, Ruff-only cleanup commit 적용 전 사용자가 repository 전체 suite를 실행하고 다음 결과를 제공했다.
+
+```text
+.................                                                                                                [100%]
+17 passed in 0.22s
+```
+
+이 run에는 두 full regression test가 모두 포함되므로 cleanup 이전 Gate E implementation state에 대해 KFAC와 volatility-breakout financial baseline이 검증되었다.
+
+이후 사용자가:
+
+```text
+python -m ruff check .
+```
+
+를 실행했고 financial semantics와 무관한 style violation 5개가 발견되었다.
+
+- `UP035` 3건: `Sequence`를 `typing`이 아니라 `collections.abc`에서 import;
+- `B008` 2건: function default argument에서 config dataclass instance 생성 금지.
+
+수정 내용:
+
+- `Sequence` import를 `collections.abc`로 이동;
+- config default를 `None`으로 바꾸고 function 내부에서 immutable default config 생성.
+
+Strategy formula, fee, signal, execution, sizing, equity, CAGR, MDD logic은 변경하지 않았다.
+
+이 cleanup commit은 성공한 17-test run **이후** 적용되었으므로 Gate F를 최종 종료하려면 다음을 한 번 더 local에서 실행해야 한다.
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+Acceptance condition: 17개 test 전부 통과 및 Ruff error 0건.
+
+### 14.4 최종 Gate F validation
+
+Ruff cleanup 변경을 pull한 뒤 사용자가 요구된 local check를 다시 실행하고 다음 결과를 제공했다.
+
+```text
+17 passed
+All checks passed!
+```
+
+따라서 현재 Gate F acceptance condition을 모두 충족했다.
+
+- pytest 17개 전부 통과;
+- KFAC 및 volatility-breakout 두 full regression 모두 통과;
+- shared metric 추출 이후에도 validated KFAC baseline 유지;
+- volatility-breakout implementation이 verified `k=0.2` baseline 재현;
+- Ruff error 0건.
+
+사용자가 제공한 command output에는 exact local Git commit SHA가 포함되어 있지 않으므로 tested SHA를 독립적으로 capture했다고 주장하지 않는다.
+
+### 14.5 Gate F 결론
+
+**BTC volatility-breakout compatibility slice와 관련 KFAC shared-metric regression의 Gate F는 완료되었다.**
+
+현재 validation 상태:
+
+- KFAC financial compatibility: validated;
+- BTC volatility-breakout `k=0.2` compatibility: validated;
+- shared CAGR/MDD extraction: 두 migrated strategy에 대해 validated;
+- lint quality gate: passed.
+
+Intentional financial deviation은 도입하지 않았다. Deferred 상태인 execution realism, venue rule, project-wide precision policy는 이번 compatibility validation 범위 밖이다.
+
+## 15. 인버스 ETF Gate C baseline capture
+
+### 15.1 Reference identity
+
+Legacy reference:
+- revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- source notebook: `실험용/인버스 백테스트.ipynb`;
+- notebook blob: `ede8eb5254d1026054d64c94becb3d3cd715b1b1`;
+- selected cell: index 1, stored execution count `13`;
+- notebook에 기록된 Python version: `3.7.11`.
+
+Exact historical pandas/numpy version은 기록되어 있지 않아 unknown으로 남긴다.
+
+### 15.2 Input identity 및 provenance
+
+Archived source identity:
+- `인버스 가격.csv`: blob `2df2fa794bb0ee34eb86d13ed203759c4561f1dc`, data row 2,317개;
+- `KOSPI Small Sized 내역.csv`: blob `6da3c27db2a871725691c1ae7eafa5f485379787`, 2,691 row;
+- `KOSDAQ Small 내역.csv`: blob `7c78ac287b8cc8dec6719483d5397dd47a3cab53`, 2,107 row;
+- content-match KOSPI file `코인전략/코스피지수 내역.csv`: blob `26a0e70d9711d93e17ccfc0d3229cf34a9b5fa21`, 3,894 row.
+
+Source가 참조하는 exact root-level KOSPI path는 archive에서 사용할 수 없다. Archived candidate content는 stored daily state와 final result를 전부 재현하므로 이번 baseline input으로 인정하지만, original path/file identity까지 동일했다고 주장하지 않는다.
+
+네 series의 첫 400 row는 date mismatch가 0개이며 2022-09-30부터 2021-02-19까지를 포함한다. 따라서 301 trading row와 선택한 cell의 가장 긴 lookback을 모두 포괄한다.
+
+### 15.3 Frozen deterministic fixture
+
+`tests/fixtures/inverse_etf/` 아래에 생성:
+- `input.csv`: 선택한 cell에 필요한 field만 포함한 400 aligned reverse-chronological normalized row;
+- `expected_states.csv`: action, inverse open/close, cash, shares, equity, source-derived `HOLDINGLENGTH`를 포함한 301 chronological legacy state;
+- `metadata.json`: legacy revision, blob identity, provenance limitation, date alignment, configuration, expected summary value.
+
+Gate C에서는 production implementation이나 regression test를 추가하지 않는다. 이 fixture는 이후 Gate E implementation이 비교할 reference를 고정한다.
+
+### 15.4 Reproduction comparison
+
+Archived input으로 selected cell semantics를 독립적으로 재현했다.
+
+결과:
+- compared daily states: **301**;
+- date mismatch: **0**;
+- action mismatch: **0**;
+- inverse open/close mismatch: **0**;
+- cash mismatch: **0**;
+- stock mismatch: **0**;
+- POCKET mismatch: **0**.
+
+Action count:
+- BUY: **88**;
+- SELL: **44**;
+- HOLD: **169**.
+
+Final state:
+
+```text
+CASH       = 1,650
+STOCK      = 1,010
+POCKET     = 5,501,100
+OUTPUTRATE = 10.022%
+```
+
+Notebook stored result와 정확히 일치한다.
+
+### 15.5 Baseline interpretation boundary
+
+이 baseline은 향후 defect 또는 intentional redesign으로 분류될 수 있는 동작까지 포함하여 **observed behavior**를 동결한다.
+- nonstandard `PMA100` arithmetic;
+- BUY condition의 same-day KOSPI-close look-ahead;
+- date-key join이 아닌 row-index alignment;
+- nonstandard `HOLDINGLENGTH` state;
+- inverse open에 +/- KRW 5 또는 10 execution adjustment;
+- 선택한 cell에서 비활성인 stop loss;
+- explicit transaction fee 없음;
+- final open position을 inverse close로 mark.
+
+이 동작을 유지할지는 Gate C에서 결정하지 않는다.
+
+### 15.6 Gate C 결론
+
+**인버스 ETF backtest cell 1의 Gate C는 완료되었다.**
+
+문서화한 input-content provenance limitation 아래에서 notebook stored 301-row state sequence와 final `POCKET=5,501,100 / OUTPUTRATE=10.022%`를 frozen legacy baseline으로 승격한다.
+
+다음 단계는 Gate D migration classification이다.
+
+## 16. 인버스 ETF Gate E implementation check
+
+Gate E implementation:
+
+- `src/stockexercise/inverse_etf.py`: inverse-ETF-specific compatibility core;
+- `src/stockexercise/inverse_etf_csv.py`: chronology validation을 포함한 normalized CSV adapter;
+- `tests/test_inverse_etf.py`: execution price, PMA100, look-ahead signal, legacy counter, input-window unit check;
+- `tests/test_inverse_etf_csv.py`: CSV schema 및 chronology check;
+- `tests/test_inverse_etf_regression.py`: frozen Gate C state fixture에 대한 full 301-row regression.
+
+### 16.1 Implementation 중 실행한 check
+
+새 core/adapter를 isolated local workspace에서 실행했다.
+
+```text
+8 passed in 0.07s
+```
+
+검증 범위:
+
+- inverse open 5,000 경계의 BUY/SELL +/- KRW 5/10 behavior;
+- exact anomalous PMA100 arithmetic;
+- BUY condition이 current-day KOSPI close에 의존한다는 점;
+- nonstandard legacy counter transition;
+- compatibility window 최소 400 row;
+- core의 strictly increasing/unique date validation;
+- CSV adapter의 reverse-chronology normalization;
+- required-column 및 non-monotonic-date rejection.
+
+Python bytecode compile도 통과했다.
+
+```text
+python -m compileall -q src tests
+PASS
+```
+
+새 파일에 대해 repository Ruff limit인 100자를 넘는 line이 없는 것도 확인했다.
+
+현재 sandbox에는 `ruff` module이 설치되어 있지 않아 Ruff 자체는 실행하지 못했다.
+
+### 16.2 Frozen-state reproduction check
+
+Repository write 전 implementation formula를 committed Gate C fixture에 대해 독립 계산했다. 다음 항목 전체에서 **301/301 mismatch 0건**이었다.
+
+- Date;
+- Action;
+- InverseOpen;
+- InverseClose;
+- Cash;
+- Stock;
+- Pocket;
+- HoldingLength / legacy counter.
+
+Action count:
+
+- BUY 88;
+- SELL 44;
+- HOLD 169.
+
+Final state:
+
+```text
+CASH       = 1,650
+STOCK      = 1,010
+POCKET     = 5,501,100
+OUTPUTRATE = 10.022%
+```
+
+이는 implementation을 지지하는 evidence이지만 committed Python full-regression test 실행을 대체하지는 않는다.
+
+### 16.3 Gate E 결론 및 Gate F boundary
+
+**인버스 ETF compatibility slice의 Gate E는 implemented 상태다.**
+
+Shared execution/accounting engine이나 generic multi-series alignment abstraction은 도입하지 않았다.
+
+Historical pre-Gate-F note: Gate E 종료 시점에는 complete repository suite를 아직 실행하지 않은 상태였다. 당시 요구된 command는:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+였다. 해당 acceptance condition은 이후 section 16.4-16.5에서 충족되었다.
+
+### 16.4 최종 Gate F validation
+
+Gate E 변경을 pull한 뒤 사용자가 current main 전체 check를 실행하고 다음 결과를 제공했다.
+
+```text
+.......................... [100%]
+26 passed in 0.24s
+```
+
+그리고:
+
+```text
+All checks passed!
+```
+
+따라서 Gate F acceptance condition을 충족했다.
+
+- pytest 26개 전부 함께 통과;
+- 새 inverse ETF 301-row full regression 통과;
+- 기존 KFAC full regression 계속 통과;
+- 기존 BTC volatility-breakout full regression 계속 통과;
+- 이전 migration slice에 regression 없음;
+- Ruff error 0건.
+
+사용자가 제공한 command output에는 exact local tested Git commit SHA가 포함되어 있지 않으므로 tested SHA를 independently captured했다고 주장하지 않는다.
+
+### 16.5 Gate F 결론
+
+**인버스 ETF compatibility slice의 Gate F는 완료되었다.**
+
+현재 validated compatibility evidence:
+
+- inverse frozen daily state 301/301 재현;
+- BUY 88 / SELL 44 / HOLD 169;
+- final cash `1,650`;
+- final stock `1,010`;
+- final POCKET `5,501,100`;
+- final OUTPUTRATE `10.022%`;
+- KFAC 및 BTC volatility-breakout regression green 유지;
+- Ruff quality gate 통과.
+
+Intentional financial deviation은 도입하지 않았다. Corrected PMA100, causal timing, true holding duration, canonical execution-cost policy는 계속 deferred 상태다.
+
+## 17. 양방향 breakout Gate C source-derived baseline
+
+### 17.1 Reference identity
+
+이번 baseline은 **source-derived**이며 notebook-output-derived가 아니다.
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/양방향백테스트_코드만.ipynb`;
+- notebook blob: `31774e802c08c2796470c210c789a31382d8a723`;
+- selected cell: index 0;
+- stored notebook output: 없음;
+- exact source input: `실험용/코스피지수 내역20040102-20230125실험용.csv`;
+- source input blob: `35cb1c161aa63908c57bd2bf26bb1012c649f686`.
+
+### 17.2 Frozen fixture
+
+`tests/fixtures/bidirectional_breakout/` 아래에 생성:
+
+- `input.csv`: selected leverage/inverse OHLC와 date만 포함한 normalized 4,717 row;
+- `expected_states.csv`: pre-state, liquidation budget, target, breakout flag, selected entry price, cash, 두 position quantity, equity를 포함한 4,717 literal source-semantic state;
+- `metadata.json`: provenance, source environment, config, expected summary, ambiguity, source-derived-baseline label.
+
+### 17.3 Expected baseline summary
+
+Frozen branch count:
+
+- LONG: **1,782**;
+- INVERSE: **2,903**;
+- FLAT: **30**;
+- SKIP: **2**;
+- leverage+inverse simultaneous breakout: **48**.
+
+2023-01-25 frozen final state:
+
+```text
+Action         = INVERSE
+Cash           = 604,051,285
+Long shares    = 0
+Inverse shares = 1,727,975,937,060,071,113,995,967,840,000,000
+Equity         = 1,909,413,410,451,378,580,965,544,463,804,051,285
+Legacy MDD     = -38.78%
+Legacy CAGR    ≈ 2,315,563,506,357,038  (source exponent 1/2.01 사용 ratio)
+```
+
+매우 큰 값은 synthetic product series와 repeated all-in compounding의 frozen source behavior이며 경제적으로 realistic하다는 뜻이 아니다.
+
+### 17.4 Decimal context dependency
+
+Notebook 전체에서 Python `decimal` context를 override하지 않으므로 default precision **28**이 selected-cell runtime semantics의 일부다.
+
+Account value가 28 significant digit를 넘으면 실제 결과에 영향을 준다. Exact integer floor와 `int(Decimal(budget)/Decimal(price))`의 최초 divergence는 **2018-05-30**이다.
+
+```text
+budget              = 263877042301381050781692592621
+entry price         = 1825
+exact integer floor = 144590160165140301798187721
+Decimal(prec=28)    = 144590160165140301798187722
+```
+
+이 rounding-up으로 negative residual cash가 발생할 수 있으며 frozen run에는 **431건**이 존재한다. 따라서 future compatibility implementation에서 이를 exact integer division으로 조용히 교체하면 안 된다.
+
+### 17.5 Interpretation boundary
+
+Baseline은 다음 observed source behavior를 옳다고 승인하지 않고 그대로 동결한다.
+
+- populated 모든 row에서 inverse high < inverse low;
+- 따라서 inverse previous-day range가 항상 음수;
+- exact current-day low liquidation 후 same-day re-entry 가능;
+- simultaneous trigger 48건 모두 LONG priority;
+- `Decimal(float)` / precision-28 arithmetic;
+- 2004-2023 active input에도 source CAGR year constant `2.01`;
+- final forced liquidation 없음.
+
+### 17.6 Gate C 결론
+
+**양방향 leverage/inverse breakout cell 0의 Gate C는 완료되었다.**
+
+Deterministic source-derived characterization baseline을 고정했다. Stored notebook output이 없으므로 historical notebook output을 재현했다고 주장하지 않는다. 다음 단계는 Gate D migration classification이다.
+
+## 18. 양방향 breakout Gate E implementation check
+
+Implemented:
+- `src/stockexercise/bidirectional_breakout.py`;
+- `src/stockexercise/bidirectional_breakout_csv.py`;
+- `tests/test_bidirectional_breakout.py`;
+- `tests/test_bidirectional_breakout_csv.py`;
+- `tests/test_bidirectional_breakout_regression.py`.
+
+Focused test는 negative inverse-range arithmetic, simultaneous-trigger LONG
+priority, Decimal precision-28 divergence, negative cash, entry-price semantics,
+current-day-low liquidation, active-row validation, CSV schema/date handling을
+검증한다.
+
+Full regression은 committed state 4,717개 전체를
+`expected_states.csv`와 비교한다.
+
+Post-commit static inspection에서 새 파일의 maximum line length는 92였고
+repository limit 100을 넘는 line은 없었다.
+
+Gate F는 아직 pending이다. Current main에서:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+를 실행해야 한다. 기존 26개와 새 bidirectional test 11개가 함께 통과해야 하며,
+4,717 state, LONG-priority tie 48건, negative cash 431건, final state,
+MDD `-38.78%`, legacy CAGR가 exact regression boundary다.
+
+### 18.4 첫 Gate F 실행 — focused-test fixture 수정
+
+Gate E 이후 사용자의 첫 full pytest 결과:
+
+```text
+1 failed, 36 passed in 0.53s
+```
+
+유일한 failure는 `test_precision_rounding_can_produce_negative_cash`였다.
+
+Diagnosis:
+- production/full-regression behavior가 반박된 것은 아니다;
+- 4,717-row full regression과 `negative_cash_events == 431` assertion은 통과했다;
+- unit test가 **최초 Decimal quantity divergence**인 2018-05-30 row에서
+  residual cash도 음수일 것이라고 잘못 가정했다;
+- 해당 row의 실제 residual cash는 `+21`이다.
+
+Frozen fixture에서 첫 실제 negative-cash event는 **2018-06-29**이다.
+
+```text
+budget      = 425291690683977096552347861009
+entry price = 2006
+shares      = 212009815894305631382027847
+cash        = -91
+```
+
+Focused test를 이 실제 첫 negative-cash 사례로 수정했다.
+Production code와 Gate C baseline은 변경하지 않았다.
+
+수정 commit을 pull한 뒤 pytest를 다시 실행하고 Ruff까지 통과하기 전에는
+Gate F를 완료로 보지 않는다.
+
+### 18.5 최종 Gate F validation
+
+Ruff remediation commit을 pull한 뒤 사용자가 current main 전체 quality gate를
+다시 실행했다.
+
+```text
+..................................... [100%]
+37 passed in 0.43s
+```
+
+```text
+All checks passed!
+```
+
+따라서 네 번째 slice의 Gate F acceptance condition을 충족했다.
+
+- pytest 37개 전부 함께 통과;
+- bidirectional 4,717-row source-derived full regression 통과;
+- 기존 KFAC, BTC volatility-breakout, inverse ETF, shared metric regression
+  모두 green 유지;
+- Decimal precision-28 compatibility, negative cash 431건,
+  simultaneous-trigger priority, final state, legacy MDD, legacy CAGR assertion
+  모두 suite 안에서 통과;
+- Ruff finding 0건.
+
+사용자가 제공한 command output에는 exact local tested Git SHA가 포함되어 있지
+않으므로 tested revision을 independently captured했다고 주장하지 않는다.
+
+### 18.6 Gate F 결론
+
+**양방향 leverage/inverse breakout cell 0의 Gate F는 완료되었다.**
+
+Gate F remediation 중 production logic이나 Gate C fixture는 변경하지 않았다.
+수정된 것은 잘못 선택한 focused-test example과 Ruff import formatting뿐이다.
+
+다음 단계는 Gate G documentation and handoff다.
+
+### 18.7 Gate G handoff 상태
+
+**네 번째 bidirectional compatibility slice는 Gate G까지 완료되었다.**
+
+Gate G에서는 validated financial behavior를 변경하지 않는다. Canonical project
+status, architecture, data flow, assumption, migration inventory, handoff record를
+최종 Gate F 결과와 일치시켰다.
+
+```text
+37 passed in 0.43s
+All checks passed!
+```
+
+다음 target은 `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 0의
+deterministic fixed-50:50 quant/USD monthly-rebalancing path다. 다섯 번째
+target에 대한 validation/compatibility claim은 아직 없다.
+
+
+## 19. USD/quant 50:50 Gate C source-derived baseline
+
+### 19.1 Reference identity
+
+이번 baseline은 **source-derived**이며 notebook-output-derived가 아니다.
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`;
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- selected cell: index 0;
+- notebook에 기록된 Python version: `3.7.11`;
+- stored notebook output: 없음;
+- FX source: `실험용/원달러환율.csv`, blob
+  `6c036dc264b5cb1f65f0885c9fffc861a2afed73`;
+- quant-account source: `실험용/2500거래내역.csv`, blob
+  `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+
+Historical pandas version은 기록되어 있지 않으므로 historical environment를
+재구성했다고 주장하지 않는다.
+
+### 19.2 Frozen fixture
+
+`tests/fixtures/usd_quant_50_50/` 아래에 생성했다.
+
+| Fixture | Rows | Git blob SHA | SHA-256 |
+|---|---:|---|---|
+| `fx_input.csv` | 4,117 | `69a6850eb89723eceac20e3656b1a2a26a4be87d` | `eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4` |
+| `quant_input.csv` | 3,897 | `89784b81f71556fa75976b5b75c0326b300d5903` | `9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5` |
+| `expected_states.csv` | 3,897 | `6c117d911df6920e4aeb8d28df7a9fb784dde18d` | `c27f0d761aeb0be39a4c7988063881ea74d49c6c5fa379969381ea023ccee0c3` |
+| `metadata.json` | — | `e9456cba430b8aca71a6b5277805a1af8789732a` | provenance/config/expected summary |
+
+Normalized FX fixture는 selected cell 0이 실제 소비하는 `Date`, `Open`,
+`Close`만 보존한다. Normalized quant fixture는 `Date`, `TotalAsset`만
+보존한다. Archived `남은 현금`은 Gate B에서 `TDC`에 할당된 뒤 실제로
+사용되지 않음이 확인되었으므로 포함하지 않는다.
+
+FX fixture는 quant-account date가 아닌 220 date를 포함한 source 4,117 row
+전체를 의도적으로 보존한다. State path는 source와 동일하게 quant-account
+3,897 date가 drive하며 interpolation/forward-fill은 하지 않는다.
+
+### 19.3 Frozen state contract
+
+`expected_states.csv`는 quant-account date마다 다음 state를 한 row로 고정한다.
+
+- `Date`;
+- `Event`;
+- `USDTradeQty`;
+- quant sleeve `SMA`;
+- FX sleeve `DMA`;
+- residual KRW `ResidualKRW`;
+- integer USD holding `USDHoldings`;
+- total `Asset`;
+- `RunningPeak`;
+- `WorstMDDPercent`.
+
+Frozen event count:
+
+- `INIT`: **1**;
+- `FX_INIT_BUY`: **1**;
+- `REBAL_BUY_USD`: **123**;
+- `REBAL_SELL_USD`: **66**;
+- `HOLD`: **3,706**;
+- total month-transition rebalance: **189**.
+
+### 19.4 Frozen expected summary
+
+2022-10-07 final state:
+
+```text
+SMA              = 436,851,266 KRW
+DMA              = 428,638,384 KRW
+Residual KRW     = -224,341.87842994693
+USD holdings     = 302,974
+Asset            = 865,489,650 KRW
+Running peak     = 879,502,375 KRW
+Running peak day = 2022-08-26
+Legacy MDD       = -6.35%
+Legacy CAGR      ≈ 0.19831727297872437
+```
+
+최초 negative residual-KRW state는 2008-12-01이며 약
+`-1,842.1806999965484` KRW다. Frozen path에는 negative residual KRW row가
+**2,188개** 있다.
+
+Worst running-peak drawdown `-6.35%`는 2008-10-14에 처음 도달한다.
+
+### 19.5 Reproducibility 및 comparison boundary
+
+Exact archived blob과 literal selected-cell state transition에서 fixture를
+재생성한 뒤 committed `main`에서 다시 읽었다. Re-read row count와 SHA-256은
+생성 시 값과 모두 정확히 일치했다.
+
+추가 frozen-state check로 committed normalized FX/quant fixture를 다시 읽어
+selected-cell transition을 3,897 quant row 전체에 독립적으로 replay했다.
+Committed `expected_states.csv` 3,897 row 전부 **mismatch 0건**으로 일치했으며
+event count, negative residual-KRW 2,188 row, final state, running peak, MDD도
+일치했다.
+
+Event/integer field는 exact comparison이 가능하다. `ResidualKRW`와
+2007-01-03의 pre-truncation `DMA`/total asset에는 source binary64
+floating-point value가 포함된다. 따라서 future executable regression은
+event/integer field를 exact 비교하고 floating field는 명시적으로 정당화한
+tight tolerance를 사용해야 한다. Source path를 decimal 또는 exact-rational
+accounting으로 조용히 변경해서는 안 된다.
+
+Selected cell은 deterministic하므로 random seed는 필요하지 않다.
+
+### 19.6 Interpretation boundary
+
+이 baseline은 characterization evidence를 고정할 뿐 migration semantics를
+승인하지 않는다.
+
+특히:
+
+- negative residual KRW는 observed behavior로 고정하지만 correct로 승인하지 않음;
+- source integer truncation도 고정하지만 compatibility classification은 아직 없음;
+- exact month-transition/rebalance timing은 Gate D 판단 대상;
+- hard-coded `15.76` source CAGR reporting도 Gate D 판단 대상;
+- 이 단일 portfolio 사례만으로 generic portfolio, execution, FX-accounting,
+  rebalancing abstraction을 정당화하지 않음.
+
+### 19.7 Gate C 결론
+
+**Fixed 50:50 quant/USD monthly-rebalancing cell 0의 Gate C는 완료되었다.**
+
+Stable source identity, normalized input, fixture Git blob identity, SHA-256,
+3,897-row 전체 expected state path, expected summary metric을 포함한
+deterministic source-derived characterization baseline을 고정했다.
+
+Selected cell 0에는 stored output이 없으므로 historical notebook output을
+재현했다고 주장하지 않는다. 이후 Gate D migration classification도 완료했으며
+승인된 decision의 canonical owner는 `docs/migration/migration-map.ko.md`다.
+현재 다음 active stage는 Gate E다.
+
+
+## 20. USD/quant 50:50 Gate E implementation check
+
+Implemented:
+
+- `src/stockexercise/usd_quant_50_50.py`;
+- `src/stockexercise/usd_quant_50_50_csv.py`;
+- `tests/test_usd_quant_50_50.py`;
+- `tests/test_usd_quant_50_50_csv.py`;
+- `tests/test_usd_quant_50_50_regression.py`.
+
+Implementation은 Gate D compatibility boundary를 따른다. Brittle string month
+parsing은 parsed calendar month change로 교체하되 financial state arithmetic,
+quant-driven alignment, FX buy/sell formula, binary64 residual KRW, negative
+residual row, integer truncation, explicit legacy CAGR는 보존한다.
+
+### 20.1 현재 sandbox에서 실행한 validation
+
+Focused implementation test:
+
+```text
+12 passed in 0.04s
+```
+
+추가 check:
+
+- 새 production/test file `py_compile` 통과;
+- repository Ruff limit 100을 넘는 새 line 없음;
+- committed implementation/test blob SHA 5개가 local validated source와 일치;
+- committed Gate C normalized input을 date-aware implementation semantics로
+  독립 replay하여 frozen expected state **3,897 / 3,897 mismatch 0건**;
+- USD-buy 123 / USD-sell 66 / negative residual 2,188 row, final asset
+  `865,489,650`, running peak `879,502,375`, MDD `-6.35%` 유지.
+
+### 20.2 Complete-suite boundary
+
+현재 sandbox에서는 complete current repository pytest suite와 Ruff를
+**실행하지 못했다**.
+
+이유:
+
+- private repository의 complete checkout이 sandbox에 없음;
+- pytest는 설치되어 있지만 Ruff는 없음;
+- network가 차단되어 있으며 `pip install ruff` 시도도 name-resolution/network
+  failure로 실패.
+
+따라서 현재 상태는 **Gate E implemented**이며 Gate F validated가 아니다.
+Complete current-main checkout에서 필요한 Gate F command:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+새 3,897-row regression을 포함하여 두 command가 함께 통과하기 전까지 Gate F는
+pending으로 유지한다.
+
+
+## 21. USD/quant 50:50 Gate F complete-repository validation
+
+사용자가 complete current `main`에서 Gate E implementation 이후 local
+validation을 실행했고 다음 결과를 제공했다.
+
+```text
+..................................................                                                               [100%]
+50 passed in 1.07s
+All checks passed!
+```
+
+해석:
+
+- complete pytest suite: **PASS**;
+- total test: **50**;
+- Ruff: **PASS**;
+- committed fifth-slice 3,897-row regression이 passing repository suite에 포함됨;
+- tolerance 완화나 production semantics 변경 없이 통과.
+
+**Gate F를 validated로 종료한다.**
+
+Gate E implementation, Gate C baseline, Gate D migration decision, canonical
+documentation이 동기화되어 있으므로 다섯 번째 slice도 **Gate G까지 완료**한다.
+
+
+## 22. KODEX 반도체 ETF volatility-breakout Gate C baseline
+
+Notebook cell 2, full-period KODEX 반도체 ETF `k=0.2`의 Gate C baseline을
+capture했다.
+
+### 22.1 Source identity
+
+Legacy reference revision:
+
+```text
+7574aea6b09207b9704261338c3da10071d9cc95
+```
+
+Source notebook:
+
+```text
+실험용/변동성돌파/변동성 돌파.ipynb
+Git blob: d900c1016b9b62ab6590aacf6b336b20d77db36c
+selected code cell: 2 ("test ver")
+```
+
+Exact source input:
+
+```text
+실험용/변동성돌파/KODEX 반도체_20230525.xlsx
+Git blob: 2ecd0b60ab282bf0f26f03d39154af32a516ec3d
+```
+
+Exact historical output:
+
+```text
+실험용/변동성돌파/KODEX 반도체_Asset_20060627-20230525_k=0.2.xlsx
+Git blob: e05d0fe7c39ba17cd1e27dcc176ac51db3d9b9e7
+```
+
+Cell 1 stored execution은 `KeyboardInterrupt`로 끝나므로 baseline source로
+사용하지 않는다. Literal cell-2 ETF semantics가 full-period archived Asset
+전체를 정확히 재현한다.
+
+### 22.2 Frozen renewal fixture
+
+```text
+tests/fixtures/etf_volatility_breakout/input.csv
+tests/fixtures/etf_volatility_breakout/expected_states.csv
+tests/fixtures/etf_volatility_breakout/metadata.json
+```
+
+Stable identity:
+
+| Fixture | Rows | Git blob SHA | SHA-256 |
+|---|---:|---|---|
+| `input.csv` | 4,181 | `d4a6a56c19a94a22a38f7832feccb3b0c3864ef2` | `414f70752fa8e3d52ff440998ee12ccb0f61c7552961cfdd92fcdcbdf92da16c` |
+| `expected_states.csv` | 4,181 | `9fd5d36b56eb4771174a990077bd5e8149bb44f6` | `1d6e500c7e792fafe5c44c8d7e9ef2cbd776cd00daaeb915caf7abf88ccef664` |
+
+`metadata.json`에는 source identity, config, numerical semantics,
+historical-output relation, event count, final state를 기록했다.
+
+### 22.3 Frozen input contract
+
+`input.csv`:
+
+```text
+Date,Open,High,Low,Close
+```
+
+Verified source integrity:
+
+- data row 4,181;
+- range 2006-06-27~2023-05-25;
+- strictly increasing date;
+- duplicate date 0;
+- source workbook Date/Open/High/Low/Close/Volume missing 0;
+- zero Open/High/Low/Close row 0.
+
+Volume은 source workbook에 존재하지만 selected strategy path가 소비하지 않으므로
+normalized fixture에는 넣지 않았다.
+
+### 22.4 Frozen state contract
+
+`expected_states.csv`는 각 row의 다음 상태를 고정한다.
+
+```text
+Date
+Event
+Goal
+EntryPriceBasis
+ExitPriceBasis
+TradeQty
+Cash
+Holdings
+Asset
+RunningPeak
+WorstMDDPercent
+```
+
+Event count:
+
+```text
+INIT          2
+HOLD_CASH   641
+ENTRY       980
+EXIT_ONLY   979
+EXIT_REENTRY 1579
+```
+
+추가 path total:
+
+- 전체 entry 2,559;
+- actual held-position exit 2,558;
+- same-row exit/re-entry 1,579;
+- held-position `open == high` two-tick penalty exit 493.
+
+### 22.5 Frozen parameter 및 numerical semantics
+
+```text
+initial cash                  250,000 KRW
+ETF mode                      true
+k                             0.2
+fee rate                      0.000042087
+sell tax rate                 0
+price step                    5 KRW
+entry offset                  3 ticks
+open==high exit penalty       2 ticks
+period year basis             365 days
+randomness                    none
+```
+
+Inspected source는 fee-adjusted entry/sizing expression에 `Decimal`을 사용하고,
+liquidation fee expression은 Python binary64 float를 거친 뒤 integer
+truncation한다. Python `int` truncation semantics도 characterized path에
+포함한다.
+
+Historical Python/package version은 legacy artifact에 기록되어 있지 않다.
+
+### 22.6 Frozen final result
+
+```text
+final cash         25,599 KRW
+final holdings     61,095 shares
+final close        29,600 KRW
+final Asset        1,808,437,599 KRW
+running peak       1,808,437,599 KRW
+legacy period      16.92054794520548 years
+legacy CAGR        0.6907810985258158
+legacy MDD         -19.53%
+```
+
+Archived output workbook의 4,181 Asset 값은 literal cell-2 replay와
+**mismatch 0건**이다. Broadcast CAGR/MDD도 replay final metric과 일치한다.
+
+### 22.7 Post-commit fixture verification
+
+Fixture 생성 후 current `main`에서 다시 읽어 검증했다.
+
+- `input.csv` SHA-256 == metadata;
+- `expected_states.csv` SHA-256 == metadata;
+- 두 파일 모두 정확히 4,181 data row;
+- event count == metadata;
+- final date/cash/holdings/Asset/running peak/MDD == metadata.
+
+### 22.8 Gate C 결론
+
+**Gate C baseline capture 및 verification 완료.**
+
+이는 baseline/evidence claim이며 renewal implementation compatibility claim이
+아니다. Gate D migration classification은 pending이다.
+
+
+## 23. ETF volatility-breakout Gate E implementation check
+
+Implemented:
+
+- `src/stockexercise/etf_volatility_breakout.py`;
+- `src/stockexercise/etf_volatility_breakout_csv.py`;
+- `tests/test_etf_volatility_breakout.py`;
+- `tests/test_etf_volatility_breakout_csv.py`;
+- `tests/test_etf_volatility_breakout_regression.py`.
+
+Implementation commit:
+
+```text
+1ee6e1e39dd8abfdc23372556f7bdab8b47482cc
+feat: implement ETF volatility breakout compatibility
+```
+
+### 23.1 현재 sandbox focused validation
+
+```text
+10 passed in 0.10s
+```
+
+추가 check:
+
+- 새 production module과 regression test `py_compile` 통과;
+- repository Ruff line-length limit 100을 넘는 새 Python line 없음;
+- committed implementation/test Git blob SHA 5개가 local validated source와
+  정확히 일치.
+
+Focused coverage:
+
+- ETF 5-KRW grid boundary;
+- first frozen KODEX entry state;
+- non-zero fee-adjusted Decimal entry-price behavior;
+- strict trigger equality;
+- whole-share sizing;
+- ordinary exit/re-entry;
+- `open == high` two-tick penalty;
+- zero-open position preservation;
+- final open-position behavior;
+- invalid config/non-monotonic input;
+- CSV required field/parsing/date ordering/zero-open support.
+
+### 23.2 Full regression test 추가
+
+`tests/test_etf_volatility_breakout_regression.py`는 Gate C 4,181-row state
+fixture의 모든 field를 renewed core와 exact 비교한다.
+
+```text
+Date
+Event
+Goal
+EntryPriceBasis
+ExitPriceBasis
+TradeQty
+Cash
+Holdings
+Asset
+RunningPeak
+WorstMDDPercent
+```
+
+또한 frozen event count, penalty exit 493건, final cash/holdings/Asset/running
+peak/MDD, legacy CAGR, buy-and-hold CAGR를 검증한다.
+
+### 23.3 Complete-suite boundary
+
+현재 sandbox에서는 complete current repository pytest suite와 Ruff를
+**실행하지 못했다**.
+
+이유:
+
+- private repository 전체 checkout이 sandbox에 없음;
+- 현재 Python environment에 Ruff가 설치되어 있지 않음.
+
+따라서 현재 상태는 **Gate E implemented**이며 Gate F validated가 아니다.
+Complete current-main checkout에서 필요한 Gate F command:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+
+## 24. ETF volatility-breakout Gate F complete-repository validation
+
+Gate E 이후 complete current `main`에서 사용자가 실행한 local validation:
+
+```text
+.............................................................                                                    [100%]
+61 passed in 1.07s
+All checks passed!
+```
+
+해석:
+
+- complete pytest suite: **PASS**;
+- total test: **61**;
+- Ruff: **PASS**;
+- committed 4,181-row ETF full regression 포함;
+- tolerance 완화 없음;
+- Gate C fixture 또는 production financial semantics 변경 없음.
+
+**Gate F를 validated로 종료한다.**
+
+Implementation, regression evidence, canonical documentation, handoff가
+동기화되었으므로 여섯 번째 slice를 **Gate G까지 완료**한다.
+
+## 25. TradingView strategy-4 accounting/analytics Gate C baseline
+
+### 25.1 Source identity 및 baseline boundary
+
+Legacy reference:
+
+- revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- workbook blob: `be5bf1eb8adee98c7631a3699bf185817196ec94`;
+- CSV export blob: `e15650689d0226167b08debc5b2fd92cdc282ee4`.
+
+검증된 baseline은 stored daily account state에서 시작한다. Upstream signal
+generation, exact execution-price sourcing, position sizing을 재현했다는 claim은
+하지 않는다.
+
+### 25.2 Frozen fixture
+
+```text
+tests/fixtures/tradingview_strategy4_accounting_analytics/state_input.csv
+tests/fixtures/tradingview_strategy4_accounting_analytics/expected_analytics.csv
+tests/fixtures/tradingview_strategy4_accounting_analytics/metadata.json
+```
+
+Fixture identity:
+
+| Fixture | Rows | Git blob | SHA-256 |
+|---|---:|---|---|
+| `state_input.csv` | 2,237 | `c94011ea09aeea1b3c969d69f1ce3c697a43d333` | `a8ff17bda77a0a404c0095762c2be8cd7e27ecc3021d216ae2144b7e40001bd6` |
+| `expected_analytics.csv` | 2,237 | `1fb7f914164d8e6b30834881a960db854b50a73c` | `ba589e950a4eb316c2ea9a6f57a11a2386403048fb0ea8f8ffb4c2071742236c` |
+| `metadata.json` | n/a | `2f4af6e794ed79524c84946dfff9869d81a8ca4b` | provenance/contract metadata 기록 |
+
+Source workbook에는 2023-05-31까지 연속된 2,342개 calendar date가 있다.
+Baseline은 2023-02-15까지 2,237 active row를 freeze하며, 뒤의 date-only
+105 row는 metadata에 기록한다.
+
+### 25.3 Frozen state 및 event count
+
+```text
+LONG    172
+CLOSE   171
+NONE  1,894
+```
+
+Final active state:
+
+```text
+Date                  2023-02-15
+Event                 LONG
+Cash                  294.90
+BTC                   1.60
+BTCPrice              24,330.81
+Asset                 39,224.196
+RunningPeak           48,501.04
+DrawdownPercent       -19.127103254
+RunningMDDPercent     -39.312488969
+```
+
+### 25.4 Formula replay validation
+
+Frozen input state는 다음 식으로 stored analytics를 재현한다.
+
+```text
+Asset                 = Cash + BTC * BTCPrice
+RunningPeak           = running MAX(Asset)
+DrawdownPercent       = 100 * (Asset - RunningPeak) / RunningPeak
+RunningMDDPercent     = running MIN(DrawdownPercent)
+```
+
+2,237 active row 전체 최대 absolute residual:
+
+| Field | Maximum residual |
+|---|---:|
+| Asset | `7.28e-12` |
+| RunningPeak | `0` |
+| DrawdownPercent | `4.98e-10` |
+| RunningMDDPercent | `4.72e-10` |
+
+Workbook과 CSV export도 2,342개 날짜 전체에서 대조했다. Date mismatch 0,
+action 위치 mismatch 0, material numeric C-J mismatch 0이다.
+
+### 25.5 Legacy CAGR boundary
+
+Observed workbook CAGR:
+
+```text
+0.8417149507
+```
+
+Observed formula:
+
+```text
+(F2236 / F2)^(1 / 6.01) - 1
+```
+
+마지막 active 2023-02-15 Asset이 아니라 2023-02-13 Asset을 참조하며,
+annualization 기간도 hard-code한다. Gate C는 이 값/formula를 legacy reporting
+evidence로만 freeze하며 renewal CAGR convention으로 승인하지 않는다.
+
+### 25.6 Gate C 결론
+
+**Gate C baseline capture 및 verification 완료.**
+
+Renewal implementation compatibility claim은 하지 않는다. Gate D에서 어떤
+analytics semantics를 preserve/fix/redesign/defer할지 결정하고, 복원되지 않은
+upstream signal/execution boundary를 명시적으로 유지해야 한다.
+
+## 26. TradingView strategy-4 Gate E implementation check
+
+Implemented:
+
+- `src/stockexercise/tradingview_strategy4_analytics.py`;
+- `src/stockexercise/tradingview_strategy4_analytics_csv.py`;
+- `tests/test_tradingview_strategy4_analytics.py`;
+- `tests/test_tradingview_strategy4_analytics_csv.py`;
+- `tests/test_tradingview_strategy4_analytics_regression.py`.
+
+### 26.1 Focused validation
+
+새 core와 CSV adapter에 대해 실행:
+
+```text
+8 passed in 0.06s
+```
+
+추가 local check:
+
+- production module 2개와 새 test module 3개 `py_compile` 통과;
+- repository 100-character line limit 초과 새 Python line 0;
+- 현재 sandbox에는 Ruff module이 설치되어 있지 않아 Ruff 자체는 실행하지 못함.
+
+### 26.2 Full 2,237-row regression acceptance replay
+
+Committed Gate C fixture를 Gate-D-approved formula로 독립 replay했다.
+
+결과:
+
+```text
+rows                  2,237
+mismatch rows             0
+LONG                    172
+CLOSE                   171
+NONE                  1,894
+```
+
+최대 absolute residual:
+
+| Field | Residual |
+|---|---:|
+| Asset | `7.28e-12` |
+| RunningPeak | `7.28e-12` |
+| DrawdownPercent | `4.97e-10` |
+| RunningMDDPercent | `4.72e-10` |
+
+모든 row-level 값이 사전에 고정한
+`pytest.approx(rel=0, abs=1e-9)` contract를 만족한다.
+
+Corrected canonical CAGR:
+
+```text
+0.8203877816202603
+```
+
+Gate D target 대비 residual은 `0`이며 `abs=1e-12` contract를 만족한다.
+
+Final frozen state:
+
+```text
+Date                  2023-02-15
+Event                 LONG
+Asset                 39,224.196
+RunningPeak           48,501.04
+RunningMDDPercent     -39.3124889693087
+```
+
+Committed
+`tests/test_tradingview_strategy4_analytics_regression.py`도 동일한 2,237-row
+acceptance contract를 encode한다.
+
+### 26.3 Complete-suite boundary
+
+현재 environment에서는 complete repository pytest와 Ruff를 실행하지 못했다.
+
+따라서:
+
+- Gate E implementation 완료;
+- focused validation 및 independent full-fixture replay 통과;
+- Gate F complete-repository validation은 pending.
+
+Complete current checkout에서 필요한 Gate F command:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+## 27. TradingView strategy-4 Gate F complete-repository validation
+
+Complete Gate E checkout에서 사용자 local validation:
+
+```text
+......................................................................                                           [100%]
+70 passed in 1.04s
+All checks passed!
+```
+
+해석:
+
+- complete pytest suite: **PASS**;
+- total tests: **70**;
+- Ruff: **PASS**;
+- committed 2,237-row TradingView strategy-4 regression test 포함;
+- tolerance 완화 없음;
+- Gate C fixture 수정 없음;
+- Gate E 이후 production financial-semantic change 필요 없음.
+
+Complete-suite 결과는 Gate D/Gate E boundary를 확인한다.
+
+- row Asset / RunningPeak / DrawdownPercent / RunningMDDPercent는 사전 고정한
+  `abs=1e-9` tolerance 안에서 frozen Gate C baseline과 compatibility 유지;
+- canonical renewal CAGR는 intentional corrected
+  `0.8203877816202603` 유지;
+- stale legacy CAGR `0.8417149507`은 evidence로만 유지;
+- upstream TradingView signal/execution/fee/sizing compatibility는 계속
+  명시적으로 미주장/deferred.
+
+**Gate F validated.**
+
+Implementation, regression evidence, canonical documentation, handoff를
+synchronize했으므로 일곱 번째 migration slice는 **Gate G까지 완료**다.
+
+
+## 28. Upbit fixed-return risk-management Gate C baseline
+
+### 28.1 Source identity와 scope
+
+Legacy reference:
+
+- revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `코인전략/트레이딩뷰 업비트 비트코인 전략.ipynb`;
+- notebook blob: `f4512a46d810cf476b3e4f6f84a95cbecbb17926`;
+- selected cells: 6, 7, 9, 13, 14, 15.
+
+Baseline은 fixed-return `Kriskmanagement` transformation만 포함한다.
+Notebook의 별도 64-return experiment, stale-variable `MDD(B)` output, random
+simulation, plot, 65개 embedded return의 historical provenance에 대한
+unsupported claim은 제외한다.
+
+Cell 15가 cell 7의 `var` helper를 호출하므로 cell 7도 정확한 dependency
+chain에 포함된다. 이는 해당 helper를 생략했던 Gate B의 축약 chain을 정정한다.
+
+### 28.2 Frozen fixture
+
+```text
+tests/fixtures/upbit_risk_management/input_returns.csv
+tests/fixtures/upbit_risk_management/expected_states.csv
+tests/fixtures/upbit_risk_management/metadata.json
+```
+
+| Fixture | Rows | Git blob | SHA-256 |
+|---|---:|---|---|
+| `input_returns.csv` | 65 | `4cf3adc683c71b4e2791aefb824e76251f291ec9` | `ac74414ec1089a0c9439f54aba2c97cbf5d86068e74fc100d0f5c6bcba1b54c9` |
+| `expected_states.csv` | 66 | `61ce6378bb88a6f3337aab9284123cad668aa95b` | `54b3f9716415dd7c694a80b6a64605993fd4870306a1019cce1ea93e5d53e6f6` |
+| `metadata.json` | n/a | `f24b4ce750178122d53fff9c1d923e50b0bcc1f4` | provenance 및 comparison contract |
+
+Input에는 date나 symbol field가 없다. Sequence order가 유일하게 명시된
+ordering이다. Historical Python/NumPy version과 embedded return sequence의
+provenance는 미확인이다.
+
+### 28.3 Frozen state transition
+
+Initial state:
+
+```text
+Cash         0.5
+Invested     0.5
+TotalAccount 1.0
+```
+
+65개 observation의 branch count:
+
+```text
+GrossReturn >= 1 : 38 rows
+GrossReturn <  1 : 27 rows
+```
+
+Fixture는 initial state를 포함한 66 state와 인접 state에서 계산한 65 managed
+gross return을 모두 freeze한다.
+
+Final state:
+
+```text
+Step                 65
+Cash                 5.772139005015864
+Invested            22.378562058401503
+TotalAccount        28.150701063417365
+ManagedGrossReturn   1.5225692750450512
+```
+
+### 28.4 Stored-output comparison
+
+선택한 source semantics를 independent replay한 결과:
+
+```text
+stored cell-14 TotalAccount values       66
+maximum absolute difference               0
+
+stored cell-13 ManagedGrossReturn values 65
+maximum absolute difference               0
+```
+
+Stored cell-15 population standard deviation:
+
+```text
+0.14927252104811034
+```
+
+Binary64 replay에서는 stored value를 exact하게 재현했다. 별도 Python 3.13.5 /
+NumPy 2.3.5 check에서는 다음 값이 나왔다.
+
+```text
+0.14927252104811037
+absolute difference = 2.7755575615628914e-17
+```
+
+이 last-bit 차이는 environment/math-library sensitivity로 기록한다. Frozen
+state path와 managed-return path의 exact match에는 영향을 주지 않는다.
+
+### 28.5 Gate C 결론
+
+**Gate C baseline capture 및 verification 완료.**
+
+이 baseline은 선택한 transformation의 numerical/behavioral evidence만
+확립한다. Historical trade provenance, Upbit execution model, project-wide
+portfolio/risk-management abstraction을 입증하지 않는다.
+
+Implementation 전에 Gate D에서 state transition, embedded input boundary,
+helper statistic, 제외한 stale notebook behavior를 classification해야 한다.
+
+## 29. Upbit fixed-return risk-management Gate E implementation check
+
+Gate E implementation file:
+
+```text
+src/stockexercise/upbit_risk_management.py
+src/stockexercise/upbit_risk_management_csv.py
+tests/test_upbit_risk_management.py
+tests/test_upbit_risk_management_csv.py
+tests/test_upbit_risk_management_regression.py
+```
+
+### 29.1 Independent full-fixture replay
+
+Committed Gate C input/expected-state fixture를 Gate E에서 승인한 equation으로
+독립 replay했다.
+
+결과:
+
+```text
+inputs                         65
+states                         66
+non-negative branches          38
+negative branches              27
+state mismatch rows             0
+managed-return mismatch rows    0
+maximum Cash residual           0
+maximum Invested residual       0
+maximum TotalAccount residual   0
+maximum managed-return residual 0
+```
+
+Final state:
+
+```text
+Step                 65
+Cash                 5.772139005015864
+Invested            22.378562058401503
+TotalAccount        28.150701063417365
+ManagedGrossReturn   1.5225692750450512
+```
+
+Replayed population standard deviation은 stored
+`0.14927252104811034`에 대해 Gate D에서 사전 고정한 `abs=1e-15`
+contract 안에 있다. 이미 확인한 cross-environment last-bit variation은 이
+tolerance보다 충분히 작다.
+
+### 29.2 Static implementation check
+
+- 새 source/test 5개 파일 모두 commit됨;
+- 새 Python file의 observed maximum line length는 88자로 repository Ruff
+  100-character limit 이내;
+- regression test가 fixed 65-input / 66-state / 65-managed-return contract,
+  exact 38/27 branch count, frozen final state, predeclared population-standard-
+  deviation tolerance를 encode함;
+- Gate C fixture 변경 없음;
+- 새 runtime dependency 추가 없음.
+
+### 29.3 Complete-suite boundary
+
+현재 connector environment에서는 complete repository pytest와 Ruff를
+**실행하지 않았다**. 따라서:
+
+- Gate E implementation은 존재함;
+- independent fixture replay mismatch 0으로 통과;
+- committed focused/CSV/regression test 존재;
+- Gate F complete-repository validation은 pending.
+
+Complete checkout에서 필요한 Gate F command:
+
+```text
+python -m pytest -q
+python -m ruff check .
+```
+
+## 30. Upbit fixed-return risk-management Gate F complete-repository validation
+
+Complete Gate E checkout에서 사용자가 수행한 local validation:
+
+```text
+............................................................................... [100%]
+79 passed in 1.14s
+All checks passed!
+```
+
+해석:
+
+- complete pytest suite: **PASS**;
+- total tests: **79**;
+- Ruff: **PASS**;
+- committed Upbit risk-management focused test, CSV-adapter test, full fixture
+  regression test가 passing suite에 포함됨;
+- Gate C fixture 변경 없음;
+- regression tolerance 완화 없음;
+- Gate E 이후 production state-transition semantic 변경 필요 없음.
+
+Complete-suite 결과는 Gate D/Gate E compatibility boundary를 확인한다.
+
+- fixed 65-input / 66-state / 65-managed-return path는 frozen Gate C evidence와
+  계속 compatible함;
+- branch count는 38 non-negative / 27 negative 유지;
+- final state는
+  `Cash=5.772139005015864`,
+  `Invested=22.378562058401503`,
+  `TotalAccount=28.150701063417365` 유지;
+- historical trade provenance, stale cell-24 MDD, generic
+  risk-management/portfolio abstraction은 명시적으로 compatibility claim 밖.
+
+**Gate F를 validated 처리한다.**
+
+Implementation, regression evidence, canonical documentation, handoff가
+동기화되었으므로 여덟 번째 migration slice를 **Gate G까지 완료**한다.
+
+
+
+## 31. Domestic-equity fundamental factors Gate C baseline
+
+Reference evidence: legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`; `실험용/Values.py` blob `d698d0352b13e13715ad230f1ea41cfcee2f283a`; selected naver KOSPI notebook-family evidence에는 `stock program_ver_naver007KOSPI.ipynb` blob `3e7daaac24717725e0fa6f87ce2e6bbd9be5dc1b`가 포함된다. Historical workbook은 `kospi20220823.xlsx`, blob `a76d6e011aabecfa5adab229214ed2df0d7a789d`이다. Exact generating notebook version은 unresolved다.
+
+Committed fixture는 `tests/fixtures/domestic_fundamental_factors/input_fundamentals.csv`, `expected_factors.csv`, `metadata.json`이다. Input fixture는 5 rows, git blob `007eba747feb56724e736b03ea8468439249d10d`, SHA-256 `2899935bc726c71aa1064c129baeb1d0e7cdb6c0f97b6bdc38490d1dd0703fad`. Expected fixture는 5 rows, git blob `6360e8040445de4c85b41bfd352b36b3f090224e`, SHA-256 `d443f163fcad72931b6abee0b28bdaf40fb752cfe745c7beccad874c01532a45`이다.
+
+각 row는 twelve legacy output을 freeze한다. Maximum absolute replay residual은 `2.2737367544323206e-13`, maximum scale-adjusted relative residual은 `4.4368519110436454e-16`이다. Gate C는 `rel_tol=1e-12`, `abs_tol=1e-12`를 고정한다.
+
+## 32. Domestic-equity fundamental factors Gate E implementation checks
+
+Production: `src/stockexercise/domestic_fundamental_factors.py`. Tests: `tests/test_domestic_fundamental_factors.py`, `tests/test_domestic_fundamental_factors_regression.py`. Gate C fixture/tolerance는 변경하지 않았다. Focused validation은 `11 passed in 0.06s`, Python compile PASS다. Isolated Gate E environment에는 Ruff가 없었다.
+
+## 33. Domestic-equity fundamental factors Gate F complete-repository validation
+
+```text
+python -m pytest -q
+90 passed in 0.98s
+python -m ruff check .
+All checks passed!
+```
+
+Full suite에는 five-row / twelve-output regression과 focused boundary test가 포함된다. Frozen fixture와 tolerance는 변경하지 않았다. 아홉 번째 slice는 Gate G까지 완료되었고 PR #4를 통해 `main`에 통합되었다. Merge commit은 `ef89365cf0d9d44d6a7f7446a69685889b54b268`이다.
+
+## 34. Small-cap market-timing Gate C baseline
+
+Primary source evidence: `실험용/마켓타이머ver2.ipynb` blob `44880f0b168f117833f91811144231cdba8230ba`; `실험용/마켓타이머.ipynb` blob `1c866c4470c2bf20b9363252f2677fa350dd57a3`; KOSPI Small CSV blob `6da3c27db2a871725691c1ae7eafa5f485379787`; KOSDAQ Small CSV blob `7c78ac287b8cc8dec6719483d5397dd47a3cab53`.
+
+Committed fixture는 `tests/fixtures/small_cap_market_timing/aligned_closes.csv`, `expected_signals.csv`, `metadata.json`이다. `aligned_closes.csv`: 2,107 rows, git blob `bba6bdeed5b4f8665736c9d245b329b3e414ccdb`, SHA-256 `dc86dbf81f2bd2bc87aa4728979e8a5cab772a8981749a1fe033c772dca144b0`. `expected_signals.csv`: 2,098 rows, git blob `fa9c37785350e0943b63fe2e23cf6048f5cd8ff0`, SHA-256 `0f67ea6c226c4982003898712e0eb3a76bb8634cdbb8ee6419d21494b0e02030`; `BUY_CONDITION` 1,500, `SELL_CONDITION` 598.
+
+Normalized fixture는 chronological이지만 moving-average sum은 legacy current-first binary64 accumulation을 보존한다. Parsed-float/date/state exact regression을 요구하며 tolerance widening은 승인하지 않았다. Original source-download provenance와 live provider/browser semantics는 claim 밖이다.
+
+## 35. Small-cap market-timing Gate E implementation checks
+
+Production: `src/stockexercise/small_cap_market_timing.py`. Tests: `tests/test_small_cap_market_timing.py`, `tests/test_small_cap_market_timing_regression.py`.
+
+```text
+8 passed in 0.09s
+Python compile: PASS
+input rows: 2107
+oracle/result rows: 2098
+exact mismatches: 0
+BUY_CONDITION: 1500
+SELL_CONDITION: 598
+```
+
+Gate C fixture는 수정하지 않았고 provider/browser acquisition, execution, downstream portfolio logic, generic market-regime abstraction은 추가하지 않았다.
+
+## 36. Small-cap market-timing Gate F complete-repository validation
+
+```text
+python -m pytest -q
+99 passed in 1.01s
+python -m ruff check .
+All checks passed!
+```
+
+Full suite에는 focused boundary test와 exact 2,098-row Gate C regression이 포함된다. Frozen fixture는 변경되지 않았고 Gate D/E semantic drift가 없음을 확인했다. 열 번째 slice는 Gate G까지 완료되었고 PR #5를 통해 `main`에 통합되었다. Merge commit은 `66a5cad26acd00953c0c31083dd1ec5351ead847`이다.
+
+
+## 37. 열한 번째 target Gate C baseline — dynamic quant/USD inverse volatility
+
+Gate C는 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`, notebook blob `f827e2fdca8529faef499d22dad306a84e586b92`의 `실험용/달러+퀀트 백테스트_코드만.ipynb` code cell 8 literal source-derived path를 freeze한다.
+
+Target은 이미 lock된 fifth-slice normalized input을 재사용한다.
+
+```text
+FX input
+path      tests/fixtures/usd_quant_50_50/fx_input.csv
+rows      4117
+git blob  69a6850eb89723eceac20e3656b1a2a26a4be87d
+sha256    eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4
+
+Quant input
+path      tests/fixtures/usd_quant_50_50/quant_input.csv
+rows      3897
+git blob  89784b81f71556fa75976b5b75c0326b300d5903
+sha256    9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5
+```
+
+새 frozen fixture:
+
+```text
+path      tests/fixtures/usd_quant_inverse_volatility/expected_states.csv
+rows      3897
+git blob  f053a610d6b8085897023827906dc33f4a4d966c
+sha256    553dd3bdb18a7ee18d651cf76f207186748b1722ac2b7a4dd3eb00981928a42f
+
+metadata  tests/fixtures/usd_quant_inverse_volatility/metadata.json
+git blob  7c7b0889e9fac3cf8819a15bce9339e38a2af6d4
+```
+
+Expected-state fixture는 dynamic allocation weight와 rebalance row의 previous-month population-volatility를 포함한 3,897개 quant-driven row 전체를 freeze한다. Event counts:
+
+```text
+INIT                1
+FX_INIT_BUY         1
+REBAL_BUY_USD     103
+REBAL_SELL_USD     86
+HOLD              3706
+month transitions 189
+```
+
+Frozen summary:
+
+```text
+first rebalance      2007-02-01
+first quant weight   0.2561385412065178
+last rebalance       2022-10-04
+last quant weight    0.46629285219245653
+min quant weight     0.16874832179475482
+max quant weight     0.7338360280702688
+negative residual rows 3835
+final Asset          696941464
+running peak         703213196 on 2022-09-30
+legacy MDD           -6.04%
+legacy CAGR          0.18196112182709445
+daily population std 0.004545056085639903
+```
+
+별도 cell-5 hard-coded `RiskParity` point는 daily std `0.004544486213524228`, CAGR `0.18196112182709445`를 기록한다. CAGR는 literal cell-8 Gate C path와 exact 일치하지만 daily std는 `5.698721156745593e-7`만큼 다르며 relative difference는 약 `1.2539857948708045e-4`다.
+
+Gate C에서 sample standard deviation, first/last return drop, coarse asset rounding 등의 일반적인 alternative summary convention을 확인했지만 hard-coded daily std를 설명하지 못했다. Cell 8 자체에는 stored execution output이 없고 recorded Python 3.7.11 이외 package version도 복구되지 않는다. 따라서 hard-coded point는 secondary/unverifiable evidence로만 남긴다. **이를 맞추기 위해 regression tolerance를 넓히지 않는다.**
+
+Fixture readback으로 3,897 rows, first/last dynamic rebalance field, final state, metadata parsing, Git blob identity, expected-state SHA-256을 검증했다.
+
+Gate C에서는 production implementation이 바뀌지 않았으므로 repository-wide pytest/Ruff를 재실행하지 않았다. 최신 integrated executable evidence는 `99 passed in 1.01s`, Ruff `All checks passed!`이며 이 fixture-only Gate C 작업 이전의 evidence다.
+
+**Gate C result: PASS. 다음 gate: Gate D migration classification.**
+
+
+## 38. 열한 번째 target Gate E implementation checks
+
+Gate E production/test 추가 파일:
+
+- `src/stockexercise/usd_quant_inverse_volatility.py`;
+- `tests/test_usd_quant_inverse_volatility.py`;
+- `tests/test_usd_quant_inverse_volatility_regression.py`.
+
+Implementation 전 user-local baseline:
+
+```text
+python -m pytest -q
+99 passed in 1.50s
+
+python -m ruff check .
+All checks passed!
+```
+
+이 baseline은 Gate E code change 이전에 사용자가 제공했다.
+
+Implementation 후 connector-side static check:
+
+- 100자를 넘는 Python line 없음;
+- tab indentation 없음;
+- trailing whitespace 없음;
+- `src/stockexercise/usd_quant_50_50.py` 수정 없음;
+- completed Gate D head 대비 Gate E code diff는 documentation update 전 new production module + two new test modules만 추가;
+- remote test execution용 CI workflow 없음.
+
+Regression comparison policy는 실행 전에 다음으로 고정했다.
+
+```text
+exact:
+Date, Event, WindowCount, USDTradeQty,
+SMA/DMA/Asset/RunningPeak numeric state,
+USDHoldings, WorstMDDPercent
+
+binary64 tolerance:
+QuantWeight, FXWeight, QuantStd, FXStd, ResidualKRW
+rel = 0
+abs = 1e-9
+```
+
+Summary CAGR/daily-std check는 `abs=1e-15`를 사용한다. Row tolerance는 별도 cell-5 hard-coded daily-std discrepancy를 맞추기 위해 정하거나 넓힌 값이 아니다.
+
+**Execution status: Gate E implementation 이후 NOT RUN.** Gate E validation 완료 및 Gate F 진입 전 user-local focused/full pytest와 Ruff가 필요하다.
+
+
+### Gate E local failure 1 — legacy rebalance weight arithmetic
+
+Initial Gate E implementation 이후 user-local target validation 결과:
+
+```text
+12 passed, 1 failed
+
+failure:
+2007-07-02 residual_krw
+actual   -21637.722143382765
+expected -21637.722143384628
+abs diff 1.862645149230957e-9
+```
+
+사전에 고정한 `abs=1e-9` tolerance는 **넓히지 않았다**.
+
+원인은 legacy source가 rebalance trade condition과 buy/sell cash-transfer
+expression에서 stored `a`가 아니라 `(1 - b)`를 다시 계산해 사용한다는 점이다.
+Initial Gate E implementation은 이를 수학적으로 동치인 stored
+`quant_weight = a`로 치환했다. Binary64에서는 `a`와 `1-b`가 bit-identical일
+필요가 없어 residual-KRW drift가 발생했다.
+
+Fix: production rebalance arithmetic에서
+`legacy_quant_weight = 1 - fx_weight`를 source와 동일하게 다시 계산하고
+trade condition/transfer formula에 사용하도록 수정했다. Frozen fixture와 tolerance는
+변경하지 않았다.
+
+Post-fix user-local rerun 결과:
+
+```text
+focused target suite: 13 passed in 0.35s
+complete repository:  112 passed in 1.25s
+Ruff:                 All checks passed!
+```
+
+Fixture와 사전 고정 tolerance는 변경하지 않았다.
+
+
+## 39. 열한 번째 target Gate F complete-repository validation
+
+Legacy arithmetic correction 이후 user-local validation:
+
+```text
+python -m pytest -q tests/test_usd_quant_inverse_volatility.py tests/test_usd_quant_inverse_volatility_regression.py
+13 passed in 0.35s
+
+python -m pytest -q
+112 passed in 1.25s
+
+python -m ruff check .
+All checks passed!
+```
+
+Focused run은 behavioral test와 complete 3,897-row source-derived regression을 모두 포함한다. Complete repository run은 이전 모든 slice와 열한 번째 slice를 포함한다.
+
+Validation conclusion:
+
+- Gate C fixture 변경 없음;
+- binary64 row tolerance `rel=0, abs=1e-9` 유지;
+- summary CAGR/daily-std tolerance `abs=1e-15` 유지;
+- tolerance relaxation 없음;
+- initial failure는 acceptance criteria 변경이 아니라 source operation order correction으로 해결;
+- `usd_quant_50_50.py` unchanged;
+- complete repository suite와 Ruff PASS.
+
+**Gate F result: PASS.**
+
+
+## 40. 열두 번째 target Gate C baseline — momentum-score dynamic quant/USD allocation
+
+`tests/fixtures/usd_quant_momentum_score/expected_states.csv`: 3,897 rows; blob `545515ad2ed99d1296e830bd678fe799a4655061`; SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`. Metadata blob: `b1f7b68ead997769f5bd1073e51205266ac2e374`.
+
+Readback validation에서 row count/SHA-256을 확인했다. Frozen event: INIT 1, FX_INIT_BUY 1, REBAL_BUY_USD 126, REBAL_SELL_USD 63, HOLD 3,706; month transition 189회, dynamic update 178회. First dynamic row는 2008-01-02, raw score 1, quant weight 11/12, USD sell 29,244이고 마지막 dynamic rebalance는 2022-10-04, raw score 1, USD sell 27,881이다. Final Asset 3,495,957,225; running peak 3,868,929,250 (2022-01-05); MDD -10.62%; CAGR 0.3093112519046879; daily population std 0.00625807662553407. Cell-5 hard-coded `dynamic` CAGR/std가 exact 일치한다. Raw score 0은 미실행이므로 source-defined 1/12 endpoint는 보존 시 focused test가 필요하다. Production code 변경은 없으며 fixture/documentation-only Gate C이므로 repository-wide pytest/Ruff를 재실행하지 않았다.
+
+
+## 41. 열두 번째 target Gate E implementation checks
+
+Target-specific production/test를 추가했다.
+
+- `src/stockexercise/usd_quant_momentum_score.py`;
+- `tests/test_usd_quant_momentum_score.py`;
+- `tests/test_usd_quant_momentum_score_regression.py`.
+
+사전 선언한 regression tolerance:
+
+```text
+RawMomentumScore / QuantWeight / FXWeight: rel=0, abs=1e-15
+DMA / ResidualKRW / Asset:                rel=0, abs=1e-9
+legacy CAGR / daily population std:       rel=0, abs=1e-15
+```
+
+Discrete field, event/date/count, USD quantity/holdings, SMA, running peak, worst MDD는 exact compare한다.
+
+현재 실행 환경에서 확보한 static/sanity evidence:
+
+- 새 module Python compilation: PASS;
+- 새 test file 2개 Python compilation: PASS;
+- direct focused sanity: score-zero floor, score-one cap, current-first cumulative horizon order, frozen initialization, warm-up buy, sell/negative residual, source initial-zero-return daily std PASS;
+- source initial zero return을 제외하면 frozen `0.00625807662553407`가 아니라 약 `0.006258854443712557`가 됨을 별도 확인.
+
+아직 실행하지 않은 항목:
+
+- twelfth focused `pytest`;
+- complete repository `pytest`;
+- Ruff.
+
+이 명령들이 통과하기 전에는 executable compatibility claim을 하지 않는다. Fifth/eleventh production code 변경은 없다.
+
+
+## 42. 열두 번째 target Gate E/F executable acceptance
+
+2026-09-23 USER-VERIFIED validation:
+
+```text
+python -m pytest -q tests/test_usd_quant_momentum_score.py tests/test_usd_quant_momentum_score_regression.py
+15 passed in 0.72s
+
+python -m pytest -q
+127 passed in 3.23s
+
+python -m ruff check .
+All checks passed!
+```
+
+Frozen Gate C oracle SHA-256 `e4602e27ee68bb69aa29fe42b30acf75142abfd6ea5b6c06bf78c2080c34e2b8`와 사전 선언 tolerance(score/weight abs=1e-15, 기타 binary64 row field abs=1e-9, CAGR/daily std abs=1e-15)는 unchanged다. Tolerance relaxation, fixture change, post-run correction 없이 통과했다.
+
+**Gate F result: PASS.**
+
+
+## 43. Shared quant/USD accounting-kernel refactor — validation pending
+
+Refactor branch는 다음 executable scope를 변경한다.
+
+- add `src/stockexercise/usd_quant_accounting.py`;
+- route `usd_quant_50_50`, `usd_quant_inverse_volatility`, `usd_quant_momentum_score`의 monetary state transition을 shared kernel로 이동;
+- add `tests/test_usd_quant_accounting.py`;
+- add `tests/test_usd_quant_accounting_refactor_regression.py`.
+
+Refactor-specific acceptance test는 동일 locked FX/quant input으로 세 runner를 실행하고 각 frozen oracle의 다음 accounting field를 3,897 row 전체에서 exact compare한다.
+
+- Date;
+- Event;
+- USDTradeQty;
+- SMA;
+- DMA;
+- ResidualKRW;
+- USDHoldings;
+- Asset.
+
+기존 strategy-specific regression도 그대로 유지하므로 policy-specific field와 summary metric은 기존 acceptance contract가 계속 감시한다.
+
+현재 환경에서는 private GitHub repository를 실행 가능한 local checkout으로 가져올 network access가 없어 pytest/Ruff를 실행하지 못했다.
+
+필수 user-local validation:
+
+```text
+python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_accounting_refactor_regression.py tests/test_usd_quant_50_50_regression.py tests/test_usd_quant_inverse_volatility_regression.py tests/test_usd_quant_momentum_score_regression.py
+python -m pytest -q
+python -m ruff check .
+```
+
+이 세 명령이 통과하기 전에는 behavior-preserving refactor acceptance를 주장하지 않는다.
+
+
+## 44. Shared accounting refactor initial user-local validation — test correction
+
+2026-09-23 첫 user-local validation 결과:
+
+```text
+refactor-specific selection:
+3 failed, 10 passed in 1.38s
+
+complete repository:
+3 failed, 132 passed in 2.32s
+
+Ruff:
+UP035 — Callable should be imported from collections.abc
+```
+
+Failure analysis:
+
+- 실패 3건은 모두 새 `tests/test_usd_quant_accounting.py`의 synthetic expectation에서 발생;
+- 기존 fifth/eleventh/twelfth frozen-oracle regression은 이 실행에서 실패하지 않음;
+- shared kernel의 source-compatible formula는 `sma_end_of_month`를 quant-account denominator로 사용;
+- synthetic helper가 FX initialization 직후 바로 next-month rebalance를 호출하여, 실제 source path에서 존재하는 intra-month mark/update를 생략함;
+- 그 결과 helper state의 `sma_end_of_month`가 500으로 남아 있었고 실제 kernel 결과 40/160/44가 산출됨;
+- unit test expectation 200/800/220은 production rule이 아니라 잘못 구성된 synthetic precondition에 기반한 값이었음.
+
+Correction:
+
+- unit-test helper를 first rebalance 전에 `mark_accounting_state(... quant_total_asset=100 ...)`를 한 번 통과하도록 수정;
+- 따라서 source path처럼 `sma_end_of_month=100` 상태에서 rebalance를 테스트;
+- production kernel code와 세 strategy runner는 변경하지 않음;
+- frozen fixture/tolerance 변경 없음;
+- Ruff UP035는 `typing.Callable` -> `collections.abc.Callable`로 수정.
+
+이 correction은 production behavior correction이 아니라 **test setup / lint correction**이다.
+
+Required rerun:
+
+```text
+python -m pytest -q tests/test_usd_quant_accounting.py tests/test_usd_quant_accounting_refactor_regression.py tests/test_usd_quant_50_50_regression.py tests/test_usd_quant_inverse_volatility_regression.py tests/test_usd_quant_momentum_score_regression.py
+python -m pytest -q
+python -m ruff check .
+```
+
+
+## 45. Shared quant/USD accounting-kernel refactor — executable acceptance
+
+2026-09-23 USER-VERIFIED retry:
+
+```text
+refactor-specific + three legacy regressions:
+13 passed in 1.24s
+
+complete repository:
+135 passed in 1.96s
+
+Ruff:
+All checks passed!
+```
+
+Acceptance 해석:
+
+- `tests/test_usd_quant_accounting.py` direct kernel unit tests 통과;
+- `tests/test_usd_quant_accounting_refactor_regression.py` all-three frozen-oracle regression 통과;
+- fifth / eleventh / twelfth 기존 regression 모두 같은 selected command에서 통과;
+- complete repository suite 135 tests 통과;
+- Ruff 통과;
+- production kernel/strategy runner는 initial failure 이후 수정하지 않음;
+- frozen fixtures/tolerances 변경 없음;
+- initial failure correction은 synthetic test precondition과 lint import에만 한정.
+
+따라서 narrow quant/USD accounting extraction은 **behavior-preserving refactor로 executable acceptance 완료**다.
+
+Validated shared boundary:
+
+- two-sleeve accounting state;
+- second-row USD purchase;
+- monthly buy/sell rebalance;
+- source binary64 `b = 1 - a` / trade-side `1 - b`;
+- fee, integer USD, `int`/`ceil`, residual KRW;
+- intra-month quant rescaling 및 FX-close mark.
+
+Validated non-shared boundary:
+
+- fixed / inverse-volatility / momentum-score allocation policy;
+- policy-specific state/statistics;
+- public strategy result/report semantics;
+- corrected cash accounting;
+- canonical CAGR;
+- generic project-wide execution semantics.
+
+
+## 46. Shared accounting refactor — main integration closure
+
+PR #8이 merge commit `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`로 `main`에 통합되었다.
+
+최신 executable acceptance는 merge 전 USER-VERIFIED 결과를 그대로 사용한다.
+
+```text
+selected refactor + fifth/eleventh/twelfth regressions: 13 passed in 1.24s
+complete repository: 135 passed in 1.96s
+Ruff: All checks passed!
+```
+
+Merge 이후 executable code change는 없고, post-merge 변경은 documentation synchronization only다.
