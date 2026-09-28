@@ -2600,3 +2600,17 @@ actual selected identifier와 exact 비교
 ```
 
 Candidate rule 하나가 안정적인 historical selected-stock set을 재현한 뒤에만 Gate C oracle을 freeze할 수 있다. 이번 단계에서는 Gate C/D로 전환하지 않는다.
+
+### 23.7 Gate B dated-snapshot replay 결과
+
+2022-01-06 local archive snapshot pair를 inspect하고 candidate ranking rule을 diagnostic replay했다.
+
+`20220106추천종목.xlsx`는 selection oracle이 아니다. KOSDAQ 전체 row 뒤에 KOSPI 전체 row가 그대로 이어지며 hidden row, filter, formula, conditional formatting, selection flag가 없다.
+
+Diagnostic replay에서도 surviving textual interpretation들이 서로 동치가 아님이 확인됐다. Plausible weighted-rank / equal-rank composite / lexicographic composite의 top-20 pairwise overlap은 각각 0 / 0 / 1이다.
+
+따라서 이 날짜만으로 authoritative rule을 선정할 수 없다.
+
+다음 preferred evidence는 local `kospi20221004.xlsx` + `kosdaq20221004.xlsx`다. Archived legacy repository에 `20221004추천종목.txt`가 이미 존재하므로 actual selected-output side와 exact replay comparison이 가능하다.
+
+Gate C baseline은 아직 freeze하지 않는다.

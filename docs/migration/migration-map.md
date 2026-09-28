@@ -2593,3 +2593,17 @@ exact selected identifier comparison
 ```
 
 Only after one candidate rule reproduces a stable historical selected-stock set can Gate C freeze an oracle. No Gate C or Gate D transition is made in this step.
+
+### 23.7 Gate B dated-snapshot replay result
+
+The 2022-01-06 local archive pair was inspected and candidate ranking rules were replayed.
+
+The file `20220106추천종목.xlsx` is not a selection oracle. It contains exactly all KOSDAQ rows followed by all KOSPI rows, with no hidden rows, filtering, formulas, conditional formatting, or selection flag.
+
+Diagnostic replay confirms that the surviving textual interpretations are not interchangeable: plausible weighted-rank, equal-rank composite, and lexicographic composite interpretations have top-20 overlaps of 0 / 0 / 1 pairwise.
+
+Gate B therefore cannot select an authoritative rule from this date alone.
+
+Preferred next evidence: local `kospi20221004.xlsx` + `kosdaq20221004.xlsx`, because `20221004추천종목.txt` already exists in the archived legacy repository and can serve as the selected-output side of an exact replay comparison.
+
+No Gate C baseline is frozen.

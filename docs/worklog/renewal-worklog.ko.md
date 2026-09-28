@@ -1,43 +1,43 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-28 21:34 KST
+Last updated: 2026-09-28 22:36 KST
 Active gate: Gate B — As-is behavior and data flow
 Active target: thirteenth migration target — domestic-equity cross-sectional factor ranking / stock selection
-Overall status: in progress — original binary/result artifacts inspected; selection formula/identifier path moves to dated local archive
+Overall status: in progress — 2022-01-06 universe snapshot verified; uploaded recommendation XLSX is not a selected-stock oracle
 
 Last completed:
-- VERIFIED: uploaded original .cell/XLSX artifacts hash-match the fixed legacy Git blob identities.
-- VERIFIED: .cell files are OLE Compound File / BIFF-style workbooks.
-- VERIFIED: primary composite, simple trailing-PER, GenPort v1/v2 candidate workbooks expose no ranking FORMULA records.
-- VERIFIED: primary composite sheets are performance-analysis outputs (CAGR / 월표준편차 / 손익비 / 평균손익비 / CPC INDEX / Sharpe Ratio).
-- VERIFIED: simple PER/PBR/PSR and 15-stock XLSX files are result workbooks with no selected-stock identifiers.
-- REJECTED: the working hypothesis that primary .cell formula-stream inspection could recover the authoritative ranking rule.
-- PRESERVED: textual ranking variants remain evidence, but none is promoted to authoritative without selected-stock replay.
+- VERIFIED: 2022-01-06 KOSDAQ snapshot = 1,455 data rows; KOSPI snapshot = 770 data rows.
+- VERIFIED: `20220106추천종목.xlsx` = exactly KOSDAQ company/code order followed by KOSPI company/code order, total 2,225 rows.
+- VERIFIED: all non-numeric fields match source snapshots exactly; numeric differences are binary64 serialization level only (max scale-adjusted relative difference `1.5104044869390428e-16`).
+- VERIFIED: recommendation-named XLSX has no hidden rows, auto-filter, conditional formatting, formulas, or selection flag.
+- VERIFIED: candidate-rule diagnostic top-20 sets materially disagree (pairwise overlap 0 / 0 / 1).
+- VERIFIED: historical PSR/PCR/PER/ROE/PBR strict filter leaves only one stock on this date, so the old 15-stock artifact cannot be directly mapped onto the 2022-01-06 universe.
+- INFERRED: `20220106추천종목.xlsx` is a combined candidate-data export, not a final selected-only output.
 - VERIFIED: production code/tests/fixtures and legacy repository remain unchanged.
 
 Current work:
-- Gate B evidence pivot to dated stock-universe snapshot + dated recommendation/selection output.
+- Locate a date with both archived factor snapshots and a true selected-only recommendation output.
 
 Blockers:
-- No deterministic historical selected-stock oracle is present in the uploaded result workbook set.
-- Local-only dated domestic-equity snapshot/recommendation pair has not yet been supplied in this session.
+- 2022-01-06 bundle contains no selected-stock ground truth.
+- Authoritative ranking rule cannot be distinguished by replay without selected identifiers.
 
 Open questions:
-- Which textual ranking variant generated a dated recommendation list.
-- Exact universe/filter/tie/top-N behavior for that dated selection.
-- Point-in-time/survivorship semantics of the source snapshot.
-- Whether KOSPI and KOSDAQ are ranked jointly or separately before final selection.
+- Which ranking/filter variant generated historical recommendation TXT outputs.
+- Whether KOSPI/KOSDAQ were ranked jointly or separately.
+- Exact top-N/tie behavior and exclusion rules.
+- Point-in-time/universe/survivorship semantics of the source snapshot.
 
 Next action:
-- Inspect one matched historical date from `코스피 코스닥 정보/`: KOSPI snapshot + KOSDAQ snapshot + corresponding 추천종목 txt/xlsx (preferably the same date as a known recommendation record), replay candidate rules, and compare selected identifiers exactly.
+- Obtain local `kospi20221004.xlsx` and `kosdaq20221004.xlsx`, then replay candidate rules against archived `20221004추천종목.txt` and compare selected identifiers exactly.
 
 Relevant evidence:
-- primary composite blob `a6bba918d03c895eaf94b6503e6457828d2c723f`
-- simple trailing-PER blob `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`
-- GenPort v1 blob `c4b41bb0c8faf08a86abfaa8d9de0f4b236ff47c`
-- data-flow section 29.8
-- migration-map section 23.6
-- inventory section 11.5
+- `kosdaq20220106.xlsx` Git blob `127d2c6ad953b7714671acc882f843ea1072e2f8`
+- `kospi20220106.xlsx` Git blob `c79888f95473c46129bec33adcb547ed6d30d7fc`
+- `20220106추천종목.xlsx` Git blob `94cbebf97266fb098ce737c5ce3dba27e08d9687`
+- legacy `20221004추천종목.txt`
+- data-flow sections 29.9–29.11
+- migration-map section 23.7
 
 ---
 
@@ -8107,4 +8107,80 @@ Primary binary formula extraction으로 Gate B를 완료한다는 working hypoth
 ### Next action
 
 Local-only `코스피 코스닥 정보/`에서 같은 날짜의 KOSPI/KOSDAQ stock snapshot과 대응 추천종목 output을 확보하여 textual candidate rule을 replay하고 selected identifier를 exact 비교한다.
+
+## WL-20260928-04 — 2022-01-06 dated snapshot and recommendation-name validation
+
+**Time:** 2026-09-28 22:36 KST  
+**Status:** in progress  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+Local-only domestic archive의 동일 날짜 KOSPI/KOSDAQ snapshot과 `추천종목.xlsx`를 직접 비교하여 해당 파일이 실제 selected-stock ground truth인지 검증하고 candidate ranking rule replay 가능성을 평가한다.
+
+### Scope inspected
+
+- `kosdaq20220106.xlsx`
+- `kospi20220106.xlsx`
+- `20220106추천종목.xlsx`
+- legacy stock-program source family
+- existing textual ranking evidence
+
+### Result
+
+VERIFIED:
+
+- KOSDAQ 1,455 rows + KOSPI 770 rows = combined workbook 2,225 rows.
+- Company/code sequence는 KOSDAQ 전체 뒤 KOSPI 전체와 exact match.
+- Non-numeric field mismatch 0.
+- Numeric differences are serialization-level only.
+- Hidden rows/filter/conditional formatting/formula/selection flag 없음.
+- 따라서 `20220106추천종목.xlsx`는 selected-only recommendation oracle이 아님.
+- Plausible candidate ranking interpretations의 top-20이 크게 불일치하므로 selected ground truth 없이 authoritative rule을 선택할 수 없음.
+
+### Decisions
+
+None.
+
+Filename만으로 `추천종목.xlsx`를 selection oracle로 취급하지 않기로 evidence boundary를 강화했다.
+
+### Validation
+
+- raw XLSX XML/schema inspection
+- exact company/code sequence comparison
+- numeric tolerance comparison
+- candidate-rule diagnostic replay
+- historical strict-filter replay
+
+### Documentation impact
+
+Updated:
+
+- `docs/data-flow.md/.ko.md`
+- `docs/migration/legacy-inventory.md/.ko.md`
+- `docs/migration/migration-map.md/.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- production code unchanged
+- tests/fixtures unchanged
+- legacy repository unchanged
+- no Gate C oracle
+- no Gate D classification
+
+### Risks / unknowns
+
+- 실제 selected-only recommendation output 필요
+- ranking universe joint/separate 여부 미확정
+- top-N/tie/exclusion semantics 미확정
+
+### Next action
+
+Local archive에서 `kospi20221004.xlsx`와 `kosdaq20221004.xlsx`를 확보하고 archived `20221004추천종목.txt`와 candidate-rule output을 exact 비교한다.
+
+### References
+
+- Docs: data-flow 29.9–29.11, migration-map 23.7, inventory 11.6
+- Git: working branch `renewal/domestic-factor-ranking-gate-b-v2`
 

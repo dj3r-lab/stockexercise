@@ -3830,3 +3830,94 @@ dated stock-universe snapshots + dated recommendation/selection outputs
 ```
 
 Gate B remains in progress. The next evidence source is the local-only dated domestic-equity archive (`코스피 코스닥 정보/`), especially a matched date containing KOSPI/KOSDAQ stock snapshots plus the corresponding recommendation/selected-stock output. That pair is required to test candidate ranking rules against actual historical selected identifiers.
+
+### 29.9 2022-01-06 dated local-archive inspection
+
+A matched local-only archive bundle for 2022-01-06 was supplied:
+
+- `kosdaq20220106.xlsx`
+  - Git-blob identity from uploaded bytes: `127d2c6ad953b7714671acc882f843ea1072e2f8`
+  - SHA-256: `8ec467dec4a083bed4c38a64ac9d3dbf2c6c111f4f19cff40a6641e298855eb1`
+  - active `저장` rows: 1,455 data rows;
+- `kospi20220106.xlsx`
+  - Git-blob identity: `c79888f95473c46129bec33adcb547ed6d30d7fc`
+  - SHA-256: `a5a018f81a2381f649203b7aea1be04be86f7fd232f97e06f797a7a02778c532`
+  - active `저장` rows: 770 data rows;
+- `20220106추천종목.xlsx`
+  - Git-blob identity: `94cbebf97266fb098ce737c5ce3dba27e08d9687`
+  - SHA-256: `f20499ad59f9c9cf12a34470d32a5e7be13cd37493e78b23f59a8ba488ebf420`
+  - active `저장` rows: 2,225 data rows.
+
+Direct row-by-row comparison shows that the file named `20220106추천종목.xlsx` is **not a selected-stock result list**.
+
+Its company/code order is exactly:
+
+```text
+all 1,455 KOSDAQ rows
+followed by
+all 770 KOSPI rows
+```
+
+with the original per-market index restarting at the KOSPI boundary. All non-numeric fields match the two source snapshots exactly. Numeric fields differ only at binary64 serialization level: 22,447 textual numeric differences were observed, with maximum scale-adjusted relative difference `1.5104044869390428e-16`.
+
+The workbook also has:
+
+- zero hidden data rows;
+- no auto-filter;
+- no conditional formatting;
+- zero formulas;
+- no explicit selection flag column.
+
+Therefore the filename `추천종목` does not establish selected-stock semantics. For Gate B it is classified as a **combined universe snapshot / candidate-data export**, not a deterministic recommendation oracle.
+
+### 29.10 Diagnostic candidate-rule replay
+
+Because the 2022-01-06 bundle contains the full factor snapshot but no selected-stock ground truth, candidate rules were replayed only as a diagnostic.
+
+Three plausible interpretations produce materially different top-20 sets:
+
+1. the explicit weighted PSR/PCR/PER/PBR/ROE rank expression;
+2. equal-rank aggregation over the documented market-cap/GP-A/PER/PSR/PCR/PBR composite with visible filters;
+3. lexicographic application of the documented composite ordering.
+
+Top-20 overlap counts:
+
+```text
+weighted vs equal-rank      0
+weighted vs lexicographic   0
+equal-rank vs lexicographic 1
+```
+
+This confirms that the surviving strategy notes are insufficient to infer one authoritative ranking rule without an actual selected-stock output.
+
+A separate replay of the historically named filter:
+
+```text
+0.1 <= PSR <= 0.5
+0 <= PCR <= 2
+0 <= PER <= 4
+ROE >= 14
+PBR <= 1
+```
+
+leaves only one stock in the 2022-01-06 combined universe. Therefore the historical `15종목` result-workbook filename cannot be treated as a directly reusable 2022-01-06 selection contract.
+
+### 29.11 Gate B consequence
+
+The 2022-01-06 snapshot is valuable as a point-in-time factor-universe candidate, but it does not provide the missing selected identifiers.
+
+Gate B remains **in progress**.
+
+The most direct next validation path is a date for which both are available:
+
+```text
+KOSPI snapshot + KOSDAQ snapshot
+        +
+actual selected-only recommendation output
+        ↓
+candidate-rule replay
+        ↓
+exact identifier comparison
+```
+
+The archived legacy repository already contains `20221004추천종목.txt`. If the local archive contains `kospi20221004.xlsx` and `kosdaq20221004.xlsx`, that date is the preferred next evidence pair because the selected-output side is already preserved in Git history.

@@ -231,3 +231,23 @@ Reclassification within the family:
 - local-only dated KOSPI/KOSDAQ snapshots and recommendation files: remain **INSPECT** and are promoted to the highest-priority Gate B evidence source because the supplied result workbooks do not contain the missing selected-stock path.
 
 No DROP or migration classification is implied.
+
+### 11.6 Dated local archive evidence — 2022-01-06
+
+A complete KOSDAQ/KOSPI factor snapshot pair for 2022-01-06 is now inspected at raw workbook level.
+
+Stable uploaded-byte identities:
+
+- `kosdaq20220106.xlsx` — Git blob `127d2c6ad953b7714671acc882f843ea1072e2f8`
+- `kospi20220106.xlsx` — Git blob `c79888f95473c46129bec33adcb547ed6d30d7fc`
+- `20220106추천종목.xlsx` — Git blob `94cbebf97266fb098ce737c5ce3dba27e08d9687`
+
+The last file is not a recommendation subset. It is the KOSDAQ snapshot followed by the KOSPI snapshot, preserving per-market order and indices, with only binary64-level numeric serialization differences.
+
+Inventory consequence:
+
+- dated KOSPI/KOSDAQ snapshots: **INSPECT / Gate B input evidence**;
+- `YYYYMMDD추천종목.xlsx` files of this observed shape: do not assume selected-output semantics from filename alone;
+- actual selected-only TXT/XLSX outputs remain the required Gate B oracle candidates.
+
+The 2022-01-06 bundle is preserved as provenance evidence; no migration or DROP classification is made.

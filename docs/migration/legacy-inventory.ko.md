@@ -233,3 +233,23 @@ Family 내부 재분류:
 - local-only 날짜별 KOSPI/KOSDAQ snapshot + recommendation file: **INSPECT** 유지. 이번 원본 검사로 result workbook에 missing selection path가 없다는 것이 확인되어 Gate B 최우선 evidence source로 승격한다.
 
 DROP 또는 formal migration classification을 의미하지 않는다.
+
+### 11.6 날짜별 local archive evidence — 2022-01-06
+
+2022-01-06 KOSDAQ/KOSPI factor snapshot pair를 raw workbook 수준에서 확인했다.
+
+Uploaded-byte stable identity:
+
+- `kosdaq20220106.xlsx` — Git blob `127d2c6ad953b7714671acc882f843ea1072e2f8`
+- `kospi20220106.xlsx` — Git blob `c79888f95473c46129bec33adcb547ed6d30d7fc`
+- `20220106추천종목.xlsx` — Git blob `94cbebf97266fb098ce737c5ce3dba27e08d9687`
+
+마지막 파일은 추천 subset이 아니다. KOSDAQ snapshot 뒤에 KOSPI snapshot을 market별 순서와 index를 유지한 채 붙인 combined universe이며 numeric field 차이는 binary64 serialization 수준뿐이다.
+
+Inventory consequence:
+
+- 날짜별 KOSPI/KOSDAQ snapshot: **INSPECT / Gate B input evidence**
+- 이 구조의 `YYYYMMDD추천종목.xlsx`: filename만으로 selected-output semantics를 가정하지 않음
+- 실제 selected-only TXT/XLSX output이 Gate B oracle candidate로 여전히 필요
+
+2022-01-06 bundle은 provenance evidence로 보존하며 migration 또는 DROP classification은 하지 않는다.
