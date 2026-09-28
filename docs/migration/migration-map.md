@@ -2563,3 +2563,11 @@ Gate B must establish:
 - a deterministic historical selected-stock oracle suitable for Gate C.
 
 No implementation or Gate D compatibility decision is implied yet.
+
+### 23.5 Gate B progress — textual source trace
+
+Gate B has separated at least three historical strategy variants rather than treating the factor archive as one rule: a GP/A composite direction/filter variant, a separate weighted PSR/PCR/PER/PBR/ROE rank formula, and a simple-PER top-20 path.
+
+These are verified source observations, not one migration contract. The primary GPA composite `.cell` formula remains unresolved, so Gate B remains **in progress**. See `docs/data-flow.md` section 29.
+
+No Gate C baseline or Gate D classification has been created.

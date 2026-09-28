@@ -3,41 +3,44 @@
 Last updated: 2026-09-28 21:34 KST
 Active gate: Gate B — As-is behavior and data flow
 Active target: thirteenth migration target — domestic-equity cross-sectional factor ranking / stock selection
-Overall status: in progress — remaining legacy backlog reclassified; thirteenth target selected; Gate B source trace starting
+Overall status: in progress — textual ranking variants traced; primary binary workbook formula unresolved
 
 Last completed:
-- COMPLETE: breadth-first remaining legacy backlog triage across 267 Git blobs plus the previously inventoried local-only archive.
-- RECORDED: Gate A candidate map using MIGRATE / INSPECT / ARCHIVE / DROP-CANDIDATE, explicitly separate from Gate D migration classifications.
-- SELECTED: thirteenth migration target = domestic cross-sectional factor ranking / stock-selection rule family.
-- CREATED: working branch `renewal/domestic-factor-ranking-gate-b-v2` from current `main@02d7a1f1700397aec881539861b89f9a1a8c7234`.
-- PRESERVED: older `renewal/domestic-factor-ranking-gate-b` as historical evidence only; no wholesale merge.
-- VERIFIED: no production code, frozen fixture, or test changed during the reclassification/selection step.
+- COMPLETE: remaining legacy backlog reclassified and recorded.
+- SELECTED: thirteenth target = domestic cross-sectional factor ranking / stock selection.
+- VERIFIED: ninth-slice factor calculation is upstream capability only, not a selection oracle.
+- VERIFIED: GP/A composite direction/filter evidence.
+- VERIFIED: explicit weighted PSR/PCR/PER/PBR/ROE rank expression.
+- VERIFIED: simple PER historical top-20 rule.
+- PRESERVED: distinct historical strategy variants are not collapsed into one assumed rule.
+- VERIFIED: branch integrity after repair; final diff retains all production code/tests/fixtures and changes only intended documentation.
 
 Current work:
-- Gate B source tracing for the domestic factor-ranking / stock-selection family.
+- Gate B binary workbook source tracing for the primary GPA composite family.
 
 Blockers:
-- No hard blocker.
-- Primary `.cell` artifacts are OLE binaries; exact formulas require workbook-stream/formula or equivalent schema inspection before a deterministic Gate C oracle can be claimed.
+- Primary `.cell` artifacts are OLE/compound binaries; stable blob identity is available but exact workbook formulas/streams are not exposed as inspectable text by the GitHub connector.
+- Primary-composite rank combination, top-N/ties, and selected-output range remain unresolved.
 
 Open questions:
-- Authoritative ranking source and exact filter/rank formulas.
-- Rank direction and rank-combination method.
-- Universe/exclusions, top-N/tie behavior, and rebalance timing.
-- Relationship among simple factor, composite, backtest, direct-investment, and factor-analysis artifacts.
-- Point-in-time, delisting, survivorship, and statement-availability assumptions.
-- Deterministic historical selected-stock list for Gate C.
+- Exact formula/named expression in `10시총+per+pbr+pcr+psr+gpa.cell`.
+- Sequential ordering vs rank sum/weighting vs another spreadsheet rule.
+- Exact selected count/tie handling/output range.
+- Deterministic historical selected-stock oracle.
+- Point-in-time/universe/survivorship assumptions.
 
 Next action:
-- Reconcile the historical factor-ranking branch evidence with the fixed legacy blobs and trace the first reproducible factor-input -> filtering/ranking -> selected-stock path.
+- Decode/inspect the primary OLE `.cell` workbook and linked XLSX schemas/formulas; freeze Gate C only if a deterministic selected-stock path is established.
 
 Relevant evidence:
-- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`.
-- Current main base: `02d7a1f1700397aec881539861b89f9a1a8c7234`.
-- Working branch: `renewal/domestic-factor-ranking-gate-b-v2`.
-- Primary composite candidate blob: `a6bba918d03c895eaf94b6503e6457828d2c723f`.
-- Supporting trailing-PER blob: `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`.
-- Supporting GenPort v1 blob: `c4b41bb0c8faf08a86abfaa8d9de0f4b236ff47c`.
+- legacy `정보 정리/정보 정리.tex`
+- legacy `정보 정리/캡쳐파일전략.txt`
+- legacy `임시 낙서장.txt`
+- composite blob `a6bba918d03c895eaf94b6503e6457828d2c723f`
+- trailing-PER blob `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`
+- GenPort v1 blob `c4b41bb0c8faf08a86abfaa8d9de0f4b236ff47c`
+- data-flow section 29
+- migration-map section 23
 
 ---
 
@@ -8022,4 +8025,39 @@ Historical branch의 verified artifact evidence를 current canonical state와 re
 - canonical inventory: section 11
 - migration map: section 23
 - historical evidence branch: `renewal/domestic-factor-ranking-gate-b`
+
+## WL-20260928-02 — Thirteenth-target Gate B textual source trace
+
+**Time:** 2026-09-28 21:34 KST  
+**Status:** in progress  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+Binary workbook을 임의 해석하기 전에 surrounding textual evidence와 current renewal factor contract를 연결하여 ranking variant를 분리하고 verified/unresolved boundary를 고정한다.
+
+### Verified findings
+
+- 13번째 target은 factor calculation downstream에서 시작한다.
+- GP/A composite strategy의 factor direction/filter evidence가 존재한다.
+- 별도 weighted-rank formula가 존재한다: `PSR*5 + PCR*4 + PER*3 + PBR*2 + ROE` rank-direction 조합.
+- Simple PER path에는 top-20 membership과 annual January refresh가 명시되어 있다.
+- 세 variant는 materially 다르므로 하나의 rule로 병합하지 않는다.
+- Market timing은 selection core에 자동 포함하지 않는다.
+
+### Validation / Git integrity
+
+문서 작업 중 intermediate tree construction이 renewal root 전체가 아닌 일부 subtree를 base로 사용한 commit을 만들었으나 `main`은 변경되지 않았다. Follow-up repair commit으로 current-main root tree를 복구했고 final compare에서 production code/tests/fixtures가 모두 유지되고 intended documentation만 변경됨을 확인했다.
+
+### Unresolved
+
+- primary GPA composite `.cell` exact formula
+- primary composite top-N/ties/output range
+- weighted formula와 primary workbook의 관계
+- deterministic historical selection oracle
+- point-in-time/universe/survivorship semantics
+
+### Next action
+
+Primary OLE `.cell` workbook stream/formula와 linked XLSX schema를 decode/inspect하여 authoritative ranking rule과 selected-stock output을 확정한다. 그 전에는 Gate C oracle을 만들지 않는다.
 

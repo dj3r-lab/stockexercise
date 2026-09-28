@@ -3684,3 +3684,88 @@ Ruff: All checks passed!
 ```
 
 Gate C fixture와 사전 선언 tolerance는 unchanged다. 따라서 target-specific implementation은 frozen score/weight/accounting path와 source-form summary metric을 approved compatibility contract 안에서 재현한다. Shared accounting-kernel extraction은 이후 별도 refactor로 유지한다.
+
+## 29. 열세 번째 target Gate B — domestic cross-sectional factor ranking / stock selection
+
+### 29.1 Evidence boundary
+
+선정 target은 `domestic-equity cross-sectional factor ranking / stock selection`이다.
+
+Legacy revision은 `7574aea6b09207b9704261338c3da10071d9cc95`이다.
+
+Primary binary candidate:
+
+- `정보 정리/엑셀/10시총+per+pbr+pcr+psr+gpa.cell` — blob `a6bba918d03c895eaf94b6503e6457828d2c723f`
+- `정보 정리/엑셀/단순 트레일링PER_종가.cell` — blob `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`
+- `정보 정리/엑셀/젠포트 전용 ver1 - 10시총+자산회전율성장율+자본성장율+매출액성장률+T영업이익대비시총+pbr+gpa.cell` — blob `c4b41bb0c8faf08a86abfaa8d9de0f4b236ff47c`
+
+Supporting textual evidence는 `정보 정리/정보 정리.tex`, `정보 정리/캡쳐파일전략.txt`, `임시 낙서장.txt`이다.
+
+### 29.2 이미 존재하는 upstream factor contract
+
+9번째 integrated slice는 stock-level legacy PER, legacy-PBR-label, PCR, PSR, legacy-ROE-label, GP/A 및 supporting growth/trailing field를 이미 계산한다. Frozen 5-row fixture는 factor-calculation oracle일 뿐 cross-sectional rank나 selected-stock identifier를 freeze하지 않는다.
+
+따라서 13번째 target은 factor calculation downstream에서 시작하며 live KRX/WiseReport/Naver acquisition은 initial boundary 밖이다.
+
+### 29.3 텍스트로 검증된 ranking variant
+
+Text evidence는 하나가 아니라 서로 관련된 여러 전략을 보여준다.
+
+**Variant A — composite GP/A ordering.** `정보 정리/정보 정리.tex`에는 시가총액 오름차순, GP/A 내림차순, `0.2 <= PER` PER 오름차순, `0.1 <= PSR` PSR 오름차순, `0 <= PCR` PCR 오름차순, `0.1 <= PBR` PBR 오름차순과 annual-January equal-weight variant가 기록되어 있다. `캡쳐파일전략.txt`도 실질적으로 같은 ordering을 기록하며 한 variant에서는 `0.1 < PBR < 1` bound가 보인다.
+
+이는 direction/filter에 대한 강한 evidence지만 workbook이 sequential sorting, rank sum, 다른 formula 중 무엇을 쓰는지는 증명하지 않는다.
+
+**Variant B — GP/A 없는 explicit weighted rank.** `임시 낙서장.txt`에는 다음 식이 있다.
+
+```text
+(트레일링 PSR 오름차순) * 5
++ (PCR 오름차순) * 4
++ (트레일링 PER_종가 오름차순) * 3
++ (트레일링 PBR_종가 오름차순) * 2
++ (트레일링 ROE 내림차순)
+```
+
+Weighted cross-sectional rank formula가 실제 존재했음을 입증하지만 Variant A와 materially 다르므로 primary GPA workbook의 formula라고 임의 동일시하지 않는다.
+
+**Variant C — simple PER top-20.** Research note에는 시가총액 오름차순, `0.2 <= PER <= 약 15`, PER 오름차순, annual-January refresh, PER 상위 20 유지, top 20에서 빠진 종목 매도, market-timed form에서 거래정지 종목을 이후 순위로 대체하는 rule이 기록되어 있다.
+
+### 29.4 Market-timing 관계
+
+Selection-only와 market-timed variant가 모두 존재한다. 5개월 이동평균 regime filter, KOSPI/KOSDAQ moving-average gate, simple PER의 timing-dependent capital deployment가 확인된다. 따라서 market timing을 cross-sectional ranking function 자체에 자동 포함하지 않는다.
+
+### 29.5 현재까지 확립된 partial as-is flow
+
+```text
+historical stock snapshot
+(company/code/market cap/raw financial fields)
+        ↓
+legacy factor calculation
+(PER/PBR-label/PCR/PSR/ROE-label/GP-A)
+        ↓
+strategy-specific eligibility predicates
+        ↓
+strategy-specific ascending/descending cross-sectional ranks
+        ↓
+[미해결]
+sequential ordering / weighted rank combination / 다른 workbook rule
+        ↓
+[미해결]
+selected count / tie handling / exact identifier output
+        ↓
+optional rebalance / market-timing / portfolio layer
+(initial target boundary 밖)
+```
+
+### 29.6 Point-in-time / survivorship boundary
+
+9번째 slice baseline은 live filing availability, restatement timing, delisting handling, historical universe reconstruction, survivorship policy를 확정하지 않았다. 13번째 target은 upstream에서 입증되지 않은 가정을 자동 상속해서는 안 된다.
+
+### 29.7 Gate B 상태
+
+**Gate B는 진행 중이며 완료되지 않았다.**
+
+해결됨: target boundary, variant 분리, composite direction/filter evidence, 별도 weighted-rank formula 존재, simple-PER top-20 semantics, market timing을 자동 포함하지 않는 boundary.
+
+미해결: primary `.cell` exact formula/named expression, primary-composite rank-combination 방식, selected count/tie, exact output range, deterministic historical selected-stock oracle, point-in-time/universe/survivorship semantics.
+
+다음 action은 binary workbook formula/schema의 직접 inspection이다. 이 trace 전에는 Gate C freeze나 Gate D classification을 진행하지 않는다.

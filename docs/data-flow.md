@@ -3695,3 +3695,88 @@ Ruff: All checks passed!
 ```
 
 The Gate C fixture and predeclared tolerances are unchanged. The target-specific implementation therefore reproduces the frozen score/weight/accounting path and source-form summary metrics inside the approved compatibility contract. Shared accounting-kernel extraction remains a later separate refactor.
+
+## 29. Thirteenth target Gate B — domestic cross-sectional factor ranking / stock selection
+
+### 29.1 Evidence boundary
+
+Selected target: `domestic-equity cross-sectional factor ranking / stock selection`.
+
+Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`.
+
+Primary binary candidates:
+
+- `정보 정리/엑셀/10시총+per+pbr+pcr+psr+gpa.cell` — blob `a6bba918d03c895eaf94b6503e6457828d2c723f`
+- `정보 정리/엑셀/단순 트레일링PER_종가.cell` — blob `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`
+- `정보 정리/엑셀/젠포트 전용 ver1 - 10시총+자산회전율성장율+자본성장율+매출액성장률+T영업이익대비시총+pbr+gpa.cell` — blob `c4b41bb0c8faf08a86abfaa8d9de0f4b236ff47c`
+
+Supporting textual evidence: `정보 정리/정보 정리.tex`, `정보 정리/캡쳐파일전략.txt`, and `임시 낙서장.txt`.
+
+### 29.2 Upstream factor contract already available
+
+The ninth integrated slice already calculates stock-level legacy PER, legacy-PBR-label, PCR, PSR, legacy-ROE-label, GP/A, and supporting growth/trailing fields. Its frozen five-row fixture is a factor-calculation oracle only; it does not freeze cross-sectional ranks or selected-stock identifiers.
+
+Therefore the thirteenth target starts downstream of factor calculation. Live KRX/WiseReport/Naver acquisition is outside the initial boundary.
+
+### 29.3 Textually verified ranking variants
+
+The text evidence exposes multiple related strategies, not one rule.
+
+**Variant A — composite GP/A ordering.** `정보 정리/정보 정리.tex` records market-cap ascending, GP/A descending, PER ascending with `0.2 <= PER`, PSR ascending with `0.1 <= PSR`, PCR ascending with `0 <= PCR`, PBR ascending with `0.1 <= PBR`, plus an annual-January equal-weight variant. `캡쳐파일전략.txt` independently records substantially the same ordering and one visible `0.1 < PBR < 1` form.
+
+This is strong direction/filter evidence, but it does not prove whether the workbook uses sequential sorting, rank summation, or another formula.
+
+**Variant B — explicit weighted rank without GP/A.** `임시 낙서장.txt` contains:
+
+```text
+(trailing PSR ascending) * 5
++ (PCR ascending) * 4
++ (trailing PER close ascending) * 3
++ (trailing PBR close ascending) * 2
++ (trailing ROE descending)
+```
+
+This proves that a weighted cross-sectional rank formula existed, but it materially differs from Variant A and therefore must not be silently assigned to the primary GPA workbook.
+
+**Variant C — simple PER top-20.** The research notes also record market-cap ascending, `0.2 <= PER <= approximately 15`, PER ascending, annual-January refresh, retention of the PER top 20, sale of names falling out of the top 20, and suspended-stock substitution with later ranks in one market-timed form.
+
+### 29.4 Market-timing relationship
+
+Selection-only and market-timed variants both exist. Observed overlays include a five-month moving-average regime filter, a KOSPI/KOSDAQ moving-average gate, and timing-dependent capital deployment for simple PER. Market timing is therefore not assumed to be intrinsic to the cross-sectional ranking function.
+
+### 29.5 Partial as-is flow
+
+```text
+historical stock snapshot
+(company/code/market cap/raw financial fields)
+        ↓
+legacy factor calculation
+(PER/PBR-label/PCR/PSR/ROE-label/GP-A)
+        ↓
+strategy-specific eligibility predicates
+        ↓
+strategy-specific ascending/descending cross-sectional ranks
+        ↓
+[UNRESOLVED]
+sequential ordering vs weighted rank combination vs another workbook rule
+        ↓
+[UNRESOLVED]
+selected count / tie handling / exact identifier output
+        ↓
+optional rebalance / market-timing / portfolio layer
+(outside initial target boundary)
+```
+
+### 29.6 Point-in-time / survivorship boundary
+
+The ninth-slice baseline did not establish live filing availability, restatement timing, delisting handling, historical universe reconstruction, or survivorship policy. The thirteenth target cannot inherit assumptions that were not proved upstream.
+
+### 29.7 Gate B status
+
+**Gate B is in progress, not complete.**
+
+Resolved: target boundary, variant separation, composite direction/filter evidence, existence of a separate weighted-rank formula, simple-PER top-20 semantics, and the decision not to auto-embed market timing.
+
+Unresolved: exact primary `.cell` formula/named expressions, primary-composite rank-combination method, selected count/ties, exact output range, deterministic historical selected-stock oracle, and point-in-time/universe/survivorship semantics.
+
+The next action is direct binary workbook formula/schema inspection. No Gate C freeze or Gate D classification is authorized before that trace.

@@ -2570,3 +2570,11 @@ Gate B에서 다음을 확정해야 한다.
 - Gate C에서 동결할 deterministic historical selected-stock oracle
 
 아직 implementation이나 Gate D compatibility decision은 하지 않는다.
+
+### 23.5 Gate B 진행 — textual source trace
+
+Gate B에서는 factor archive를 하나의 rule로 취급하지 않고 최소 세 historical strategy variant를 분리했다: GP/A composite direction/filter variant, 별도 weighted PSR/PCR/PER/PBR/ROE rank formula, simple-PER top-20 path.
+
+이는 verified source observation이지 하나의 migration contract가 아니다. Primary GPA composite `.cell` formula가 아직 unresolved이므로 Gate B는 **진행 중**이다. `docs/data-flow.ko.md` 29절을 참조한다.
+
+Gate C baseline이나 Gate D classification은 아직 만들지 않았다.
