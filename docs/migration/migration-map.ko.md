@@ -2491,3 +2491,82 @@ PR #8 `refactor: extract shared quant/USD accounting kernel`은 merge commit
 
 PR #8 merge 이후 executable code change는 없으며 post-merge reconciliation은
 documentation-only다.
+
+## 23. Remaining Legacy 재분류 및 13번째 Target 선정
+
+### 23.1 재분류 결과
+
+PR #9로 12번째 slice 및 accounting reconciliation이 끝난 뒤 remaining legacy landscape를 breadth-first로 다시 조사했다. 상세 candidate map은 `docs/migration/legacy-inventory.ko.md` 11절에 기록한다.
+
+Gate A planning label은 `MIGRATE`, `INSPECT`, `ARCHIVE`, `DROP-CANDIDATE`이며 formal Gate D migration classification과 명시적으로 구분한다. 어떤 label도 삭제를 승인하지 않는다.
+
+현재 가장 강한 remaining migration 후보는 다음 세 family다.
+
+1. domestic cross-sectional factor ranking / stock selection
+2. weighted-momentum/WMA quant/USD allocation
+3. quant/USD dollar market timing
+
+Portfolio optimization, lower-timeframe Pine/TradingView logic, 나머지 crypto `.cell` 전략, domestic acquisition provenance, local-only KOSPI/KOSDAQ archive는 INSPECT 대상으로 남긴다.
+
+### 23.2 13번째 target
+
+13번째 migration target은 다음으로 선정한다.
+
+```text
+domestic-equity cross-sectional factor ranking / stock selection
+```
+
+초기 boundary:
+
+```text
+normalized stock snapshot
+(market cap + factor values)
+        ↓
+eligibility / filtering
+        ↓
+cross-sectional factor ranks / combined score
+        ↓
+selected stock identifiers / top-N set
+```
+
+Order pricing, fill, portfolio accounting, market timing, performance analytics는 초기 Gate B boundary에서 제외한다.
+
+선정 근거:
+
+- 9번째 integrated slice가 domestic fundamental-factor calculation을 이미 제공한다.
+- 10번째 integrated slice가 domestic small-cap market timing을 이미 제공한다.
+- 그 사이의 missing adjacent layer가 stock-level measurement를 selected set으로 변환하는 cross-sectional decision이다.
+- 이 family에는 fixed-identity strategy/result/factor-analysis artifact가 존재한다.
+- exact workbook formula는 아직 불명확하지만 historical OLE string evidence와 research note가 실제 ranking workflow를 뒷받침한다.
+
+### 23.3 Working branch 및 과거 branch 처리
+
+현재 working branch:
+
+```text
+renewal/domestic-factor-ranking-gate-b-v2
+```
+
+base:
+
+```text
+main@02d7a1f1700397aec881539861b89f9a1a8c7234
+```
+
+기존 `renewal/domestic-factor-ranking-gate-b` branch는 현재 `main`보다 168 commits 뒤에 있으며 `main`에 없는 변경도 documentation/work-log 5 commits뿐이다. 따라서 해당 branch는 evidence source로만 사용하며 wholesale merge하지 않는다. 기존 artifact identity와 조사 관찰은 현재 canonical state와 재조정한 뒤에만 재사용한다.
+
+### 23.4 Gate B 질문
+
+Gate B에서 다음을 확정해야 한다.
+
+- selection rule의 authoritative source artifact
+- exact factor filter와 rank direction
+- rank-combination formula
+- universe 및 eligibility exclusion
+- top-N 및 tie handling
+- rebalance-date semantics
+- market timing이 selection의 upstream/downstream/orthogonal 중 어디에 위치하는지
+- point-in-time / survivorship / statement-availability assumption
+- Gate C에서 동결할 deterministic historical selected-stock oracle
+
+아직 implementation이나 Gate D compatibility decision은 하지 않는다.

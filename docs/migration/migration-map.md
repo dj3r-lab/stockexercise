@@ -2484,3 +2484,82 @@ Current status:
 
 No executable code changed after the PR #8 merge; post-merge reconciliation is
 documentation-only.
+
+## 23. Remaining Legacy Triage and Thirteenth Target Selection
+
+### 23.1 Reclassification result
+
+After PR #9 closed the twelfth-slice/accounting reconciliation, the remaining legacy landscape was re-surveyed breadth-first. The detailed candidate map is recorded in `docs/migration/legacy-inventory.md`, section 11.
+
+Gate A planning labels are `MIGRATE`, `INSPECT`, `ARCHIVE`, and `DROP-CANDIDATE`. They are intentionally distinct from the formal Gate D migration classifications and do not authorize deletion.
+
+The strongest remaining migration candidates are:
+
+1. domestic cross-sectional factor ranking / stock selection;
+2. weighted-momentum/WMA quant/USD allocation;
+3. quant/USD dollar market timing.
+
+Portfolio optimization, lower-timeframe Pine/TradingView logic, remaining crypto `.cell` strategies, domestic acquisition provenance, and the local-only KOSPI/KOSDAQ archive remain inspection targets.
+
+### 23.2 Thirteenth target
+
+The thirteenth migration target is selected as:
+
+```text
+domestic-equity cross-sectional factor ranking / stock selection
+```
+
+Initial boundary:
+
+```text
+normalized stock snapshot
+(market cap + factor values)
+        ↓
+eligibility / filtering
+        ↓
+cross-sectional factor ranks / combined score
+        ↓
+selected stock identifiers / top-N set
+```
+
+Order pricing, fills, portfolio accounting, market timing, and performance analytics remain outside the initial Gate B boundary.
+
+Selection rationale:
+
+- the ninth integrated slice already provides domestic fundamental-factor calculation;
+- the tenth integrated slice already provides domestic small-cap market timing;
+- the missing adjacent layer is the cross-sectional decision that transforms stock-level measurements into a selected set;
+- fixed-identity strategy/result/factor-analysis artifacts exist for this family;
+- historical OLE string evidence and research notes support a real ranking workflow, even though exact workbook formulas remain unresolved.
+
+### 23.3 Working branch and historical branch treatment
+
+Current working branch:
+
+```text
+renewal/domestic-factor-ranking-gate-b-v2
+```
+
+Base:
+
+```text
+main@02d7a1f1700397aec881539861b89f9a1a8c7234
+```
+
+The older `renewal/domestic-factor-ranking-gate-b` branch is 168 commits behind current `main` and contains only five documentation/work-log commits not present on `main`. It is evidence only; it must not be merged wholesale. Verified artifact identities and prior inspection observations may be re-used after reconciliation against current canonical state.
+
+### 23.4 Gate B questions
+
+Gate B must establish:
+
+- the authoritative source artifact(s) for the selection rule;
+- exact factor filters and rank direction;
+- rank-combination formula;
+- universe and eligibility exclusions;
+- top-N count and tie handling;
+- rebalance-date semantics;
+- whether market timing is upstream, downstream, or orthogonal to stock selection;
+- point-in-time / survivorship / statement-availability assumptions;
+- a deterministic historical selected-stock oracle suitable for Gate C.
+
+No implementation or Gate D compatibility decision is implied yet.

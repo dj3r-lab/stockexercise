@@ -170,3 +170,52 @@ These unresolved items should be investigated only when they become relevant to 
 Gate A establishes that the legacy project is a heterogeneous research workspace with a sanitized GitHub reference plus substantial local-only historical data/output artifacts.
 
 The inventory is now sufficient to begin Gate B on a **selected migration target** without first exhaustively reverse-engineering every historical file. No migration, deletion, or compatibility decision is implied by this document.
+
+## 11. Remaining Legacy Backlog Triage — 2026-09-28
+
+This section records a breadth-first Gate A triage of the remaining legacy backlog after twelve integrated migration slices. It is a candidate map, not a Gate D migration classification and not authorization to delete legacy artifacts.
+
+### 11.1 Scope verified
+
+At legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`:
+
+- 267 Git blobs were enumerated;
+- 125 artifacts are source-bearing candidates by extension (`.py`, `.ipynb`, `.txt`, `.tex`, `.html`, `.cell`);
+- 141 artifacts are primarily data/result/output candidates (`.csv`, `.xlsx`, images, PDF, ZIP);
+- the previously inventoried local-only `코스피 코스닥 정보/` archive remains approximately 428.76 MB and is not present in the sanitized GitHub snapshot.
+
+Representative source-bearing families were inspected directly. Exact duplicate Git blobs were also identified, including the identical `stock program_ver004KOSDAQ.ipynb` / `stock program_ver004KOSPI.ipynb` pair and identical TradingView copy pairs.
+
+### 11.2 Candidate triage vocabulary
+
+The following labels are Gate A planning labels only:
+
+- **MIGRATE** — independent semantics with enough evidence to justify a future Gate B/C path;
+- **INSPECT** — potentially relevant source/provenance remains unresolved;
+- **ARCHIVE** — historical/reference value exists, but no current reason to move the artifact into renewal executable scope;
+- **DROP-CANDIDATE** — generated, exact-duplicate, superseded, or trivial material with strong removal potential, but still requiring reference/entry-point checks before any DROP decision.
+
+These labels do not replace the Gate D classifications `KEEP SEMANTICS / REIMPLEMENT`, `KEEP WITH FIX`, `REDESIGN`, `DROP`, and `DEFER`.
+
+### 11.3 Remaining candidate map
+
+| Legacy family / artifact | Gate A candidate | Evidence / reason |
+| --- | --- | --- |
+| `정보 정리/엑셀/` domestic factor-ranking / stock-selection family | **MIGRATE** | coherent cross-sectional selection family with fixed-identity `.cell`, simple-factor, composite, backtest, direct-investment, and factor-analysis artifacts |
+| `실험용/달러+퀀트 백테스트_코드만.ipynb` weighted-momentum/WMA policy | **MIGRATE** | independent allocation policy remains after fixed/inverse-volatility/momentum-score slices |
+| same notebook dollar-market-timing policy using `SmallMT.csv` | **MIGRATE** | distinct market-timing interaction with the quant/USD account state |
+| `실험용/변동성돌파/포트폴리오 이론.ipynb` | **INSPECT** | portfolio optimizer semantics exist, but search is unseeded/non-deterministic and no stable historical oracle is established |
+| `코인전략/파인스크립트 코드.txt` | **INSPECT** | explicit Pine v5 strategy with lower-timeframe arrays; matching archived lower-timeframe baseline remains unresolved |
+| remaining TradingView / crypto `.cell` strategy family | **INSPECT** | binary workbook semantics remain only partially decoded |
+| latest domestic acquisition representatives: `stock program_ver_naver007*`, `Values.py`, `DownloadingKOSPIList.py` | **INSPECT** | acquisition/data-lineage responsibility is not yet represented in renewal and is relevant to point-in-time assumptions |
+| earlier `stock program_ver*` / `stock program_ver_naver001~006*` families | **ARCHIVE** | historical predecessor/version evidence; latest representatives cover the architectural role more directly |
+| `실험용/안쓰는파일/` and root `안쓰는파일/` prototypes | **DROP-CANDIDATE** | inspected content is predominantly superseded scraping/prototyping or isolated experiments |
+| un-migrated helper branches in `실험용/변동성돌파/변동성 돌파.ipynb` | **INSPECT** | acquisition, generic-stock, resampling, and BTC helper semantics must be separated from already migrated breakout slices |
+| broker examples / Shinhan Indi / mock-trading GUI / Kakao integration | **ARCHIVE** | integration/tooling experiments outside the current research-core migration boundary |
+| historical figures, research notes, result workbooks, source baselines | **ARCHIVE** | retained as provenance/baseline evidence rather than renewal executable source |
+| local-only `코스피 코스닥 정보/` | **INSPECT** | exact generator, schema, timestamp semantics, and relationship to factor-selection baselines remain unresolved |
+| exact duplicate blobs, checkpoints, browser-driver/tooling artifacts, trivial scratch files | **DROP-CANDIDATE** | strong generated/duplicate/non-semantic evidence; deletion still requires reference validation |
+
+### 11.4 Gate A consequence
+
+The backlog is now reduced from a file-by-file problem to a small set of semantic families. The highest-evidence next migration target is the domestic cross-sectional factor-ranking / stock-selection family. The older branch `renewal/domestic-factor-ranking-gate-b` is retained only as historical evidence because it has diverged materially from current `main`; its commits must not be merged wholesale into the renewed target branch.

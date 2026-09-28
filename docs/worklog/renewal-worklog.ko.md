@@ -1,43 +1,43 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-23 22:55 KST
-Active gate: none — PR #9 documentation reconciliation integrated into `main`
-Active target: none selected
-Overall status: validated — PR #8 shared accounting state and canonical documentation are synchronized on `main`
+Last updated: 2026-09-28 21:34 KST
+Active gate: Gate B — As-is behavior and data flow
+Active target: thirteenth migration target — domestic-equity cross-sectional factor ranking / stock selection
+Overall status: in progress — remaining legacy backlog reclassified; thirteenth target selected; Gate B source trace starting
 
 Last completed:
-- COMPLETE: PR #9 `docs: reconcile canonical state after PR 8` merged into `main`.
-- VERIFIED: PR #9 merge commit `ed63ea5d3de1f92f333e46a8bf32d6382eb3a51b`.
-- COMPLETE: README / validation / migration-map EN/KO current-state reconciliation is integrated.
-- VERIFIED: current README and validation summary record complete repository `135 passed in 1.96s` and Ruff `All checks passed!`.
-- VERIFIED: migration-map section 22 records the implemented/validated/integrated shared accounting boundary and PR #8 merge.
-- COMPLETE: `stockexercise.usd_quant_accounting` remains the integrated shared monetary transition for fifth/eleventh/twelfth.
-- PRESERVED: allocation-policy logic remains strategy-local.
-- PRESERVED: frozen fixtures/tolerances unchanged.
-- PRESERVED: corrected/non-negative cash accounting and canonical CAGR remain deferred.
-- PRESERVED: generic project-wide execution/rebalancing abstraction remains unapproved.
-- PRESERVED: no executable code changes in PR #9; documentation/work-log only.
+- COMPLETE: breadth-first remaining legacy backlog triage across 267 Git blobs plus the previously inventoried local-only archive.
+- RECORDED: Gate A candidate map using MIGRATE / INSPECT / ARCHIVE / DROP-CANDIDATE, explicitly separate from Gate D migration classifications.
+- SELECTED: thirteenth migration target = domestic cross-sectional factor ranking / stock-selection rule family.
+- CREATED: working branch `renewal/domestic-factor-ranking-gate-b-v2` from current `main@02d7a1f1700397aec881539861b89f9a1a8c7234`.
+- PRESERVED: older `renewal/domestic-factor-ranking-gate-b` as historical evidence only; no wholesale merge.
+- VERIFIED: no production code, frozen fixture, or test changed during the reclassification/selection step.
 
 Current work:
-- None.
+- Gate B source tracing for the domestic factor-ranking / stock-selection family.
 
 Blockers:
-- None.
+- No hard blocker.
+- Primary `.cell` artifacts are OLE binaries; exact formulas require workbook-stream/formula or equivalent schema inspection before a deterministic Gate C oracle can be claimed.
 
 Open questions:
-- No thirteenth migration target has been selected.
-- Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred.
+- Authoritative ranking source and exact filter/rank formulas.
+- Rank direction and rank-combination method.
+- Universe/exclusions, top-N/tie behavior, and rebalance timing.
+- Relationship among simple factor, composite, backtest, direct-investment, and factor-analysis artifacts.
+- Point-in-time, delisting, survivorship, and statement-availability assumptions.
+- Deterministic historical selected-stock list for Gate C.
 
 Next action:
-- Inspect remaining Gate A candidates and select the thirteenth migration target.
+- Reconcile the historical factor-ranking branch evidence with the fixed legacy blobs and trace the first reproducible factor-input -> filtering/ranking -> selected-stock path.
 
 Relevant evidence:
-- PR #8 merge commit: `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`.
-- PR #9 merge commit: `ed63ea5d3de1f92f333e46a8bf32d6382eb3a51b`.
-- Selected validation: `13 passed in 1.24s`.
-- Full validation: `135 passed in 1.96s`.
-- Ruff: `All checks passed!`.
-- Canonical docs: `README.md` / `README.ko.md`; `docs/validation.md` / `.ko.md`; `docs/migration/migration-map.md` / `.ko.md`.
+- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`.
+- Current main base: `02d7a1f1700397aec881539861b89f9a1a8c7234`.
+- Working branch: `renewal/domestic-factor-ranking-gate-b-v2`.
+- Primary composite candidate blob: `a6bba918d03c895eaf94b6503e6457828d2c723f`.
+- Supporting trailing-PER blob: `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`.
+- Supporting GenPort v1 blob: `c4b41bb0c8faf08a86abfaa8d9de0f4b236ff47c`.
 
 ---
 
@@ -7945,3 +7945,81 @@ Inspect remaining Gate A candidates and select the thirteenth migration target.
 - Git: PR #9; merge commit `ed63ea5d3de1f92f333e46a8bf32d6382eb3a51b`
 - Prior implementation merge: PR #8; `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`
 - Docs: README EN/KO; validation EN/KO; migration-map EN/KO
+
+## WL-20260928-01 — Remaining legacy reclassification and thirteenth-target selection
+
+**Time:** 2026-09-28 21:34 KST  
+**Status:** in progress  
+**Gate:** Gate A — Inventory / target selection  
+
+### Objective
+
+Twelve integrated migration slices 이후 remaining legacy backlog를 file-by-file queue가 아니라 semantic family 단위로 다시 분류하고, 현재 canonical `main`을 기준으로 13번째 migration target과 다음 Gate B handoff를 확정한다.
+
+### Scope inspected
+
+- archived legacy Git tree 전체 267 blobs
+- source-bearing candidate 125 artifacts
+- data/result/output candidate 141 artifacts
+- 기존 inventory에 기록된 local-only `코스피 코스닥 정보/` 약 428.76 MB archive
+- latest domestic acquisition representatives
+- quant/USD remaining policy cells
+- volatility-breakout helper family
+- crypto/TradingView/Pine family
+- portfolio optimizer
+- exact duplicate Git blobs
+- historical/tooling/generated/scratch groups
+
+### Evidence
+
+- exact duplicate Git blobs가 여러 pair에서 확인됨.
+- domestic factor-ranking family는 composite/simple-factor/backtest/direct-investment/factor-analysis artifact가 고정 blob identity로 연결됨.
+- quant/USD notebook에는 기존 5/11/12번째 slice 외에 weighted-momentum/WMA와 dollar-market-timing semantics가 남아 있음.
+- portfolio optimizer는 source가 존재하지만 unseeded random search를 사용함.
+- Pine v5 strategy는 명시적 source가 있으나 lower-timeframe archived baseline이 미확인임.
+- 최신 domestic acquisition 대표본은 point-in-time/data-lineage 검토 가치가 남아 있음.
+
+### Decision
+
+Gate A candidate labels:
+
+```text
+MIGRATE / INSPECT / ARCHIVE / DROP-CANDIDATE
+```
+
+이 label들은 Gate D의 formal migration classification과 분리한다.
+
+13번째 migration target:
+
+```text
+domestic-equity cross-sectional factor ranking / stock selection
+```
+
+Working branch:
+
+```text
+renewal/domestic-factor-ranking-gate-b-v2
+```
+
+기존 `renewal/domestic-factor-ranking-gate-b`는 현재 main과 크게 diverge되어 있어 historical evidence로만 사용한다.
+
+### Validation
+
+- documentation-only change
+- production code: unchanged
+- fixtures/tests: unchanged
+- legacy repository: unchanged
+- no deletion or formal Gate D DROP decision performed
+
+### Next action
+
+Historical branch의 verified artifact evidence를 current canonical state와 reconcile하고, fixed legacy artifacts에서 factor-input -> filtering/ranking -> selected-stock identifier의 첫 reproducible path를 Gate B로 추적한다.
+
+### References
+
+- renewal base: `main@02d7a1f1700397aec881539861b89f9a1a8c7234`
+- legacy: `7574aea6b09207b9704261338c3da10071d9cc95`
+- canonical inventory: section 11
+- migration map: section 23
+- historical evidence branch: `renewal/domestic-factor-ranking-gate-b`
+
