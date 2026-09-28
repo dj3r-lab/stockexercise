@@ -3,44 +3,41 @@
 Last updated: 2026-09-28 21:34 KST
 Active gate: Gate B — As-is behavior and data flow
 Active target: thirteenth migration target — domestic-equity cross-sectional factor ranking / stock selection
-Overall status: in progress — textual ranking variants traced; primary binary workbook formula unresolved
+Overall status: in progress — original binary/result artifacts inspected; selection formula/identifier path moves to dated local archive
 
 Last completed:
-- COMPLETE: remaining legacy backlog reclassified and recorded.
-- SELECTED: thirteenth target = domestic cross-sectional factor ranking / stock selection.
-- VERIFIED: ninth-slice factor calculation is upstream capability only, not a selection oracle.
-- VERIFIED: GP/A composite direction/filter evidence.
-- VERIFIED: explicit weighted PSR/PCR/PER/PBR/ROE rank expression.
-- VERIFIED: simple PER historical top-20 rule.
-- PRESERVED: distinct historical strategy variants are not collapsed into one assumed rule.
-- VERIFIED: branch integrity after repair; final diff retains all production code/tests/fixtures and changes only intended documentation.
+- VERIFIED: uploaded original .cell/XLSX artifacts hash-match the fixed legacy Git blob identities.
+- VERIFIED: .cell files are OLE Compound File / BIFF-style workbooks.
+- VERIFIED: primary composite, simple trailing-PER, GenPort v1/v2 candidate workbooks expose no ranking FORMULA records.
+- VERIFIED: primary composite sheets are performance-analysis outputs (CAGR / 월표준편차 / 손익비 / 평균손익비 / CPC INDEX / Sharpe Ratio).
+- VERIFIED: simple PER/PBR/PSR and 15-stock XLSX files are result workbooks with no selected-stock identifiers.
+- REJECTED: the working hypothesis that primary .cell formula-stream inspection could recover the authoritative ranking rule.
+- PRESERVED: textual ranking variants remain evidence, but none is promoted to authoritative without selected-stock replay.
+- VERIFIED: production code/tests/fixtures and legacy repository remain unchanged.
 
 Current work:
-- Gate B binary workbook source tracing for the primary GPA composite family.
+- Gate B evidence pivot to dated stock-universe snapshot + dated recommendation/selection output.
 
 Blockers:
-- Primary `.cell` artifacts are OLE/compound binaries; stable blob identity is available but exact workbook formulas/streams are not exposed as inspectable text by the GitHub connector.
-- Primary-composite rank combination, top-N/ties, and selected-output range remain unresolved.
+- No deterministic historical selected-stock oracle is present in the uploaded result workbook set.
+- Local-only dated domestic-equity snapshot/recommendation pair has not yet been supplied in this session.
 
 Open questions:
-- Exact formula/named expression in `10시총+per+pbr+pcr+psr+gpa.cell`.
-- Sequential ordering vs rank sum/weighting vs another spreadsheet rule.
-- Exact selected count/tie handling/output range.
-- Deterministic historical selected-stock oracle.
-- Point-in-time/universe/survivorship assumptions.
+- Which textual ranking variant generated a dated recommendation list.
+- Exact universe/filter/tie/top-N behavior for that dated selection.
+- Point-in-time/survivorship semantics of the source snapshot.
+- Whether KOSPI and KOSDAQ are ranked jointly or separately before final selection.
 
 Next action:
-- Decode/inspect the primary OLE `.cell` workbook and linked XLSX schemas/formulas; freeze Gate C only if a deterministic selected-stock path is established.
+- Inspect one matched historical date from `코스피 코스닥 정보/`: KOSPI snapshot + KOSDAQ snapshot + corresponding 추천종목 txt/xlsx (preferably the same date as a known recommendation record), replay candidate rules, and compare selected identifiers exactly.
 
 Relevant evidence:
-- legacy `정보 정리/정보 정리.tex`
-- legacy `정보 정리/캡쳐파일전략.txt`
-- legacy `임시 낙서장.txt`
-- composite blob `a6bba918d03c895eaf94b6503e6457828d2c723f`
-- trailing-PER blob `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`
+- primary composite blob `a6bba918d03c895eaf94b6503e6457828d2c723f`
+- simple trailing-PER blob `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`
 - GenPort v1 blob `c4b41bb0c8faf08a86abfaa8d9de0f4b236ff47c`
-- data-flow section 29
-- migration-map section 23
+- data-flow section 29.8
+- migration-map section 23.6
+- inventory section 11.5
 
 ---
 
@@ -8060,4 +8057,54 @@ Binary workbook을 임의 해석하기 전에 surrounding textual evidence와 cu
 ### Next action
 
 Primary OLE `.cell` workbook stream/formula와 linked XLSX schema를 decode/inspect하여 authoritative ranking rule과 selected-stock output을 확정한다. 그 전에는 Gate C oracle을 만들지 않는다.
+
+## WL-20260928-03 — Thirteenth-target original binary/result inspection
+
+**Time:** 2026-09-28 21:34 KST  
+**Status:** in progress  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+업로드된 legacy spreadsheet 원본을 raw-byte 수준에서 검사하여 primary `.cell`의 formula/schema와 linked XLSX가 ranking -> selected-stock 경로를 실제로 포함하는지 검증한다.
+
+### Validation of source identity
+
+업로드된 핵심 artifact의 Git blob SHA를 직접 계산해 archived legacy revision과 대조했다. Primary composite, simple trailing-PER, GenPort v1, simple PER/PBR/PSR XLSX, 15-stock result workbook 등이 기존 canonical identity와 exact match했다.
+
+### Binary findings
+
+- `.cell`은 OLE Compound File이며 `Workbook` stream은 BIFF-style record로 구성됨.
+- Primary composite workbook sheet:
+  - CAGR
+  - 월표준편차
+  - 손익비
+  - 평균손익비
+  - CPC INDEX
+  - Sharpe Ratio
+- Primary composite FORMULA record: 0.
+- Simple trailing-PER FORMULA record: 0.
+- GenPort v1 / annual-record variant / v2 / capture-file backtest의 ranking FORMULA record: 0.
+- 일부 "좋은지표" workbook의 소수 formula는 performance sheet의 literal numeric formula이며 selection logic가 아님.
+- Primary/composite shared strings에는 score bin과 strategy/backtest title은 존재하지만 stock IDs/names/rank table은 없음.
+- GenPort v1의 external reference `1시총2단순PER.xlsx`는 확인됐으나, referenced XLSX도 result workbook이며 formula와 selected-stock identifier가 없음.
+- Simple PER/PBR/PSR 및 15-stock XLSX는 요약/자산변동/MDD/연도별수익률 result schema만 가짐.
+
+### Decision
+
+이 artifact family를 executable ranking source로 취급하지 않는다. Performance/result evidence로 보존한다.
+
+Primary binary formula extraction으로 Gate B를 완료한다는 working hypothesis를 기각한다.
+
+### Compatibility / repository impact
+
+- production code 변경 없음
+- tests/fixtures 변경 없음
+- legacy repository 변경 없음
+- Gate C oracle 없음
+- Gate D classification 없음
+
+### Next action
+
+Local-only `코스피 코스닥 정보/`에서 같은 날짜의 KOSPI/KOSDAQ stock snapshot과 대응 추천종목 output을 확보하여 textual candidate rule을 replay하고 selected identifier를 exact 비교한다.
 

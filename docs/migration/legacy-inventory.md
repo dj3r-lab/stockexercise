@@ -219,3 +219,15 @@ These labels do not replace the Gate D classifications `KEEP SEMANTICS / REIMPLE
 ### 11.4 Gate A consequence
 
 The backlog is now reduced from a file-by-file problem to a small set of semantic families. The highest-evidence next migration target is the domestic cross-sectional factor-ranking / stock-selection family. The older branch `renewal/domestic-factor-ranking-gate-b` is retained only as historical evidence because it has diverged materially from current `main`; its commits must not be merged wholesale into the renewed target branch.
+
+### 11.5 Original binary inspection update
+
+The previously candidate binary/result family is now inspected at raw-file level using uploaded originals whose Git blob hashes match the archived legacy snapshot.
+
+Reclassification within the family:
+
+- primary/composite/simple/GenPort `.cell` files: **ARCHIVE evidence + Gate B reference**, not executable ranking source; they are BIFF/OLE performance-export workbooks and the primary candidates contain no ranking formulas;
+- simple PER/PBR/PSR and 15-stock XLSX files: **ARCHIVE evidence + result baseline candidates**, not selection-input/oracle files; they contain result/performance sheets and no selected-stock identifiers;
+- local-only dated KOSPI/KOSDAQ snapshots and recommendation files: remain **INSPECT** and are promoted to the highest-priority Gate B evidence source because the supplied result workbooks do not contain the missing selected-stock path.
+
+No DROP or migration classification is implied.

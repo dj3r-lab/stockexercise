@@ -3780,3 +3780,53 @@ Resolved: target boundary, variant separation, composite direction/filter eviden
 Unresolved: exact primary `.cell` formula/named expressions, primary-composite rank-combination method, selected count/ties, exact output range, deterministic historical selected-stock oracle, and point-in-time/universe/survivorship semantics.
 
 The next action is direct binary workbook formula/schema inspection. No Gate C freeze or Gate D classification is authorized before that trace.
+
+### 29.8 Uploaded-original binary/schema inspection
+
+The original legacy spreadsheet artifacts were supplied directly and inspected from raw bytes. Git blob identities calculated from the uploaded bytes exactly match the archived legacy repository identities for the primary evidence set, including:
+
+- `10시총+per+pbr+pcr+psr+gpa.cell` — `a6bba918d03c895eaf94b6503e6457828d2c723f`;
+- `단순 트레일링PER_종가.cell` — `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`;
+- GenPort v1 — `c4b41bb0c8faf08a86abfaa8d9de0f4b236ff47c`;
+- simple PER/PBR/PSR XLSX and the two 15-stock result workbooks also match their recorded legacy blob identities.
+
+The `.cell` files are OLE Compound File containers with a BIFF-style `Workbook` stream and `SummaryInformation`. The primary composite workbook contains six performance-analysis sheets:
+
+```text
+CAGR
+월표준편차
+손익비
+평균손익비
+CPC INDEX
+Sharpe Ratio
+```
+
+Direct BIFF record inspection found **zero FORMULA records** in:
+
+- the primary `10시총+per+pbr+pcr+psr+gpa.cell`;
+- `단순 트레일링PER_종가.cell`;
+- GenPort v1;
+- the annual-record GenPort v1 variant;
+- GenPort v2;
+- the capture-file GenPort backtest.
+
+The few FORMULA records in two other "좋은지표" result workbooks are literal numeric formulas in performance sheets, not ranking/selection formulas.
+
+The primary composite workbook's shared strings and sheet values are performance-analysis outputs. They include date-range/backtest labels, score bins, CAGR/standard-deviation/profit-loss/CPC/Sharpe values, and titles such as a ranking/PBR/market-timing backtest description. They do **not** contain a stock universe, selected stock codes/names, cross-sectional rank table, or executable selection formula.
+
+The GenPort v1 family contains a preserved external-path reference to `1시총2단순PER.xlsx`, but the referenced XLSX is itself an output/result workbook. Its visible sheets are `요약`, `자산변동`, `MDD`, and `연도별 수익률`; it contains zero formulas and no selected-stock identifiers. The analogous simple PBR/PSR workbooks and both 15-stock backtest/direct-investment XLSX files have the same result-oriented structure and likewise expose no selected-stock list.
+
+Therefore the previous Gate B working hypothesis that the primary `.cell` workbook might yield the authoritative ranking formula by formula-stream extraction is **rejected by direct binary evidence**.
+
+Updated as-is evidence boundary:
+
+```text
+text notes / strategy labels
+    -> factor directions, filters, some top-N semantics
+performance-export .cell / XLSX
+    -> strategy/result identity and historical performance only
+dated stock-universe snapshots + dated recommendation/selection outputs
+    -> required next evidence for deterministic selection reconstruction
+```
+
+Gate B remains in progress. The next evidence source is the local-only dated domestic-equity archive (`코스피 코스닥 정보/`), especially a matched date containing KOSPI/KOSDAQ stock snapshots plus the corresponding recommendation/selected-stock output. That pair is required to test candidate ranking rules against actual historical selected identifiers.

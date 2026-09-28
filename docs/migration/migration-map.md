@@ -2571,3 +2571,25 @@ Gate B has separated at least three historical strategy variants rather than tre
 These are verified source observations, not one migration contract. The primary GPA composite `.cell` formula remains unresolved, so Gate B remains **in progress**. See `docs/data-flow.md` section 29.
 
 No Gate C baseline or Gate D classification has been created.
+
+### 23.6 Gate B binary inspection result
+
+Uploaded originals were hash-matched to the archived legacy blobs and parsed directly.
+
+Key result: the primary composite `.cell` and the directly linked simple/GenPort result workbooks are **performance exports, not executable selection workbooks**. The primary composite, simple trailing-PER, and GenPort v1/v2 candidate workbooks contain zero BIFF FORMULA records relevant to ranking; the related XLSX result files likewise contain no formulas or selected-stock identifiers.
+
+This invalidates the prior plan to close Gate B by extracting an authoritative selection formula from the primary `.cell` workbook.
+
+Gate B remains **in progress**. The required next evidence is a matched historical date from the local-only domestic archive:
+
+```text
+KOSPI/KOSDAQ stock snapshot(s)
+        +
+recommendation / selected-stock output
+        ↓
+candidate rule replay
+        ↓
+exact selected identifier comparison
+```
+
+Only after one candidate rule reproduces a stable historical selected-stock set can Gate C freeze an oracle. No Gate C or Gate D transition is made in this step.

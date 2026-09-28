@@ -2578,3 +2578,25 @@ Gate B에서는 factor archive를 하나의 rule로 취급하지 않고 최소 �
 이는 verified source observation이지 하나의 migration contract가 아니다. Primary GPA composite `.cell` formula가 아직 unresolved이므로 Gate B는 **진행 중**이다. `docs/data-flow.ko.md` 29절을 참조한다.
 
 Gate C baseline이나 Gate D classification은 아직 만들지 않았다.
+
+### 23.6 Gate B binary inspection 결과
+
+업로드 원본을 archived legacy blob과 hash-match한 뒤 직접 파싱했다.
+
+핵심 결과: primary composite `.cell`과 직접 연결된 simple/GenPort result workbook은 **executable selection workbook이 아니라 performance export**다. Primary composite, simple trailing-PER, GenPort v1/v2 candidate에는 ranking과 관련된 BIFF FORMULA record가 없고 관련 XLSX result file에도 formula나 selected-stock identifier가 없다.
+
+따라서 primary `.cell`에서 authoritative selection formula를 추출해 Gate B를 닫는 기존 계획은 폐기한다.
+
+Gate B는 **진행 중**이다. 다음 필수 evidence는 local-only domestic archive에서 같은 historical date에 대응하는 다음 pair다.
+
+```text
+KOSPI/KOSDAQ stock snapshot
+        +
+recommendation / selected-stock output
+        ↓
+candidate rule replay
+        ↓
+actual selected identifier와 exact 비교
+```
+
+Candidate rule 하나가 안정적인 historical selected-stock set을 재현한 뒤에만 Gate C oracle을 freeze할 수 있다. 이번 단계에서는 Gate C/D로 전환하지 않는다.

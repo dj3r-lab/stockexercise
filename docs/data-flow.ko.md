@@ -3769,3 +3769,53 @@ optional rebalance / market-timing / portfolio layer
 미해결: primary `.cell` exact formula/named expression, primary-composite rank-combination 방식, selected count/tie, exact output range, deterministic historical selected-stock oracle, point-in-time/universe/survivorship semantics.
 
 다음 action은 binary workbook formula/schema의 직접 inspection이다. 이 trace 전에는 Gate C freeze나 Gate D classification을 진행하지 않는다.
+
+### 29.8 업로드 원본 binary/schema inspection
+
+Legacy spreadsheet 원본을 직접 제공받아 raw byte 수준에서 검사했다. 업로드 파일로 계산한 Git blob identity는 primary evidence set의 archived legacy repository identity와 정확히 일치했다.
+
+- `10시총+per+pbr+pcr+psr+gpa.cell` — `a6bba918d03c895eaf94b6503e6457828d2c723f`
+- `단순 트레일링PER_종가.cell` — `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`
+- GenPort v1 — `c4b41bb0c8faf08a86abfaa8d9de0f4b236ff47c`
+- simple PER/PBR/PSR XLSX와 두 15종목 result workbook도 기존 legacy blob identity와 일치했다.
+
+`.cell` 파일은 OLE Compound File container이며 BIFF 계열 `Workbook` stream과 `SummaryInformation`을 가진다. Primary composite workbook의 sheet는 다음 6개 performance-analysis sheet다.
+
+```text
+CAGR
+월표준편차
+손익비
+평균손익비
+CPC INDEX
+Sharpe Ratio
+```
+
+BIFF record를 직접 검사한 결과 다음 파일에는 **FORMULA record가 0개**다.
+
+- primary `10시총+per+pbr+pcr+psr+gpa.cell`
+- `단순 트레일링PER_종가.cell`
+- GenPort v1
+- 1년마다 성과 기록 GenPort v1 variant
+- GenPort v2
+- 캡쳐파일 GenPort 백테스트
+
+다른 "좋은지표" result workbook 두 개에서 소수의 FORMULA record가 발견됐지만 performance sheet의 literal numeric formula이며 ranking/selection formula가 아니다.
+
+Primary composite workbook의 shared string과 sheet value는 date-range/backtest label, score bin, CAGR/표준편차/손익비/CPC/Sharpe 및 ranking/PBR/market-timing을 설명하는 title 등 **성과 분석 output**이다. Stock universe, selected stock code/name, cross-sectional rank table, executable selection formula는 포함하지 않는다.
+
+GenPort v1 family에는 `1시총2단순PER.xlsx`를 가리키는 historical external path reference가 보존되어 있다. 그러나 해당 XLSX 자체도 result workbook이다. Visible sheet는 `요약`, `자산변동`, `MDD`, `연도별 수익률`이며 formula가 0개이고 selected-stock identifier가 없다. Simple PBR/PSR와 두 15종목 backtest/direct-investment XLSX도 같은 result-oriented structure이며 selected-stock list를 제공하지 않는다.
+
+따라서 primary `.cell`의 formula stream에서 authoritative ranking formula를 복구할 수 있을 것이라는 이전 Gate B working hypothesis는 **직접 binary evidence로 기각**한다.
+
+갱신된 as-is evidence boundary:
+
+```text
+text note / strategy label
+    -> factor direction, filter, 일부 top-N semantics
+performance-export .cell / XLSX
+    -> strategy/result identity와 historical performance
+dated stock-universe snapshot + dated recommendation/selection output
+    -> deterministic selection reconstruction에 필요한 다음 evidence
+```
+
+Gate B는 계속 진행 중이다. 다음 evidence source는 local-only domestic-equity archive `코스피 코스닥 정보/`이며, 특히 같은 날짜의 KOSPI/KOSDAQ stock snapshot과 대응 recommendation/selected-stock output pair가 필요하다. 이 pair를 이용해야 candidate ranking rule을 실제 historical selected identifier와 대조할 수 있다.

@@ -221,3 +221,15 @@ legacy revision `7574aea6b09207b9704261338c3da10071d9cc95` 기준:
 ### 11.4 Gate A 결론
 
 남은 backlog는 파일별 문제가 아니라 소수의 semantic family 문제로 축소되었다. 다음 migration target으로 가장 강한 근거를 가진 대상은 domestic cross-sectional factor-ranking / stock-selection family다. 과거 `renewal/domestic-factor-ranking-gate-b` branch는 현재 `main`과 크게 diverge되어 있으므로 historical evidence로만 유지하며 새 branch에 wholesale merge하지 않는다.
+
+### 11.5 원본 binary inspection 갱신
+
+기존 binary/result family를 업로드 원본의 raw file 수준에서 검사했으며 Git blob hash가 archived legacy snapshot과 일치함을 확인했다.
+
+Family 내부 재분류:
+
+- primary/composite/simple/GenPort `.cell`: **ARCHIVE evidence + Gate B reference**. Executable ranking source가 아니라 BIFF/OLE performance-export workbook이며 primary candidate에는 ranking formula가 없다.
+- simple PER/PBR/PSR 및 15종목 XLSX: **ARCHIVE evidence + result baseline candidate**. Result/performance sheet만 존재하며 selected-stock identifier가 없다.
+- local-only 날짜별 KOSPI/KOSDAQ snapshot + recommendation file: **INSPECT** 유지. 이번 원본 검사로 result workbook에 missing selection path가 없다는 것이 확인되어 Gate B 최우선 evidence source로 승격한다.
+
+DROP 또는 formal migration classification을 의미하지 않는다.
