@@ -2617,3 +2617,77 @@ The exact KOSPI half of `20221004추천종목.txt` identifies 11 selected KOSPI 
 The same eleven names are concentrated in the low-market-cap tail (ascending market-cap ranks 1, 4, 9, 10, 15, 16, 24, 29, 40, 43, 65), supporting market-cap preference but not yet a unique formula.
 
 Gate B remains **in progress**. Exact joint/separate-market replay requires `kosdaq20221004.xlsx`. No Gate C baseline is created from the mixed-date bundle.
+
+### 23.9 Gate B closure, Gate C limitation, and Gate D classification
+
+The exact same-date 2022-10-04 KOSPI/KOSDAQ snapshot pair was combined with archived `20221004추천종목.txt`, completing the historical input/output pair.
+
+Verified boundary:
+
+```text
+KOSPI 2022-10-04:    768 rows
+KOSDAQ 2022-10-04: 1,494 rows
+combined universe:  2,262 rows
+historical selected names: 35 / 35 identifiable
+```
+
+The final selection transform is not recoverable from the surviving code/result artifacts. The visible GPA-composite eligibility interpretation excludes 13 of the 35 historical selections, while the separate weighted-rank expression's combined-universe top-35 overlaps the historical set by only one name. Selecting one exact legacy rule from the current evidence would therefore promote inferred intent into a compatibility claim.
+
+Gate C compatibility-baseline decision:
+
+- preserve the same-date snapshots and 35-name output as historical evidence;
+- do not freeze an exact legacy-selection compatibility baseline because no deterministic transform is available;
+- do not use exact reproduction of the 35-name set as an acceptance criterion for the redesigned rule.
+
+USER DECISION — 2026-10-01:
+
+#### DEFER
+
+Defer reconstruction of the following exact legacy compatibility semantics:
+
+- final cross-sectional score/rank-combination semantics;
+- joint KOSPI/KOSDAQ versus market-separated ranking;
+- exact eligibility/exclusion rules;
+- top-N and tie handling;
+- whether an external GenPort/manual step produced the recommendation output;
+- historical point-in-time, survivorship, and statement-availability semantics.
+
+Reason: the input and output are verified, but no executable/source evidence survives for deterministic replay of the intervening transformation.
+
+#### REDESIGN
+
+Design a new explicit contract for renewal domestic-equity cross-sectional stock selection.
+
+Initial scope:
+
+```text
+normalized domestic-equity factor snapshot
+        ↓
+explicit eligibility policy
+        ↓
+explicit score/rank policy
+        ↓
+deterministic selected identifiers
+```
+
+This redesign is scoped **only to the domestic-equity selection layer**. Market timing, order execution, portfolio/accounting, and performance analytics are not automatically included.
+
+Compatibility impact:
+
+- the new rule will not be claimed as a legacy-compatible reproduction of the 35 names in `20221004추천종목.txt`;
+- the 35-name set remains historical diagnostic evidence only;
+- existing integrated semantics of the upstream domestic fundamental-factor calculation remain unchanged;
+- no production code/tests/fixtures are changed by this decision step.
+
+Before Gate E implementation, the acceptance contract must explicitly define and receive approval for:
+
+- universe and point-in-time policy;
+- factor inputs and direction/weight or ordering;
+- eligibility/exclusion policy;
+- selected count and tie behavior;
+- rebalance/selection timestamp;
+- NaN/non-finite/duplicate handling;
+- deterministic fixture and expected selected identifiers.
+
+**Gate D classification is complete. The next active gate is Gate E — Small implementation slice; production implementation must not begin until the canonical redesign contract is approved.**
+

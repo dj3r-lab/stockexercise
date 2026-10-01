@@ -1,41 +1,44 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-28 22:40 KST
-Active gate: Gate B — As-is behavior and data flow
+Last updated: 2026-10-01 18:45 KST
+Active gate: Gate E — Small implementation slice
 Active target: thirteenth migration target — domestic-equity cross-sectional factor ranking / stock selection
-Overall status: in progress — exact KOSPI 2022-10-04 half verified; supplied KOSDAQ is 2022-10-14 and cannot close same-date replay
+Overall status: in progress — legacy exact-selection compatibility deferred; canonical redesign contract must be approved before implementation
 
 Last completed:
-- VERIFIED: `kospi20221004.xlsx` is an actual 2022-10-04 snapshot (768 active rows; core timestamp 2022-10-04T09:31:16Z).
-- VERIFIED: `kosdaq20221014.xlsx` is an actual 2022-10-14 snapshot (1,498 active rows; core timestamp 2022-10-14T11:59:56Z), not a filename typo.
-- VERIFIED: archived `20221004추천종목.txt` contains 35 names; 11 map to the exact 2022-10-04 KOSPI snapshot after `한솔pns` -> `한솔피엔에스` normalization.
-- VERIFIED: among those 11 KOSPI selected names, 4 have PER < 0, 2 have PCR < 0, and all 11 have ROE < 14.
-- REJECTED: positive-PER / positive-PCR / ROE>=14 as a complete rule for the 2022-10-04 recommendation set under this snapshot contract.
-- VERIFIED: KOSPI selected names are concentrated in low market capitalization ranks: 1, 4, 9, 10, 15, 16, 24, 29, 40, 43, 65.
-- VERIFIED: production code/tests/fixtures and legacy repository remain unchanged.
+- VERIFIED: exact 2022-10-04 KOSPI/KOSDAQ factor snapshots form a same-date 2,262-stock universe (768 KOSPI + 1,494 KOSDAQ).
+- VERIFIED: archived `20221004추천종목.txt` maps 35/35 names into that universe after `한솔pns` -> `한솔피엔에스` normalization (11 KOSPI + 24 KOSDAQ).
+- VERIFIED: literal GPA-composite eligibility excludes 13/35 historical selections; the separately preserved weighted-rank expression reproduces only 1/35 in combined-universe top-35 replay.
+- VERIFIED: surviving legacy stock-program/Values source families preserve factor acquisition/calculation/export but not the final recommendation ranking/top-N transform.
+- USER DECISION: exact legacy final-selection semantics are DEFERRED; renewal canonical domestic-equity selection semantics will be REDESIGNED.
+- VERIFIED: no legacy-compatible Gate C selection baseline was frozen; the same-date pair remains historical evidence only.
+- VERIFIED: production code/tests/fixtures and the legacy repository remain unchanged.
 
 Current work:
-- Await exact 2022-10-04 KOSDAQ half for same-date replay.
+- Gate D classification is recorded in canonical documentation.
+- Gate E implementation has not started.
 
 Blockers:
-- Supplied KOSDAQ snapshot is 10 days later than the recommendation/KOSPI date.
-- Mixed-date ranking output is diagnostic only and cannot serve as Gate C ground truth.
+- None for the migration classification itself.
+- Production implementation must not start until the redesigned selection contract and acceptance evidence are explicitly approved.
 
 Open questions:
-- Joint vs separate KOSPI/KOSDAQ ranking.
-- Exact score/rank combination.
-- Top-N/tie/exclusion behavior.
-- Point-in-time/survivorship semantics.
+- Canonical universe and point-in-time policy.
+- Factor inputs and rank/weight policy.
+- Eligibility/exclusion rules.
+- Selected count and tie handling.
+- Rebalance/selection timestamp.
+- NaN/non-finite/duplicate handling.
 
 Next action:
-- Obtain `kosdaq20221004.xlsx`; then run exact same-date replay against archived `20221004추천종목.txt`, testing joint and per-market candidate ranking paths and comparing all 35 selected identifiers.
+- USER DECISION REQUIRED: approve the canonical renewal stock-selection contract and its deterministic Gate E acceptance fixture before production implementation.
 
 Relevant evidence:
 - `kospi20221004.xlsx` Git blob `6d8865d77a3c0abf47f302bea5529e084e5f0d8f`
-- `kosdaq20221014.xlsx` Git blob `fdbf0d71b7897e14ea87c6670e5be63a952784a0`
+- `kosdaq20221004.xlsx` Git blob `bb18e1684c7c4c7132329203d42653f506151239`
 - archived `20221004추천종목.txt` blob `b9bc503e79b21d94f34127e525461a3793947bae`
-- data-flow sections 29.12–29.13
-- migration-map section 23.8
+- data-flow section 29.14
+- migration-map section 23.9
 
 ---
 
@@ -8220,4 +8223,114 @@ Exact joint/separate-market replay에는 `kosdaq20221004.xlsx`가 필요하다. 
 ### Next action
 
 `kosdaq20221004.xlsx`를 확보한 뒤 35-name exact replay를 수행한다.
+
+## WL-20261001-01 — Thirteenth-target same-date replay closure and redesign decision
+
+**Time:** 2026-10-01 18:45 KST  
+**Status:** in progress — Gate D classification complete; Gate E contract approval pending  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Exact 2022-10-04 KOSPI/KOSDAQ snapshots와 archived recommendation output을 결합하여 legacy selection compatibility를 계속 복원할 수 있는지 판정하고, 불가능할 경우 migration classification을 확정한다.
+
+### Starting point
+
+- Gate B는 exact `kosdaq20221004.xlsx` 부재 때문에 same-date replay가 막혀 있었다.
+- Exact 2022-10-04 KOSPI half와 35-name recommendation output은 이미 확인되어 있었다.
+- Candidate strategy notes와 result workbook은 존재했지만 authoritative final selection transform은 확인되지 않았다.
+
+### Scope inspected
+
+- `kospi20221004.xlsx`
+- `kosdaq20221004.xlsx`
+- archived `20221004추천종목.txt`
+- legacy `stock program_ver*` family
+- legacy `stock program_ver_naver*` family
+- legacy `Values.*`
+- existing composite/weighted-rank textual evidence
+- canonical data-flow and migration-map documentation
+
+### Work performed
+
+- 두 exact 2022-10-04 snapshot의 file identity, workbook timestamp, active-row count를 재검증했다.
+- 2,262-stock same-date universe에서 recommendation 35개를 exact name matching했다.
+- Visible GPA-composite eligibility와 separately preserved weighted-rank expression을 diagnostic replay했다.
+- Surviving source families에서 final ranking/top-N/recommendation-output logic이 보존되어 있는지 다시 추적했다.
+- 사용자의 migration decision을 canonical documentation에 반영했다.
+
+### Result
+
+VERIFIED:
+
+- KOSPI 768 + KOSDAQ 1,494 = 2,262-stock same-date universe.
+- Recommendation 35/35 exact identification; KOSPI 11 / KOSDAQ 24.
+- Visible GPA-composite eligibility는 historical selections 13개를 제외하므로 authoritative recommendation contract가 될 수 없음.
+- Explicit weighted-rank expression의 combined-universe top-35는 historical set과 1/35만 일치.
+- Surviving legacy code/result artifacts는 final selection transform을 deterministic하게 복원하기에 불충분.
+
+### Decisions
+
+USER DECISION:
+
+- exact legacy final-selection semantics: **DEFER**
+- renewal canonical domestic-equity selection semantics: **REDESIGN**
+- `20221004추천종목.txt` 35-name set: historical evidence only; redesigned rule의 compatibility oracle로 사용하지 않음
+
+Gate B evidence trace는 available evidence 범위에서 종료한다. Deterministic transform이 없으므로 legacy-compatible Gate C selection baseline은 freeze하지 않는다.
+
+### Validation
+
+- raw file SHA-256 및 Git blob identity 재계산
+- workbook core timestamp / active-row count inspection
+- 35-name exact membership comparison
+- visible-filter diagnostic replay
+- explicit weighted-rank diagnostic replay
+- relevant legacy source-family search for final ranking/top-N generation logic
+
+Key identities:
+
+```text
+KOSPI  SHA-256 a23280812be8c9e2dfb651af61cff497a7dcd8f4f118bb85001c6d5653aafc20
+KOSPI  Git blob 6d8865d77a3c0abf47f302bea5529e084e5f0d8f
+KOSDAQ SHA-256 c0e216f1f68661a8e5809b6166427894dd13da89a56c7ae25a6b6086e3fa1232
+KOSDAQ Git blob bb18e1684c7c4c7132329203d42653f506151239
+```
+
+### Documentation impact
+
+Updated canonical documentation:
+
+- `docs/data-flow.md`
+- `docs/data-flow.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+
+Updated operational record:
+
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- No claim of exact legacy final-selection compatibility.
+- Historical same-date input/output pair is retained as evidence, not a frozen compatibility baseline.
+- Upstream domestic fundamental-factor semantics remain unchanged.
+- production code/tests/fixtures unchanged.
+- legacy repository unchanged.
+
+### Risks / unknowns
+
+Redesigned canonical rule is not yet specified. Until it is approved, universe policy, factor score, eligibility, top-N/tie handling, rebalance timestamp, and missing-data behavior remain open and production implementation must not start.
+
+### Next action
+
+USER DECISION REQUIRED: approve the canonical renewal stock-selection contract and deterministic Gate E acceptance fixture before production implementation.
+
+### References
+
+- Docs: data-flow 29.14
+- Docs: migration-map 23.9
+- Legacy recommendation blob: `b9bc503e79b21d94f34127e525461a3793947bae`
+- Working branch: `renewal/domestic-factor-ranking-gate-b-v2`
+- Base before this change: `6897f6ba94cffe3decb25f5b4110bf5517d09ee3`
 

@@ -2624,3 +2624,77 @@ Gate C baseline은 아직 freeze하지 않는다.
 같은 11개는 low-market-cap tail에 집중되어 있으며 시가총액 오름차순 rank는 1, 4, 9, 10, 15, 16, 24, 29, 40, 43, 65다. 이는 market-cap preference를 지지하지만 unique formula를 확정하지는 않는다.
 
 Gate B는 계속 **진행 중**이다. Exact joint/separate-market replay에는 `kosdaq20221004.xlsx`가 필요하다. Mixed-date bundle로 Gate C baseline을 만들지 않는다.
+
+### 23.9 Gate B closure, Gate C limitation, Gate D classification
+
+2022-10-04 exact same-date KOSPI/KOSDAQ snapshot pair와 archived `20221004추천종목.txt`를 결합하여 historical input/output pair를 완성했다.
+
+Verified boundary:
+
+```text
+KOSPI 2022-10-04:   768 rows
+KOSDAQ 2022-10-04: 1,494 rows
+combined universe: 2,262 rows
+historical selected names: 35 / 35 identifiable
+```
+
+그러나 final selection transform은 surviving code/result artifacts에서 복구되지 않는다. Visible GPA-composite eligibility는 historical 35개 중 13개를 제외하고, 별도 weighted-rank expression의 combined-universe top-35는 historical set과 1개만 일치한다. 따라서 현재 evidence로 exact legacy rule 하나를 선택하면 inferred intent를 compatibility behavior로 승격하는 오류가 된다.
+
+Gate C compatibility baseline decision:
+
+- same-date snapshot + 35-name output은 historical evidence로 보존한다;
+- deterministic transform이 없으므로 exact legacy-selection compatibility baseline은 freeze하지 않는다;
+- redesigned rule에 대해 35-name exact reproduction을 acceptance criterion으로 두지 않는다.
+
+USER DECISION — 2026-10-01:
+
+#### DEFER
+
+다음을 exact legacy compatibility 대상으로 복원하는 작업을 미룬다.
+
+- final cross-sectional score/rank-combination semantics;
+- joint KOSPI/KOSDAQ vs market-separated ranking;
+- exact eligibility/exclusion rules;
+- top-N / tie handling;
+- recommendation output을 생성한 외부 GenPort/manual step 여부;
+- historical point-in-time / survivorship / statement-availability semantics.
+
+Reason: input과 output은 확인되지만 중간 transformation을 재생할 executable/source evidence가 없다.
+
+#### REDESIGN
+
+Renewal에서는 domestic-equity cross-sectional stock selection을 새로운 explicit contract로 설계한다.
+
+Initial scope:
+
+```text
+normalized domestic-equity factor snapshot
+        ↓
+explicit eligibility policy
+        ↓
+explicit score/rank policy
+        ↓
+deterministic selected identifiers
+```
+
+이 redesign은 **domestic-equity selection layer에만 한정**한다. Market timing, order execution, portfolio/accounting, performance analytics는 이 target에 자동 포함하지 않는다.
+
+Compatibility impact:
+
+- 새 rule은 `20221004추천종목.txt` 35개를 legacy-compatible하게 재현한다고 주장하지 않는다;
+- 35-name set은 historical diagnostic evidence로만 유지한다;
+- upstream domestic fundamental-factor calculation의 기존 integrated semantics는 변경하지 않는다;
+- production code/tests/fixtures는 이번 decision step에서 변경하지 않는다.
+
+Gate E implementation 전에 반드시 승인되어야 할 acceptance contract:
+
+- universe와 point-in-time policy;
+- factor inputs와 direction/weight 또는 ordering;
+- eligibility/exclusion policy;
+- selected count와 tie behavior;
+- rebalance/selection timestamp;
+- NaN/non-finite/duplicate handling;
+- deterministic fixture와 expected selected identifiers.
+
+**Gate D classification은 완료되었다. 다음 active gate는 Gate E — Small implementation slice이며, canonical redesign contract 승인 전에는 production implementation을 시작하지 않는다.**
+

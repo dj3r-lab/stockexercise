@@ -3992,3 +3992,77 @@ same-date joint/separate candidate replay
 ```
 
 Mixed-date pair로 Gate C를 freeze하지 않는다.
+
+### 29.14 2022-10-04 same-date replay closure와 redesign 결정
+
+추가로 exact `kosdaq20221004.xlsx`와 `kospi20221004.xlsx`를 같은 날짜 evidence pair로 검증했다.
+
+- `kospi20221004.xlsx`
+  - active `저장` row: 768
+  - workbook core created/modified: `2022-10-04T09:31:16Z`
+  - Git blob: `6d8865d77a3c0abf47f302bea5529e084e5f0d8f`
+  - SHA-256: `a23280812be8c9e2dfb651af61cff497a7dcd8f4f118bb85001c6d5653aafc20`
+- `kosdaq20221004.xlsx`
+  - active `저장` row: 1,494
+  - workbook core created/modified: `2022-10-04T11:50:45Z`
+  - Git blob: `bb18e1684c7c4c7132329203d42653f506151239`
+  - SHA-256: `c0e216f1f68661a8e5809b6166427894dd13da89a56c7ae25a6b6086e3fa1232`
+
+따라서 동일 날짜의 domestic-equity factor universe는 KOSPI 768 + KOSDAQ 1,494 = **2,262 종목**으로 구성된다.
+
+Archived `20221004추천종목.txt`의 35개 이름은 `한솔pns` -> `한솔피엔에스` historical name normalization 하나를 적용하면 이 same-date universe에서 **35/35 모두 식별**된다.
+
+```text
+KOSPI  selected: 11
+KOSDAQ selected: 24
+total:           35
+```
+
+그러나 selected-output side가 완성되어도 authoritative transformation은 재현되지 않는다.
+
+Surviving GPA-composite note의 visible eligibility를 그대로 해석한
+
+```text
+GP/A > 0
+PER > 0.2
+PSR > 0.1
+PCR > 0
+0.1 < PBR < 1
+```
+
+조건은 35개 historical selection 중 **13개를 제외**한다. 따라서 이 filter set을 2022-10-04 recommendation contract로 사용할 수 없다.
+
+별도로 보존된 weighted-rank expression
+
+```text
+PSR rank ascending * 5
++ PCR rank ascending * 4
++ PER rank ascending * 3
++ PBR rank ascending * 2
++ ROE rank descending
+```
+
+을 same-date combined universe에 직접 적용한 top-35는 historical selected set과 **1/35만 일치**한다. 이는 해당 expression이 존재했다는 evidence와 `20221004추천종목.txt`의 생성 규칙이 동일하다는 주장을 분리해야 함을 보여준다.
+
+Legacy `stock program_ver*`, `stock program_ver_naver*`, `Values.*` source family는 factor acquisition/calculation/export path를 제공하지만, repository에 보존된 source에서 final cross-sectional `sort_values` / rank aggregation / top-N recommendation-output generation logic은 확인되지 않았다. 앞서 직접 검사한 `.cell` / result XLSX도 executable selection formula나 selected identifier table을 제공하지 않는다.
+
+따라서 Gate B에서 확정 가능한 as-is boundary는 다음과 같다.
+
+```text
+dated KOSPI/KOSDAQ factor snapshot
+        ↓
+[final selection transform not preserved]
+        ↓
+dated selected-name output
+```
+
+Input과 historical selected output은 verified지만 중간 transformation을 deterministic하게 재생할 source가 없다. 그러므로 이 pair를 **legacy-compatible Gate C baseline**으로 승격하지 않는다.
+
+USER DECISION (2026-10-01):
+
+- exact legacy final-selection semantics는 **DEFER**한다;
+- renewal의 canonical domestic-equity stock-selection semantics는 **REDESIGN**한다;
+- `20221004추천종목.txt` 35-name set은 historical evidence로 보존하지만, 향후 redesigned rule의 compatibility oracle로 사용하지 않는다.
+
+이 결정으로 thirteenth target의 Gate B evidence trace는 available evidence 범위에서 종료한다. Gate C legacy-compatibility baseline은 생성하지 않으며, Gate D classification은 migration map section 23.9에 기록한다.
+

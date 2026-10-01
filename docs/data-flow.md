@@ -4001,3 +4001,77 @@ exact 35-name comparison
 ```
 
 No Gate C freeze is made from the mixed-date pair.
+
+### 29.14 Same-date 2022-10-04 replay closure and redesign decision
+
+The exact `kosdaq20221004.xlsx` and `kospi20221004.xlsx` files were validated as a same-date evidence pair.
+
+- `kospi20221004.xlsx`
+  - active `저장` rows: 768
+  - workbook core created/modified: `2022-10-04T09:31:16Z`
+  - Git blob: `6d8865d77a3c0abf47f302bea5529e084e5f0d8f`
+  - SHA-256: `a23280812be8c9e2dfb651af61cff497a7dcd8f4f118bb85001c6d5653aafc20`
+- `kosdaq20221004.xlsx`
+  - active `저장` rows: 1,494
+  - workbook core created/modified: `2022-10-04T11:50:45Z`
+  - Git blob: `bb18e1684c7c4c7132329203d42653f506151239`
+  - SHA-256: `c0e216f1f68661a8e5809b6166427894dd13da89a56c7ae25a6b6086e3fa1232`
+
+The same-date domestic-equity factor universe therefore contains 768 KOSPI + 1,494 KOSDAQ = **2,262 stocks**.
+
+All 35 names in archived `20221004추천종목.txt` are found in that same-date universe after one historical name normalization, `한솔pns` -> `한솔피엔에스`.
+
+```text
+KOSPI selected:  11
+KOSDAQ selected: 24
+total:            35
+```
+
+Completing the selected-output side still does not recover an authoritative transformation.
+
+A literal interpretation of the surviving GPA-composite note's visible eligibility conditions,
+
+```text
+GP/A > 0
+PER > 0.2
+PSR > 0.1
+PCR > 0
+0.1 < PBR < 1
+```
+
+excludes **13 of the 35** historical selections. This filter set therefore cannot serve as the 2022-10-04 recommendation contract.
+
+The separately preserved weighted-rank expression,
+
+```text
+PSR rank ascending * 5
++ PCR rank ascending * 4
++ PER rank ascending * 3
++ PBR rank ascending * 2
++ ROE rank descending
+```
+
+was also replayed directly on the same-date combined universe. Its top-35 overlaps the historical selected set by only **1/35**. Evidence that this expression existed must therefore remain separate from any claim that it generated `20221004추천종목.txt`.
+
+The legacy `stock program_ver*`, `stock program_ver_naver*`, and `Values.*` source families preserve factor acquisition/calculation/export paths, but the repository does not preserve final cross-sectional `sort_values`, rank aggregation, top-N, or recommendation-output generation logic. Directly inspected `.cell` and result XLSX artifacts likewise expose no executable selection formula or selected-identifier table.
+
+The maximum verified Gate B as-is boundary is therefore:
+
+```text
+dated KOSPI/KOSDAQ factor snapshot
+        ↓
+[final selection transform not preserved]
+        ↓
+dated selected-name output
+```
+
+The inputs and historical selected output are verified, but there is no source from which the intervening transformation can be deterministically replayed. This pair is therefore **not promoted to a legacy-compatible Gate C baseline**.
+
+USER DECISION (2026-10-01):
+
+- **DEFER** exact legacy final-selection semantics;
+- **REDESIGN** the canonical renewal domestic-equity stock-selection semantics;
+- preserve the 35-name `20221004추천종목.txt` set as historical evidence only, not as a compatibility oracle for the future redesigned rule.
+
+This closes the thirteenth target's Gate B evidence trace to the limit of available evidence. No legacy-compatibility Gate C baseline is created. Gate D classification is recorded in migration-map section 23.9.
+
