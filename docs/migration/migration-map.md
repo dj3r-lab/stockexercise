@@ -2691,3 +2691,35 @@ Before Gate E implementation, the acceptance contract must explicitly define and
 
 **Gate D classification is complete. The next active gate is Gate E — Small implementation slice; production implementation must not begin until the canonical redesign contract is approved.**
 
+### 23.10 Approved Gate E contract — redesigned domestic-equity selection
+
+On 2026-10-01, the user requested and approved the concrete REDESIGN contract referenced by migration-map section 23.9.
+
+The canonical contract lives in `docs/architecture.md` section 47. This section records only migration status and acceptance boundary.
+
+Approved decisions:
+
+- joint KOSPI + KOSDAQ ranking universe;
+- upstream as-of membership / no-survivorship-backfill / availability-time contract;
+- factors: market cap, PER, PCR, PSR, and GP/A;
+- positive-value eligibility for all five ranking inputs;
+- equal-weight competition-rank sum;
+- lower composite score is better;
+- exact ties broken by stock code;
+- `selected_count` is required explicit configuration with no default;
+- the misleading legacy PBR/ROE outputs are excluded from the initial score;
+- selection output is for downstream use after `selection_at`, not same-close execution;
+- no sector filter, market quota, market timing, execution, portfolio/accounting, or analytics in this slice.
+
+Deterministic acceptance fixture:
+
+```text
+tests/fixtures/domestic_equity_selection/
+```
+
+The fixture is synthetic evidence for redesigned semantics and must not be described as a legacy regression baseline.
+
+The Gate E implementation target is `src/stockexercise/domestic_equity_selection.py`. No generic ranking framework or pandas/runtime dependency is approved.
+
+**Contract status: APPROVED. Gate E implementation may begin.**
+

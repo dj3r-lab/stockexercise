@@ -579,3 +579,213 @@ PR #8 `refactor: extract shared quant/USD accounting kernel` was merged into `ma
 - frozen fixtures/tolerances are unchanged;
 - no executable code correction was made after merge;
 - corrected accounting, canonical CAGR, and generic project-wide execution abstraction remain unapproved.
+
+## 47. Approved thirteenth-slice design — domestic-equity cross-sectional stock selection
+
+By user approval on 2026-10-01, the thirteenth migration target is REDESIGNED as a renewal-specific canonical selection contract rather than a reconstruction of the lost legacy final-selection rule.
+
+This boundary is responsible **only for domestic-equity cross-sectional selection**. It does not include market timing, order execution, portfolio sizing/accounting, transaction costs, performance analytics, or data acquisition.
+
+### 47.1 Target module boundary
+
+Gate E implementation target:
+
+```text
+src/stockexercise/domestic_equity_selection.py
+```
+
+Approved public concepts:
+
+```text
+DomesticEquitySelectionCandidate
+DomesticEquitySelectionConfig
+DomesticEquityRankedCandidate
+DomesticEquityExcludedCandidate
+DomesticEquitySelectionResult
+select_domestic_equities(...)
+```
+
+This API is not a project-wide generic ranking engine. Its scope is the observed domestic-equity factor-selection use case.
+
+### 47.2 Universe and point-in-time contract
+
+The selection universe is a **single joint KOSPI + KOSDAQ cross-sectional pool**. No per-market quota is applied.
+
+The upstream snapshot builder must guarantee that:
+
+- only KOSPI/KOSDAQ common equities actually belonging to the universe at selection time are supplied;
+- current survivors are not backfilled into historical universes;
+- each candidate carries `data_available_at` equal to the latest availability time among the market-cap and factor inputs used;
+- only information with `data_available_at <= selection_at` is eligible for selection.
+
+`selection_at` and `data_available_at` must be timezone-aware timestamps. The selector does not infer a trading calendar or rebalance cadence; the caller supplies the selection instant explicitly.
+
+Because market cap may incorporate the selection-date close, the output is valid only for **downstream decisions/execution after `selection_at`**. Same-close execution semantics are outside this contract.
+
+### 47.3 Required candidate fields
+
+Each candidate contains at least:
+
+```text
+stock_code: str
+market: KOSPI | KOSDAQ
+data_available_at: timezone-aware datetime
+market_cap_won: float | None
+per: float | None
+pcr: float | None
+psr: float | None
+gross_profit_to_assets_ratio: float | None
+```
+
+The selector uses only these upstream `domestic_fundamental_factors` outputs:
+
+- `per`;
+- `pcr`;
+- `psr`;
+- `gross_profit_to_assets_ratio`.
+
+`market_cap_won` is used as the size factor.
+
+The initial score explicitly excludes:
+
+- `legacy_market_cap_to_assets_ratio` — historically labeled PBR, but its denominator is total assets rather than book equity;
+- `legacy_trailing_net_income_to_assets_percent` — historically labeled ROE, but its denominator is total assets rather than equity.
+
+Growth factors and other fundamental outputs are also outside the initial Gate E slice and must not be added without a separate evidence-backed decision.
+
+### 47.4 Eligibility policy
+
+The entire snapshot is rejected for structural contract violations:
+
+- empty candidate sequence;
+- `selected_count <= 0`;
+- `stock_code` is not a six-digit numeric string;
+- duplicate `stock_code`;
+- market is not KOSPI/KOSDAQ;
+- timezone-naive `selection_at` or `data_available_at`;
+- a supplied numeric value is NaN or infinity.
+
+A structurally valid candidate is excluded from the ranking universe, with explicit result reasons, when:
+
+- any required numeric field is missing;
+- `data_available_at > selection_at`;
+- `market_cap_won <= 0`;
+- `per <= 0`;
+- `pcr <= 0`;
+- `psr <= 0`;
+- `gross_profit_to_assets_ratio <= 0`.
+
+All applicable exclusion reasons are preserved when a candidate violates more than one rule. No sector/industry exclusion is part of this contract.
+
+### 47.5 Ranking semantics
+
+All eligible candidates are ranked in the joint KOSPI/KOSDAQ pool.
+
+The five factors have **equal weight**.
+
+| Factor | Direction |
+|---|---|
+| market cap | ascending — smaller is better |
+| PER | ascending |
+| PCR | ascending |
+| PSR | ascending |
+| GP/A | descending — larger is better |
+
+Each factor uses competition rank:
+
+```text
+ascending_rank(x)  = 1 + count(value < x)
+descending_rank(x) = 1 + count(value > x)
+```
+
+Equal factor values therefore receive the same rank and the next rank is skipped, e.g. `1, 1, 3`.
+
+Composite score:
+
+```text
+composite_rank_sum =
+    market_cap_rank
+    + per_rank
+    + pcr_rank
+    + psr_rank
+    + gpa_rank
+```
+
+**Lower is better.** No legacy weight, z-score, percentile transform, or market quota is applied.
+
+Final ordering:
+
+1. `composite_rank_sum` ascending;
+2. exact ties by `stock_code` ascending.
+
+The second key is intentionally non-economic and exists only to guarantee deterministic exact-N selection.
+
+### 47.6 selected_count semantics
+
+`selected_count` is a **required explicit configuration** with no library default. The library therefore does not infer or hard-code legacy top-20/top-35 behavior.
+
+- eligible count >= selected_count: select exactly selected_count;
+- eligible count < selected_count: select every eligible candidate and expose the shortfall in result metadata;
+- ranking and selection must be invariant to input row order.
+
+### 47.7 Deterministic Gate E acceptance fixture
+
+The synthetic acceptance fixture is frozen at:
+
+```text
+tests/fixtures/domestic_equity_selection/
+    input.csv
+    expected_ranking.csv
+    expected_exclusions.csv
+    metadata.json
+```
+
+This fixture is **acceptance evidence for the approved redesigned semantics**, not a legacy compatibility oracle.
+
+Config:
+
+```text
+selection_at   = 2026-09-30T18:00:00+09:00
+selected_count = 3
+```
+
+Expected selected order:
+
+```text
+1. 990002
+2. 990004
+3. 990006
+```
+
+`990004` and `990006` both have composite score 17; `990004` precedes `990006` under the stock-code tie break.
+
+Expected exclusions:
+
+```text
+990007 -> NONPOSITIVE_PER
+990008 -> NOT_YET_AVAILABLE
+990009 -> MISSING_PSR
+```
+
+Gate E implementation acceptance must verify at least:
+
+- exact fixture component ranks, composite scores, and final order;
+- exact selected_count=3 selection;
+- exact exclusion reasons;
+- ranking/selection invariance under input-row permutation;
+- explicit rejection of duplicate stock codes, malformed codes, invalid market, naive datetimes, non-finite numeric values, and non-positive selected_count;
+- eligible-count-shortfall behavior;
+- no external-network or pandas dependency.
+
+### 47.8 Compatibility and scope
+
+This contract is not a legacy-compatible reproduction of the 35 names in `20221004추천종목.txt`.
+
+- the historical 35-name set remains diagnostic evidence only;
+- exact legacy final-selection semantics remain DEFERRED;
+- upstream `domestic_fundamental_factors` compatibility semantics are unchanged;
+- the selector is not automatically coupled to small-cap market timing, execution, or portfolio/accounting;
+- no generic cross-asset ranking abstraction is introduced.
+
+This section is the canonical redesign contract for the thirteenth slice.
+

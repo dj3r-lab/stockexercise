@@ -1,44 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-01 18:45 KST
+Last updated: 2026-10-01 19:20 KST
 Active gate: Gate E — Small implementation slice
 Active target: thirteenth migration target — domestic-equity cross-sectional factor ranking / stock selection
-Overall status: in progress — legacy exact-selection compatibility deferred; canonical redesign contract must be approved before implementation
+Overall status: planned — canonical redesign contract and deterministic acceptance fixture approved; implementation not started
 
 Last completed:
-- VERIFIED: exact 2022-10-04 KOSPI/KOSDAQ factor snapshots form a same-date 2,262-stock universe (768 KOSPI + 1,494 KOSDAQ).
-- VERIFIED: archived `20221004추천종목.txt` maps 35/35 names into that universe after `한솔pns` -> `한솔피엔에스` normalization (11 KOSPI + 24 KOSDAQ).
-- VERIFIED: literal GPA-composite eligibility excludes 13/35 historical selections; the separately preserved weighted-rank expression reproduces only 1/35 in combined-universe top-35 replay.
-- VERIFIED: surviving legacy stock-program/Values source families preserve factor acquisition/calculation/export but not the final recommendation ranking/top-N transform.
-- USER DECISION: exact legacy final-selection semantics are DEFERRED; renewal canonical domestic-equity selection semantics will be REDESIGNED.
-- VERIFIED: no legacy-compatible Gate C selection baseline was frozen; the same-date pair remains historical evidence only.
-- VERIFIED: production code/tests/fixtures and the legacy repository remain unchanged.
+- APPROVED: canonical domestic-equity selection contract in architecture section 47.
+- APPROVED: joint KOSPI+KOSDAQ universe, point-in-time availability contract, five-factor equal-rank scoring, explicit eligibility/exclusion, deterministic tie handling, and explicit selected_count configuration.
+- APPROVED: misleading legacy PBR/ROE outputs are excluded from the initial selector score.
+- FROZEN: synthetic Gate E acceptance fixture under `tests/fixtures/domestic_equity_selection/`.
+- VERIFIED: fixture selected order is 990002, 990004, 990006; expected exclusions are 990007/NONPOSITIVE_PER, 990008/NOT_YET_AVAILABLE, 990009/MISSING_PSR.
+- VERIFIED: exact legacy final-selection semantics remain DEFERRED and the historical 35-name set remains diagnostic evidence only.
+- VERIFIED: production code remains unchanged.
 
 Current work:
-- Gate D classification is recorded in canonical documentation.
 - Gate E implementation has not started.
 
 Blockers:
-- None for the migration classification itself.
-- Production implementation must not start until the redesigned selection contract and acceptance evidence are explicitly approved.
+- None.
 
 Open questions:
-- Canonical universe and point-in-time policy.
-- Factor inputs and rank/weight policy.
-- Eligibility/exclusion rules.
-- Selected count and tie handling.
-- Rebalance/selection timestamp.
-- NaN/non-finite/duplicate handling.
+- None that block the approved Gate E slice.
+- Rebalance cadence, market timing, execution, portfolio sizing/accounting, and performance analytics remain intentionally outside this selector contract.
 
 Next action:
-- USER DECISION REQUIRED: approve the canonical renewal stock-selection contract and its deterministic Gate E acceptance fixture before production implementation.
+- Implement `src/stockexercise/domestic_equity_selection.py` and focused tests against the approved synthetic fixture, then run targeted pytest/Ruff before Gate F full validation.
 
 Relevant evidence:
-- `kospi20221004.xlsx` Git blob `6d8865d77a3c0abf47f302bea5529e084e5f0d8f`
-- `kosdaq20221004.xlsx` Git blob `bb18e1684c7c4c7132329203d42653f506151239`
-- archived `20221004추천종목.txt` blob `b9bc503e79b21d94f34127e525461a3793947bae`
-- data-flow section 29.14
-- migration-map section 23.9
+- Architecture: section 47
+- Migration map: section 23.10
+- Acceptance fixture: `tests/fixtures/domestic_equity_selection/`
+- Prior legacy decision: data-flow section 29.14; migration-map section 23.9
+- Working branch: `renewal/domestic-factor-ranking-gate-b-v2`
 
 ---
 
@@ -8333,4 +8327,91 @@ USER DECISION REQUIRED: approve the canonical renewal stock-selection contract a
 - Legacy recommendation blob: `b9bc503e79b21d94f34127e525461a3793947bae`
 - Working branch: `renewal/domestic-factor-ranking-gate-b-v2`
 - Base before this change: `6897f6ba94cffe3decb25f5b4110bf5517d09ee3`
+
+## WL-20261001-02 — Canonical domestic-equity selection contract approval
+
+**Time:** 2026-10-01 19:20 KST  
+**Status:** planned — Gate E contract approved; implementation not started  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Legacy exact-selection semantics를 DEFER한 이후, 13번째 target을 구현 가능한 renewal-specific contract로 구체화하고 implementation 전에 필요한 acceptance evidence를 고정한다.
+
+### Approved design
+
+Canonical specification은 `docs/architecture.ko.md` / `docs/architecture.md` section 47에 기록했다.
+
+핵심 결정:
+
+- KOSPI/KOSDAQ joint universe.
+- Point-in-time membership과 factor availability는 upstream contract로 명시.
+- Ranking factor는 market cap, PER, PCR, PSR, GP/A의 5개.
+- 각 factor는 competition rank, equal weight.
+- Market cap/PER/PCR/PSR는 ascending, GP/A는 descending.
+- Composite는 5개 rank sum이며 lower is better.
+- Exact composite tie는 stock code ascending.
+- `selected_count`는 required explicit config이며 default 없음.
+- Positive-value eligibility를 적용하고 missing/not-yet-available candidate는 explicit exclusion reason으로 기록.
+- Misleading legacy PBR/ROE outputs는 score에서 제외.
+- Market timing/execution/portfolio/analytics는 scope 밖.
+
+### Acceptance evidence
+
+Synthetic fixture를 추가했다.
+
+```text
+tests/fixtures/domestic_equity_selection/input.csv
+tests/fixtures/domestic_equity_selection/expected_ranking.csv
+tests/fixtures/domestic_equity_selection/expected_exclusions.csv
+tests/fixtures/domestic_equity_selection/metadata.json
+```
+
+Fixture config:
+
+```text
+selection_at   = 2026-09-30T18:00:00+09:00
+selected_count = 3
+```
+
+Expected selected order:
+
+```text
+990002
+990004
+990006
+```
+
+Expected exclusions:
+
+```text
+990007 -> NONPOSITIVE_PER
+990008 -> NOT_YET_AVAILABLE
+990009 -> MISSING_PSR
+```
+
+### Decision status
+
+USER REQUEST/APPROVAL:
+
+사용자가 `새 canonical stock-selection contract를 설계하고 승인`하는 작업을 요청했다. 이 entry와 architecture/migration-map update는 그 승인된 project specification을 기록한다.
+
+### Compatibility
+
+- Legacy 35-name set과 exact-match requirement 없음.
+- Legacy final-selection semantics는 계속 DEFER.
+- Upstream domestic fundamental-factor compatibility implementation 변경 없음.
+- Production selection code는 아직 없음.
+- Generic/shared cross-asset ranking abstraction 승인 없음.
+
+### Validation
+
+- Existing domestic fundamental-factor public result fields와 naming을 대조했다.
+- Contract가 Operating Standard의 point-in-time, explicit boundary, deterministic fixture, no-premature-abstraction 요구와 일치하는지 검토했다.
+- Fixture component rank와 composite sum을 독립 계산하여 expected ranking을 확인했다.
+- Fixture SHA-256을 metadata에 고정했다.
+
+### Next action
+
+`src/stockexercise/domestic_equity_selection.py`와 focused tests를 구현하여 approved fixture와 boundary validation을 통과시킨다.
 

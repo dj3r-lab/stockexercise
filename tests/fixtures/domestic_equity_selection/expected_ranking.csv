@@ -1,0 +1,7 @@
+Position,StockCode,Market,MarketCapRank,PERRank,PCRRank,PSRRank,GPARank,CompositeRankSum,Selected
+1,990002,KOSDAQ,2,5,2,3,3,15,true
+2,990004,KOSDAQ,1,6,3,5,2,17,true
+3,990006,KOSPI,5,4,1,6,1,17,true
+4,990001,KOSPI,4,2,4,4,4,18,false
+5,990003,KOSPI,6,1,5,2,5,19,false
+6,990005,KOSDAQ,3,3,6,1,6,19,false

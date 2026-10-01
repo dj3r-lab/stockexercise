@@ -577,3 +577,213 @@ Ruff: All checks passed!
 ```
 
 Merge 이후 executable code change는 없고, post-merge 변경은 documentation synchronization only다.
+
+## 47. 승인된 13번째 slice 설계 — domestic-equity cross-sectional stock selection
+
+2026-10-01 사용자 승인에 따라 13번째 migration target은 legacy final-selection rule을 복제하지 않고, renewal 전용 canonical selection contract로 REDESIGN한다.
+
+이 boundary는 **국내주식 cross-sectional selection만** 담당한다. Market timing, order execution, portfolio sizing/accounting, transaction costs, performance analytics, data acquisition은 포함하지 않는다.
+
+### 47.1 Target module boundary
+
+Gate E 구현 target:
+
+```text
+src/stockexercise/domestic_equity_selection.py
+```
+
+승인된 public concept:
+
+```text
+DomesticEquitySelectionCandidate
+DomesticEquitySelectionConfig
+DomesticEquityRankedCandidate
+DomesticEquityExcludedCandidate
+DomesticEquitySelectionResult
+select_domestic_equities(...)
+```
+
+이 API는 project-wide generic ranking engine이 아니다. 현재 확인된 domestic-equity factor-selection use case에만 scope를 둔다.
+
+### 47.2 Universe와 point-in-time contract
+
+Selection universe는 **KOSPI + KOSDAQ을 하나의 joint cross-sectional pool**로 취급한다. 시장별 quota는 두지 않는다.
+
+Upstream snapshot builder는 다음을 보장해야 한다.
+
+- selection 시점에 실제로 universe에 속하는 KOSPI/KOSDAQ common equity만 전달한다;
+- 현재 생존종목을 과거로 backfill하는 survivorship reconstruction을 하지 않는다;
+- 사용 factor와 market cap의 최신 availability를 결합한 `data_available_at`을 각 candidate에 제공한다;
+- `data_available_at <= selection_at`인 정보만 selection에 사용한다.
+
+`selection_at`과 `data_available_at`은 timezone-aware timestamp여야 한다. Selector는 trading calendar나 rebalance cadence를 추론하지 않는다. Caller가 selection 시점을 명시한다.
+
+Market cap이 selection-date close를 포함할 수 있으므로 selection output은 **`selection_at` 이후의 downstream decision/execution**에만 사용한다. Same-close execution semantics는 이 contract에 포함하지 않는다.
+
+### 47.3 Required candidate fields
+
+각 candidate는 최소 다음 field를 가진다.
+
+```text
+stock_code: str
+market: KOSPI | KOSDAQ
+data_available_at: timezone-aware datetime
+market_cap_won: float | None
+per: float | None
+pcr: float | None
+psr: float | None
+gross_profit_to_assets_ratio: float | None
+```
+
+Factor 값은 upstream `domestic_fundamental_factors` output 중 다음만 사용한다.
+
+- `per`
+- `pcr`
+- `psr`
+- `gross_profit_to_assets_ratio`
+
+추가로 size factor로 `market_cap_won`을 사용한다.
+
+다음 legacy-labeled output은 initial selection score에 사용하지 않는다.
+
+- `legacy_market_cap_to_assets_ratio` — historical label은 PBR이었지만 denominator가 total assets이므로 conventional PBR이 아니다;
+- `legacy_trailing_net_income_to_assets_percent` — historical label은 ROE였지만 denominator가 total assets이므로 conventional ROE가 아니다.
+
+Growth factor와 다른 fundamental output도 initial Gate E slice에는 포함하지 않는다. 이는 향후 별도 evidence/decision 없이 자동 확장하지 않는다.
+
+### 47.4 Eligibility policy
+
+Structural validation failure는 snapshot 전체를 reject한다.
+
+- candidate sequence가 비어 있음;
+- `selected_count <= 0`;
+- `stock_code`가 6자리 숫자 문자열이 아님;
+- duplicate `stock_code`;
+- market이 KOSPI/KOSDAQ이 아님;
+- timezone-naive `selection_at` 또는 `data_available_at`;
+- 제공된 numeric value가 NaN 또는 infinity.
+
+정상 형식의 candidate라도 다음 조건이면 ranking universe에서 제외하고 reason을 결과에 남긴다.
+
+- required numeric field missing;
+- `data_available_at > selection_at`;
+- `market_cap_won <= 0`;
+- `per <= 0`;
+- `pcr <= 0`;
+- `psr <= 0`;
+- `gross_profit_to_assets_ratio <= 0`.
+
+한 candidate가 여러 조건을 위반하면 모든 applicable exclusion reason을 보존한다. Sector/industry 기반 exclusion은 이번 contract에 없다.
+
+### 47.5 Ranking semantics
+
+Eligible candidate 전체를 joint KOSPI/KOSDAQ pool에서 ranking한다.
+
+5개 factor는 **동일 가중치**로 취급한다.
+
+| Factor | Direction |
+|---|---|
+| market cap | ascending — smaller is better |
+| PER | ascending |
+| PCR | ascending |
+| PSR | ascending |
+| GP/A | descending — larger is better |
+
+각 factor rank는 competition rank를 사용한다.
+
+```text
+ascending_rank(x)  = 1 + count(value < x)
+descending_rank(x) = 1 + count(value > x)
+```
+
+따라서 동률 값은 같은 rank를 가지며 다음 rank는 건너뛴다. 예: `1, 1, 3`.
+
+Composite score:
+
+```text
+composite_rank_sum =
+    market_cap_rank
+    + per_rank
+    + pcr_rank
+    + psr_rank
+    + gpa_rank
+```
+
+**낮을수록 우수**하다. 별도의 legacy weight, z-score, percentile transform, market quota는 적용하지 않는다.
+
+Final ordering:
+
+1. `composite_rank_sum` ascending;
+2. 완전 동률이면 `stock_code` ascending.
+
+두 번째 기준은 경제적 factor가 아니라 deterministic exact-N tie break다.
+
+### 47.6 selected_count semantics
+
+`selected_count`는 **required explicit configuration**이며 library default를 두지 않는다. 따라서 top-20, top-35 등을 legacy에서 추정하여 hard-code하지 않는다.
+
+- eligible count >= selected_count: 정확히 selected_count개 선택;
+- eligible count < selected_count: eligible 전부 선택하고 shortfall을 result metadata로 노출;
+- ranking order와 selected set은 input row order에 의존하지 않아야 한다.
+
+### 47.7 Deterministic Gate E acceptance fixture
+
+Synthetic fixture를 다음에 고정한다.
+
+```text
+tests/fixtures/domestic_equity_selection/
+    input.csv
+    expected_ranking.csv
+    expected_exclusions.csv
+    metadata.json
+```
+
+Fixture는 legacy compatibility oracle이 아니라 **approved redesigned semantics의 acceptance evidence**다.
+
+Config:
+
+```text
+selection_at   = 2026-09-30T18:00:00+09:00
+selected_count = 3
+```
+
+Expected selected order:
+
+```text
+1. 990002
+2. 990004
+3. 990006
+```
+
+`990004`와 `990006`은 composite score 17로 동률이며 `stock_code` tie-break로 `990004`가 먼저 온다.
+
+Expected exclusions:
+
+```text
+990007 -> NONPOSITIVE_PER
+990008 -> NOT_YET_AVAILABLE
+990009 -> MISSING_PSR
+```
+
+Gate E implementation acceptance는 최소 다음을 검증한다.
+
+- fixture 전체 component rank / composite score / final order exact match;
+- selected_count=3 exact selection;
+- exclusion reason exact match;
+- input row permutation에 selection/ranking 결과가 불변;
+- duplicate stock code, malformed code, invalid market, naive datetime, non-finite numeric, non-positive selected_count를 명시적으로 reject;
+- eligible count < selected_count shortfall behavior;
+- external network 또는 pandas dependency 없음.
+
+### 47.8 Compatibility 및 scope
+
+이 contract는 `20221004추천종목.txt` 35개를 재현하는 legacy-compatible rule이 아니다.
+
+- historical 35-name set은 diagnostic evidence로만 유지;
+- legacy exact final-selection semantics는 DEFER 상태 유지;
+- upstream `domestic_fundamental_factors` compatibility semantics는 변경하지 않음;
+- small-cap market timing, execution, portfolio/accounting과 자동 결합하지 않음;
+- generic cross-asset ranking abstraction을 만들지 않음.
+
+이 section이 13번째 slice의 canonical redesign contract다.
+
