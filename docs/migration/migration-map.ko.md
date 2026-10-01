@@ -2730,3 +2730,28 @@ Gate E implementation target is `src/stockexercise/domestic_equity_selection.py`
 
 **Contract status: APPROVED. Gate E implementation may begin.**
 
+### 23.11 Gate E implementation status — redesigned domestic-equity selection
+
+Approved section 23.10 contract를 구현했다.
+
+Added:
+
+- `src/stockexercise/domestic_equity_selection.py`;
+- `tests/test_domestic_equity_selection.py`;
+- `tests/test_domestic_equity_selection_regression.py`.
+
+The implementation consumes the frozen synthetic fixture from `tests/fixtures/domestic_equity_selection/` and implements the exact approved ranking, exclusion, tie, availability, and shortfall semantics.
+
+Targeted validation:
+
+```text
+15 passed in 0.09s
+Python compile: passed
+>100-character lines in changed Python files: 0
+Ruff: not run — module unavailable in current execution environment
+```
+
+No pandas/network dependency was introduced. Legacy compatibility claims remain unchanged: the selector is a REDESIGN and does not reproduce the historical 35-name list by contract.
+
+**Gate E status: implemented. Next active gate: Gate F — Validation and regression.**
+

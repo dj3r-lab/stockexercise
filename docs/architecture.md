@@ -789,3 +789,43 @@ This contract is not a legacy-compatible reproduction of the 35 names in `202210
 
 This section is the canonical redesign contract for the thirteenth slice.
 
+### 47.9 Gate E implementation status
+
+The approved contract is implemented as a target-specific pure-Python module.
+
+Production:
+
+```text
+src/stockexercise/domestic_equity_selection.py
+```
+
+Focused tests:
+
+```text
+tests/test_domestic_equity_selection.py
+tests/test_domestic_equity_selection_regression.py
+```
+
+Implemented behavior includes:
+
+- timezone-aware `selection_at` / `data_available_at` validation;
+- six-digit stock-code, KOSPI/KOSDAQ market, and duplicate-code validation;
+- separation of finite-numeric structural validation from missing/non-positive eligibility exclusion;
+- preservation of all applicable exclusion reasons per candidate;
+- joint KOSPI/KOSDAQ competition ranking;
+- ascending market cap/PER/PCR/PSR and descending GP/A;
+- equal-weight rank sum;
+- deterministic stock-code ascending tie break for equal composite scores;
+- explicit `selected_count` with eligible-count shortfall metadata;
+- ranking/selection/exclusion ordering independent of input row order.
+
+The approved synthetic fixture and focused boundary tests were run in an isolated checkout-equivalent scratch environment:
+
+```text
+15 passed in 0.09s
+```
+
+Python compile checks also passed, and no implementation/test line exceeds 100 characters. Ruff is not installed in the current execution environment, so targeted Ruff could not be run.
+
+Gate E is therefore **implemented**. Gate F validation, including complete-repository pytest and Ruff, remains pending.
+

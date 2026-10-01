@@ -787,3 +787,43 @@ Gate E implementation acceptance는 최소 다음을 검증한다.
 
 이 section이 13번째 slice의 canonical redesign contract다.
 
+### 47.9 Gate E implementation status
+
+승인된 contract를 target-specific pure Python module로 구현했다.
+
+Production:
+
+```text
+src/stockexercise/domestic_equity_selection.py
+```
+
+Focused tests:
+
+```text
+tests/test_domestic_equity_selection.py
+tests/test_domestic_equity_selection_regression.py
+```
+
+구현된 behavior:
+
+- timezone-aware `selection_at` / `data_available_at` validation;
+- 6자리 stock code, KOSPI/KOSDAQ market, duplicate code validation;
+- finite numeric validation과 missing/non-positive exclusion 분리;
+- candidate별 모든 applicable exclusion reason 보존;
+- joint KOSPI/KOSDAQ competition rank;
+- market cap/PER/PCR/PSR ascending, GP/A descending;
+- equal-weight rank sum;
+- composite tie의 stock-code ascending deterministic ordering;
+- explicit `selected_count`, eligible shortfall metadata;
+- input row order에 독립적인 ranking/selection/exclusion ordering.
+
+승인된 synthetic fixture와 focused boundary test를 isolated checkout-equivalent scratch에서 실행한 결과:
+
+```text
+15 passed in 0.09s
+```
+
+Python compile check도 통과했고 implementation/test 파일에서 100자를 넘는 line은 없었다. 현재 실행 환경에는 Ruff module이 설치되어 있지 않아 targeted Ruff는 실행하지 못했다.
+
+따라서 Gate E 구현은 **implemented**다. Complete repository pytest와 Ruff를 포함한 Gate F validation은 아직 수행되지 않았다.
+

@@ -1,37 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-01 19:20 KST
-Active gate: Gate E — Small implementation slice
+Last updated: 2026-10-01 20:07 KST
+Active gate: Gate F — Validation and regression
 Active target: thirteenth migration target — domestic-equity cross-sectional factor ranking / stock selection
-Overall status: planned — canonical redesign contract and deterministic acceptance fixture approved; implementation not started
+Overall status: implemented — focused tests pass; complete repository pytest/Ruff pending
 
 Last completed:
-- APPROVED: canonical domestic-equity selection contract in architecture section 47.
-- APPROVED: joint KOSPI+KOSDAQ universe, point-in-time availability contract, five-factor equal-rank scoring, explicit eligibility/exclusion, deterministic tie handling, and explicit selected_count configuration.
-- APPROVED: misleading legacy PBR/ROE outputs are excluded from the initial selector score.
-- FROZEN: synthetic Gate E acceptance fixture under `tests/fixtures/domestic_equity_selection/`.
-- VERIFIED: fixture selected order is 990002, 990004, 990006; expected exclusions are 990007/NONPOSITIVE_PER, 990008/NOT_YET_AVAILABLE, 990009/MISSING_PSR.
-- VERIFIED: exact legacy final-selection semantics remain DEFERRED and the historical 35-name set remains diagnostic evidence only.
-- VERIFIED: production code remains unchanged.
+- IMPLEMENTED: `src/stockexercise/domestic_equity_selection.py` under the approved canonical redesign contract.
+- IMPLEMENTED: focused unit and synthetic-fixture regression tests.
+- VERIFIED: targeted pytest passes 15/15.
+- VERIFIED: Python compile check passes and changed Python files have no lines over 100 characters.
+- LIMITATION: Ruff is not installed in the current execution environment, so targeted Ruff was not run.
+- VERIFIED: no pandas/network dependency introduced.
+- VERIFIED: exact legacy final-selection semantics remain DEFERRED; historical 35-name output remains diagnostic evidence only.
 
 Current work:
-- Gate E implementation has not started.
+- Gate E implementation is complete.
+- Gate F complete-repository validation has not been run.
 
 Blockers:
-- None.
+- Current scratch environment does not provide the complete repository checkout or Ruff installation.
 
 Open questions:
-- None that block the approved Gate E slice.
-- Rebalance cadence, market timing, execution, portfolio sizing/accounting, and performance analytics remain intentionally outside this selector contract.
+- None about the approved selector semantics.
 
 Next action:
-- Implement `src/stockexercise/domestic_equity_selection.py` and focused tests against the approved synthetic fixture, then run targeted pytest/Ruff before Gate F full validation.
+- Run complete repository pytest and Ruff on the implementation branch, then reconcile any failures before Gate G closure.
 
 Relevant evidence:
-- Architecture: section 47
-- Migration map: section 23.10
-- Acceptance fixture: `tests/fixtures/domestic_equity_selection/`
-- Prior legacy decision: data-flow section 29.14; migration-map section 23.9
+- Code: `src/stockexercise/domestic_equity_selection.py`
+- Tests: `tests/test_domestic_equity_selection.py`, `tests/test_domestic_equity_selection_regression.py`
+- Fixture: `tests/fixtures/domestic_equity_selection/`
+- Architecture: section 47.9
+- Migration map: section 23.11
 - Working branch: `renewal/domestic-factor-ranking-gate-b-v2`
 
 ---
@@ -8414,4 +8415,75 @@ USER REQUEST/APPROVAL:
 ### Next action
 
 `src/stockexercise/domestic_equity_selection.py`와 focused tests를 구현하여 approved fixture와 boundary validation을 통과시킨다.
+
+## WL-20261001-03 — Domestic-equity selection Gate E implementation
+
+**Time:** 2026-10-01 20:07 KST  
+**Status:** implemented — focused validation passed; Gate F pending  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Section 47의 approved canonical domestic-equity selection contract를 production module과 focused tests로 구현한다.
+
+### Implementation
+
+Added production module:
+
+- `src/stockexercise/domestic_equity_selection.py`
+
+Added focused tests:
+
+- `tests/test_domestic_equity_selection.py`
+- `tests/test_domestic_equity_selection_regression.py`
+
+The implementation preserves the approved target-specific scope and introduces no generic ranking framework, pandas dependency, network access, market timing, execution, or portfolio/accounting behavior.
+
+### Implemented behavior
+
+- structural validation for selection timestamp, candidate availability timestamp, stock code, market, duplicate code, selected count, and finite numeric values;
+- explicit eligibility exclusions for missing, not-yet-available, and non-positive ranking inputs;
+- all applicable exclusion reasons retained per candidate;
+- joint KOSPI/KOSDAQ competition ranking;
+- equal-weight market-cap/PER/PCR/PSR/GP-A rank sum;
+- deterministic stock-code tie break;
+- exact selected-count behavior and explicit shortfall metadata;
+- deterministic output independent of input row order.
+
+### Validation
+
+Focused pytest:
+
+```text
+15 passed in 0.09s
+```
+
+Additional checks:
+
+- Python compile: passed;
+- changed Python files with line length > 100: 0;
+- Ruff: not run because the current execution environment has no Ruff module.
+
+The first focused-test run exposed a test-data defect: the intended tie-break case did not actually create an equal composite score. Only the test data was corrected to make the two candidates factor-identical; production semantics were unchanged. The rerun then passed all 15 tests.
+
+### Compatibility
+
+- This remains a REDESIGN, not legacy selection compatibility.
+- `20221004추천종목.txt` is not an acceptance oracle.
+- Upstream domestic fundamental-factor semantics are unchanged.
+- Legacy repository unchanged.
+
+### Result
+
+Gate E implementation is complete. Gate F remains pending because full repository pytest and Ruff have not yet been run in a complete checkout-equivalent environment.
+
+### Next action
+
+Run complete repository pytest and Ruff on the branch and reconcile any failures before Gate G closure.
+
+### References
+
+- Architecture: section 47.9
+- Migration map: section 23.11
+- Acceptance fixture: `tests/fixtures/domestic_equity_selection/`
 
