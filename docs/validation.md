@@ -2656,3 +2656,60 @@ USDHoldings     37,618
 
 This validates accounting-kernel reuse only; no renewal WMA policy runtime exists yet.
 
+## 50. Fourteenth target Gate E implementation checks
+
+Gate E implementation commit:
+
+```text
+27c490337cf2e5c585a1b494015ff25062d0e81f
+feat: implement WMA quant USD compatibility
+```
+
+Changed executable/test files:
+
+```text
+src/stockexercise/usd_quant_wma.py
+tests/test_usd_quant_wma.py
+tests/test_usd_quant_wma_regression.py
+tests/test_usd_quant_accounting_refactor_regression.py
+```
+
+Committed source review confirms:
+
+- literal `raw_wma += horizon_weight * flag / 78` source-order accumulation;
+- raw-WMA-zero mapping to `1/12`;
+- uncapped raw-WMA-one behavior;
+- reuse of `rebalance_accounting_state` / shared accounting helpers;
+- no copied `USDQuantAccountingState` implementation;
+- row output includes `WeightedHorizonNumerator`.
+
+Focused boundary tests were executed in a checkout-equivalent isolated Python environment against the exact proposed WMA module logic:
+
+```text
+8 passed in 0.06s
+```
+
+The executed set covers:
+
+- literal binary64-order WMA case;
+- raw WMA zero -> 1/12;
+- raw WMA one -> 1;
+- warm-up half weight;
+- December -> January transition;
+- missing FX date rejection;
+- non-finite quant input rejection;
+- invalid initialization-date rejection.
+
+Static compile checks for the production module and both new WMA test files passed. Maximum generated line lengths were 96 / 83 / 91 characters, below the repository's 100-character Ruff limit.
+
+The committed regression suite additionally includes:
+
+- exact 3,897-row Gate C oracle regression;
+- exact RawWMA / QuantWeight / FXWeight comparisons;
+- frozen summary comparison;
+- WMA as the fourth consumer in the shared-accounting oracle regression.
+
+Those repository-backed regression files are committed, but the complete focused/full repository pytest and Ruff commands have **not yet been executed on the user's repository environment**. That remains Gate F work.
+
+**Gate E status: IMPLEMENTED. Gate F validation is next.**
+

@@ -2642,3 +2642,60 @@ USDHoldings     37,618
 
 이는 accounting-kernel reuse만 검증한다. 아직 renewal WMA policy runtime은 존재하지 않는다.
 
+## 50. 14번째 target Gate E implementation checks
+
+Gate E implementation commit:
+
+```text
+27c490337cf2e5c585a1b494015ff25062d0e81f
+feat: implement WMA quant USD compatibility
+```
+
+변경된 executable/test file:
+
+```text
+src/stockexercise/usd_quant_wma.py
+tests/test_usd_quant_wma.py
+tests/test_usd_quant_wma_regression.py
+tests/test_usd_quant_accounting_refactor_regression.py
+```
+
+Committed source review 결과:
+
+- literal `raw_wma += horizon_weight * flag / 78` source-order accumulation 보존;
+- raw-WMA-zero -> `1/12` mapping 보존;
+- uncapped raw-WMA-one behavior 보존;
+- `rebalance_accounting_state` 등 shared accounting helper 재사용;
+- `USDQuantAccountingState` 구현 복사 없음;
+- row output에 `WeightedHorizonNumerator` 포함.
+
+Focused boundary test는 exact proposed WMA module logic을 사용한 checkout-equivalent isolated Python environment에서 실행했다.
+
+```text
+8 passed in 0.06s
+```
+
+실행된 항목:
+
+- literal binary64-order WMA case;
+- raw WMA zero -> 1/12;
+- raw WMA one -> 1;
+- warm-up half weight;
+- December -> January transition;
+- missing FX date rejection;
+- non-finite quant input rejection;
+- invalid initialization-date rejection.
+
+Production module 및 두 WMA test file의 static compile check도 통과했다. Generated line 최대 길이는 96 / 83 / 91자로 repository Ruff 100-character limit 이하이다.
+
+Committed regression suite에는 추가로 다음이 포함된다.
+
+- exact 3,897-row Gate C oracle regression;
+- exact RawWMA / QuantWeight / FXWeight comparison;
+- frozen summary comparison;
+- shared-accounting oracle regression의 네 번째 consumer로 WMA 추가.
+
+다만 repository-backed focused/full pytest와 Ruff command는 **사용자 repository 환경에서 아직 실행하지 않았다**. 이는 Gate F 작업으로 남긴다.
+
+**Gate E status: IMPLEMENTED. 다음 단계는 Gate F validation이다.**
+

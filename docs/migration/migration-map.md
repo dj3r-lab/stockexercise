@@ -2935,7 +2935,7 @@ Gate A target selection: COMPLETE
 Gate B as-is behavior/data-flow trace: COMPLETE
 Gate C baseline: COMPLETE
 Gate D classification: COMPLETE
-Implementation: NOT STARTED — Gate E next
+Implementation: IMPLEMENTED — Gate F next
 ```
 
 Working branch:
@@ -3035,7 +3035,19 @@ Gate A: COMPLETE
 Gate B: COMPLETE
 Gate C: COMPLETE
 Gate D: COMPLETE
-Gate E: NOT STARTED — next
-Gate F: NOT STARTED
+Gate E: IMPLEMENTED
+Gate F: NOT STARTED — next
 ```
+
+### 24.9 Gate E implementation — WMA compatibility slice
+
+Implemented in `src/stockexercise/usd_quant_wma.py` at commit `27c490337cf2e5c585a1b494015ff25062d0e81f`.
+
+The implementation reuses `usd_quant_accounting`, preserves literal term-wise WMA floating-point order, exposes weighted numerator/raw WMA/weights in row state, and adds dedicated unit/full-oracle regression tests.
+
+Checkout-equivalent focused boundary validation: **8 passed in 0.06s**.
+
+Repository-backed full-oracle/full-suite pytest and Ruff are still pending and belong to Gate F.
+
+Next action: run the WMA focused tests, the shared-accounting regression including all four policy consumers, the full repository test suite, and Ruff in the repository environment.
 

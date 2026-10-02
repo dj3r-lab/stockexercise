@@ -1,36 +1,36 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-02 18:16 KST
-Active gate: Gate E — Small implementation slice
+Last updated: 2026-10-02 18:33 KST
+Active gate: Gate F — Validation and regression
 Active target: fourteenth migration target — weighted-momentum/WMA quant/USD allocation
-Overall status: planned — Gate D compatibility contract approved; Gate E implementation not yet started
+Overall status: in progress — Gate E implemented; repository-backed Gate F validation pending
 
 Last completed:
-- COMPLETE: fourteenth-target Gate D migration classification.
-- VERIFIED: existing `usd_quant_accounting` reproduces the frozen WMA accounting path with 0 exact mismatches across 3,897 rows / 189 rebalances.
-- APPROVED: reuse the existing accounting kernel; no WMA-specific accounting fork.
-- APPROVED: preserve literal term-wise WMA accumulation, zero endpoint `1/12`, and uncapped `RawWMA = 1 -> quant weight = 1`.
-- APPROVED: named target-local module `src/stockexercise/usd_quant_wma.py`.
-- NOT APPROVED: generic allocation-policy framework or project-wide execution abstraction.
+- IMPLEMENTED: `src/stockexercise/usd_quant_wma.py`.
+- COMMITTED: `27c490337cf2e5c585a1b494015ff25062d0e81f` (`feat: implement WMA quant USD compatibility`).
+- VERIFIED BY SOURCE REVIEW: literal term-wise WMA accumulation, zero endpoint, uncapped-one endpoint, shared accounting reuse, no accounting fork.
+- VALIDATED IN CHECKOUT-EQUIVALENT ISOLATED ENVIRONMENT: focused boundary tests `8 passed in 0.06s`.
+- ADDED: exact 3,897-row WMA oracle regression and fourth-consumer shared-accounting regression coverage.
 
 Current work:
-- Gate E implementation is the next active slice.
+- Gate F repository-backed validation.
 
 Blockers:
-- None identified.
+- The current GitHub connector does not execute repository pytest/Ruff commands directly.
 
 Open questions:
-- Gate E must demonstrate exact RawWMA/weight regression and constructed raw-WMA-zero coverage.
-- Complete-repository pytest/Ruff remain Gate F work.
+- WMA focused/full-oracle tests must be run in the actual repository environment.
+- Complete repository pytest and Ruff must be run after the implementation commit.
 
 Next action:
-- Implement `usd_quant_wma.py` and focused regression/boundary tests against the frozen 3,897-row oracle while reusing `usd_quant_accounting`.
+- Run repository validation commands and record exact outputs before Gate F can be marked PASS.
 
 Relevant evidence:
-- Gate C oracle: `tests/fixtures/usd_quant_wma/expected_states.csv`
-- Architecture: section 48
-- Validation: section 49
-- Migration map: sections 24.7–24.8
+- Implementation commit: `27c490337cf2e5c585a1b494015ff25062d0e81f`
+- Production module: `src/stockexercise/usd_quant_wma.py`
+- Tests: `tests/test_usd_quant_wma.py`, `tests/test_usd_quant_wma_regression.py`
+- Validation docs: section 50
+- Migration map: section 24.9
 - Working branch: `renewal/pr10-closure-target14-wma`
 
 ---
@@ -9135,4 +9135,72 @@ Implement the target-specific WMA runner and focused regression/boundary tests, 
 - Validation: section 49
 - Migration map: sections 24.7–24.8
 - Gate C oracle: `tests/fixtures/usd_quant_wma/expected_states.csv`
+
+## WL-20261002-08 — Fourteenth-target Gate E WMA implementation
+
+**Time:** 2026-10-02 18:33 KST  
+**Status:** implemented — Gate F pending  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Approved Gate D contract대로 WMA target-local policy module을 구현하고, shared accounting kernel을 재사용하며 focused boundary/regression test를 추가한다.
+
+### Work performed
+
+- `src/stockexercise/usd_quant_wma.py` 추가.
+- WMA config/row/result dataclass와 runner 구현.
+- Literal source-order term-wise WMA accumulation 구현.
+- Shared `usd_quant_accounting` reuse; accounting logic duplication 없음.
+- `tests/test_usd_quant_wma.py` 추가.
+- `tests/test_usd_quant_wma_regression.py` 추가.
+- shared-accounting regression을 3개 consumer에서 4개 consumer로 확장.
+- Exact committed source readback으로 Gate D contract 반영 여부 재검토.
+- Checkout-equivalent isolated environment에서 focused boundary tests 실행.
+
+### Result
+
+Implementation commit:
+
+```text
+27c490337cf2e5c585a1b494015ff25062d0e81f
+feat: implement WMA quant USD compatibility
+```
+
+Focused executed validation:
+
+```text
+8 passed in 0.06s
+```
+
+Static compile check: PASS.
+
+### Decisions
+
+None beyond the already approved Gate D contract.
+
+### Validation status
+
+Gate E implementation is complete.
+
+Gate F is **not yet PASS** because repository-backed commands remain to be executed:
+
+```text
+python -m pytest -q tests/test_usd_quant_wma.py tests/test_usd_quant_wma_regression.py
+python -m pytest -q tests/test_usd_quant_accounting_refactor_regression.py
+python -m pytest -q
+python -m ruff check .
+```
+
+### Next action
+
+Run the above commands in the actual repository environment and report exact outputs so Gate F can be closed.
+
+### References
+
+- Production: `src/stockexercise/usd_quant_wma.py`
+- Oracle: `tests/fixtures/usd_quant_wma/expected_states.csv`
+- Architecture: section 48.6
+- Validation: section 50
+- Migration map: section 24.9
 

@@ -910,3 +910,36 @@ run_usd_quant_wma(...)
 
 Gate E는 full 3,897-row oracle에 regression해야 한다. `RawWMA`, `QuantWeight`, `FXWeight`는 exact binary64 값을 보존한다. Constructed test는 warm-up, raw-WMA-zero -> 1/12, uncapped raw-WMA-one -> 1, nontrivial floating-order case, input/missing-FX validation을 포함한다.
 
+### 48.6 Gate E implementation
+
+Approved WMA compatibility slice 구현을 완료했다.
+
+Production:
+
+```text
+src/stockexercise/usd_quant_wma.py
+```
+
+Implemented public type/function:
+
+```text
+USDQuantWMAConfig
+USDQuantWMARowResult
+USDQuantWMAResult
+run_usd_quant_wma(...)
+```
+
+구현은 approved target-local policy boundary를 보존하고 monetary transition 전체를 `usd_quant_accounting`에 위임한다. WMA-specific accounting fork는 추가하지 않았다.
+
+구현된 policy detail:
+
+- monthly observation 12개 이전 warm-up weight 0.5;
+- current-first 1..12 cumulative-horizon flag;
+- exact weighted numerator 노출;
+- literal source-order term-wise WMA accumulation;
+- raw-WMA-zero -> 1/12 mapping;
+- uncapped raw-WMA-one -> quant weight 1;
+- source-form legacy CAGR / daily population std / compatibility MDD.
+
+Focused test에는 binary64-order case, zero endpoint, uncapped-one endpoint, warm-up, year transition, input validation, missing-FX rejection이 명시적으로 포함된다.
+

@@ -912,3 +912,36 @@ run_usd_quant_wma(...)
 
 Gate E must regress against the full 3,897-row oracle. `RawWMA`, `QuantWeight`, and `FXWeight` must match exact binary64 values. Constructed tests must cover warm-up, raw-WMA-zero -> 1/12, uncapped raw-WMA-one -> 1, a nontrivial floating-order case, and input/missing-FX validation.
 
+### 48.6 Gate E implementation
+
+The approved WMA compatibility slice is now implemented.
+
+Production:
+
+```text
+src/stockexercise/usd_quant_wma.py
+```
+
+Implemented public types/functions:
+
+```text
+USDQuantWMAConfig
+USDQuantWMARowResult
+USDQuantWMAResult
+run_usd_quant_wma(...)
+```
+
+The implementation preserves the approved target-local policy boundary and delegates all monetary transitions to `usd_quant_accounting`. No WMA-specific accounting fork was introduced.
+
+Implemented policy details include:
+
+- warm-up weight 0.5 before 12 monthly observations;
+- current-first 1..12 cumulative-horizon flags;
+- exact weighted numerator exposure;
+- literal source-order term-wise WMA accumulation;
+- raw-WMA-zero -> 1/12 mapping;
+- uncapped raw-WMA-one -> quant weight 1;
+- source-form legacy CAGR / daily population std / compatibility MDD.
+
+Focused tests include explicit coverage for the binary64-order case, zero endpoint, uncapped-one endpoint, warm-up, year transition, input validation, and missing-FX rejection.
+

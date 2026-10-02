@@ -2942,7 +2942,7 @@ Gate A target selection: COMPLETE
 Gate B as-is behavior/data-flow trace: COMPLETE
 Gate C baseline: COMPLETE
 Gate D classification: COMPLETE
-Implementation: NOT STARTED — Gate E next
+Implementation: IMPLEMENTED — Gate F next
 ```
 
 Working branch:
@@ -3042,7 +3042,19 @@ Gate A: COMPLETE
 Gate B: COMPLETE
 Gate C: COMPLETE
 Gate D: COMPLETE
-Gate E: NOT STARTED — next
-Gate F: NOT STARTED
+Gate E: IMPLEMENTED
+Gate F: NOT STARTED — next
 ```
+
+### 24.9 Gate E implementation — WMA compatibility slice
+
+Commit `27c490337cf2e5c585a1b494015ff25062d0e81f`에서 `src/stockexercise/usd_quant_wma.py` 구현을 완료했다.
+
+구현은 `usd_quant_accounting`을 재사용하고 literal term-wise WMA floating-point order를 보존하며 weighted numerator/raw WMA/weight를 row state에 노출한다. Dedicated unit/full-oracle regression test도 추가했다.
+
+Checkout-equivalent focused boundary validation 결과: **8 passed in 0.06s**.
+
+Repository-backed full-oracle/full-suite pytest 및 Ruff는 아직 pending이며 Gate F 범위다.
+
+다음 작업은 repository 환경에서 WMA focused test, WMA를 포함한 all-four shared-accounting regression, full repository test suite, Ruff를 실행하는 것이다.
 
