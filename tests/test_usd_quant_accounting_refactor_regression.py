@@ -8,6 +8,7 @@ from stockexercise.usd_quant_50_50 import run_usd_quant_50_50
 from stockexercise.usd_quant_50_50_csv import load_fx_rates_csv, load_quant_equity_csv
 from stockexercise.usd_quant_inverse_volatility import run_usd_quant_inverse_volatility
 from stockexercise.usd_quant_momentum_score import run_usd_quant_momentum_score
+from stockexercise.usd_quant_wma import run_usd_quant_wma
 
 FIXTURE_ROOT = Path(__file__).parent / "fixtures"
 INPUT_DIR = FIXTURE_ROOT / "usd_quant_50_50"
@@ -29,9 +30,10 @@ def _read_expected_states(name: str) -> list[dict[str, str]]:
         ("usd_quant_50_50", run_usd_quant_50_50),
         ("usd_quant_inverse_volatility", run_usd_quant_inverse_volatility),
         ("usd_quant_momentum_score", run_usd_quant_momentum_score),
+        ("usd_quant_wma", run_usd_quant_wma),
     ],
 )
-def test_shared_accounting_kernel_preserves_all_three_frozen_oracles(
+def test_shared_accounting_kernel_preserves_all_four_frozen_oracles(
     fixture_name: str,
     runner: Runner,
 ) -> None:
