@@ -2713,3 +2713,39 @@ Those repository-backed regression files are committed, but the complete focused
 
 **Gate E status: IMPLEMENTED. Gate F validation is next.**
 
+## 51. Fourteenth target Gate F executable acceptance
+
+The user executed the repository validation commands locally on branch `renewal/pr10-closure-target14-wma` after the WMA implementation commit.
+
+USER-VERIFIED results:
+
+```text
+python -m pytest -q tests/test_usd_quant_wma.py tests/test_usd_quant_wma_regression.py
+10 passed in 0.47s
+
+python -m pytest -q tests/test_usd_quant_accounting_refactor_regression.py
+4 passed in 0.58s
+
+python -m pytest -q
+161 passed in 2.75s
+
+python -m ruff check .
+All checks passed!
+```
+
+Acceptance interpretation:
+
+- the target-local WMA boundary/unit tests pass;
+- the exact 3,897-row Gate C oracle regression passes;
+- WMA participates successfully as the fourth policy consumer of the shared quant/USD accounting kernel;
+- the complete repository test suite passes;
+- repository-wide Ruff passes.
+
+No failing test, regression mismatch, or lint violation was reported.
+
+The final `git status` output was not provided in the user report, so local working-tree cleanliness is not independently recorded here. This does not affect the executable Gate F result for the committed branch contents.
+
+**Gate F: PASS.**
+
+The fourteenth target is ready for Gate G documentation/handoff and pull-request integration review.
+

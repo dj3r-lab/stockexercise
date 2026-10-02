@@ -2935,7 +2935,9 @@ Gate A target selection: COMPLETE
 Gate B as-is behavior/data-flow trace: COMPLETE
 Gate C baseline: COMPLETE
 Gate D classification: COMPLETE
-Implementation: IMPLEMENTED — Gate F next
+Implementation: IMPLEMENTED
+Gate F validation: PASS
+Gate G: IN PROGRESS — PR preparation / handoff
 ```
 
 Working branch:
@@ -3036,7 +3038,8 @@ Gate B: COMPLETE
 Gate C: COMPLETE
 Gate D: COMPLETE
 Gate E: IMPLEMENTED
-Gate F: NOT STARTED — next
+Gate F: PASS
+Gate G: IN PROGRESS — PR preparation / handoff
 ```
 
 ### 24.9 Gate E implementation — WMA compatibility slice
@@ -3050,4 +3053,30 @@ Checkout-equivalent focused boundary validation: **8 passed in 0.06s**.
 Repository-backed full-oracle/full-suite pytest and Ruff are still pending and belong to Gate F.
 
 Next action: run the WMA focused tests, the shared-accounting regression including all four policy consumers, the full repository test suite, and Ruff in the repository environment.
+
+### 24.10 Gate F acceptance — repository validation
+
+USER-VERIFIED repository execution:
+
+```text
+WMA focused tests:
+10 passed in 0.47s
+
+shared-accounting regression:
+4 passed in 0.58s
+
+complete repository:
+161 passed in 2.75s
+
+Ruff:
+All checks passed!
+```
+
+Gate F result: **PASS**.
+
+The 3,897-row WMA oracle regression, the four-policy shared-accounting regression, the full repository suite, and Ruff all pass in the user's repository environment.
+
+No additional production change is required by Gate F.
+
+The fourteenth migration target is now in Gate G documentation/handoff. Next action: perform final branch diff review against `main`, confirm PR scope/title/body, and open the PR only with explicit authorization.
 

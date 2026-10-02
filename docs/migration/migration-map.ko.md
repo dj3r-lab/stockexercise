@@ -2942,7 +2942,9 @@ Gate A target selection: COMPLETE
 Gate B as-is behavior/data-flow trace: COMPLETE
 Gate C baseline: COMPLETE
 Gate D classification: COMPLETE
-Implementation: IMPLEMENTED — Gate F next
+Implementation: IMPLEMENTED
+Gate F validation: PASS
+Gate G: IN PROGRESS — PR preparation / handoff
 ```
 
 Working branch:
@@ -3043,7 +3045,8 @@ Gate B: COMPLETE
 Gate C: COMPLETE
 Gate D: COMPLETE
 Gate E: IMPLEMENTED
-Gate F: NOT STARTED — next
+Gate F: PASS
+Gate G: IN PROGRESS — PR preparation / handoff
 ```
 
 ### 24.9 Gate E implementation — WMA compatibility slice
@@ -3057,4 +3060,30 @@ Checkout-equivalent focused boundary validation 결과: **8 passed in 0.06s**.
 Repository-backed full-oracle/full-suite pytest 및 Ruff는 아직 pending이며 Gate F 범위다.
 
 다음 작업은 repository 환경에서 WMA focused test, WMA를 포함한 all-four shared-accounting regression, full repository test suite, Ruff를 실행하는 것이다.
+
+### 24.10 Gate F acceptance — repository validation
+
+USER-VERIFIED repository 실행 결과:
+
+```text
+WMA focused tests:
+10 passed in 0.47s
+
+shared-accounting regression:
+4 passed in 0.58s
+
+complete repository:
+161 passed in 2.75s
+
+Ruff:
+All checks passed!
+```
+
+Gate F 결과: **PASS**.
+
+사용자 repository 환경에서 3,897-row WMA oracle regression, four-policy shared-accounting regression, complete repository suite, Ruff가 모두 통과했다.
+
+Gate F로 인한 추가 production change는 필요하지 않다.
+
+14번째 migration target은 이제 Gate G documentation/handoff 단계다. 다음 작업은 `main` 대비 final branch diff를 검토하고 PR scope/title/body를 확정하는 것이다. PR 생성은 explicit authorization 후 수행한다.
 

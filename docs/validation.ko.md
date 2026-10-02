@@ -2699,3 +2699,39 @@ Committed regression suite에는 추가로 다음이 포함된다.
 
 **Gate E status: IMPLEMENTED. 다음 단계는 Gate F validation이다.**
 
+## 51. 14번째 target Gate F executable acceptance
+
+사용자가 WMA implementation commit 이후 branch `renewal/pr10-closure-target14-wma`의 repository 환경에서 validation command를 직접 실행했다.
+
+USER-VERIFIED 결과:
+
+```text
+python -m pytest -q tests/test_usd_quant_wma.py tests/test_usd_quant_wma_regression.py
+10 passed in 0.47s
+
+python -m pytest -q tests/test_usd_quant_accounting_refactor_regression.py
+4 passed in 0.58s
+
+python -m pytest -q
+161 passed in 2.75s
+
+python -m ruff check .
+All checks passed!
+```
+
+Acceptance 해석:
+
+- target-local WMA boundary/unit test 통과;
+- exact 3,897-row Gate C oracle regression 통과;
+- shared quant/USD accounting kernel의 네 번째 policy consumer로서 WMA regression 통과;
+- complete repository test suite 통과;
+- repository-wide Ruff 통과.
+
+Failing test, regression mismatch, lint violation은 보고되지 않았다.
+
+사용자 보고에는 마지막 `git status` 출력이 포함되지 않았으므로 local working-tree cleanliness는 별도 검증 사실로 기록하지 않는다. 이는 committed branch content의 executable Gate F 판정에는 영향을 주지 않는다.
+
+**Gate F: PASS.**
+
+14번째 target은 Gate G documentation/handoff 및 pull-request integration review 준비 상태다.
+

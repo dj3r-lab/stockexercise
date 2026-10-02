@@ -1,36 +1,35 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-02 18:33 KST
-Active gate: Gate F — Validation and regression
+Last updated: 2026-10-02 18:37 KST
+Active gate: Gate G — Documentation and handoff
 Active target: fourteenth migration target — weighted-momentum/WMA quant/USD allocation
-Overall status: in progress — Gate E implemented; repository-backed Gate F validation pending
+Overall status: validated — Gate F PASS; final branch diff / PR preparation pending
 
 Last completed:
-- IMPLEMENTED: `src/stockexercise/usd_quant_wma.py`.
-- COMMITTED: `27c490337cf2e5c585a1b494015ff25062d0e81f` (`feat: implement WMA quant USD compatibility`).
-- VERIFIED BY SOURCE REVIEW: literal term-wise WMA accumulation, zero endpoint, uncapped-one endpoint, shared accounting reuse, no accounting fork.
-- VALIDATED IN CHECKOUT-EQUIVALENT ISOLATED ENVIRONMENT: focused boundary tests `8 passed in 0.06s`.
-- ADDED: exact 3,897-row WMA oracle regression and fourth-consumer shared-accounting regression coverage.
+- PASS: USER-VERIFIED WMA focused tests — `10 passed in 0.47s`.
+- PASS: USER-VERIFIED shared-accounting regression — `4 passed in 0.58s`.
+- PASS: USER-VERIFIED complete repository pytest — `161 passed in 2.75s`.
+- PASS: USER-VERIFIED repository-wide Ruff — `All checks passed!`.
+- COMPLETE: Gate E WMA implementation and Gate F executable validation.
 
 Current work:
-- Gate F repository-backed validation.
+- Gate G final branch diff review and pull-request preparation.
 
 Blockers:
-- The current GitHub connector does not execute repository pytest/Ruff commands directly.
+- None for final diff review / PR preparation.
 
 Open questions:
-- WMA focused/full-oracle tests must be run in the actual repository environment.
-- Complete repository pytest and Ruff must be run after the implementation commit.
+- User did not provide final local `git status`; local working-tree cleanliness is therefore not independently recorded.
+- Pull-request creation requires explicit authorization after final diff review.
 
 Next action:
-- Run repository validation commands and record exact outputs before Gate F can be marked PASS.
+- Review the complete branch diff against `main`, confirm no unintended files or stale documentation remain, and prepare the PR title/body.
 
 Relevant evidence:
 - Implementation commit: `27c490337cf2e5c585a1b494015ff25062d0e81f`
-- Production module: `src/stockexercise/usd_quant_wma.py`
-- Tests: `tests/test_usd_quant_wma.py`, `tests/test_usd_quant_wma_regression.py`
-- Validation docs: section 50
-- Migration map: section 24.9
+- Gate F validation: `10 passed`, `4 passed`, `161 passed`, Ruff PASS
+- Validation docs: section 51
+- Migration map: section 24.10
 - Working branch: `renewal/pr10-closure-target14-wma`
 
 ---
@@ -9203,4 +9202,74 @@ Run the above commands in the actual repository environment and report exact out
 - Architecture: section 48.6
 - Validation: section 50
 - Migration map: section 24.9
+
+## WL-20261002-09 — Fourteenth-target Gate F user-local executable acceptance
+
+**Time:** 2026-10-02 18:37 KST  
+**Status:** validated  
+**Gate:** Gate F — Validation and regression  
+
+### Objective
+
+Gate E WMA implementation을 사용자 actual repository environment에서 focused/full regression 및 Ruff로 검증하고 Gate F PASS 여부를 판정한다.
+
+### Validation evidence
+
+USER-VERIFIED:
+
+```text
+python -m pytest -q tests/test_usd_quant_wma.py tests/test_usd_quant_wma_regression.py
+10 passed in 0.47s
+
+python -m pytest -q tests/test_usd_quant_accounting_refactor_regression.py
+4 passed in 0.58s
+
+python -m pytest -q
+161 passed in 2.75s
+
+python -m ruff check .
+All checks passed!
+```
+
+### Result
+
+Gate F: **PASS**.
+
+Validated:
+
+- target-local WMA unit/boundary behavior;
+- exact full 3,897-row WMA oracle regression;
+- WMA as fourth shared-accounting policy consumer;
+- complete repository regression;
+- repository-wide Ruff.
+
+### Compatibility
+
+No compatibility exception was introduced. Frozen Gate C WMA behavior remains the accepted compatibility target.
+
+### Documentation impact
+
+Updated:
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Risks / unknowns
+
+- Final local `git status` was not included in the user report, so local working-tree cleanliness is not recorded as verified.
+- No executable blocker remains for the committed branch.
+
+### Next action
+
+Perform final branch diff review against `main` and prepare the pull-request title/body. Open the PR only after explicit authorization.
+
+### References
+
+- Gate C oracle: `tests/fixtures/usd_quant_wma/expected_states.csv`
+- Production: `src/stockexercise/usd_quant_wma.py`
+- Validation: section 51
+- Migration map: section 24.10
+- Working branch: `renewal/pr10-closure-target14-wma`
 
