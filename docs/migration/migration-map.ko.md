@@ -3137,3 +3137,25 @@ Suggested body:
 
 Gate G status: **PR READY**. Pull request 생성은 explicit external action이므로 이 documentation step에서는 수행하지 않는다.
 
+### 24.12 Pull request 생성 — PR #11
+
+PR #11을 2026-10-02 18:46:20 KST에 생성했다.
+
+```text
+PR: #11
+title: feat: add legacy-compatible WMA quant USD allocation
+head: renewal/pr10-closure-target14-wma@7cf81cfcd68df34625725052af77ae798362ea5f
+base: main@900e6a39119cfc1b247ec6449ba3b561d0db2e87
+state: open
+draft: false
+merged: false
+changed files: 17
+commits: 9
+```
+
+PR scope는 Gate G에서 review한 branch 범위와 일치한다. WMA source-derived oracle/provenance, target-local compatibility implementation, shared-accounting regression 확장, synchronized canonical/operational documentation을 포함한다.
+
+현재 pull request는 **open / not merged** 상태다. Merge는 integration review 이후 별도 explicit authorization이 필요한 external action으로 유지한다.
+
+다음 작업은 PR #11의 state/check/mergeability를 검토하고, integration review가 clean하면 merge 전에 explicit authorization을 받는 것이다.
+

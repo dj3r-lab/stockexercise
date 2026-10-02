@@ -3130,3 +3130,25 @@ Suggested body:
 
 Gate G status: **PR READY**. Opening the pull request remains an explicit external action and is not performed by this documentation step.
 
+### 24.12 Pull request created — PR #11
+
+PR #11 was created on 2026-10-02 18:46:20 KST.
+
+```text
+PR: #11
+title: feat: add legacy-compatible WMA quant USD allocation
+head: renewal/pr10-closure-target14-wma@7cf81cfcd68df34625725052af77ae798362ea5f
+base: main@900e6a39119cfc1b247ec6449ba3b561d0db2e87
+state: open
+draft: false
+merged: false
+changed files: 17
+commits: 9
+```
+
+PR scope matches the reviewed Gate G branch: WMA source-derived oracle/provenance, target-local compatibility implementation, shared-accounting regression extension, and synchronized canonical/operational documentation.
+
+The pull request is **open / not merged**. Merge remains a separate external action requiring explicit authorization after integration review.
+
+Next action: review PR #11 state/checks and mergeability; if integration review is clean, request explicit authorization before merge.
+
