@@ -3186,3 +3186,41 @@ Integration review result: **CLEAN / READY FOR MERGE AUTHORIZATION**.
 
 No merge is performed by this review. Merge remains a separate explicitly authorized external action.
 
+### 24.14 Main integration closure — PR #11
+
+PR #11 `feat: add legacy-compatible WMA quant USD allocation` was merged into `main` on 2026-10-02 18:51:27 KST.
+
+Integration identity:
+
+```text
+head: renewal/pr10-closure-target14-wma@89cc8e07a1e8d2168ced4a1d323fc9387f614e37
+base before merge: main@900e6a39119cfc1b247ec6449ba3b561d0db2e87
+merge commit: d4627aa1ee2d4ec96330bb21aa051889d67d05de
+```
+
+Executable acceptance carried into the merge:
+
+```text
+WMA focused tests: 10 passed in 0.47s
+shared-accounting regression: 4 passed in 0.58s
+complete repository: 161 passed in 2.75s
+Ruff: All checks passed!
+```
+
+Fourteenth-target final status:
+
+- Gate A: COMPLETE
+- Gate B: COMPLETE
+- Gate C: COMPLETE
+- Gate D: COMPLETE
+- Gate E: IMPLEMENTED
+- Gate F: PASS
+- Gate G: COMPLETE
+- main integration: COMPLETE
+
+No post-merge production-code change is introduced by this closure record, and the executable suite was not re-run after the merge because the merged head is the exact USER-VERIFIED branch head reviewed before integration.
+
+The weighted-momentum/WMA quant/USD allocation is now integrated on `main`. The separate `SmallMT.csv` dollar-market-timing policy remains a future migration candidate.
+
+Next action: return to Gate A inventory and select the fifteenth migration target from the remaining evidence-backed candidates.
+

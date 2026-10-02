@@ -3193,3 +3193,41 @@ Integration review 결과: **CLEAN / READY FOR MERGE AUTHORIZATION**.
 
 이번 review에서는 merge를 수행하지 않는다. Merge는 별도의 explicit authorization이 필요한 external action이다.
 
+### 24.14 Main integration closure — PR #11
+
+PR #11 `feat: add legacy-compatible WMA quant USD allocation`을 2026-10-02 18:51:27 KST에 `main`으로 merge했다.
+
+Integration identity:
+
+```text
+head: renewal/pr10-closure-target14-wma@89cc8e07a1e8d2168ced4a1d323fc9387f614e37
+merge 전 base: main@900e6a39119cfc1b247ec6449ba3b561d0db2e87
+merge commit: d4627aa1ee2d4ec96330bb21aa051889d67d05de
+```
+
+Merge에 승계된 executable acceptance:
+
+```text
+WMA focused tests: 10 passed in 0.47s
+shared-accounting regression: 4 passed in 0.58s
+complete repository: 161 passed in 2.75s
+Ruff: All checks passed!
+```
+
+14번째 target 최종 상태:
+
+- Gate A: COMPLETE
+- Gate B: COMPLETE
+- Gate C: COMPLETE
+- Gate D: COMPLETE
+- Gate E: IMPLEMENTED
+- Gate F: PASS
+- Gate G: COMPLETE
+- main integration: COMPLETE
+
+이 closure record 자체는 post-merge production code를 변경하지 않는다. Merge된 head는 integration 전에 review하고 USER-VERIFIED한 exact branch head이므로 merge 이후 executable suite를 재실행하지 않았다.
+
+Weighted-momentum/WMA quant/USD allocation은 이제 `main`에 통합 완료됐다. 별도 `SmallMT.csv` dollar-market-timing policy는 future migration candidate로 남는다.
+
+다음 작업은 Gate A inventory로 돌아가 remaining evidence-backed candidate 중 15번째 migration target을 선정하는 것이다.
+

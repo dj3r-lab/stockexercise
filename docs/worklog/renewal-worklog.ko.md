@@ -1,41 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-02 18:47 KST
-Active gate: Gate G — Documentation and handoff
-Active target: fourteenth migration target — weighted-momentum/WMA quant/USD allocation
-Overall status: PR open — integration review clean; ready for explicit merge authorization
+Last updated: 2026-10-02 18:51 KST
+Active gate: Gate A — Inventory / next-target selection
+Active target: fifteenth migration target — selection pending
+Overall status: validated — fourteenth WMA target integrated on main; Gate G complete
 
 Last completed:
+- MERGED: PR #11 `feat: add legacy-compatible WMA quant USD allocation`.
+- VERIFIED: merge commit `d4627aa1ee2d4ec96330bb21aa051889d67d05de`.
+- COMPLETE: fourteenth migration target Gates A–G.
 - PASS: USER-VERIFIED WMA focused tests — `10 passed in 0.47s`.
 - PASS: USER-VERIFIED shared-accounting regression — `4 passed in 0.58s`.
 - PASS: USER-VERIFIED complete repository pytest — `161 passed in 2.75s`.
 - PASS: USER-VERIFIED repository-wide Ruff — `All checks passed!`.
-- CREATED: PR #11 `feat: add legacy-compatible WMA quant USD allocation`.
-- VERIFIED: PR #11 is open, draft=false, merged=false, mergeable=true.
-- VERIFIED: current PR head has 0 combined commit statuses and 0 pull-request workflow runs.
 
 Current work:
-- Await explicit merge authorization for PR #11.
+- Fourteenth-target main integration closure is complete.
+- Fifteenth-target selection has not started.
 
 Blockers:
-- None technical.
-- Merge is intentionally not authorized yet.
+- None.
 
 Open questions:
-- Final local `git status` was not provided; local working-tree cleanliness is not independently recorded.
-- Merge method/merge action requires explicit user authorization.
+- Which remaining evidence-backed MIGRATE candidate should become the fifteenth target.
+- The separate `SmallMT.csv` dollar-market-timing policy remains a strong candidate.
 
 Next action:
-- On explicit approval, merge PR #11 into `main`, then record main-integration closure and Gate G completion.
+- Re-open Gate A inventory, compare the remaining migration candidates, and select the fifteenth target before any Gate B deep trace.
 
 Relevant evidence:
 - PR #11: https://github.com/dj3r-lab/stockexercise/pull/11
-- Current PR head: `db59306fe8e99b119fa1497cb827f40fb52eaf59`
-- Base: `main@900e6a39119cfc1b247ec6449ba3b561d0db2e87`
-- PR mergeable: true
-- GitHub commit statuses: 0
-- GitHub PR workflow runs: 0
-- Gate F: `10 passed`, `4 passed`, `161 passed`, Ruff PASS
+- Main merge commit: `d4627aa1ee2d4ec96330bb21aa051889d67d05de`
+- Fourteenth target: weighted-momentum/WMA quant/USD allocation — integrated
+- Migration map: section 24.14
 
 ---
 
@@ -9420,4 +9417,95 @@ PR #11은 merge authorization을 받을 준비가 되었다. 이번 step에서�
 ### Next action
 
 Explicit user authorization을 받으면 PR #11을 `main`에 merge하고 main-integration closure를 기록한다.
+
+## WL-20261002-13 — PR #11 merge and fourteenth-target main integration closure
+
+**Time:** 2026-10-02 18:51 KST  
+**Status:** validated  
+**Gate:** Gate G — Documentation and handoff  
+
+### Objective
+
+Explicit user authorization에 따라 PR #11을 `main`에 merge하고 14번째 WMA migration target의 main-integration / Gate G closure를 기록한다.
+
+### Starting point
+
+- PR #11 open.
+- Branch head `89cc8e07a1e8d2168ced4a1d323fc9387f614e37`.
+- Base `main@900e6a39119cfc1b247ec6449ba3b561d0db2e87`.
+- USER-VERIFIED Gate F PASS.
+- Branch was 11 commits ahead / 0 behind main before merge.
+- GitHub mergeability briefly reported an unknown/recalculation state; raw PR data confirmed `mergeable_state=unknown`, not a conflict.
+
+### Work performed
+
+- PR #11 merge executed with expected head SHA guard.
+- GitHub returned successful merge.
+- Current `main` head was re-read and confirmed as the merge commit.
+- PR state was re-read and confirmed closed / merged.
+- Migration-map EN/KO pair and worklog handoff were updated for final integration closure.
+
+### Result
+
+```text
+PR: #11
+state: closed
+merged: true
+merged at: 2026-10-02 18:51:27 KST
+merge commit: d4627aa1ee2d4ec96330bb21aa051889d67d05de
+```
+
+Fourteenth target:
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE
+Gate E: IMPLEMENTED
+Gate F: PASS
+Gate G: COMPLETE
+main integration: COMPLETE
+```
+
+### Validation
+
+Merge carried the exact reviewed/validated branch head into `main`.
+
+Accepted executable evidence remains:
+
+```text
+10 passed in 0.47s
+4 passed in 0.58s
+161 passed in 2.75s
+All checks passed!
+```
+
+No production code was changed after the merge by this closure step, so the executable suite was not re-run post-merge.
+
+### Documentation impact
+
+Updated on `main`:
+
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+No compatibility decision changed during integration closure. Frozen WMA legacy-compatibility semantics remain authoritative.
+
+### Risks / unknowns
+
+None for the fourteenth-target integration closure.
+
+### Next action
+
+Return to Gate A inventory and select the fifteenth migration target from the remaining evidence-backed candidates.
+
+### References
+
+- PR: https://github.com/dj3r-lab/stockexercise/pull/11
+- Merge commit: `d4627aa1ee2d4ec96330bb21aa051889d67d05de`
+- Docs: migration-map section 24.14
 
