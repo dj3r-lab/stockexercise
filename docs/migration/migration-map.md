@@ -2484,3 +2484,333 @@ Current status:
 
 No executable code changed after the PR #8 merge; post-merge reconciliation is
 documentation-only.
+
+## 23. Remaining Legacy Triage and Thirteenth Target Selection
+
+### 23.1 Reclassification result
+
+After PR #9 closed the twelfth-slice/accounting reconciliation, the remaining legacy landscape was re-surveyed breadth-first. The detailed candidate map is recorded in `docs/migration/legacy-inventory.md`, section 11.
+
+Gate A planning labels are `MIGRATE`, `INSPECT`, `ARCHIVE`, and `DROP-CANDIDATE`. They are intentionally distinct from the formal Gate D migration classifications and do not authorize deletion.
+
+The strongest remaining migration candidates are:
+
+1. domestic cross-sectional factor ranking / stock selection;
+2. weighted-momentum/WMA quant/USD allocation;
+3. quant/USD dollar market timing.
+
+Portfolio optimization, lower-timeframe Pine/TradingView logic, remaining crypto `.cell` strategies, domestic acquisition provenance, and the local-only KOSPI/KOSDAQ archive remain inspection targets.
+
+### 23.2 Thirteenth target
+
+The thirteenth migration target is selected as:
+
+```text
+domestic-equity cross-sectional factor ranking / stock selection
+```
+
+Initial boundary:
+
+```text
+normalized stock snapshot
+(market cap + factor values)
+        ↓
+eligibility / filtering
+        ↓
+cross-sectional factor ranks / combined score
+        ↓
+selected stock identifiers / top-N set
+```
+
+Order pricing, fills, portfolio accounting, market timing, and performance analytics remain outside the initial Gate B boundary.
+
+Selection rationale:
+
+- the ninth integrated slice already provides domestic fundamental-factor calculation;
+- the tenth integrated slice already provides domestic small-cap market timing;
+- the missing adjacent layer is the cross-sectional decision that transforms stock-level measurements into a selected set;
+- fixed-identity strategy/result/factor-analysis artifacts exist for this family;
+- historical OLE string evidence and research notes support a real ranking workflow, even though exact workbook formulas remain unresolved.
+
+### 23.3 Working branch and historical branch treatment
+
+Current working branch:
+
+```text
+renewal/domestic-factor-ranking-gate-b-v2
+```
+
+Base:
+
+```text
+main@02d7a1f1700397aec881539861b89f9a1a8c7234
+```
+
+The older `renewal/domestic-factor-ranking-gate-b` branch is 168 commits behind current `main` and contains only five documentation/work-log commits not present on `main`. It is evidence only; it must not be merged wholesale. Verified artifact identities and prior inspection observations may be re-used after reconciliation against current canonical state.
+
+### 23.4 Gate B questions
+
+Gate B must establish:
+
+- the authoritative source artifact(s) for the selection rule;
+- exact factor filters and rank direction;
+- rank-combination formula;
+- universe and eligibility exclusions;
+- top-N count and tie handling;
+- rebalance-date semantics;
+- whether market timing is upstream, downstream, or orthogonal to stock selection;
+- point-in-time / survivorship / statement-availability assumptions;
+- a deterministic historical selected-stock oracle suitable for Gate C.
+
+No implementation or Gate D compatibility decision is implied yet.
+
+### 23.5 Gate B progress — textual source trace
+
+Gate B has separated at least three historical strategy variants rather than treating the factor archive as one rule: a GP/A composite direction/filter variant, a separate weighted PSR/PCR/PER/PBR/ROE rank formula, and a simple-PER top-20 path.
+
+These are verified source observations, not one migration contract. The primary GPA composite `.cell` formula remains unresolved, so Gate B remains **in progress**. See `docs/data-flow.md` section 29.
+
+No Gate C baseline or Gate D classification has been created.
+
+### 23.6 Gate B binary inspection result
+
+Uploaded originals were hash-matched to the archived legacy blobs and parsed directly.
+
+Key result: the primary composite `.cell` and the directly linked simple/GenPort result workbooks are **performance exports, not executable selection workbooks**. The primary composite, simple trailing-PER, and GenPort v1/v2 candidate workbooks contain zero BIFF FORMULA records relevant to ranking; the related XLSX result files likewise contain no formulas or selected-stock identifiers.
+
+This invalidates the prior plan to close Gate B by extracting an authoritative selection formula from the primary `.cell` workbook.
+
+Gate B remains **in progress**. The required next evidence is a matched historical date from the local-only domestic archive:
+
+```text
+KOSPI/KOSDAQ stock snapshot(s)
+        +
+recommendation / selected-stock output
+        ↓
+candidate rule replay
+        ↓
+exact selected identifier comparison
+```
+
+Only after one candidate rule reproduces a stable historical selected-stock set can Gate C freeze an oracle. No Gate C or Gate D transition is made in this step.
+
+### 23.7 Gate B dated-snapshot replay result
+
+The 2022-01-06 local archive pair was inspected and candidate ranking rules were replayed.
+
+The file `20220106추천종목.xlsx` is not a selection oracle. It contains exactly all KOSDAQ rows followed by all KOSPI rows, with no hidden rows, filtering, formulas, conditional formatting, or selection flag.
+
+Diagnostic replay confirms that the surviving textual interpretations are not interchangeable: plausible weighted-rank, equal-rank composite, and lexicographic composite interpretations have top-20 overlaps of 0 / 0 / 1 pairwise.
+
+Gate B therefore cannot select an authoritative rule from this date alone.
+
+Preferred next evidence: local `kospi20221004.xlsx` + `kosdaq20221004.xlsx`, because `20221004추천종목.txt` already exists in the archived legacy repository and can serve as the selected-output side of an exact replay comparison.
+
+No Gate C baseline is frozen.
+
+### 23.8 Gate B 2022-10 partial replay
+
+The uploaded KOSPI file is the required 2022-10-04 snapshot, but the KOSDAQ file is a verified 2022-10-14 snapshot.
+
+The exact KOSPI half of `20221004추천종목.txt` identifies 11 selected KOSPI names. Four have negative PER, two negative PCR, and all eleven have ROE below 14; therefore the previously observed positive-PER / positive-PCR / ROE>=14 historical filter cannot be the complete rule for this recommendation set.
+
+The same eleven names are concentrated in the low-market-cap tail (ascending market-cap ranks 1, 4, 9, 10, 15, 16, 24, 29, 40, 43, 65), supporting market-cap preference but not yet a unique formula.
+
+Gate B remains **in progress**. Exact joint/separate-market replay requires `kosdaq20221004.xlsx`. No Gate C baseline is created from the mixed-date bundle.
+
+### 23.9 Gate B closure, Gate C limitation, and Gate D classification
+
+The exact same-date 2022-10-04 KOSPI/KOSDAQ snapshot pair was combined with archived `20221004추천종목.txt`, completing the historical input/output pair.
+
+Verified boundary:
+
+```text
+KOSPI 2022-10-04:    768 rows
+KOSDAQ 2022-10-04: 1,494 rows
+combined universe:  2,262 rows
+historical selected names: 35 / 35 identifiable
+```
+
+The final selection transform is not recoverable from the surviving code/result artifacts. The visible GPA-composite eligibility interpretation excludes 13 of the 35 historical selections, while the separate weighted-rank expression's combined-universe top-35 overlaps the historical set by only one name. Selecting one exact legacy rule from the current evidence would therefore promote inferred intent into a compatibility claim.
+
+Gate C compatibility-baseline decision:
+
+- preserve the same-date snapshots and 35-name output as historical evidence;
+- do not freeze an exact legacy-selection compatibility baseline because no deterministic transform is available;
+- do not use exact reproduction of the 35-name set as an acceptance criterion for the redesigned rule.
+
+USER DECISION — 2026-10-01:
+
+#### DEFER
+
+Defer reconstruction of the following exact legacy compatibility semantics:
+
+- final cross-sectional score/rank-combination semantics;
+- joint KOSPI/KOSDAQ versus market-separated ranking;
+- exact eligibility/exclusion rules;
+- top-N and tie handling;
+- whether an external GenPort/manual step produced the recommendation output;
+- historical point-in-time, survivorship, and statement-availability semantics.
+
+Reason: the input and output are verified, but no executable/source evidence survives for deterministic replay of the intervening transformation.
+
+#### REDESIGN
+
+Design a new explicit contract for renewal domestic-equity cross-sectional stock selection.
+
+Initial scope:
+
+```text
+normalized domestic-equity factor snapshot
+        ↓
+explicit eligibility policy
+        ↓
+explicit score/rank policy
+        ↓
+deterministic selected identifiers
+```
+
+This redesign is scoped **only to the domestic-equity selection layer**. Market timing, order execution, portfolio/accounting, and performance analytics are not automatically included.
+
+Compatibility impact:
+
+- the new rule will not be claimed as a legacy-compatible reproduction of the 35 names in `20221004추천종목.txt`;
+- the 35-name set remains historical diagnostic evidence only;
+- existing integrated semantics of the upstream domestic fundamental-factor calculation remain unchanged;
+- no production code/tests/fixtures are changed by this decision step.
+
+Before Gate E implementation, the acceptance contract must explicitly define and receive approval for:
+
+- universe and point-in-time policy;
+- factor inputs and direction/weight or ordering;
+- eligibility/exclusion policy;
+- selected count and tie behavior;
+- rebalance/selection timestamp;
+- NaN/non-finite/duplicate handling;
+- deterministic fixture and expected selected identifiers.
+
+**Gate D classification is complete. The next active gate is Gate E — Small implementation slice; production implementation must not begin until the canonical redesign contract is approved.**
+
+### 23.10 Approved Gate E contract — redesigned domestic-equity selection
+
+On 2026-10-01, the user requested and approved the concrete REDESIGN contract referenced by migration-map section 23.9.
+
+The canonical contract lives in `docs/architecture.md` section 47. This section records only migration status and acceptance boundary.
+
+Approved decisions:
+
+- joint KOSPI + KOSDAQ ranking universe;
+- upstream as-of membership / no-survivorship-backfill / availability-time contract;
+- factors: market cap, PER, PCR, PSR, and GP/A;
+- positive-value eligibility for all five ranking inputs;
+- equal-weight competition-rank sum;
+- lower composite score is better;
+- exact ties broken by stock code;
+- `selected_count` is required explicit configuration with no default;
+- the misleading legacy PBR/ROE outputs are excluded from the initial score;
+- selection output is for downstream use after `selection_at`, not same-close execution;
+- no sector filter, market quota, market timing, execution, portfolio/accounting, or analytics in this slice.
+
+Deterministic acceptance fixture:
+
+```text
+tests/fixtures/domestic_equity_selection/
+```
+
+The fixture is synthetic evidence for redesigned semantics and must not be described as a legacy regression baseline.
+
+The Gate E implementation target is `src/stockexercise/domestic_equity_selection.py`. No generic ranking framework or pandas/runtime dependency is approved.
+
+**Contract status: APPROVED. Gate E implementation may begin.**
+
+### 23.11 Gate E implementation status — redesigned domestic-equity selection
+
+The approved section 23.10 contract has been implemented.
+
+Added:
+
+- `src/stockexercise/domestic_equity_selection.py`;
+- `tests/test_domestic_equity_selection.py`;
+- `tests/test_domestic_equity_selection_regression.py`.
+
+The implementation consumes the frozen synthetic fixture under `tests/fixtures/domestic_equity_selection/` and implements the exact approved ranking, exclusion, tie, availability, and shortfall semantics.
+
+Targeted validation:
+
+```text
+15 passed in 0.09s
+Python compile: passed
+>100-character lines in changed Python files: 0
+Ruff: not run — module unavailable in current execution environment
+```
+
+No pandas or network dependency was introduced. Legacy compatibility claims are unchanged: this selector is a REDESIGN and is not required to reproduce the historical 35-name set.
+
+**Gate E status: implemented. Next active gate: Gate F — Validation and regression.**
+
+### 23.12 Gate F validation and PR readiness — thirteenth target
+
+USER-VERIFIED complete-repository validation on 2026-10-02:
+
+```text
+python -m pytest -q
+150 passed in 3.84s
+
+python -m ruff check .
+All checks passed!
+```
+
+Post-validation Git state reported by the user:
+
+```text
+On branch renewal/domestic-factor-ranking-gate-b-v2
+Your branch is up to date with 'origin/renewal/domestic-factor-ranking-gate-b-v2'.
+
+nothing to commit, working tree clean
+```
+
+GitHub readback at documentation capture:
+
+- branch HEAD: `beb4b4cf5e2c3315962abc8001aea4799a00bf6d`;
+- main base: `02d7a1f1700397aec881539861b89f9a1a8c7234`;
+- ahead: 9;
+- behind: 0;
+- open PR for this target: none before this documentation step.
+
+Gate F interpretation:
+
+- complete repository regression: PASS;
+- Ruff: PASS;
+- the approved synthetic selection contract is unchanged;
+- no legacy compatibility claim is added;
+- the historical 35-name recommendation remains diagnostic evidence only.
+
+**Gate F status: COMPLETE.**
+
+The target now enters **Gate G — Documentation and handoff**. The branch becomes PR-ready after this
+validation/documentation commit. PR creation and merge are separate externally visible actions and
+are not performed by this preparation step.
+
+### 23.13 Integration review / PR #10
+
+PR #10 was opened after final review of the thirteenth-target branch diff.
+
+PR:
+
+```text
+#10 feat: add redesigned domestic equity selection
+head: renewal/domestic-factor-ranking-gate-b-v2
+base: main
+```
+
+Pre-PR review findings:
+
+- the branch was 10 commits ahead / 0 behind `main`;
+- changed files are limited to canonical docs, work log, the domestic-equity selector, synthetic fixture, and focused tests;
+- production selector semantics match the approved architecture contract for factor direction, competition ranking, equal-rank sum, tie breaking, availability, and exclusions;
+- fixture metadata and regression expectations match the approved contract;
+- Gate F evidence records USER-VERIFIED `150 passed in 3.84s` and Ruff `All checks passed!`;
+- exact legacy selection semantics remain DEFERRED and the historical 35-name output is not a compatibility oracle.
+
+PR #10 is currently **open / not merged**. Merge and main-integration closure are separate subsequent steps.
+

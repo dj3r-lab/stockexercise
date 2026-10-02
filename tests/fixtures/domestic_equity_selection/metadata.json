@@ -1,0 +1,78 @@
+{
+  "target": "domestic_equity_selection",
+  "gate": "Gate E — Small implementation slice acceptance evidence",
+  "baseline_kind": "synthetic approved redesign contract fixture; not a legacy compatibility baseline",
+  "approved_on": "2026-10-01",
+  "selection_config": {
+    "selection_at": "2026-09-30T18:00:00+09:00",
+    "selected_count": 3,
+    "universe": "joint KOSPI + KOSDAQ",
+    "market_quota": "none"
+  },
+  "ranking": {
+    "method": "competition rank",
+    "directions": {
+      "market_cap_won": "ascending",
+      "per": "ascending",
+      "pcr": "ascending",
+      "psr": "ascending",
+      "gross_profit_to_assets_ratio": "descending"
+    },
+    "weighting": "equal; composite_rank_sum is the unweighted sum of five component ranks",
+    "final_tie_break": "stock_code ascending"
+  },
+  "eligibility": {
+    "required_positive": [
+      "market_cap_won",
+      "per",
+      "pcr",
+      "psr",
+      "gross_profit_to_assets_ratio"
+    ],
+    "availability": "data_available_at <= selection_at",
+    "missing_required_numeric": "exclude with explicit reason",
+    "nonfinite_numeric": "reject snapshot as malformed input"
+  },
+  "expected": {
+    "eligible_count": 6,
+    "excluded_count": 3,
+    "selected_order": [
+      "990002",
+      "990004",
+      "990006"
+    ],
+    "shortfall": 0,
+    "exclusions": [
+      {
+        "stock_code": "990007",
+        "reason": "NONPOSITIVE_PER"
+      },
+      {
+        "stock_code": "990008",
+        "reason": "NOT_YET_AVAILABLE"
+      },
+      {
+        "stock_code": "990009",
+        "reason": "MISSING_PSR"
+      }
+    ]
+  },
+  "acceptance_tests": [
+    "exact component ranks, composite scores, and final ordering",
+    "exact selected_count=3 set and order",
+    "exact exclusion reasons",
+    "input row permutation invariance",
+    "duplicate stock-code rejection",
+    "malformed stock-code rejection",
+    "unsupported-market rejection",
+    "timezone-naive datetime rejection",
+    "non-finite numeric rejection",
+    "selected_count <= 0 rejection",
+    "eligible-count shortfall behavior"
+  ],
+  "fixture_sha256": {
+    "input.csv": "672f71ea1839c796851c94264234ca219b058644166a0eb1182dc9460f13dec4",
+    "expected_ranking.csv": "3e826b25a8bdb39bca861f7614356569e35dfb983f4c4b07caab59586038a052",
+    "expected_exclusions.csv": "10f8994a9f917d4beb303a8599a261bcb0556ac0ee2bf311d7f15e46ac62e986"
+  }
+}

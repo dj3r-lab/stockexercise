@@ -2329,3 +2329,48 @@ Ruff: All checks passed!
 ```
 
 Merge 이후 executable code change는 없고, post-merge 변경은 documentation synchronization only다.
+
+## 47. Domestic-equity selection Gate F executable acceptance
+
+2026-10-02 USER-VERIFIED validation was run from the renewal repository on branch
+`renewal/domestic-factor-ranking-gate-b-v2`.
+
+User-reported complete repository results:
+
+```text
+python -m pytest -q
+150 passed in 3.84s
+
+python -m ruff check .
+All checks passed!
+```
+
+The user also reported the post-validation Git state:
+
+```text
+On branch renewal/domestic-factor-ranking-gate-b-v2
+Your branch is up to date with 'origin/renewal/domestic-factor-ranking-gate-b-v2'.
+
+nothing to commit, working tree clean
+```
+
+At documentation capture time, the corresponding GitHub remote branch HEAD is
+`beb4b4cf5e2c3315962abc8001aea4799a00bf6d`
+(`feat: implement domestic equity selection`), and the branch is 9 commits ahead
+of `main@02d7a1f1700397aec881539861b89f9a1a8c7234` with 0 commits behind.
+
+Acceptance interpretation:
+
+- complete repository suite passes 150 tests;
+- Ruff passes without reported violations;
+- the working tree remains clean after validation;
+- the local branch reports itself synchronized with its origin tracking branch;
+- the 15 new domestic-equity selection tests are included in the complete suite;
+- no tolerance relaxation, fixture change, or post-validation production change was required;
+- legacy exact final-selection semantics remain DEFERRED;
+- the redesigned selector remains intentionally non-compatible with the historical 35-name output.
+
+**Gate F result: PASS.**
+
+The branch is ready for Gate G documentation/handoff and pull-request review preparation.
+

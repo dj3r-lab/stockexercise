@@ -172,3 +172,95 @@ Gate A 조사 결과, legacy 프로젝트는 sanitized GitHub reference와 상�
 모든 역사적 파일을 먼저 완전히 reverse-engineering하지 않더라도, **선택한 migration target**에 대해 Gate B를 시작할 수 있을 정도로 inventory가 확보되었다.
 
 이 문서는 migration, deletion, compatibility 결정을 의미하지 않는다.
+
+## 11. Remaining Legacy Backlog 재분류 — 2026-09-28
+
+이 절은 12개 migration slice가 `main`에 통합된 이후 남은 legacy backlog를 breadth-first로 다시 분류한 Gate A 기록이다. 아래 분류는 후보 지도이며 Gate D migration classification이나 legacy artifact 삭제 승인이 아니다.
+
+### 11.1 확인 범위
+
+legacy revision `7574aea6b09207b9704261338c3da10071d9cc95` 기준:
+
+- Git blob 267개를 열거했다.
+- 확장자 기준 source-bearing 후보(`.py`, `.ipynb`, `.txt`, `.tex`, `.html`, `.cell`)는 125개다.
+- data/result/output 성격의 후보(`.csv`, `.xlsx`, image, PDF, ZIP)는 141개다.
+- 기존 inventory에 기록된 local-only `코스피 코스닥 정보/` 약 428.76 MB archive는 sanitized GitHub snapshot에 포함되어 있지 않다.
+
+대표 source-bearing family를 직접 확인했고, Git blob SHA가 완전히 같은 중복도 확인했다. 예를 들어 `stock program_ver004KOSDAQ.ipynb`와 `stock program_ver004KOSPI.ipynb`는 동일 blob이며, TradingView copy pair 중에도 동일 blob이 존재한다.
+
+### 11.2 후보 분류 용어
+
+아래 네 용어는 Gate A planning label이다.
+
+- **MIGRATE** — 독립적인 semantics가 있고 향후 Gate B/C로 진행할 충분한 근거가 있는 후보
+- **INSPECT** — 관련 가능성이 있으나 source/provenance가 아직 충분히 해소되지 않은 후보
+- **ARCHIVE** — 역사적/reference 가치는 있으나 현재 renewal executable scope로 옮길 이유가 낮은 후보
+- **DROP-CANDIDATE** — generated, exact duplicate, superseded, trivial 성격이 강하지만 최종 DROP 전에 reference/entry-point 검증이 필요한 후보
+
+이 용어들은 Gate D의 `KEEP SEMANTICS / REIMPLEMENT`, `KEEP WITH FIX`, `REDESIGN`, `DROP`, `DEFER`를 대체하지 않는다.
+
+### 11.3 Remaining candidate map
+
+| Legacy family / artifact | Gate A 후보 | 근거 |
+| --- | --- | --- |
+| `정보 정리/엑셀/` domestic factor-ranking / stock-selection family | **MIGRATE** | fixed-identity `.cell`, simple-factor, composite, backtest, direct-investment, factor-analysis artifact가 하나의 cross-sectional selection family를 이룬다 |
+| `실험용/달러+퀀트 백테스트_코드만.ipynb` weighted-momentum/WMA policy | **MIGRATE** | fixed/inverse-volatility/momentum-score 이후에도 독립 allocation policy가 남아 있다 |
+| 같은 notebook의 `SmallMT.csv` 기반 dollar-market-timing policy | **MIGRATE** | quant/USD account state와 다른 방식으로 상호작용하는 별도 policy다 |
+| `실험용/변동성돌파/포트폴리오 이론.ipynb` | **INSPECT** | portfolio optimizer semantics는 있으나 unseeded search이며 stable historical oracle이 없다 |
+| `코인전략/파인스크립트 코드.txt` | **INSPECT** | lower-timeframe array를 사용하는 명시적 Pine v5 strategy지만 대응 historical lower-timeframe baseline이 확인되지 않았다 |
+| 나머지 TradingView / crypto `.cell` family | **INSPECT** | binary workbook semantics가 부분적으로만 해독되었다 |
+| 최신 domestic acquisition 대표본: `stock program_ver_naver007*`, `Values.py`, `DownloadingKOSPIList.py` | **INSPECT** | acquisition/data-lineage 책임이 renewal에 아직 없고 point-in-time 가정과 연결된다 |
+| 과거 `stock program_ver*` / `stock program_ver_naver001~006*` family | **ARCHIVE** | 최신 representative가 architecture 역할을 더 직접적으로 나타내는 historical predecessor/version evidence다 |
+| `실험용/안쓰는파일/`, root `안쓰는파일/` prototype | **DROP-CANDIDATE** | 직접 확인 결과 대부분 superseded scraping/prototyping 또는 고립된 실험이다 |
+| `실험용/변동성돌파/변동성 돌파.ipynb`의 미이전 helper branch | **INSPECT** | acquisition/generic-stock/resampling/BTC helper를 이미 migration된 breakout semantics와 분리해야 한다 |
+| broker example / Shinhan Indi / mock-trading GUI / Kakao integration | **ARCHIVE** | 현재 research-core migration boundary 밖의 integration/tooling experiment다 |
+| historical figure, research note, result workbook, source baseline | **ARCHIVE** | renewal executable source가 아니라 provenance/baseline evidence로 유지한다 |
+| local-only `코스피 코스닥 정보/` | **INSPECT** | generator, schema, timestamp semantics, factor-selection baseline과의 관계가 아직 불명확하다 |
+| exact duplicate blob, checkpoint, browser-driver/tooling artifact, trivial scratch file | **DROP-CANDIDATE** | generated/duplicate/non-semantic 근거가 강하지만 삭제 전 reference validation이 필요하다 |
+
+### 11.4 Gate A 결론
+
+남은 backlog는 파일별 문제가 아니라 소수의 semantic family 문제로 축소되었다. 다음 migration target으로 가장 강한 근거를 가진 대상은 domestic cross-sectional factor-ranking / stock-selection family다. 과거 `renewal/domestic-factor-ranking-gate-b` branch는 현재 `main`과 크게 diverge되어 있으므로 historical evidence로만 유지하며 새 branch에 wholesale merge하지 않는다.
+
+### 11.5 원본 binary inspection 갱신
+
+기존 binary/result family를 업로드 원본의 raw file 수준에서 검사했으며 Git blob hash가 archived legacy snapshot과 일치함을 확인했다.
+
+Family 내부 재분류:
+
+- primary/composite/simple/GenPort `.cell`: **ARCHIVE evidence + Gate B reference**. Executable ranking source가 아니라 BIFF/OLE performance-export workbook이며 primary candidate에는 ranking formula가 없다.
+- simple PER/PBR/PSR 및 15종목 XLSX: **ARCHIVE evidence + result baseline candidate**. Result/performance sheet만 존재하며 selected-stock identifier가 없다.
+- local-only 날짜별 KOSPI/KOSDAQ snapshot + recommendation file: **INSPECT** 유지. 이번 원본 검사로 result workbook에 missing selection path가 없다는 것이 확인되어 Gate B 최우선 evidence source로 승격한다.
+
+DROP 또는 formal migration classification을 의미하지 않는다.
+
+### 11.6 날짜별 local archive evidence — 2022-01-06
+
+2022-01-06 KOSDAQ/KOSPI factor snapshot pair를 raw workbook 수준에서 확인했다.
+
+Uploaded-byte stable identity:
+
+- `kosdaq20220106.xlsx` — Git blob `127d2c6ad953b7714671acc882f843ea1072e2f8`
+- `kospi20220106.xlsx` — Git blob `c79888f95473c46129bec33adcb547ed6d30d7fc`
+- `20220106추천종목.xlsx` — Git blob `94cbebf97266fb098ce737c5ce3dba27e08d9687`
+
+마지막 파일은 추천 subset이 아니다. KOSDAQ snapshot 뒤에 KOSPI snapshot을 market별 순서와 index를 유지한 채 붙인 combined universe이며 numeric field 차이는 binary64 serialization 수준뿐이다.
+
+Inventory consequence:
+
+- 날짜별 KOSPI/KOSDAQ snapshot: **INSPECT / Gate B input evidence**
+- 이 구조의 `YYYYMMDD추천종목.xlsx`: filename만으로 selected-output semantics를 가정하지 않음
+- 실제 selected-only TXT/XLSX output이 Gate B oracle candidate로 여전히 필요
+
+2022-01-06 bundle은 provenance evidence로 보존하며 migration 또는 DROP classification은 하지 않는다.
+
+### 11.7 2022-10 업로드 날짜 검증
+
+새로 제공된 두 파일은 same-date pair가 아니다.
+
+- `kospi20221004.xlsx`: verified 2022-10-04 snapshot
+- `kosdaq20221014.xlsx`: filename과 workbook core timestamp 모두 actual 2022-10-14 snapshot
+
+Inventory consequence: 두 파일 모두 **INSPECT / provenance evidence**로 보존하되 하나의 historical universe baseline으로 결합하지 않는다.
+
+Exact 2022-10-04 KOSPI half만으로도 여러 strict legacy-filter interpretation을 배제할 수 있다. Exact joint replay에는 `kosdaq20221004.xlsx`가 계속 필요하다.

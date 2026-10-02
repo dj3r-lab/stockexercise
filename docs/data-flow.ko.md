@@ -3684,3 +3684,385 @@ Ruff: All checks passed!
 ```
 
 Gate C fixture와 사전 선언 tolerance는 unchanged다. 따라서 target-specific implementation은 frozen score/weight/accounting path와 source-form summary metric을 approved compatibility contract 안에서 재현한다. Shared accounting-kernel extraction은 이후 별도 refactor로 유지한다.
+
+## 29. 열세 번째 target Gate B — domestic cross-sectional factor ranking / stock selection
+
+### 29.1 Evidence boundary
+
+선정 target은 `domestic-equity cross-sectional factor ranking / stock selection`이다.
+
+Legacy revision은 `7574aea6b09207b9704261338c3da10071d9cc95`이다.
+
+Primary binary candidate:
+
+- `정보 정리/엑셀/10시총+per+pbr+pcr+psr+gpa.cell` — blob `a6bba918d03c895eaf94b6503e6457828d2c723f`
+- `정보 정리/엑셀/단순 트레일링PER_종가.cell` — blob `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`
+- `정보 정리/엑셀/젠포트 전용 ver1 - 10시총+자산회전율성장율+자본성장율+매출액성장률+T영업이익대비시총+pbr+gpa.cell` — blob `c4b41bb0c8faf08a86abfaa8d9de0f4b236ff47c`
+
+Supporting textual evidence는 `정보 정리/정보 정리.tex`, `정보 정리/캡쳐파일전략.txt`, `임시 낙서장.txt`이다.
+
+### 29.2 이미 존재하는 upstream factor contract
+
+9번째 integrated slice는 stock-level legacy PER, legacy-PBR-label, PCR, PSR, legacy-ROE-label, GP/A 및 supporting growth/trailing field를 이미 계산한다. Frozen 5-row fixture는 factor-calculation oracle일 뿐 cross-sectional rank나 selected-stock identifier를 freeze하지 않는다.
+
+따라서 13번째 target은 factor calculation downstream에서 시작하며 live KRX/WiseReport/Naver acquisition은 initial boundary 밖이다.
+
+### 29.3 텍스트로 검증된 ranking variant
+
+Text evidence는 하나가 아니라 서로 관련된 여러 전략을 보여준다.
+
+**Variant A — composite GP/A ordering.** `정보 정리/정보 정리.tex`에는 시가총액 오름차순, GP/A 내림차순, `0.2 <= PER` PER 오름차순, `0.1 <= PSR` PSR 오름차순, `0 <= PCR` PCR 오름차순, `0.1 <= PBR` PBR 오름차순과 annual-January equal-weight variant가 기록되어 있다. `캡쳐파일전략.txt`도 실질적으로 같은 ordering을 기록하며 한 variant에서는 `0.1 < PBR < 1` bound가 보인다.
+
+이는 direction/filter에 대한 강한 evidence지만 workbook이 sequential sorting, rank sum, 다른 formula 중 무엇을 쓰는지는 증명하지 않는다.
+
+**Variant B — GP/A 없는 explicit weighted rank.** `임시 낙서장.txt`에는 다음 식이 있다.
+
+```text
+(트레일링 PSR 오름차순) * 5
++ (PCR 오름차순) * 4
++ (트레일링 PER_종가 오름차순) * 3
++ (트레일링 PBR_종가 오름차순) * 2
++ (트레일링 ROE 내림차순)
+```
+
+Weighted cross-sectional rank formula가 실제 존재했음을 입증하지만 Variant A와 materially 다르므로 primary GPA workbook의 formula라고 임의 동일시하지 않는다.
+
+**Variant C — simple PER top-20.** Research note에는 시가총액 오름차순, `0.2 <= PER <= 약 15`, PER 오름차순, annual-January refresh, PER 상위 20 유지, top 20에서 빠진 종목 매도, market-timed form에서 거래정지 종목을 이후 순위로 대체하는 rule이 기록되어 있다.
+
+### 29.4 Market-timing 관계
+
+Selection-only와 market-timed variant가 모두 존재한다. 5개월 이동평균 regime filter, KOSPI/KOSDAQ moving-average gate, simple PER의 timing-dependent capital deployment가 확인된다. 따라서 market timing을 cross-sectional ranking function 자체에 자동 포함하지 않는다.
+
+### 29.5 현재까지 확립된 partial as-is flow
+
+```text
+historical stock snapshot
+(company/code/market cap/raw financial fields)
+        ↓
+legacy factor calculation
+(PER/PBR-label/PCR/PSR/ROE-label/GP-A)
+        ↓
+strategy-specific eligibility predicates
+        ↓
+strategy-specific ascending/descending cross-sectional ranks
+        ↓
+[미해결]
+sequential ordering / weighted rank combination / 다른 workbook rule
+        ↓
+[미해결]
+selected count / tie handling / exact identifier output
+        ↓
+optional rebalance / market-timing / portfolio layer
+(initial target boundary 밖)
+```
+
+### 29.6 Point-in-time / survivorship boundary
+
+9번째 slice baseline은 live filing availability, restatement timing, delisting handling, historical universe reconstruction, survivorship policy를 확정하지 않았다. 13번째 target은 upstream에서 입증되지 않은 가정을 자동 상속해서는 안 된다.
+
+### 29.7 Gate B 상태
+
+**Gate B는 진행 중이며 완료되지 않았다.**
+
+해결됨: target boundary, variant 분리, composite direction/filter evidence, 별도 weighted-rank formula 존재, simple-PER top-20 semantics, market timing을 자동 포함하지 않는 boundary.
+
+미해결: primary `.cell` exact formula/named expression, primary-composite rank-combination 방식, selected count/tie, exact output range, deterministic historical selected-stock oracle, point-in-time/universe/survivorship semantics.
+
+다음 action은 binary workbook formula/schema의 직접 inspection이다. 이 trace 전에는 Gate C freeze나 Gate D classification을 진행하지 않는다.
+
+### 29.8 업로드 원본 binary/schema inspection
+
+Legacy spreadsheet 원본을 직접 제공받아 raw byte 수준에서 검사했다. 업로드 파일로 계산한 Git blob identity는 primary evidence set의 archived legacy repository identity와 정확히 일치했다.
+
+- `10시총+per+pbr+pcr+psr+gpa.cell` — `a6bba918d03c895eaf94b6503e6457828d2c723f`
+- `단순 트레일링PER_종가.cell` — `26aa01ba2f32b9e30ace89eab3b1dd141a563eb2`
+- GenPort v1 — `c4b41bb0c8faf08a86abfaa8d9de0f4b236ff47c`
+- simple PER/PBR/PSR XLSX와 두 15종목 result workbook도 기존 legacy blob identity와 일치했다.
+
+`.cell` 파일은 OLE Compound File container이며 BIFF 계열 `Workbook` stream과 `SummaryInformation`을 가진다. Primary composite workbook의 sheet는 다음 6개 performance-analysis sheet다.
+
+```text
+CAGR
+월표준편차
+손익비
+평균손익비
+CPC INDEX
+Sharpe Ratio
+```
+
+BIFF record를 직접 검사한 결과 다음 파일에는 **FORMULA record가 0개**다.
+
+- primary `10시총+per+pbr+pcr+psr+gpa.cell`
+- `단순 트레일링PER_종가.cell`
+- GenPort v1
+- 1년마다 성과 기록 GenPort v1 variant
+- GenPort v2
+- 캡쳐파일 GenPort 백테스트
+
+다른 "좋은지표" result workbook 두 개에서 소수의 FORMULA record가 발견됐지만 performance sheet의 literal numeric formula이며 ranking/selection formula가 아니다.
+
+Primary composite workbook의 shared string과 sheet value는 date-range/backtest label, score bin, CAGR/표준편차/손익비/CPC/Sharpe 및 ranking/PBR/market-timing을 설명하는 title 등 **성과 분석 output**이다. Stock universe, selected stock code/name, cross-sectional rank table, executable selection formula는 포함하지 않는다.
+
+GenPort v1 family에는 `1시총2단순PER.xlsx`를 가리키는 historical external path reference가 보존되어 있다. 그러나 해당 XLSX 자체도 result workbook이다. Visible sheet는 `요약`, `자산변동`, `MDD`, `연도별 수익률`이며 formula가 0개이고 selected-stock identifier가 없다. Simple PBR/PSR와 두 15종목 backtest/direct-investment XLSX도 같은 result-oriented structure이며 selected-stock list를 제공하지 않는다.
+
+따라서 primary `.cell`의 formula stream에서 authoritative ranking formula를 복구할 수 있을 것이라는 이전 Gate B working hypothesis는 **직접 binary evidence로 기각**한다.
+
+갱신된 as-is evidence boundary:
+
+```text
+text note / strategy label
+    -> factor direction, filter, 일부 top-N semantics
+performance-export .cell / XLSX
+    -> strategy/result identity와 historical performance
+dated stock-universe snapshot + dated recommendation/selection output
+    -> deterministic selection reconstruction에 필요한 다음 evidence
+```
+
+Gate B는 계속 진행 중이다. 다음 evidence source는 local-only domestic-equity archive `코스피 코스닥 정보/`이며, 특히 같은 날짜의 KOSPI/KOSDAQ stock snapshot과 대응 recommendation/selected-stock output pair가 필요하다. 이 pair를 이용해야 candidate ranking rule을 실제 historical selected identifier와 대조할 수 있다.
+
+### 29.9 2022-01-06 local archive 날짜 세트 inspection
+
+2022-01-06 기준 local-only archive 세트를 제공받았다.
+
+- `kosdaq20220106.xlsx`
+  - uploaded-byte Git blob identity: `127d2c6ad953b7714671acc882f843ea1072e2f8`
+  - SHA-256: `8ec467dec4a083bed4c38a64ac9d3dbf2c6c111f4f19cff40a6641e298855eb1`
+  - `저장` data row: 1,455
+- `kospi20220106.xlsx`
+  - Git blob identity: `c79888f95473c46129bec33adcb547ed6d30d7fc`
+  - SHA-256: `a5a018f81a2381f649203b7aea1be04be86f7fd232f97e06f797a7a02778c532`
+  - `저장` data row: 770
+- `20220106추천종목.xlsx`
+  - Git blob identity: `94cbebf97266fb098ce737c5ce3dba27e08d9687`
+  - SHA-256: `f20499ad59f9c9cf12a34470d32a5e7be13cd37493e78b23f59a8ba488ebf420`
+  - `저장` data row: 2,225
+
+Row-by-row 직접 비교 결과 `20220106추천종목.xlsx`는 **selected-stock result list가 아니다**.
+
+회사명/종목코드 순서는 정확히 다음과 같다.
+
+```text
+KOSDAQ 전체 1,455 row
++
+KOSPI 전체 770 row
+```
+
+KOSPI 시작 지점에서 market-local index도 다시 0으로 reset된다. Non-numeric field는 두 source snapshot과 전부 exact match한다. Numeric field는 binary64 serialization 수준의 차이만 있으며 22,447개의 textual numeric difference 중 최대 scale-adjusted relative difference는 `1.5104044869390428e-16`이다.
+
+또한 해당 workbook에는:
+
+- hidden data row 0개
+- auto-filter 없음
+- conditional formatting 없음
+- formula 0개
+- explicit selection flag column 없음
+
+이 확인되었다.
+
+따라서 파일명에 `추천종목`이 포함되어 있다는 사실만으로 selected-stock semantics를 부여할 수 없다. Gate B에서는 이 파일을 **combined universe snapshot / candidate-data export**로 분류하며 deterministic recommendation oracle로 사용하지 않는다.
+
+### 29.10 Candidate rule diagnostic replay
+
+2022-01-06 세트에는 전체 factor snapshot은 있지만 selected-stock ground truth가 없으므로 candidate rule replay는 진단 목적으로만 수행했다.
+
+다음 세 해석은 서로 다른 top-20 set을 만든다.
+
+1. explicit weighted PSR/PCR/PER/PBR/ROE rank expression
+2. documented market-cap/GP-A/PER/PSR/PCR/PBR composite에 visible filter를 적용한 equal-rank aggregation
+3. documented composite ordering을 lexicographic하게 적용
+
+Top-20 교집합 수:
+
+```text
+weighted vs equal-rank      0
+weighted vs lexicographic   0
+equal-rank vs lexicographic 1
+```
+
+따라서 surviving strategy note만으로 authoritative ranking rule 하나를 추론할 수 없다는 점이 실제 snapshot replay에서도 확인된다.
+
+Historical artifact filename에 직접 나타나는 다음 filter:
+
+```text
+0.1 <= PSR <= 0.5
+0 <= PCR <= 2
+0 <= PER <= 4
+ROE >= 14
+PBR <= 1
+```
+
+를 2022-01-06 combined universe에 적용하면 1종목만 남는다. 그러므로 historical `15종목` result-workbook filename을 2022-01-06 selection contract로 직접 재사용할 수도 없다.
+
+### 29.11 Gate B 결론
+
+2022-01-06 snapshot은 point-in-time factor universe candidate로는 가치가 있지만 missing selected identifier를 제공하지 않는다.
+
+Gate B는 계속 **진행 중**이다.
+
+다음 validation path는 실제 selected-only output이 존재하는 날짜에 대해 다음 pair를 확보하는 것이다.
+
+```text
+KOSPI snapshot + KOSDAQ snapshot
+        +
+실제 selected-only recommendation output
+        ↓
+candidate-rule replay
+        ↓
+selected identifier exact 비교
+```
+
+Archived legacy repository에는 이미 `20221004추천종목.txt`가 존재한다. Local archive에 `kospi20221004.xlsx`, `kosdaq20221004.xlsx`가 있다면 selected-output side가 Git history에 이미 보존되어 있으므로 이 날짜가 다음 evidence로 가장 적합하다.
+
+### 29.12 2022-10-04 / 2022-10-14 업로드 날짜 불일치와 partial exact replay
+
+추가로 다음 local-archive snapshot 두 개를 제공받았다.
+
+- `kospi20221004.xlsx`
+  - workbook core created/modified: `2022-10-04T09:31:16Z`
+  - active `저장` row: 768
+  - uploaded-byte Git blob: `6d8865d77a3c0abf47f302bea5529e084e5f0d8f`
+  - SHA-256: `a23280812be8c9e2dfb651af61cff497a7dcd8f4f118bb85001c6d5653aafc20`
+- `kosdaq20221014.xlsx`
+  - workbook core created/modified: `2022-10-14T11:59:56Z`
+  - active `저장` row: 1,498
+  - uploaded-byte Git blob: `fdbf0d71b7897e14ea87c6670e5be63a952784a0`
+  - SHA-256: `e2812b5ea8d74b613711fc9b158b043077bafe8805c60a9f471a4513fe515879`
+
+따라서 KOSDAQ 파일은 단순 filename typo가 아니라 실제 2022-10-14 snapshot이다. 2022-10-04 KOSPI와 결합하여 exact point-in-time universe로 사용할 수 없다.
+
+Archived `20221004추천종목.txt`에는 35개 selected name이 있다. Exact-name matching과 historical `한솔pns` -> `한솔피엔에스` naming normalization을 적용하면 이 중 11개가 exact 2022-10-04 KOSPI snapshot에 존재한다.
+
+```text
+한솔피엔에스
+진도
+동원금속
+동원수산
+형지엘리트
+우신시스템
+코아스
+성문전자
+한국전자홀딩스
+비케이탑스
+한성기업
+```
+
+이 exact KOSPI-side ground truth만으로도, 해당 추천 파일이 같은 factor snapshot에서 생성됐다고 가정할 때 일부 기존 filter interpretation은 배제할 수 있다.
+
+- 11개 중 4개는 PER < 0
+- 2개는 PCR < 0
+- 11개 전부 ROE < 14
+- 11개 전부 PBR <= 1
+- 11개 전부 PSR <= 0.6
+
+따라서 positive-PER / positive-PCR / ROE>=14 조건은 2022-10-04 전체 recommendation list를 설명하는 rule일 수 없다.
+
+가장 강한 공통 특징은 작은 시가총액이다. 11개 KOSPI selected name의 KOSPI 내 시가총액 오름차순 rank는 다음과 같다.
+
+```text
+1, 4, 9, 10, 15, 16, 24, 29, 40, 43, 65
+```
+
+이는 market-cap preference가 실제로 중요하다는 evidence지만 final cross-sectional formula 또는 joint/separate-market ranking을 확정하기에는 부족하다.
+
+KOSPI 2022-10-04 + KOSDAQ 2022-10-14 mixed-date universe에서는 name normalization 후 35개 추천종목을 모두 찾을 수 있지만 market half 사이가 10 calendar days 차이나므로 Gate C oracle로는 사용할 수 없다.
+
+### 29.13 Gate B 결론
+
+Gate B는 계속 **진행 중**이다.
+
+새로 해결된 사항:
+
+- supplied KOSDAQ file이 실제 2022-10-14임을 확정
+- exact 2022-10-04 KOSPI recommendation subset 식별
+- strict positive-PER / positive-PCR / high-ROE interpretation 배제
+- KOSPI selected subset에서 low market-cap preference를 강하게 관찰
+
+Exact closure에 아직 필요한 것:
+
+```text
+kosdaq20221004.xlsx
+        +
+kospi20221004.xlsx
+        +
+archived 20221004추천종목.txt
+        ↓
+same-date joint/separate candidate replay
+        ↓
+35-name exact comparison
+```
+
+Mixed-date pair로 Gate C를 freeze하지 않는다.
+
+### 29.14 2022-10-04 same-date replay closure와 redesign 결정
+
+추가로 exact `kosdaq20221004.xlsx`와 `kospi20221004.xlsx`를 같은 날짜 evidence pair로 검증했다.
+
+- `kospi20221004.xlsx`
+  - active `저장` row: 768
+  - workbook core created/modified: `2022-10-04T09:31:16Z`
+  - Git blob: `6d8865d77a3c0abf47f302bea5529e084e5f0d8f`
+  - SHA-256: `a23280812be8c9e2dfb651af61cff497a7dcd8f4f118bb85001c6d5653aafc20`
+- `kosdaq20221004.xlsx`
+  - active `저장` row: 1,494
+  - workbook core created/modified: `2022-10-04T11:50:45Z`
+  - Git blob: `bb18e1684c7c4c7132329203d42653f506151239`
+  - SHA-256: `c0e216f1f68661a8e5809b6166427894dd13da89a56c7ae25a6b6086e3fa1232`
+
+따라서 동일 날짜의 domestic-equity factor universe는 KOSPI 768 + KOSDAQ 1,494 = **2,262 종목**으로 구성된다.
+
+Archived `20221004추천종목.txt`의 35개 이름은 `한솔pns` -> `한솔피엔에스` historical name normalization 하나를 적용하면 이 same-date universe에서 **35/35 모두 식별**된다.
+
+```text
+KOSPI  selected: 11
+KOSDAQ selected: 24
+total:           35
+```
+
+그러나 selected-output side가 완성되어도 authoritative transformation은 재현되지 않는다.
+
+Surviving GPA-composite note의 visible eligibility를 그대로 해석한
+
+```text
+GP/A > 0
+PER > 0.2
+PSR > 0.1
+PCR > 0
+0.1 < PBR < 1
+```
+
+조건은 35개 historical selection 중 **13개를 제외**한다. 따라서 이 filter set을 2022-10-04 recommendation contract로 사용할 수 없다.
+
+별도로 보존된 weighted-rank expression
+
+```text
+PSR rank ascending * 5
++ PCR rank ascending * 4
++ PER rank ascending * 3
++ PBR rank ascending * 2
++ ROE rank descending
+```
+
+을 same-date combined universe에 직접 적용한 top-35는 historical selected set과 **1/35만 일치**한다. 이는 해당 expression이 존재했다는 evidence와 `20221004추천종목.txt`의 생성 규칙이 동일하다는 주장을 분리해야 함을 보여준다.
+
+Legacy `stock program_ver*`, `stock program_ver_naver*`, `Values.*` source family는 factor acquisition/calculation/export path를 제공하지만, repository에 보존된 source에서 final cross-sectional `sort_values` / rank aggregation / top-N recommendation-output generation logic은 확인되지 않았다. 앞서 직접 검사한 `.cell` / result XLSX도 executable selection formula나 selected identifier table을 제공하지 않는다.
+
+따라서 Gate B에서 확정 가능한 as-is boundary는 다음과 같다.
+
+```text
+dated KOSPI/KOSDAQ factor snapshot
+        ↓
+[final selection transform not preserved]
+        ↓
+dated selected-name output
+```
+
+Input과 historical selected output은 verified지만 중간 transformation을 deterministic하게 재생할 source가 없다. 그러므로 이 pair를 **legacy-compatible Gate C baseline**으로 승격하지 않는다.
+
+USER DECISION (2026-10-01):
+
+- exact legacy final-selection semantics는 **DEFER**한다;
+- renewal의 canonical domestic-equity stock-selection semantics는 **REDESIGN**한다;
+- `20221004추천종목.txt` 35-name set은 historical evidence로 보존하지만, 향후 redesigned rule의 compatibility oracle로 사용하지 않는다.
+
+이 결정으로 thirteenth target의 Gate B evidence trace는 available evidence 범위에서 종료한다. Gate C legacy-compatibility baseline은 생성하지 않으며, Gate D classification은 migration map section 23.9에 기록한다.
+

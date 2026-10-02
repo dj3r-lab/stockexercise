@@ -1,43 +1,37 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-09-23 22:55 KST
-Active gate: none — PR #9 documentation reconciliation integrated into `main`
-Active target: none selected
-Overall status: validated — PR #8 shared accounting state and canonical documentation are synchronized on `main`
+Last updated: 2026-10-02 17:22 KST
+Active gate: Gate G — Documentation and handoff
+Active target: thirteenth migration target — domestic-equity cross-sectional factor ranking / stock selection
+Overall status: PR open — Gate F passed; PR #10 created and awaiting integration review/merge
 
 Last completed:
-- COMPLETE: PR #9 `docs: reconcile canonical state after PR 8` merged into `main`.
-- VERIFIED: PR #9 merge commit `ed63ea5d3de1f92f333e46a8bf32d6382eb3a51b`.
-- COMPLETE: README / validation / migration-map EN/KO current-state reconciliation is integrated.
-- VERIFIED: current README and validation summary record complete repository `135 passed in 1.96s` and Ruff `All checks passed!`.
-- VERIFIED: migration-map section 22 records the implemented/validated/integrated shared accounting boundary and PR #8 merge.
-- COMPLETE: `stockexercise.usd_quant_accounting` remains the integrated shared monetary transition for fifth/eleventh/twelfth.
-- PRESERVED: allocation-policy logic remains strategy-local.
-- PRESERVED: frozen fixtures/tolerances unchanged.
-- PRESERVED: corrected/non-negative cash accounting and canonical CAGR remain deferred.
-- PRESERVED: generic project-wide execution/rebalancing abstraction remains unapproved.
-- PRESERVED: no executable code changes in PR #9; documentation/work-log only.
+- REVIEWED: final branch diff against main; no PR-blocking inconsistency found.
+- CREATED: PR #10 `feat: add redesigned domestic equity selection`, head `renewal/domestic-factor-ranking-gate-b-v2` -> base `main`.
+- USER-VERIFIED: complete repository pytest passes 150 tests in 3.84s.
+- USER-VERIFIED: Ruff reports `All checks passed!`.
+- COMPLETE: Gate F executable validation.
+- VERIFIED: exact legacy final-selection semantics remain DEFERRED and the historical 35-name set remains diagnostic evidence only.
 
 Current work:
-- None.
+- PR #10 integration review.
 
 Blockers:
-- None.
+- None identified in the final diff review.
 
 Open questions:
-- No thirteenth migration target has been selected.
-- Corrected/non-negative FX accounting and canonical calendar CAGR remain deferred.
+- Whether PR #10 should now be merged into main.
 
 Next action:
-- Inspect remaining Gate A candidates and select the thirteenth migration target.
+- Review PR #10 state/checks and, with explicit approval, merge it into main.
+- After merge, record main-integration closure and refresh canonical handoff state.
 
 Relevant evidence:
-- PR #8 merge commit: `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`.
-- PR #9 merge commit: `ed63ea5d3de1f92f333e46a8bf32d6382eb3a51b`.
-- Selected validation: `13 passed in 1.24s`.
-- Full validation: `135 passed in 1.96s`.
-- Ruff: `All checks passed!`.
-- Canonical docs: `README.md` / `README.ko.md`; `docs/validation.md` / `.ko.md`; `docs/migration/migration-map.md` / `.ko.md`.
+- PR #10: https://github.com/dj3r-lab/stockexercise/pull/10
+- User-local complete validation: `150 passed in 3.84s`; Ruff `All checks passed!`
+- Validation: section 47
+- Migration map: sections 23.12–23.13
+- Working branch: `renewal/domestic-factor-ranking-gate-b-v2`
 
 ---
 
@@ -7945,3 +7939,701 @@ Inspect remaining Gate A candidates and select the thirteenth migration target.
 - Git: PR #9; merge commit `ed63ea5d3de1f92f333e46a8bf32d6382eb3a51b`
 - Prior implementation merge: PR #8; `6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`
 - Docs: README EN/KO; validation EN/KO; migration-map EN/KO
+
+## WL-20260928-01 — Remaining legacy reclassification and thirteenth-target selection
+
+**Time:** 2026-09-28 21:34 KST  
+**Status:** in progress  
+**Gate:** Gate A — Inventory / target selection  
+
+### Objective
+
+Twelve integrated migration slices 이후 remaining legacy backlog를 file-by-file queue가 아니라 semantic family 단위로 다시 분류하고, 현재 canonical `main`을 기준으로 13번째 migration target과 다음 Gate B handoff를 확정한다.
+
+### Scope inspected
+
+- archived legacy Git tree 전체 267 blobs
+- source-bearing candidate 125 artifacts
+- data/result/output candidate 141 artifacts
+- 기존 inventory에 기록된 local-only `코스피 코스닥 정보/` 약 428.76 MB archive
+- latest domestic acquisition representatives
+- quant/USD remaining policy cells
+- volatility-breakout helper family
+- crypto/TradingView/Pine family
+- portfolio optimizer
+- exact duplicate Git blobs
+- historical/tooling/generated/scratch groups
+
+### Evidence
+
+- exact duplicate Git blobs가 여러 pair에서 확인됨.
+- domestic factor-ranking family는 composite/simple-factor/backtest/direct-investment/factor-analysis artifact가 고정 blob identity로 연결됨.
+- quant/USD notebook에는 기존 5/11/12번째 slice 외에 weighted-momentum/WMA와 dollar-market-timing semantics가 남아 있음.
+- portfolio optimizer는 source가 존재하지만 unseeded random search를 사용함.
+- Pine v5 strategy는 명시적 source가 있으나 lower-timeframe archived baseline이 미확인임.
+- 최신 domestic acquisition 대표본은 point-in-time/data-lineage 검토 가치가 남아 있음.
+
+### Decision
+
+Gate A candidate labels:
+
+```text
+MIGRATE / INSPECT / ARCHIVE / DROP-CANDIDATE
+```
+
+이 label들은 Gate D의 formal migration classification과 분리한다.
+
+13번째 migration target:
+
+```text
+domestic-equity cross-sectional factor ranking / stock selection
+```
+
+Working branch:
+
+```text
+renewal/domestic-factor-ranking-gate-b-v2
+```
+
+기존 `renewal/domestic-factor-ranking-gate-b`는 현재 main과 크게 diverge되어 있어 historical evidence로만 사용한다.
+
+### Validation
+
+- documentation-only change
+- production code: unchanged
+- fixtures/tests: unchanged
+- legacy repository: unchanged
+- no deletion or formal Gate D DROP decision performed
+
+### Next action
+
+Historical branch의 verified artifact evidence를 current canonical state와 reconcile하고, fixed legacy artifacts에서 factor-input -> filtering/ranking -> selected-stock identifier의 첫 reproducible path를 Gate B로 추적한다.
+
+### References
+
+- renewal base: `main@02d7a1f1700397aec881539861b89f9a1a8c7234`
+- legacy: `7574aea6b09207b9704261338c3da10071d9cc95`
+- canonical inventory: section 11
+- migration map: section 23
+- historical evidence branch: `renewal/domestic-factor-ranking-gate-b`
+
+## WL-20260928-02 — Thirteenth-target Gate B textual source trace
+
+**Time:** 2026-09-28 21:34 KST  
+**Status:** in progress  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+Binary workbook을 임의 해석하기 전에 surrounding textual evidence와 current renewal factor contract를 연결하여 ranking variant를 분리하고 verified/unresolved boundary를 고정한다.
+
+### Verified findings
+
+- 13번째 target은 factor calculation downstream에서 시작한다.
+- GP/A composite strategy의 factor direction/filter evidence가 존재한다.
+- 별도 weighted-rank formula가 존재한다: `PSR*5 + PCR*4 + PER*3 + PBR*2 + ROE` rank-direction 조합.
+- Simple PER path에는 top-20 membership과 annual January refresh가 명시되어 있다.
+- 세 variant는 materially 다르므로 하나의 rule로 병합하지 않는다.
+- Market timing은 selection core에 자동 포함하지 않는다.
+
+### Validation / Git integrity
+
+문서 작업 중 intermediate tree construction이 renewal root 전체가 아닌 일부 subtree를 base로 사용한 commit을 만들었으나 `main`은 변경되지 않았다. Follow-up repair commit으로 current-main root tree를 복구했고 final compare에서 production code/tests/fixtures가 모두 유지되고 intended documentation만 변경됨을 확인했다.
+
+### Unresolved
+
+- primary GPA composite `.cell` exact formula
+- primary composite top-N/ties/output range
+- weighted formula와 primary workbook의 관계
+- deterministic historical selection oracle
+- point-in-time/universe/survivorship semantics
+
+### Next action
+
+Primary OLE `.cell` workbook stream/formula와 linked XLSX schema를 decode/inspect하여 authoritative ranking rule과 selected-stock output을 확정한다. 그 전에는 Gate C oracle을 만들지 않는다.
+
+## WL-20260928-03 — Thirteenth-target original binary/result inspection
+
+**Time:** 2026-09-28 21:34 KST  
+**Status:** in progress  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+업로드된 legacy spreadsheet 원본을 raw-byte 수준에서 검사하여 primary `.cell`의 formula/schema와 linked XLSX가 ranking -> selected-stock 경로를 실제로 포함하는지 검증한다.
+
+### Validation of source identity
+
+업로드된 핵심 artifact의 Git blob SHA를 직접 계산해 archived legacy revision과 대조했다. Primary composite, simple trailing-PER, GenPort v1, simple PER/PBR/PSR XLSX, 15-stock result workbook 등이 기존 canonical identity와 exact match했다.
+
+### Binary findings
+
+- `.cell`은 OLE Compound File이며 `Workbook` stream은 BIFF-style record로 구성됨.
+- Primary composite workbook sheet:
+  - CAGR
+  - 월표준편차
+  - 손익비
+  - 평균손익비
+  - CPC INDEX
+  - Sharpe Ratio
+- Primary composite FORMULA record: 0.
+- Simple trailing-PER FORMULA record: 0.
+- GenPort v1 / annual-record variant / v2 / capture-file backtest의 ranking FORMULA record: 0.
+- 일부 "좋은지표" workbook의 소수 formula는 performance sheet의 literal numeric formula이며 selection logic가 아님.
+- Primary/composite shared strings에는 score bin과 strategy/backtest title은 존재하지만 stock IDs/names/rank table은 없음.
+- GenPort v1의 external reference `1시총2단순PER.xlsx`는 확인됐으나, referenced XLSX도 result workbook이며 formula와 selected-stock identifier가 없음.
+- Simple PER/PBR/PSR 및 15-stock XLSX는 요약/자산변동/MDD/연도별수익률 result schema만 가짐.
+
+### Decision
+
+이 artifact family를 executable ranking source로 취급하지 않는다. Performance/result evidence로 보존한다.
+
+Primary binary formula extraction으로 Gate B를 완료한다는 working hypothesis를 기각한다.
+
+### Compatibility / repository impact
+
+- production code 변경 없음
+- tests/fixtures 변경 없음
+- legacy repository 변경 없음
+- Gate C oracle 없음
+- Gate D classification 없음
+
+### Next action
+
+Local-only `코스피 코스닥 정보/`에서 같은 날짜의 KOSPI/KOSDAQ stock snapshot과 대응 추천종목 output을 확보하여 textual candidate rule을 replay하고 selected identifier를 exact 비교한다.
+
+## WL-20260928-04 — 2022-01-06 dated snapshot and recommendation-name validation
+
+**Time:** 2026-09-28 22:36 KST  
+**Status:** in progress  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+Local-only domestic archive의 동일 날짜 KOSPI/KOSDAQ snapshot과 `추천종목.xlsx`를 직접 비교하여 해당 파일이 실제 selected-stock ground truth인지 검증하고 candidate ranking rule replay 가능성을 평가한다.
+
+### Scope inspected
+
+- `kosdaq20220106.xlsx`
+- `kospi20220106.xlsx`
+- `20220106추천종목.xlsx`
+- legacy stock-program source family
+- existing textual ranking evidence
+
+### Result
+
+VERIFIED:
+
+- KOSDAQ 1,455 rows + KOSPI 770 rows = combined workbook 2,225 rows.
+- Company/code sequence는 KOSDAQ 전체 뒤 KOSPI 전체와 exact match.
+- Non-numeric field mismatch 0.
+- Numeric differences are serialization-level only.
+- Hidden rows/filter/conditional formatting/formula/selection flag 없음.
+- 따라서 `20220106추천종목.xlsx`는 selected-only recommendation oracle이 아님.
+- Plausible candidate ranking interpretations의 top-20이 크게 불일치하므로 selected ground truth 없이 authoritative rule을 선택할 수 없음.
+
+### Decisions
+
+None.
+
+Filename만으로 `추천종목.xlsx`를 selection oracle로 취급하지 않기로 evidence boundary를 강화했다.
+
+### Validation
+
+- raw XLSX XML/schema inspection
+- exact company/code sequence comparison
+- numeric tolerance comparison
+- candidate-rule diagnostic replay
+- historical strict-filter replay
+
+### Documentation impact
+
+Updated:
+
+- `docs/data-flow.md/.ko.md`
+- `docs/migration/legacy-inventory.md/.ko.md`
+- `docs/migration/migration-map.md/.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- production code unchanged
+- tests/fixtures unchanged
+- legacy repository unchanged
+- no Gate C oracle
+- no Gate D classification
+
+### Risks / unknowns
+
+- 실제 selected-only recommendation output 필요
+- ranking universe joint/separate 여부 미확정
+- top-N/tie/exclusion semantics 미확정
+
+### Next action
+
+Local archive에서 `kospi20221004.xlsx`와 `kosdaq20221004.xlsx`를 확보하고 archived `20221004추천종목.txt`와 candidate-rule output을 exact 비교한다.
+
+### References
+
+- Docs: data-flow 29.9–29.11, migration-map 23.7, inventory 11.6
+- Git: working branch `renewal/domestic-factor-ranking-gate-b-v2`
+
+## WL-20260928-05 — 2022-10 exact KOSPI partial replay and KOSDAQ date mismatch
+
+**Time:** 2026-09-28 22:40 KST  
+**Status:** blocked on same-date KOSDAQ evidence  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+2022-10-04 recommendation ground truth와 same-date factor snapshots를 결합하여 authoritative ranking rule을 재생하려 했다.
+
+### Evidence inspected
+
+- uploaded `kospi20221004.xlsx`
+- uploaded `kosdaq20221014.xlsx`
+- archived `20221004추천종목.txt`
+
+### Verified findings
+
+- KOSPI workbook은 실제 2022-10-04 snapshot.
+- KOSDAQ workbook은 실제 2022-10-14 snapshot이며 filename typo가 아님.
+- Recommendation 35개 중 11개를 exact KOSPI snapshot에서 확인.
+- Exact KOSPI selected subset은 negative PER/PCR 및 low ROE를 포함하므로 strict positive-PER/PCR/high-ROE filter를 배제.
+- Selected KOSPI names는 시가총액 하위권에 강하게 집중.
+
+### Blocker
+
+Exact joint/separate-market replay에는 `kosdaq20221004.xlsx`가 필요하다. 2022-10-14 KOSDAQ을 섞으면 point-in-time baseline이 깨지므로 Gate C evidence로 사용할 수 없다.
+
+### Validation
+
+- raw XLSX core metadata/schema inspection
+- exact recommendation-name matching
+- exact-date KOSPI factor comparison
+- market-cap rank diagnostics
+
+### Next action
+
+`kosdaq20221004.xlsx`를 확보한 뒤 35-name exact replay를 수행한다.
+
+## WL-20261001-01 — Thirteenth-target same-date replay closure and redesign decision
+
+**Time:** 2026-10-01 18:45 KST  
+**Status:** in progress — Gate D classification complete; Gate E contract approval pending  
+**Gate:** Gate D — Migration decision  
+
+### Objective
+
+Exact 2022-10-04 KOSPI/KOSDAQ snapshots와 archived recommendation output을 결합하여 legacy selection compatibility를 계속 복원할 수 있는지 판정하고, 불가능할 경우 migration classification을 확정한다.
+
+### Starting point
+
+- Gate B는 exact `kosdaq20221004.xlsx` 부재 때문에 same-date replay가 막혀 있었다.
+- Exact 2022-10-04 KOSPI half와 35-name recommendation output은 이미 확인되어 있었다.
+- Candidate strategy notes와 result workbook은 존재했지만 authoritative final selection transform은 확인되지 않았다.
+
+### Scope inspected
+
+- `kospi20221004.xlsx`
+- `kosdaq20221004.xlsx`
+- archived `20221004추천종목.txt`
+- legacy `stock program_ver*` family
+- legacy `stock program_ver_naver*` family
+- legacy `Values.*`
+- existing composite/weighted-rank textual evidence
+- canonical data-flow and migration-map documentation
+
+### Work performed
+
+- 두 exact 2022-10-04 snapshot의 file identity, workbook timestamp, active-row count를 재검증했다.
+- 2,262-stock same-date universe에서 recommendation 35개를 exact name matching했다.
+- Visible GPA-composite eligibility와 separately preserved weighted-rank expression을 diagnostic replay했다.
+- Surviving source families에서 final ranking/top-N/recommendation-output logic이 보존되어 있는지 다시 추적했다.
+- 사용자의 migration decision을 canonical documentation에 반영했다.
+
+### Result
+
+VERIFIED:
+
+- KOSPI 768 + KOSDAQ 1,494 = 2,262-stock same-date universe.
+- Recommendation 35/35 exact identification; KOSPI 11 / KOSDAQ 24.
+- Visible GPA-composite eligibility는 historical selections 13개를 제외하므로 authoritative recommendation contract가 될 수 없음.
+- Explicit weighted-rank expression의 combined-universe top-35는 historical set과 1/35만 일치.
+- Surviving legacy code/result artifacts는 final selection transform을 deterministic하게 복원하기에 불충분.
+
+### Decisions
+
+USER DECISION:
+
+- exact legacy final-selection semantics: **DEFER**
+- renewal canonical domestic-equity selection semantics: **REDESIGN**
+- `20221004추천종목.txt` 35-name set: historical evidence only; redesigned rule의 compatibility oracle로 사용하지 않음
+
+Gate B evidence trace는 available evidence 범위에서 종료한다. Deterministic transform이 없으므로 legacy-compatible Gate C selection baseline은 freeze하지 않는다.
+
+### Validation
+
+- raw file SHA-256 및 Git blob identity 재계산
+- workbook core timestamp / active-row count inspection
+- 35-name exact membership comparison
+- visible-filter diagnostic replay
+- explicit weighted-rank diagnostic replay
+- relevant legacy source-family search for final ranking/top-N generation logic
+
+Key identities:
+
+```text
+KOSPI  SHA-256 a23280812be8c9e2dfb651af61cff497a7dcd8f4f118bb85001c6d5653aafc20
+KOSPI  Git blob 6d8865d77a3c0abf47f302bea5529e084e5f0d8f
+KOSDAQ SHA-256 c0e216f1f68661a8e5809b6166427894dd13da89a56c7ae25a6b6086e3fa1232
+KOSDAQ Git blob bb18e1684c7c4c7132329203d42653f506151239
+```
+
+### Documentation impact
+
+Updated canonical documentation:
+
+- `docs/data-flow.md`
+- `docs/data-flow.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+
+Updated operational record:
+
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- No claim of exact legacy final-selection compatibility.
+- Historical same-date input/output pair is retained as evidence, not a frozen compatibility baseline.
+- Upstream domestic fundamental-factor semantics remain unchanged.
+- production code/tests/fixtures unchanged.
+- legacy repository unchanged.
+
+### Risks / unknowns
+
+Redesigned canonical rule is not yet specified. Until it is approved, universe policy, factor score, eligibility, top-N/tie handling, rebalance timestamp, and missing-data behavior remain open and production implementation must not start.
+
+### Next action
+
+USER DECISION REQUIRED: approve the canonical renewal stock-selection contract and deterministic Gate E acceptance fixture before production implementation.
+
+### References
+
+- Docs: data-flow 29.14
+- Docs: migration-map 23.9
+- Legacy recommendation blob: `b9bc503e79b21d94f34127e525461a3793947bae`
+- Working branch: `renewal/domestic-factor-ranking-gate-b-v2`
+- Base before this change: `6897f6ba94cffe3decb25f5b4110bf5517d09ee3`
+
+## WL-20261001-02 — Canonical domestic-equity selection contract approval
+
+**Time:** 2026-10-01 19:20 KST  
+**Status:** planned — Gate E contract approved; implementation not started  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Legacy exact-selection semantics를 DEFER한 이후, 13번째 target을 구현 가능한 renewal-specific contract로 구체화하고 implementation 전에 필요한 acceptance evidence를 고정한다.
+
+### Approved design
+
+Canonical specification은 `docs/architecture.ko.md` / `docs/architecture.md` section 47에 기록했다.
+
+핵심 결정:
+
+- KOSPI/KOSDAQ joint universe.
+- Point-in-time membership과 factor availability는 upstream contract로 명시.
+- Ranking factor는 market cap, PER, PCR, PSR, GP/A의 5개.
+- 각 factor는 competition rank, equal weight.
+- Market cap/PER/PCR/PSR는 ascending, GP/A는 descending.
+- Composite는 5개 rank sum이며 lower is better.
+- Exact composite tie는 stock code ascending.
+- `selected_count`는 required explicit config이며 default 없음.
+- Positive-value eligibility를 적용하고 missing/not-yet-available candidate는 explicit exclusion reason으로 기록.
+- Misleading legacy PBR/ROE outputs는 score에서 제외.
+- Market timing/execution/portfolio/analytics는 scope 밖.
+
+### Acceptance evidence
+
+Synthetic fixture를 추가했다.
+
+```text
+tests/fixtures/domestic_equity_selection/input.csv
+tests/fixtures/domestic_equity_selection/expected_ranking.csv
+tests/fixtures/domestic_equity_selection/expected_exclusions.csv
+tests/fixtures/domestic_equity_selection/metadata.json
+```
+
+Fixture config:
+
+```text
+selection_at   = 2026-09-30T18:00:00+09:00
+selected_count = 3
+```
+
+Expected selected order:
+
+```text
+990002
+990004
+990006
+```
+
+Expected exclusions:
+
+```text
+990007 -> NONPOSITIVE_PER
+990008 -> NOT_YET_AVAILABLE
+990009 -> MISSING_PSR
+```
+
+### Decision status
+
+USER REQUEST/APPROVAL:
+
+사용자가 `새 canonical stock-selection contract를 설계하고 승인`하는 작업을 요청했다. 이 entry와 architecture/migration-map update는 그 승인된 project specification을 기록한다.
+
+### Compatibility
+
+- Legacy 35-name set과 exact-match requirement 없음.
+- Legacy final-selection semantics는 계속 DEFER.
+- Upstream domestic fundamental-factor compatibility implementation 변경 없음.
+- Production selection code는 아직 없음.
+- Generic/shared cross-asset ranking abstraction 승인 없음.
+
+### Validation
+
+- Existing domestic fundamental-factor public result fields와 naming을 대조했다.
+- Contract가 Operating Standard의 point-in-time, explicit boundary, deterministic fixture, no-premature-abstraction 요구와 일치하는지 검토했다.
+- Fixture component rank와 composite sum을 독립 계산하여 expected ranking을 확인했다.
+- Fixture SHA-256을 metadata에 고정했다.
+
+### Next action
+
+`src/stockexercise/domestic_equity_selection.py`와 focused tests를 구현하여 approved fixture와 boundary validation을 통과시킨다.
+
+## WL-20261001-03 — Domestic-equity selection Gate E implementation
+
+**Time:** 2026-10-01 20:07 KST  
+**Status:** implemented — focused validation passed; Gate F pending  
+**Gate:** Gate E — Small implementation slice  
+
+### Objective
+
+Section 47의 approved canonical domestic-equity selection contract를 production module과 focused tests로 구현한다.
+
+### Implementation
+
+Added production module:
+
+- `src/stockexercise/domestic_equity_selection.py`
+
+Added focused tests:
+
+- `tests/test_domestic_equity_selection.py`
+- `tests/test_domestic_equity_selection_regression.py`
+
+The implementation preserves the approved target-specific scope and introduces no generic ranking framework, pandas dependency, network access, market timing, execution, or portfolio/accounting behavior.
+
+### Implemented behavior
+
+- structural validation for selection timestamp, candidate availability timestamp, stock code, market, duplicate code, selected count, and finite numeric values;
+- explicit eligibility exclusions for missing, not-yet-available, and non-positive ranking inputs;
+- all applicable exclusion reasons retained per candidate;
+- joint KOSPI/KOSDAQ competition ranking;
+- equal-weight market-cap/PER/PCR/PSR/GP-A rank sum;
+- deterministic stock-code tie break;
+- exact selected-count behavior and explicit shortfall metadata;
+- deterministic output independent of input row order.
+
+### Validation
+
+Focused pytest:
+
+```text
+15 passed in 0.09s
+```
+
+Additional checks:
+
+- Python compile: passed;
+- changed Python files with line length > 100: 0;
+- Ruff: not run because the current execution environment has no Ruff module.
+
+The first focused-test run exposed a test-data defect: the intended tie-break case did not actually create an equal composite score. Only the test data was corrected to make the two candidates factor-identical; production semantics were unchanged. The rerun then passed all 15 tests.
+
+### Compatibility
+
+- This remains a REDESIGN, not legacy selection compatibility.
+- `20221004추천종목.txt` is not an acceptance oracle.
+- Upstream domestic fundamental-factor semantics are unchanged.
+- Legacy repository unchanged.
+
+### Result
+
+Gate E implementation is complete. Gate F remains pending because full repository pytest and Ruff have not yet been run in a complete checkout-equivalent environment.
+
+### Next action
+
+Run complete repository pytest and Ruff on the branch and reconcile any failures before Gate G closure.
+
+### References
+
+- Architecture: section 47.9
+- Migration map: section 23.11
+- Acceptance fixture: `tests/fixtures/domestic_equity_selection/`
+
+## WL-20261002-01 — Thirteenth-target Gate F acceptance and PR preparation
+
+**Time:** 2026-10-02 16:49 KST  
+**Status:** validated — PR-ready, PR not opened  
+**Gate:** Gate F — Validation and regression / Gate G handoff transition  
+
+### Objective
+
+사용자 로컬에서 실행한 complete repository validation을 canonical record에 반영하고,
+13번째 target을 PR review 가능한 Gate G handoff 상태로 전환한다.
+
+### User-local validation evidence
+
+The user reported running validation from:
+
+```text
+renewal/domestic-factor-ranking-gate-b-v2
+```
+
+Results:
+
+```text
+python -m pytest -q
+150 passed in 3.84s
+
+python -m ruff check .
+All checks passed!
+```
+
+Post-validation Git status:
+
+```text
+On branch renewal/domestic-factor-ranking-gate-b-v2
+Your branch is up to date with 'origin/renewal/domestic-factor-ranking-gate-b-v2'.
+
+nothing to commit, working tree clean
+```
+
+### GitHub readback before documentation write
+
+- implementation HEAD: `beb4b4cf5e2c3315962abc8001aea4799a00bf6d`;
+- main: `02d7a1f1700397aec881539861b89f9a1a8c7234`;
+- branch ahead / behind: 9 / 0;
+- open PR for this target: none.
+
+### Result
+
+- Gate F complete-repository regression: PASS.
+- Ruff: PASS.
+- Working tree remained clean after user-local validation.
+- No post-validation implementation change was required.
+- Contract/fixture/tolerance semantics remain unchanged.
+- Legacy exact-selection reconstruction remains DEFERRED by prior user decision.
+
+### Documentation impact
+
+Updated canonical validation:
+
+- `docs/validation.md`
+- `docs/validation.ko.md`
+
+Updated migration state:
+
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+
+Updated operational handoff:
+
+- `docs/worklog/renewal-worklog.ko.md`
+
+### PR preparation
+
+The branch is prepared for review after this documentation commit.
+
+Planned PR boundary:
+
+- base: `main`
+- head: `renewal/domestic-factor-ranking-gate-b-v2`
+- target: thirteenth migration slice — redesigned domestic-equity cross-sectional selection
+- validation evidence: 150 complete-repository tests + Ruff PASS
+
+PR creation is intentionally not performed in this step because the request is to prepare through the
+PR-ready stage rather than to open/merge the PR.
+
+### Next action
+
+Review the final branch diff, then explicitly open the PR to `main`. After review and merge,
+record integration closure in canonical docs/work log.
+
+## WL-20261002-02 — PR #10 creation after final diff review
+
+**Time:** 2026-10-02 17:22 KST  
+**Status:** PR open — integration review pending  
+**Gate:** Gate G — Documentation and handoff  
+
+### Objective
+
+13번째 target의 final branch diff를 review하고, Gate F PASS evidence가 유지되는 상태에서 main 대상 PR을 생성한다.
+
+### Final diff review
+
+PR 생성 직전 GitHub compare:
+
+- base: `main@02d7a1f1700397aec881539861b89f9a1a8c7234`
+- head: `ac21debfc83214a07d36be47167ce8d2c3b1697b`
+- ahead / behind: 10 / 0
+
+Review scope:
+
+- production selector;
+- focused unit/regression tests;
+- synthetic acceptance fixture metadata;
+- architecture/data-flow/inventory/migration/validation documentation;
+- current handoff/work log.
+
+No PR-blocking inconsistency was identified.
+
+### PR creation
+
+Created:
+
+```text
+PR #10
+title: feat: add redesigned domestic equity selection
+head: renewal/domestic-factor-ranking-gate-b-v2
+base: main
+state: open
+draft: false
+```
+
+### Validation carried into PR
+
+USER-VERIFIED:
+
+```text
+python -m pytest -q
+150 passed in 3.84s
+
+python -m ruff check .
+All checks passed!
+```
+
+### Compatibility
+
+- REDESIGN status unchanged.
+- No claim that the selector reproduces the legacy 35-name recommendation.
+- Exact legacy final-selection semantics remain DEFERRED.
+
+### Next action
+
+Inspect PR #10 current checks/review state and merge only after explicit approval. After merge, record main-integration closure.
+
