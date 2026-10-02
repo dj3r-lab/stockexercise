@@ -1,39 +1,36 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-02 18:00 KST
-Active gate: Gate D — Migration classification and compatibility contract
+Last updated: 2026-10-02 18:16 KST
+Active gate: Gate E — Small implementation slice
 Active target: fourteenth migration target — weighted-momentum/WMA quant/USD allocation
-Overall status: in progress — Gate C full-state oracle frozen; Gate D classification not yet performed
+Overall status: planned — Gate D compatibility contract approved; Gate E implementation not yet started
 
 Last completed:
-- COMPLETE: fourteenth-target Gate C baseline capture.
-- FROZEN: `tests/fixtures/usd_quant_wma/expected_states.csv`, 3,897 rows.
-- VERIFIED: expected-state fixture Git blob `a9e0eab0857f8ebbe8aee7d83fb5aba130072b91`.
-- VERIFIED: expected-state fixture SHA-256 `22c004177cf727c514d4467c56ed619ffbcc348ac7050b76ca529c799ac6f333`.
-- FROZEN: provenance/configuration metadata in `tests/fixtures/usd_quant_wma/metadata.json`, blob `18ebb244d99445764598cb8b60f061442071884f`.
-- VERIFIED: frozen replay matches notebook `dynamic3 - WMA` CAGR/std exactly.
+- COMPLETE: fourteenth-target Gate D migration classification.
+- VERIFIED: existing `usd_quant_accounting` reproduces the frozen WMA accounting path with 0 exact mismatches across 3,897 rows / 189 rebalances.
+- APPROVED: reuse the existing accounting kernel; no WMA-specific accounting fork.
+- APPROVED: preserve literal term-wise WMA accumulation, zero endpoint `1/12`, and uncapped `RawWMA = 1 -> quant weight = 1`.
+- APPROVED: named target-local module `src/stockexercise/usd_quant_wma.py`.
+- NOT APPROVED: generic allocation-policy framework or project-wide execution abstraction.
 
 Current work:
-- Prepare Gate D migration classification against the frozen WMA oracle.
+- Gate E implementation is the next active slice.
 
 Blockers:
-- None identified for Gate D analysis.
+- None identified.
 
 Open questions:
-- Which WMA source behaviors are KEEP SEMANTICS / REIMPLEMENT versus redesign/drop/defer.
-- Whether the existing `usd_quant_accounting` kernel reproduces the frozen WMA accounting state row-by-row without source-semantic changes.
-- Tight floating-field regression tolerance and explicit coverage for the unexercised raw-WMA-zero boundary.
-- Whether WMA should remain a named strategy-local policy or justify any broader allocation-policy abstraction.
+- Gate E must demonstrate exact RawWMA/weight regression and constructed raw-WMA-zero coverage.
+- Complete-repository pytest/Ruff remain Gate F work.
 
 Next action:
-- Compare the frozen WMA oracle with the existing renewal accounting kernel and classify the migration boundary before implementation.
+- Implement `usd_quant_wma.py` and focused regression/boundary tests against the frozen 3,897-row oracle while reusing `usd_quant_accounting`.
 
 Relevant evidence:
 - Gate C oracle: `tests/fixtures/usd_quant_wma/expected_states.csv`
-- Oracle SHA-256: `22c004177cf727c514d4467c56ed619ffbcc348ac7050b76ca529c799ac6f333`
-- Metadata: `tests/fixtures/usd_quant_wma/metadata.json`
-- Validation: section 48
-- Migration map: section 24.6
+- Architecture: section 48
+- Validation: section 49
+- Migration map: sections 24.7–24.8
 - Working branch: `renewal/pr10-closure-target14-wma`
 
 ---
@@ -9087,4 +9084,55 @@ Perform Gate D classification using the frozen oracle, including diagnostic repl
 - Metadata: `tests/fixtures/usd_quant_wma/metadata.json`
 - Docs: validation section 48; migration-map section 24.6
 - Git: working branch `renewal/pr10-closure-target14-wma`
+
+## WL-20261002-07 — Fourteenth-target Gate D WMA compatibility classification
+
+**Time:** 2026-10-02 18:16 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration classification  
+
+### Objective
+
+Frozen WMA Gate C oracle을 기준으로 migration semantics와 existing `usd_quant_accounting` reuse 여부를 확정한다.
+
+### Work performed
+
+- Frozen WMA target weight로 current accounting kernel을 3,897 row 전체에 diagnostic replay했다.
+- Event, USDTradeQty, SMA, DMA, ResidualKRW, USDHoldings, Asset를 exact 비교했다.
+- WMA source behavior를 KEEP/REIMPLEMENT, REUSE, REDESIGN/DROP, DEFER로 분류했다.
+- Gate E target module/API와 regression boundary를 확정했다.
+
+### Result
+
+```text
+rows compared:       3897
+month rebalances:     189
+exact mismatches:       0
+```
+
+Gate D 결론:
+
+- WMA policy와 legacy compatibility semantics: KEEP / REIMPLEMENT
+- accounting transition: existing `usd_quant_accounting` REUSE
+- notebook-local mechanics/side effects: REDESIGN / DROP
+- corrected accounting, canonical CAGR, generic allocation/execution abstraction: DEFER / NOT APPROVED
+
+### Decisions
+
+Gate E target은 `src/stockexercise/usd_quant_wma.py`다. Accounting loop 복사는 하지 않는다. RawWMA/weight는 exact binary64 regression을 요구하며 raw-WMA-zero와 uncapped one boundary를 constructed test로 검증한다.
+
+### Validation
+
+Full frozen accounting path에서 exact mismatch 0. 이는 accounting-kernel reuse를 검증하며 WMA production implementation 자체는 아직 존재하지 않는다.
+
+### Next action
+
+Implement the target-specific WMA runner and focused regression/boundary tests, then move to Gate F complete-repository validation.
+
+### References
+
+- Architecture: section 48
+- Validation: section 49
+- Migration map: sections 24.7–24.8
+- Gate C oracle: `tests/fixtures/usd_quant_wma/expected_states.csv`
 

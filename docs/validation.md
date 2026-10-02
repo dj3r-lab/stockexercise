@@ -2623,3 +2623,36 @@ This baseline freezes observed source behavior only. It does not yet:
 
 Next gate: **Gate D — Migration classification and compatibility contract**.
 
+## 49. Fourteenth target Gate D diagnostic — shared accounting-kernel equivalence
+
+Frozen WMA target weights were supplied to the current `usd_quant_accounting` transition and compared against all frozen accounting states.
+
+```text
+rows compared:       3,897
+month rebalances:      189
+field mismatches:        0
+```
+
+Exact comparison fields:
+
+```text
+Event
+USDTradeQty
+SMA
+DMA
+ResidualKRW
+USDHoldings
+Asset
+```
+
+Final diagnostic state also matches the Gate C oracle exactly:
+
+```text
+SMA          3,810,401,618
+DMA             48,665,616
+ResidualKRW     -4,583,039.06461142
+USDHoldings     37,618
+```
+
+This validates accounting-kernel reuse only; no renewal WMA policy runtime exists yet.
+

@@ -2934,8 +2934,8 @@ Out of scope for this Gate B target:
 Gate A target selection: COMPLETE
 Gate B as-is behavior/data-flow trace: COMPLETE
 Gate C baseline: COMPLETE
-Gate D classification: NOT STARTED — next
-Implementation: NOT STARTED
+Gate D classification: COMPLETE
+Implementation: NOT STARTED — Gate E next
 ```
 
 Working branch:
@@ -3012,4 +3012,30 @@ Frozen key boundaries:
 Gate C freezes behavior only. Renewal accounting-kernel equivalence and migration semantics are not yet classified.
 
 **Next gate: Gate D — Migration classification and compatibility contract.**
+
+### 24.7 Gate D classification — WMA compatibility contract
+
+Gate D is complete.
+
+- **KEEP / REIMPLEMENT:** literal WMA policy, endpoint behavior, legacy compatibility metrics and monetary semantics.
+- **REUSE:** existing `usd_quant_accounting`.
+- **REDESIGN / DROP:** notebook-local I/O, month-string mechanics, unused/dead exploratory state, side effects.
+- **DEFER / NOT APPROVED:** corrected accounting, canonical CAGR, generic allocation framework, project-wide execution, separate `SmallMT.csv` policy.
+
+Kernel diagnostic: **3,897 rows / 189 rebalances / 0 exact mismatches** for Event, USDTradeQty, SMA, DMA, ResidualKRW, USDHoldings, and Asset.
+
+Approved Gate E target: `src/stockexercise/usd_quant_wma.py` with `USDQuantWMAConfig`, `USDQuantWMARowResult`, `USDQuantWMAResult`, and `run_usd_quant_wma(...)`.
+
+Gate E must preserve exact RawWMA/weight binary64 values and add constructed raw-WMA-zero and uncapped raw-WMA-one boundary coverage.
+
+### 24.8 Current status after Gate D
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE
+Gate E: NOT STARTED — next
+Gate F: NOT STARTED
+```
 

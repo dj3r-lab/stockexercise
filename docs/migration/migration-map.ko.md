@@ -2941,8 +2941,8 @@ Gate B에서 다음을 확정해야 한다.
 Gate A target selection: COMPLETE
 Gate B as-is behavior/data-flow trace: COMPLETE
 Gate C baseline: COMPLETE
-Gate D classification: NOT STARTED — next
-Implementation: NOT STARTED
+Gate D classification: COMPLETE
+Implementation: NOT STARTED — Gate E next
 ```
 
 Working branch:
@@ -3019,4 +3019,30 @@ Frozen 핵심 boundary:
 Gate C는 behavior만 freeze한다. Renewal accounting-kernel equivalence와 migration semantics는 아직 classification하지 않는다.
 
 **다음 gate: Gate D — Migration classification and compatibility contract.**
+
+### 24.7 Gate D classification — WMA compatibility contract
+
+Gate D를 완료했다.
+
+- **KEEP / REIMPLEMENT:** literal WMA policy, endpoint behavior, legacy compatibility metric 및 monetary semantics.
+- **REUSE:** 기존 `usd_quant_accounting`.
+- **REDESIGN / DROP:** notebook-local I/O, month-string mechanics, unused/dead exploratory state, side effect.
+- **DEFER / NOT APPROVED:** corrected accounting, canonical CAGR, generic allocation framework, project-wide execution, 별도 `SmallMT.csv` policy.
+
+Kernel diagnostic: Event, USDTradeQty, SMA, DMA, ResidualKRW, USDHoldings, Asset에 대해 **3,897 rows / 189 rebalances / exact mismatch 0**.
+
+Approved Gate E target은 `src/stockexercise/usd_quant_wma.py`이며 `USDQuantWMAConfig`, `USDQuantWMARowResult`, `USDQuantWMAResult`, `run_usd_quant_wma(...)`를 사용한다.
+
+Gate E는 exact RawWMA/weight binary64 값을 보존하고 constructed raw-WMA-zero 및 uncapped raw-WMA-one boundary coverage를 추가해야 한다.
+
+### 24.8 Gate D 이후 현재 상태
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE
+Gate E: NOT STARTED — next
+Gate F: NOT STARTED
+```
 

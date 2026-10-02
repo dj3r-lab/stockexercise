@@ -2609,3 +2609,36 @@ Floating field tolerance는 literal source operation order에 근거한 tight to
 
 다음 gate는 **Gate D — Migration classification and compatibility contract**다.
 
+## 49. 14번째 target Gate D diagnostic — shared accounting-kernel equivalence
+
+Frozen WMA target weight를 current `usd_quant_accounting` transition에 공급하고 frozen accounting state 전체와 비교했다.
+
+```text
+rows compared:       3,897
+month rebalances:      189
+field mismatches:        0
+```
+
+Exact comparison field:
+
+```text
+Event
+USDTradeQty
+SMA
+DMA
+ResidualKRW
+USDHoldings
+Asset
+```
+
+Final diagnostic state도 Gate C oracle과 exact 일치한다.
+
+```text
+SMA          3,810,401,618
+DMA             48,665,616
+ResidualKRW     -4,583,039.06461142
+USDHoldings     37,618
+```
+
+이는 accounting-kernel reuse만 검증한다. 아직 renewal WMA policy runtime은 존재하지 않는다.
+
