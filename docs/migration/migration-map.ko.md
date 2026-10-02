@@ -2821,3 +2821,135 @@ PR 생성 직전 review 결과:
 
 PR #10은 현재 **open / not merged** 상태다. Merge 및 main-integration closure는 별도 단계다.
 
+### 23.14 Main integration closure — PR #10
+
+PR #10 `feat: add redesigned domestic equity selection`이 2026-10-02 17:26:17 KST에 `main`으로 merge되었다.
+
+Integration identity:
+
+```text
+head: renewal/domestic-factor-ranking-gate-b-v2@7098619fd52b6dd1085d4f741817dbd15e529739
+base: main
+merge commit: 900e6a39119cfc1b247ec6449ba3b561d0db2e87
+```
+
+Merge에 그대로 승계된 executable acceptance:
+
+```text
+python -m pytest -q
+150 passed in 3.84s
+
+python -m ruff check .
+All checks passed!
+```
+
+이 closure 기록 자체는 post-merge production code를 변경하지 않는다.
+
+13번째 target 상태:
+
+- redesigned domestic-equity selection이 `main`에 통합됨;
+- Gate F PASS 유지;
+- Gate G integration/handoff closure 완료;
+- exact legacy final-selection semantics는 계속 DEFERRED;
+- historical 35-name recommendation은 diagnostic evidence로만 유지하며 compatibility oracle이 아님.
+
+## 24. 14번째 migration target — weighted-momentum/WMA quant/USD allocation
+
+### 24.1 Target 선정
+
+14번째 migration target은 다음으로 선정한다.
+
+```text
+weighted-momentum/WMA quant/USD allocation
+```
+
+Primary legacy source:
+
+```text
+stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95
+실험용/달러+퀀트 백테스트_코드만.ipynb
+Git blob: f827e2fdca8529faef499d22dad306a84e586b92
+code-cell marker: #동적자분2
+```
+
+선정 근거:
+
+- PR #10으로 기존 최우선 domestic-selection candidate가 closure됨;
+- 남은 가장 강한 Gate A `MIGRATE` 후보는 WMA allocation policy와 별도 `SmallMT.csv` dollar-market-timing policy다;
+- WMA source path에는 result/provenance evidence만이 아니라 명시적인 executable policy logic이 남아 있다;
+- 이미 통합된 fixed-50:50, inverse-volatility, momentum-score quant/USD slice와 직접 인접한 policy variant다;
+- family-specific monetary transition은 validated `usd_quant_accounting` boundary로 이미 표현되어 있어 다음 조사에서는 distinct allocation-policy semantics에 집중할 수 있다;
+- WMA path는 dollar-market-timing 후보가 요구하는 추가 `SmallMT.csv` dependency를 필요로 하지 않는다.
+
+이는 Gate A target-selection 결정일 뿐이며 compatibility semantics나 구현을 아직 승인하지 않는다.
+
+### 24.2 확인된 source-policy 관찰
+
+선정된 legacy cell은 quant sleeve의 월간 성과에서 quant allocation weight를 계산한다.
+
+확인된 source sequence:
+
+1. 월이 바뀔 때 quant sleeve의 월간 gross return 하나를 계산한다;
+2. 월간 return이 12개 미만이면 `a = 0.5`를 유지한다;
+3. 12개 이상이면 `h = 1..12` horizon별 cumulative gross return을 만든다;
+4. horizon `h`의 cumulative gross return이 `1` 이상이면 `I_h = 1`, 아니면 `0`으로 둔다;
+5. weighted score `WMA = sum(h * I_h for h in 1..12) / 78`를 계산한다;
+6. `WMA == 0`이면 quant weight `a = 1/12`, 그 외에는 `a = WMA`로 둔다;
+7. FX weight를 `b = 1 - a`로 두고 결과 target weight를 legacy-form monthly quant/USD rebalance/accounting block에 공급한다.
+
+이 source cell에는 momentum-score cell의 명시적 `score == 1 -> 11/12` cap이 없다. 따라서 12개 weighted indicator가 모두 positive이면 source expression상 `a = 1`이 가능하다. 이 관찰은 compatibility claim 전에 baseline/regression으로 동결해야 한다.
+
+### 24.3 Initial Gate B boundary
+
+초기 as-is trace boundary:
+
+```text
+normalized FX rows + quant total-asset rows
+        ↓
+monthly quant-sleeve gross returns
+        ↓
+1..12 month cumulative-return indicators
+        ↓
+weighted horizon score / target quant weight
+        ↓
+legacy-form quant/USD accounting transition
+        ↓
+row-level portfolio state + summary metrics
+```
+
+Gate B에서 다음을 확정해야 한다.
+
+- exact source input identity, date coverage, ordering, alignment;
+- cumulative product와 weighted score의 exact binary64 operation order;
+- 12개 monthly observation 이전 warm-up semantics;
+- exact `WMA == 0`, `WMA == 1` boundary behavior;
+- initialization 및 month-transition timing;
+- stored historical output이 존재하여 deterministic oracle로 사용 가능한지;
+- 그렇지 않다면 representative intermediate policy state와 full portfolio state를 포함한 reproducible source-execution baseline;
+- frozen WMA target weight를 공급했을 때 현재 renewal `usd_quant_accounting` kernel이 selected cell을 변경 없이 재현하는지.
+
+이번 Gate B target의 범위 밖:
+
+- 별도 `SmallMT.csv` dollar-market-timing policy;
+- corrected/canonical cash accounting;
+- generic project-wide portfolio/execution abstraction;
+- unrelated domestic-equity/crypto strategy.
+
+### 24.4 현재 상태
+
+```text
+Gate A target selection: COMPLETE
+Gate B as-is behavior/data-flow trace: NOT STARTED
+Gate C baseline: NOT STARTED
+Gate D classification: NOT STARTED
+Implementation: NOT STARTED
+```
+
+Working branch:
+
+```text
+renewal/pr10-closure-target14-wma
+```
+
+다음 작업은 `#동적자분2` source path를 end-to-end로 추적하고, baseline capture나 implementation 전에 verified as-is flow를 `docs/data-flow.md` / `docs/data-flow.ko.md`에 기록하는 것이다.
+

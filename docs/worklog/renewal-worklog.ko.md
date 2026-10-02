@@ -1,37 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-02 17:22 KST
-Active gate: Gate G — Documentation and handoff
-Active target: thirteenth migration target — domestic-equity cross-sectional factor ranking / stock selection
-Overall status: PR open — Gate F passed; PR #10 created and awaiting integration review/merge
+Last updated: 2026-10-02 17:33 KST
+Active gate: Gate B — As-is behavior and data flow
+Active target: fourteenth migration target — weighted-momentum/WMA quant/USD allocation
+Overall status: planned — Gate A target selection complete; Gate B source/data-flow trace not yet started
 
 Last completed:
-- REVIEWED: final branch diff against main; no PR-blocking inconsistency found.
-- CREATED: PR #10 `feat: add redesigned domestic equity selection`, head `renewal/domestic-factor-ranking-gate-b-v2` -> base `main`.
-- USER-VERIFIED: complete repository pytest passes 150 tests in 3.84s.
-- USER-VERIFIED: Ruff reports `All checks passed!`.
-- COMPLETE: Gate F executable validation.
-- VERIFIED: exact legacy final-selection semantics remain DEFERRED and the historical 35-name set remains diagnostic evidence only.
+- MERGED: PR #10 `feat: add redesigned domestic equity selection` into `main` at merge commit `900e6a39119cfc1b247ec6449ba3b561d0db2e87`.
+- CLOSED: thirteenth migration target main integration / Gate G handoff.
+- SELECTED: fourteenth migration target — weighted-momentum/WMA quant/USD allocation.
+- VERIFIED: legacy source cell `#동적자분2` in notebook blob `f827e2fdca8529faef499d22dad306a84e586b92` contains explicit weighted-horizon momentum policy logic.
+- VERIFIED: the target is distinct from the integrated momentum-score policy while remaining adjacent to the validated narrow quant/USD accounting family.
 
 Current work:
-- PR #10 integration review.
+- Fourteenth target is selected; Gate B evidence trace is the next active work.
 
 Blockers:
-- None identified in the final diff review.
+- None identified for starting Gate B.
 
 Open questions:
-- Whether PR #10 should now be merged into main.
+- Exact WMA source input identity/date contract and whether a stored historical output can serve as the Gate C oracle.
+- Exact binary64 operation order and boundary behavior, especially warm-up, `WMA == 0`, and `WMA == 1`.
+- Whether the existing `usd_quant_accounting` kernel reproduces the selected legacy cell unchanged once WMA target weights are frozen.
 
 Next action:
-- Review PR #10 state/checks and, with explicit approval, merge it into main.
-- After merge, record main-integration closure and refresh canonical handoff state.
+- Trace `실험용/달러+퀀트 백테스트_코드만.ipynb` cell `#동적자분2` end-to-end and update `docs/data-flow.md` / `docs/data-flow.ko.md` with the verified Gate B as-is flow.
 
 Relevant evidence:
+- Main integration: `main@900e6a39119cfc1b247ec6449ba3b561d0db2e87`
 - PR #10: https://github.com/dj3r-lab/stockexercise/pull/10
-- User-local complete validation: `150 passed in 3.84s`; Ruff `All checks passed!`
-- Validation: section 47
-- Migration map: sections 23.12–23.13
-- Working branch: `renewal/domestic-factor-ranking-gate-b-v2`
+- Legacy WMA notebook: `stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95`, blob `f827e2fdca8529faef499d22dad306a84e586b92`
+- Legacy inventory: section 11.8
+- Migration map: sections 23.14 and 24
+- Working branch: `renewal/pr10-closure-target14-wma`
 
 ---
 
@@ -8636,4 +8637,192 @@ All checks passed!
 ### Next action
 
 Inspect PR #10 current checks/review state and merge only after explicit approval. After merge, record main-integration closure.
+
+## WL-20261002-03 — PR #10 merge and thirteenth-target main integration closure
+
+**Time:** 2026-10-02 17:33 KST  
+**Status:** validated  
+**Gate:** Gate G — Documentation and handoff  
+
+### Objective
+
+PR #10의 실제 GitHub merge 상태를 기준으로 13번째 migration target의 main integration closure를 기록하고 stale handoff 상태를 해소한다.
+
+### Starting point
+
+- 기존 Current Handoff Snapshot은 PR #10을 `open / awaiting integration review`로 기록하고 있었다.
+- 실제 GitHub 상태에서는 PR #10이 이미 merge되어 work log와 repository state가 충돌했다.
+
+### Scope inspected
+
+- PR #10 `feat: add redesigned domestic equity selection`
+- `main` branch HEAD
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Work performed
+
+- PR #10의 current state를 GitHub에서 재확인했다.
+- merge identity와 merge time을 고정했다.
+- migration map EN/KO pair에 section 23.14 main-integration closure를 추가했다.
+- 13번째 target을 integrated / Gate G closed 상태로 handoff에 반영했다.
+
+### Result
+
+- VERIFIED: PR #10 state = merged.
+- VERIFIED: merged at 2026-10-02 17:26:17 KST.
+- VERIFIED: merge commit = `900e6a39119cfc1b247ec6449ba3b561d0db2e87`.
+- VERIFIED: thirteenth target is integrated on `main`.
+- Exact legacy final-selection semantics remain DEFERRED; historical 35-name recommendation remains diagnostic evidence only.
+
+### Decisions
+
+None.  
+이번 entry는 이미 발생한 Git integration을 canonical/operational documentation에 반영하는 closure다.
+
+### Validation
+
+- GitHub PR readback: PR #10 = closed / merged.
+- `main` HEAD readback: `900e6a39119cfc1b247ec6449ba3b561d0db2e87`.
+- Merge 전 USER-VERIFIED acceptance는 `150 passed in 3.84s`, Ruff `All checks passed!`로 유지된다.
+- Post-merge production code를 변경하지 않았다.
+
+### Documentation impact
+
+Updated:
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- 13번째 selector의 REDESIGN status unchanged.
+- Legacy 35-name exact reproduction claim 없음.
+- 기존 Gate F validation claim unchanged.
+
+### Risks / unknowns
+
+None for the integration closure.
+
+### Next action
+
+Remaining legacy candidate map을 기준으로 14번째 migration target을 선정한다.
+
+### References
+
+- PR: https://github.com/dj3r-lab/stockexercise/pull/10
+- Git: `main@900e6a39119cfc1b247ec6449ba3b561d0db2e87`
+- Docs: migration-map section 23.14
+
+
+## WL-20261002-04 — Fourteenth-target selection: weighted-momentum/WMA quant/USD allocation
+
+**Time:** 2026-10-02 17:33 KST  
+**Status:** planned — Gate A target selected; Gate B pending  
+**Gate:** Gate A — Inventory  
+
+### Objective
+
+PR #10 이후 남은 legacy `MIGRATE` 후보를 다시 대조하고, 다음으로 Gate B/C를 진행할 14번째 migration target을 evidence 기반으로 선정한다.
+
+### Starting point
+
+Remaining strongest candidates:
+
+1. weighted-momentum/WMA quant/USD allocation;
+2. `SmallMT.csv` 기반 quant/USD dollar market timing.
+
+13번째 domestic-equity selection은 PR #10으로 `main` 통합 완료 상태다.
+
+### Scope inspected
+
+- `docs/migration/legacy-inventory.md`
+- `docs/migration/legacy-inventory.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `src/stockexercise/usd_quant_momentum_score.py`
+- `src/stockexercise/usd_quant_accounting.py`
+- legacy `실험용/달러+퀀트 백테스트_코드만.ipynb`
+- legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`
+
+### Work performed
+
+- Legacy notebook blob `f827e2fdca8529faef499d22dad306a84e586b92`를 직접 읽고 WMA cell `#동적자분2`를 확인했다.
+- WMA policy가 기존 momentum-score와 다른 12-horizon weighted policy임을 확인했다.
+- Current renewal의 validated narrow `usd_quant_accounting` family boundary와의 adjacency를 확인했다.
+- 별도 `SmallMT.csv` dependency가 필요한 dollar-market-timing 후보와 비교했다.
+- Canonical inventory EN/KO pair에 source evidence와 선정 결과를 추가했다.
+- Canonical migration map EN/KO pair에 14번째 target, initial Gate B boundary, unresolved questions를 추가했다.
+
+### Result
+
+VERIFIED source observations:
+
+- 12개 monthly gross return 이전에는 quant weight `a = 0.5`;
+- horizon `h = 1..12`의 cumulative gross return이 `1` 이상인지 binary indicator를 만든다;
+- source-equivalent weighted score는 `sum(h * I_h) / 78`;
+- score가 `0`이면 `a = 1/12`, 그 외에는 `a = score`;
+- source cell에는 `score == 1 -> 11/12` cap이 없어 `a = 1`이 가능하다;
+- downstream에는 legacy-form monthly quant/USD rebalance/accounting block이 이어진다.
+
+SELECTED:
+
+```text
+fourteenth migration target
+= weighted-momentum/WMA quant/USD allocation
+```
+
+### Decisions
+
+Gate A target-selection decision:
+
+- WMA quant/USD allocation을 14번째 target으로 선정한다.
+- Dollar-market-timing policy는 remaining `MIGRATE` candidate로 유지한다.
+- 아직 KEEP/REDESIGN/DROP 등의 Gate D classification을 하지 않는다.
+- Generic allocation engine 또는 project-wide execution abstraction을 승인하지 않는다.
+
+### Validation
+
+- Legacy source was read from exact Git blob `f827e2fdca8529faef499d22dad306a84e586b92`.
+- WMA formula was derived from the executable source order rather than inferred from labels or result plots.
+- Current renewal source confirms momentum-score allocation and shared accounting are separate boundaries.
+- Documentation-only change; executable tests were not required for target selection.
+
+### Documentation impact
+
+Updated:
+- `docs/migration/legacy-inventory.md`
+- `docs/migration/legacy-inventory.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+No `docs/data-flow.*` update yet because Gate B trace has not started.
+
+### Compatibility
+
+- No WMA compatibility claim yet.
+- No production code change.
+- Existing fixed-50:50 / inverse-volatility / momentum-score behavior is unchanged.
+- Shared accounting reuse remains a Gate B/C/D question for this target until reproducible comparison is established.
+
+### Risks / unknowns
+
+- Exact input fixture identity/date range for the WMA path is not yet frozen.
+- Stored source output/oracle availability is not yet established.
+- Binary64 operation-order sensitivity is not yet measured.
+- Exact full-state compatibility with `usd_quant_accounting` is not yet demonstrated.
+
+### Next action
+
+Trace legacy `#동적자분2` end-to-end and write the paired Gate B as-is data-flow record before any baseline capture or implementation.
+
+### References
+
+- Legacy source: `stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95/실험용/달러+퀀트 백테스트_코드만.ipynb`
+- Legacy notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
+- Renewal code: `src/stockexercise/usd_quant_momentum_score.py`, `src/stockexercise/usd_quant_accounting.py`
+- Docs: legacy-inventory section 11.8; migration-map section 24
+- Git: working branch `renewal/pr10-closure-target14-wma`
 

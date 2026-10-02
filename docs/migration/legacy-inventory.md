@@ -262,3 +262,26 @@ The newly supplied files are not a same-date pair.
 Inventory consequence: keep both as **INSPECT / provenance evidence**, but do not combine them into one historical universe baseline.
 
 The exact 2022-10-04 KOSPI half already provides useful negative evidence against several strict legacy-filter interpretations. Exact joint replay still requires `kosdaq20221004.xlsx`.
+
+### 11.8 Post-PR #10 backlog update and fourteenth-target selection — 2026-10-02
+
+PR #10 integrated the redesigned domestic-equity cross-sectional selection slice into `main` at merge commit `900e6a39119cfc1b247ec6449ba3b561d0db2e87`. The exact legacy final-selection transform remains DEFERRED as documented in the migration map; the renewal selector is not a legacy-regression implementation.
+
+Among the remaining Gate A `MIGRATE` candidates, the strongest two are now:
+
+1. `실험용/달러+퀀트 백테스트_코드만.ipynb` weighted-momentum/WMA quant/USD allocation;
+2. the same notebook's `SmallMT.csv`-driven dollar-market-timing policy.
+
+The weighted-momentum/WMA path was inspected directly at legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`.
+
+Verified source evidence:
+
+- notebook Git blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- relevant code cell marker: `#동적자분2`;
+- the policy consumes the same FX/quant source families as the already migrated quant/USD allocation slices;
+- after twelve monthly quant-sleeve gross returns are available, it forms twelve cumulative-return horizon indicators and combines them with horizon weights `1..12`, normalized by `78`;
+- the resulting policy weight feeds the same legacy-form quant/USD rebalance/accounting block represented in renewal by the narrow `usd_quant_accounting` boundary;
+- unlike the dollar-market-timing candidate, this path does not introduce the additional `SmallMT.csv` signal dependency.
+
+Gate A consequence: select the **weighted-momentum/WMA quant/USD allocation** as the fourteenth migration target. This is a target-selection decision only, not a Gate D compatibility classification. Gate B must still trace exact input identity, operation order, warm-up/boundary behavior, and a reproducible full-state oracle.
+

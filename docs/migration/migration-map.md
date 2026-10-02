@@ -2814,3 +2814,135 @@ Pre-PR review findings:
 
 PR #10 is currently **open / not merged**. Merge and main-integration closure are separate subsequent steps.
 
+### 23.14 Main integration closure — PR #10
+
+PR #10 `feat: add redesigned domestic equity selection` was merged into `main` on 2026-10-02 17:26:17 KST.
+
+Integration identity:
+
+```text
+head: renewal/domestic-factor-ranking-gate-b-v2@7098619fd52b6dd1085d4f741817dbd15e529739
+base: main
+merge commit: 900e6a39119cfc1b247ec6449ba3b561d0db2e87
+```
+
+The executable acceptance carried into the merge remains:
+
+```text
+python -m pytest -q
+150 passed in 3.84s
+
+python -m ruff check .
+All checks passed!
+```
+
+No post-merge production-code change is introduced by this closure record.
+
+Thirteenth-target status:
+
+- redesigned domestic-equity selection is integrated on `main`;
+- Gate F remains PASS;
+- Gate G integration/handoff closure is complete;
+- exact legacy final-selection semantics remain DEFERRED;
+- the historical 35-name recommendation remains diagnostic evidence only and is not a compatibility oracle.
+
+## 24. Fourteenth migration target — weighted-momentum/WMA quant/USD allocation
+
+### 24.1 Target selection
+
+The fourteenth migration target is selected as:
+
+```text
+weighted-momentum/WMA quant/USD allocation
+```
+
+Primary legacy source:
+
+```text
+stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95
+실험용/달러+퀀트 백테스트_코드만.ipynb
+Git blob: f827e2fdca8529faef499d22dad306a84e586b92
+code-cell marker: #동적자분2
+```
+
+Selection rationale:
+
+- PR #10 has closed the previously highest-priority domestic-selection candidate;
+- the remaining strongest Gate A `MIGRATE` candidates are the WMA allocation policy and the separate `SmallMT.csv` dollar-market-timing policy;
+- the WMA source path contains explicit executable policy logic rather than only result/provenance evidence;
+- it is a direct policy variant adjacent to the already integrated fixed-50:50, inverse-volatility, and momentum-score quant/USD slices;
+- the family-specific monetary transition is already represented by the validated `usd_quant_accounting` boundary, allowing the next investigation to focus on the distinct allocation-policy semantics;
+- the WMA path does not require the additional `SmallMT.csv` dependency that the dollar-market-timing candidate requires.
+
+This is a Gate A target-selection decision only. It does not yet approve compatibility semantics or implementation.
+
+### 24.2 Verified source-policy observations
+
+The selected legacy cell computes the quant allocation weight from monthly quant-sleeve performance.
+
+Observed source sequence:
+
+1. compute one monthly gross return at each month transition;
+2. before twelve monthly returns exist, keep `a = 0.5`;
+3. once twelve returns exist, build cumulative gross return for horizons `h = 1..12`;
+4. define `I_h = 1` when the cumulative gross return over horizon `h` is at least `1`, otherwise `0`;
+5. compute the weighted score `WMA = sum(h * I_h for h in 1..12) / 78`;
+6. if `WMA == 0`, set quant weight `a = 1/12`; otherwise set `a = WMA`;
+7. set FX weight `b = 1 - a` and feed the resulting target weight into the legacy-form monthly quant/USD rebalance/accounting block.
+
+The source cell does **not** contain the momentum-score cell's explicit `score == 1 -> 11/12` cap; if all twelve weighted indicators are positive, the observed source expression permits `a = 1`. This observation must be frozen and regression-tested before any compatibility claim.
+
+### 24.3 Initial Gate B boundary
+
+Initial as-is trace boundary:
+
+```text
+normalized FX rows + quant total-asset rows
+        ↓
+monthly quant-sleeve gross returns
+        ↓
+1..12 month cumulative-return indicators
+        ↓
+weighted horizon score / target quant weight
+        ↓
+legacy-form quant/USD accounting transition
+        ↓
+row-level portfolio state + summary metrics
+```
+
+Gate B must establish:
+
+- exact source input identities, date coverage, ordering, and alignment;
+- the exact binary64 operation order of cumulative products and the weighted score;
+- warm-up semantics before twelve monthly observations;
+- exact `WMA == 0` and `WMA == 1` boundary behavior;
+- initialization and month-transition timing;
+- whether a stored historical output exists and can serve as a deterministic oracle;
+- otherwise, a reproducible source-execution baseline with representative intermediate policy states and full portfolio state;
+- whether the existing renewal `usd_quant_accounting` kernel reproduces the selected cell unchanged when supplied the frozen WMA target weights.
+
+Out of scope for this Gate B target:
+
+- the separate `SmallMT.csv` dollar-market-timing policy;
+- corrected/canonical cash accounting;
+- generic project-wide portfolio or execution abstractions;
+- unrelated domestic-equity or crypto strategies.
+
+### 24.4 Current status
+
+```text
+Gate A target selection: COMPLETE
+Gate B as-is behavior/data-flow trace: NOT STARTED
+Gate C baseline: NOT STARTED
+Gate D classification: NOT STARTED
+Implementation: NOT STARTED
+```
+
+Working branch:
+
+```text
+renewal/pr10-closure-target14-wma
+```
+
+Next action: trace the `#동적자분2` source path end-to-end and record the verified as-is flow in `docs/data-flow.md` / `docs/data-flow.ko.md` before baseline capture or implementation.
+
