@@ -2819,7 +2819,7 @@ PR 생성 직전 review 결과:
 - Gate F evidence는 USER-VERIFIED `150 passed in 3.84s` 및 Ruff `All checks passed!`로 기록됨;
 - exact legacy selection semantics는 계속 DEFER이며 historical 35-name output은 compatibility oracle이 아님.
 
-PR #10은 현재 **open / not merged** 상태다. Merge 및 main-integration closure는 별도 단계다.
+Section 23.13 기록 시점에는 PR #10이 **open / not merged** 상태였다. 이후 merge 상태는 section 23.14에 기록한다.
 
 ### 23.14 Main integration closure — PR #10
 

@@ -2812,7 +2812,7 @@ Pre-PR review findings:
 - Gate F evidence records USER-VERIFIED `150 passed in 3.84s` and Ruff `All checks passed!`;
 - exact legacy selection semantics remain DEFERRED and the historical 35-name output is not a compatibility oracle.
 
-PR #10 is currently **open / not merged**. Merge and main-integration closure are separate subsequent steps.
+At the time section 23.13 was recorded, PR #10 was **open / not merged**. Its subsequent merge is recorded in section 23.14.
 
 ### 23.14 Main integration closure — PR #10
 
