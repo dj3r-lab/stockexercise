@@ -2374,3 +2374,238 @@ Acceptance interpretation:
 
 The branch is ready for Gate G documentation/handoff and pull-request review preparation.
 
+## 48. 열네 번째 target Gate C baseline — weighted-momentum/WMA quant/USD allocation
+
+Gate C에서 legacy notebook cell 7 / `#동적자분2`의 complete source-derived state path를 freeze한다.
+
+Frozen fixture:
+
+```text
+tests/fixtures/usd_quant_wma/
+    expected_states.csv
+    metadata.json
+```
+
+### 48.1 Provenance
+
+Primary source identity:
+
+```text
+legacy revision:
+7574aea6b09207b9704261338c3da10071d9cc95
+
+notebook:
+실험용/달러+퀀트 백테스트_코드만.ipynb
+
+notebook blob:
+f827e2fdca8529faef499d22dad306a84e586b92
+
+selected cell:
+index 7 / #동적자분2
+execution_count: null
+stored outputs: 0
+```
+
+Raw input:
+
+```text
+실험용/원달러환율.csv
+blob: 6c036dc264b5cb1f65f0885c9fffc861a2afed73
+rows: 4,117
+range: 2007-01-01 .. 2022-10-10
+
+실험용/2500거래내역.csv
+blob: 8688993278a5ad071c5ee1ab203653202b7ee11a
+rows: 3,897
+range: 2007-01-02 .. 2022-10-07
+```
+
+Target은 이미 lock된 fifth-slice normalized input을 복제하지 않고 identity로 재사용한다.
+
+```text
+tests/fixtures/usd_quant_50_50/fx_input.csv
+blob:   69a6850eb89723eceac20e3656b1a2a26a4be87d
+sha256: eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4
+
+tests/fixtures/usd_quant_50_50/quant_input.csv
+blob:   89784b81f71556fa75976b5b75c0326b300d5903
+sha256: 9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5
+```
+
+Notebook metadata에는 Python `3.7.11`이 기록되어 있다. Pandas/NumPy package version은 보존되어 있지 않아 unknown이다.
+
+### 48.2 Frozen full-state oracle
+
+```text
+expected_states.csv
+rows:    3,897
+blob:    a9e0eab0857f8ebbe8aee7d83fb5aba130072b91
+sha256:  22c004177cf727c514d4467c56ed619ffbcc348ac7050b76ca529c799ac6f333
+```
+
+Column:
+
+```text
+Date
+Event
+MonthlyReturnCount
+PositiveHorizonCount
+WeightedHorizonNumerator
+RawWMA
+QuantWeight
+FXWeight
+USDTradeQty
+SMA
+DMA
+ResidualKRW
+USDHoldings
+Asset
+RunningPeak
+WorstMDDPercent
+```
+
+추가 `WeightedHorizonNumerator` field는 정확한 수학적 weighted numerator `sum(h * I_h)`를 기록한다. `RawWMA`는 term-wise `h * I_h / 78` accumulation의 literal source binary64 결과를 별도로 freeze한다. 따라서 향후 algebraically equivalent하지만 binary64 결과가 다른 rewrite를 regression에서 탐지할 수 있다.
+
+### 48.3 Frozen policy boundary
+
+Baseline은 다음을 freeze한다.
+
+```text
+warm-up:
+monthly return < 12 -> quant weight 0.5
+
+dynamic policy:
+I_h = 1 if trailing h-month cumulative gross return >= 1 else 0
+raw WMA = literal term-wise sum of h * I_h / 78
+
+endpoint:
+raw WMA == 0 -> quant weight 1/12
+otherwise    -> quant weight = raw WMA
+```
+
+Source에는 `raw WMA == 1 -> 11/12` cap이 없다.
+
+Historical path에서 관찰된 값:
+
+```text
+month transitions:       189
+dynamic WMA updates:     178
+raw WMA == 0:              0
+raw WMA == 1:             72
+min applied quant weight: 35/78 ~= 0.44871794871794873
+max applied quant weight: 1
+```
+
+Raw-WMA-zero branch는 source-defined지만 실행되지 않았으므로 이후 explicit boundary-test 항목으로 유지한다.
+
+### 48.4 Frozen event/state summary
+
+```text
+INIT                1
+FX_INIT_BUY         1
+REBAL_BUY_USD     122
+REBAL_SELL_USD     67
+HOLD             3706
+```
+
+First dynamic row:
+
+```text
+date:                       2008-01-02
+monthly return count:       12
+positive horizon count:     12
+weighted horizon numerator: 78
+raw WMA:                    1
+quant weight:               1
+FX weight:                  0
+event:                      REBAL_SELL_USD
+USD trade qty:              35,030
+```
+
+Last dynamic row:
+
+```text
+date:                       2022-10-04
+monthly return count:       189
+positive horizon count:     11
+weighted horizon numerator: 77
+raw WMA:                    0.9871794871794872
+quant weight:               0.9871794871794872
+FX weight:                  0.012820512820512775
+event:                      REBAL_BUY_USD
+USD trade qty:              34,200
+```
+
+Residual-KRW path는 3,651 row에서 음수다. 첫 negative row는 2008-01-02의 `-52,518.77231249654` KRW이며, frozen minimum residual은 2022-08-01의 `-4,585,455.081132784` KRW다.
+
+Final source-derived state:
+
+```text
+date:                2022-10-07
+SMA:                 3,810,401,618 KRW
+DMA:                    48,665,616 KRW
+ResidualKRW:            -4,583,039.06461142
+USDHoldings:                     37,618
+Asset:               3,859,067,234 KRW
+RunningPeak:         4,388,694,093 KRW
+RunningPeakDate:     2022-01-05
+legacy MDD:                   -13.09%
+legacy CAGR:             0.3175466814583976
+daily population std:    0.006582853765726935
+```
+
+### 48.5 Secondary historical summary check
+
+Notebook cell 5에는 다음 hard-coded point가 있다.
+
+```text
+dynamic3 - WMA
+daily std = 0.006582853765726935
+CAGR      = 0.3175466814583976
+```
+
+두 값 모두 frozen source-derived replay와 exact 일치한다.
+
+이 hard-coded point는 **secondary summary evidence**로 유지한다. 3,897-row `expected_states.csv`가 canonical Gate C behavioral oracle이다.
+
+### 48.6 Comparison contract 및 Gate C 해석
+
+향후 Gate D/E regression에서 다음 state/integer field는 exact comparison 대상으로 둔다.
+
+```text
+Date
+Event
+MonthlyReturnCount
+PositiveHorizonCount
+WeightedHorizonNumerator
+USDTradeQty
+SMA
+USDHoldings
+RunningPeak
+WorstMDDPercent
+```
+
+Floating-point field:
+
+```text
+RawWMA
+QuantWeight
+FXWeight
+DMA
+ResidualKRW
+Asset
+```
+
+Floating field tolerance는 literal source operation order에 근거한 tight tolerance로 Gate D/E에서 정당화해야 한다. Gate C는 term-wise WMA accumulation이나 source `1 - b` accounting expression을 대수적으로 치환하는 것을 승인하지 않는다.
+
+**Gate C 완료.**
+
+이 baseline은 관찰된 source behavior만 freeze한다. 아직 다음을 의미하지 않는다.
+
+- 어떤 source quirk를 반드시 보존할지 classification;
+- renewal `usd_quant_accounting`과 row-by-row equivalence 증명;
+- WMA runtime implementation 승인;
+- 더 넓은 generic allocation abstraction 승인.
+
+다음 gate는 **Gate D — Migration classification and compatibility contract**다.
+

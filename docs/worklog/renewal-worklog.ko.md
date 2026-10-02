@@ -1,40 +1,39 @@
 # Current Handoff Snapshot
 
 Last updated: 2026-10-02 18:00 KST
-Active gate: Gate C — Baseline capture
+Active gate: Gate D — Migration classification and compatibility contract
 Active target: fourteenth migration target — weighted-momentum/WMA quant/USD allocation
-Overall status: in progress — Gate B complete; Gate C full-state oracle not yet frozen
+Overall status: in progress — Gate C full-state oracle frozen; Gate D classification not yet performed
 
 Last completed:
-- COMPLETE: fourteenth-target Gate B source/data-flow trace.
-- VERIFIED: source cell `#동적자분2` uses 3,897 aligned quant rows, 189 month transitions, and 178 dynamic WMA updates.
-- VERIFIED: literal WMA accumulation is binary64-sensitive; mathematically equivalent numerator-first rewriting is not yet approved.
-- VERIFIED: first dynamic update is 2008-01-02 with uncapped quant weight `a = 1`.
-- VERIFIED: source-derived final Asset = `3,859,067,234` KRW, legacy CAGR = `0.3175466814583976`, daily population std = `0.006582853765726935`.
-- VERIFIED: replay CAGR/std exactly match notebook cell-5 hard-coded `dynamic3 - WMA` summary.
+- COMPLETE: fourteenth-target Gate C baseline capture.
+- FROZEN: `tests/fixtures/usd_quant_wma/expected_states.csv`, 3,897 rows.
+- VERIFIED: expected-state fixture Git blob `a9e0eab0857f8ebbe8aee7d83fb5aba130072b91`.
+- VERIFIED: expected-state fixture SHA-256 `22c004177cf727c514d4467c56ed619ffbcc348ac7050b76ca529c799ac6f333`.
+- FROZEN: provenance/configuration metadata in `tests/fixtures/usd_quant_wma/metadata.json`, blob `18ebb244d99445764598cb8b60f061442071884f`.
+- VERIFIED: frozen replay matches notebook `dynamic3 - WMA` CAGR/std exactly.
 
 Current work:
-- Prepare Gate C baseline capture for the WMA target.
+- Prepare Gate D migration classification against the frozen WMA oracle.
 
 Blockers:
-- None identified for Gate C baseline generation from repository-held inputs.
+- None identified for Gate D analysis.
 
 Open questions:
-- Frozen full-state oracle identity/checksum has not yet been created.
-- Source-defined `WMA == 0 -> 1/12` branch is unexercised by the historical dataset.
-- Executable row-by-row equivalence to renewal `usd_quant_accounting` has not yet been demonstrated.
-- Gate D compatibility classification remains open.
+- Which WMA source behaviors are KEEP SEMANTICS / REIMPLEMENT versus redesign/drop/defer.
+- Whether the existing `usd_quant_accounting` kernel reproduces the frozen WMA accounting state row-by-row without source-semantic changes.
+- Tight floating-field regression tolerance and explicit coverage for the unexercised raw-WMA-zero boundary.
+- Whether WMA should remain a named strategy-local policy or justify any broader allocation-policy abstraction.
 
 Next action:
-- Freeze the 3,897-row source-derived WMA state path as a target-specific Gate C oracle and record provenance/checksum in `docs/validation.md` / `docs/validation.ko.md`.
+- Compare the frozen WMA oracle with the existing renewal accounting kernel and classify the migration boundary before implementation.
 
 Relevant evidence:
-- Legacy notebook: `stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95/실험용/달러+퀀트 백테스트_코드만.ipynb`
-- Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
-- Raw FX blob: `6c036dc264b5cb1f65f0885c9fffc861a2afed73`
-- Raw quant blob: `8688993278a5ad071c5ee1ab203653202b7ee11a`
-- Data flow: section 30
-- Migration map: section 24.5
+- Gate C oracle: `tests/fixtures/usd_quant_wma/expected_states.csv`
+- Oracle SHA-256: `22c004177cf727c514d4467c56ed619ffbcc348ac7050b76ca529c799ac6f333`
+- Metadata: `tests/fixtures/usd_quant_wma/metadata.json`
+- Validation: section 48
+- Migration map: section 24.6
 - Working branch: `renewal/pr10-closure-target14-wma`
 
 ---
@@ -8965,5 +8964,127 @@ Freeze the complete 3,897-row source-derived WMA state path as a target-specific
 - FX blob: `6c036dc264b5cb1f65f0885c9fffc861a2afed73`
 - Quant blob: `8688993278a5ad071c5ee1ab203653202b7ee11a`
 - Docs: data-flow section 30; migration-map section 24.5; legacy-inventory section 11.9
+- Git: working branch `renewal/pr10-closure-target14-wma`
+
+## WL-20261002-06 — Fourteenth-target Gate C full-state oracle freeze
+
+**Time:** 2026-10-02 18:00 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture  
+
+### Objective
+
+14번째 weighted-momentum/WMA quant/USD target의 verified Gate B source/input contract를 기준으로 complete 3,897-row behavioral oracle과 provenance metadata를 freeze한다.
+
+### Starting point
+
+- Gate B complete.
+- Exact source/input identity와 full source-derived replay는 검증됨.
+- Row-level stored WMA output은 없음.
+- 따라서 Gate C는 exact archived source semantics에서 reproducible source-derived oracle을 생성해야 했다.
+
+### Scope inspected
+
+- legacy notebook cell 7 / `#동적자분2`
+- raw FX/quant source identities
+- locked fifth-slice normalized FX/quant fixture identities
+- twelfth momentum-score Gate C fixture/metadata pattern
+- `docs/validation.md` / `docs/validation.ko.md`
+- migration-map and current handoff
+
+### Work performed
+
+- Literal source calculation order를 재생하여 3,897-row WMA state fixture를 생성했다.
+- Mathematical weighted numerator와 literal binary64 RawWMA를 별도 field로 보존했다.
+- Source/input provenance, notebook Python version, policy boundary, expected summary, comparison contract를 metadata에 기록했다.
+- Fixture readback으로 row count, first dynamic row, last dynamic row, final state를 재확인했다.
+- Expected-state fixture SHA-256을 계산하여 canonical validation 문서에 기록했다.
+- Validation EN/KO pair, migration-map EN/KO pair, worklog Current Handoff Snapshot을 갱신했다.
+
+### Result
+
+Frozen fixture:
+
+```text
+tests/fixtures/usd_quant_wma/expected_states.csv
+rows:   3897
+blob:   a9e0eab0857f8ebbe8aee7d83fb5aba130072b91
+sha256: 22c004177cf727c514d4467c56ed619ffbcc348ac7050b76ca529c799ac6f333
+
+tests/fixtures/usd_quant_wma/metadata.json
+blob:   18ebb244d99445764598cb8b60f061442071884f
+```
+
+Frozen key observations:
+
+- 189 rebalances / 178 dynamic WMA updates;
+- first dynamic row 2008-01-02 with RawWMA=1 and quant weight=1;
+- raw-WMA-zero occurrence 0;
+- raw-WMA-one occurrence 72;
+- final Asset 3,859,067,234 KRW;
+- running peak 4,388,694,093 KRW on 2022-01-05;
+- legacy MDD -13.09%;
+- legacy CAGR 0.3175466814583976;
+- daily population std 0.006582853765726935;
+- notebook hard-coded `dynamic3 - WMA` CAGR/std exact match.
+
+### Decisions
+
+Gate C behavior freeze only.
+
+No Gate D migration classification, implementation approval, generic abstraction approval, or accounting-kernel compatibility claim is made by this entry.
+
+### Validation
+
+- Fixture readback: 3,897 data rows plus header.
+- First dynamic row readback matches expected 2008-01-02 boundary.
+- Last dynamic row readback matches 2022-10-04 WMA state.
+- Final row readback matches 2022-10-07 final state.
+- Expected-state SHA-256 recorded.
+- Secondary CAGR/std historical point matches exactly.
+- No production code changed.
+
+### Documentation impact
+
+Updated:
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+Added:
+- `tests/fixtures/usd_quant_wma/expected_states.csv`
+- `tests/fixtures/usd_quant_wma/metadata.json`
+
+### Compatibility
+
+The frozen oracle preserves observed legacy state, including:
+
+- uncapped quant weight 1;
+- negative residual KRW;
+- literal term-wise WMA floating-point accumulation;
+- legacy `1 - b` accounting arithmetic;
+- source-form summary metrics.
+
+Whether these are required compatibility semantics is deferred to Gate D.
+
+### Risks / unknowns
+
+- Raw-WMA-zero source branch is not exercised by the frozen historical path.
+- Floating-field tolerance has not yet been approved.
+- Existing renewal accounting-kernel row equivalence for WMA has not yet been proven.
+- No WMA production runtime exists yet.
+
+### Next action
+
+Perform Gate D classification using the frozen oracle, including diagnostic replay through the existing `usd_quant_accounting` kernel and an explicit decision on source quirks/boundary coverage.
+
+### References
+
+- Oracle: `tests/fixtures/usd_quant_wma/expected_states.csv`
+- Oracle SHA-256: `22c004177cf727c514d4467c56ed619ffbcc348ac7050b76ca529c799ac6f333`
+- Metadata: `tests/fixtures/usd_quant_wma/metadata.json`
+- Docs: validation section 48; migration-map section 24.6
 - Git: working branch `renewal/pr10-closure-target14-wma`
 

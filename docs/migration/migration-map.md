@@ -2933,8 +2933,8 @@ Out of scope for this Gate B target:
 ```text
 Gate A target selection: COMPLETE
 Gate B as-is behavior/data-flow trace: COMPLETE
-Gate C baseline: NOT STARTED — next
-Gate D classification: NOT STARTED
+Gate C baseline: COMPLETE
+Gate D classification: NOT STARTED — next
 Implementation: NOT STARTED
 ```
 
@@ -2969,4 +2969,47 @@ Gate B does not yet establish executable compatibility with renewal `usd_quant_a
 **Next gate: Gate C — Baseline capture.**
 
 Next action: freeze the 3,897-row source-derived WMA state path as a target-specific oracle, record provenance/checksum in `docs/validation.md` / `docs/validation.ko.md`, and preserve the literal WMA accumulation order in the baseline generator.
+
+### 24.6 Gate C baseline frozen — WMA full-state oracle
+
+Gate C is complete.
+
+Frozen target fixture:
+
+```text
+tests/fixtures/usd_quant_wma/expected_states.csv
+rows:   3,897
+blob:   a9e0eab0857f8ebbe8aee7d83fb5aba130072b91
+sha256: 22c004177cf727c514d4467c56ed619ffbcc348ac7050b76ca529c799ac6f333
+
+tests/fixtures/usd_quant_wma/metadata.json
+blob:   18ebb244d99445764598cb8b60f061442071884f
+```
+
+The oracle freezes the complete source-derived row state from notebook cell 7 / `#동적자분2`, including:
+
+- monthly-return observation count;
+- cumulative-horizon positive count;
+- exact mathematical weighted numerator;
+- literal source-order RawWMA;
+- quant/FX weights;
+- event and USD trade quantity;
+- SMA / DMA / residual KRW / USD holdings / Asset;
+- running peak and worst MDD.
+
+Frozen key boundaries:
+
+- 189 month transitions;
+- 178 dynamic WMA updates;
+- first dynamic update 2008-01-02 with `RawWMA = 1` and `quant weight = 1`;
+- raw-WMA-zero branch remains unexercised;
+- 72 raw-WMA-one rows;
+- final Asset `3,859,067,234` KRW;
+- legacy CAGR `0.3175466814583976`;
+- daily population std `0.006582853765726935`;
+- exact match to notebook `dynamic3 - WMA` summary.
+
+Gate C freezes behavior only. Renewal accounting-kernel equivalence and migration semantics are not yet classified.
+
+**Next gate: Gate D — Migration classification and compatibility contract.**
 

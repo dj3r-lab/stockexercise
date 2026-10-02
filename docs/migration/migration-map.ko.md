@@ -2940,8 +2940,8 @@ Gate B에서 다음을 확정해야 한다.
 ```text
 Gate A target selection: COMPLETE
 Gate B as-is behavior/data-flow trace: COMPLETE
-Gate C baseline: NOT STARTED — next
-Gate D classification: NOT STARTED
+Gate C baseline: COMPLETE
+Gate D classification: NOT STARTED — next
 Implementation: NOT STARTED
 ```
 
@@ -2976,4 +2976,47 @@ Gate B에서는 아직 renewal `usd_quant_accounting`과 executable compatibilit
 **다음 gate: Gate C — Baseline capture.**
 
 다음 작업은 3,897-row source-derived WMA state path를 target-specific oracle로 freeze하고 `docs/validation.md` / `docs/validation.ko.md`에 provenance/checksum을 기록하며 baseline generator에서 literal WMA accumulation order를 보존하는 것이다.
+
+### 24.6 Gate C baseline frozen — WMA full-state oracle
+
+Gate C를 완료했다.
+
+Frozen target fixture:
+
+```text
+tests/fixtures/usd_quant_wma/expected_states.csv
+rows:   3,897
+blob:   a9e0eab0857f8ebbe8aee7d83fb5aba130072b91
+sha256: 22c004177cf727c514d4467c56ed619ffbcc348ac7050b76ca529c799ac6f333
+
+tests/fixtures/usd_quant_wma/metadata.json
+blob:   18ebb244d99445764598cb8b60f061442071884f
+```
+
+Oracle은 notebook cell 7 / `#동적자분2`의 complete source-derived row state를 freeze한다.
+
+- monthly-return observation count;
+- cumulative-horizon positive count;
+- exact mathematical weighted numerator;
+- literal source-order RawWMA;
+- quant/FX weight;
+- event와 USD trade quantity;
+- SMA / DMA / residual KRW / USD holdings / Asset;
+- running peak와 worst MDD.
+
+Frozen 핵심 boundary:
+
+- month transition 189회;
+- dynamic WMA update 178회;
+- first dynamic update 2008-01-02, `RawWMA = 1`, `quant weight = 1`;
+- raw-WMA-zero branch는 미실행;
+- raw-WMA-one row 72개;
+- final Asset `3,859,067,234` KRW;
+- legacy CAGR `0.3175466814583976`;
+- daily population std `0.006582853765726935`;
+- notebook `dynamic3 - WMA` summary와 exact 일치.
+
+Gate C는 behavior만 freeze한다. Renewal accounting-kernel equivalence와 migration semantics는 아직 classification하지 않는다.
+
+**다음 gate: Gate D — Migration classification and compatibility contract.**
 
