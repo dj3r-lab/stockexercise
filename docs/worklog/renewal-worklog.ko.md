@@ -3,33 +3,34 @@
 Last updated: 2026-10-02 18:37 KST
 Active gate: Gate G — Documentation and handoff
 Active target: fourteenth migration target — weighted-momentum/WMA quant/USD allocation
-Overall status: validated — Gate F PASS; final branch diff / PR preparation pending
+Overall status: validated — Gate F PASS; final diff reviewed; PR ready, not yet opened
 
 Last completed:
 - PASS: USER-VERIFIED WMA focused tests — `10 passed in 0.47s`.
 - PASS: USER-VERIFIED shared-accounting regression — `4 passed in 0.58s`.
 - PASS: USER-VERIFIED complete repository pytest — `161 passed in 2.75s`.
 - PASS: USER-VERIFIED repository-wide Ruff — `All checks passed!`.
-- COMPLETE: Gate E WMA implementation and Gate F executable validation.
+- REVIEWED: branch is 8 commits ahead / 0 behind `main`.
+- REVIEWED: no unrelated file is present in the branch diff.
+- PREPARED: PR title/body for fourteenth-target integration.
 
 Current work:
-- Gate G final branch diff review and pull-request preparation.
+- Await explicit authorization to open the pull request.
 
 Blockers:
-- None for final diff review / PR preparation.
+- None.
 
 Open questions:
-- User did not provide final local `git status`; local working-tree cleanliness is therefore not independently recorded.
-- Pull-request creation requires explicit authorization after final diff review.
+- Final local `git status` was not provided; local working-tree cleanliness is not independently recorded.
+- PR creation remains explicitly pending user authorization.
 
 Next action:
-- Review the complete branch diff against `main`, confirm no unintended files or stale documentation remain, and prepare the PR title/body.
+- On explicit approval, open a pull request from `renewal/pr10-closure-target14-wma` to `main` using the prepared title/body.
 
 Relevant evidence:
-- Implementation commit: `27c490337cf2e5c585a1b494015ff25062d0e81f`
 - Gate F validation: `10 passed`, `4 passed`, `161 passed`, Ruff PASS
-- Validation docs: section 51
-- Migration map: section 24.10
+- Final diff: 8 commits ahead / 0 behind `main`
+- Migration map: sections 24.10–24.11
 - Working branch: `renewal/pr10-closure-target14-wma`
 
 ---
@@ -9272,4 +9273,47 @@ Perform final branch diff review against `main` and prepare the pull-request tit
 - Validation: section 51
 - Migration map: section 24.10
 - Working branch: `renewal/pr10-closure-target14-wma`
+
+## WL-20261002-10 — Fourteenth-target Gate G final diff review and PR preparation
+
+**Time:** 2026-10-02 18:37 KST  
+**Status:** validated — PR ready  
+**Gate:** Gate G — Documentation and handoff  
+
+### Objective
+
+Gate F PASS 이후 `main` 대비 complete branch diff를 검토하고 PR scope/title/body를 준비한다.
+
+### Result
+
+```text
+branch: renewal/pr10-closure-target14-wma
+ahead of main: 8 commits
+behind main: 0 commits
+```
+
+Changed files는 canonical docs/worklog, WMA production module, WMA fixture/metadata, WMA tests, shared-accounting regression update로 제한된다. Unrelated file은 확인되지 않았다.
+
+Historical “Gate F pending” 문구는 earlier Gate E record에만 남아 있으며 current status와 충돌하지 않는다.
+
+Prepared PR title:
+
+```text
+feat: add legacy-compatible WMA quant USD allocation
+```
+
+### Validation
+
+Final PR-preparation review is documentation/diff review only. Executable acceptance remains the USER-VERIFIED Gate F evidence:
+
+```text
+10 passed in 0.47s
+4 passed in 0.58s
+161 passed in 2.75s
+All checks passed!
+```
+
+### Next action
+
+Await explicit user authorization to open the pull request. Do not merge or delete branches without separate authorization.
 

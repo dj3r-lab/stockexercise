@@ -3087,3 +3087,53 @@ Gate F로 인한 추가 production change는 필요하지 않다.
 
 14번째 migration target은 이제 Gate G documentation/handoff 단계다. 다음 작업은 `main` 대비 final branch diff를 검토하고 PR scope/title/body를 확정하는 것이다. PR 생성은 explicit authorization 후 수행한다.
 
+### 24.11 Gate G final diff review 및 PR-ready handoff
+
+`main` 대비 final branch review:
+
+```text
+branch: renewal/pr10-closure-target14-wma
+ahead: 8 commits
+behind: 0 commits
+```
+
+Changed-file set은 다음 범위로 제한된다.
+
+- paired canonical architecture/data-flow/migration/validation documentation;
+- operational worklog;
+- WMA production module;
+- WMA Gate C fixture/metadata;
+- WMA unit/full-oracle regression test;
+- four-consumer shared-accounting regression update.
+
+Unrelated production module 또는 fixture는 포함되지 않는다.
+
+과거 Gate E 기록 안의 “Gate F pending” 표현은 해당 시점의 history로 의도적으로 유지한다. 현재 status는 section 24.10–24.11 및 validation section 51이 authoritative하다.
+
+Proposed pull request:
+
+```text
+title:
+feat: add legacy-compatible WMA quant USD allocation
+```
+
+Suggested body:
+
+```text
+## Summary
+- migrate the weighted-momentum/WMA quant/USD allocation as the fourteenth renewal target
+- freeze a 3,897-row source-derived compatibility oracle with provenance/checksum
+- implement target-local WMA policy semantics while reusing usd_quant_accounting
+- preserve literal term-wise WMA binary64 behavior, zero endpoint 1/12, and uncapped weight 1
+- extend shared-accounting regression coverage to four policy consumers
+- synchronize architecture, data-flow, migration, validation, and worklog documentation
+
+## Validation
+- WMA focused tests: 10 passed in 0.47s
+- shared-accounting regression: 4 passed in 0.58s
+- full repository: 161 passed in 2.75s
+- Ruff: All checks passed!
+```
+
+Gate G status: **PR READY**. Pull request 생성은 explicit external action이므로 이 documentation step에서는 수행하지 않는다.
+

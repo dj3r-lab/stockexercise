@@ -3080,3 +3080,53 @@ No additional production change is required by Gate F.
 
 The fourteenth migration target is now in Gate G documentation/handoff. Next action: perform final branch diff review against `main`, confirm PR scope/title/body, and open the PR only with explicit authorization.
 
+### 24.11 Gate G final diff review and PR-ready handoff
+
+Final branch review against `main`:
+
+```text
+branch: renewal/pr10-closure-target14-wma
+ahead: 8 commits
+behind: 0 commits
+```
+
+The changed-file set is limited to:
+
+- paired canonical architecture/data-flow/migration/validation documentation;
+- operational worklog;
+- WMA production module;
+- WMA Gate C fixture/metadata;
+- WMA unit/full-oracle regression tests;
+- four-consumer shared-accounting regression update.
+
+No unrelated production module or fixture is included.
+
+Historical phrases stating that Gate F was still pending remain only inside the earlier Gate E record and are intentionally retained as time-local history; current sections 24.10–24.11 and validation section 51 are authoritative for the present status.
+
+Proposed pull request:
+
+```text
+title:
+feat: add legacy-compatible WMA quant USD allocation
+```
+
+Suggested body:
+
+```text
+## Summary
+- migrate the weighted-momentum/WMA quant/USD allocation as the fourteenth renewal target
+- freeze a 3,897-row source-derived compatibility oracle with provenance/checksum
+- implement target-local WMA policy semantics while reusing usd_quant_accounting
+- preserve literal term-wise WMA binary64 behavior, zero endpoint 1/12, and uncapped weight 1
+- extend shared-accounting regression coverage to four policy consumers
+- synchronize architecture, data-flow, migration, validation, and worklog documentation
+
+## Validation
+- WMA focused tests: 10 passed in 0.47s
+- shared-accounting regression: 4 passed in 0.58s
+- full repository: 161 passed in 2.75s
+- Ruff: All checks passed!
+```
+
+Gate G status: **PR READY**. Opening the pull request remains an explicit external action and is not performed by this documentation step.
+
