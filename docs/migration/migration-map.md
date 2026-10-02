@@ -2748,3 +2748,46 @@ No pandas or network dependency was introduced. Legacy compatibility claims are 
 
 **Gate E status: implemented. Next active gate: Gate F — Validation and regression.**
 
+### 23.12 Gate F validation and PR readiness — thirteenth target
+
+USER-VERIFIED complete-repository validation on 2026-10-02:
+
+```text
+python -m pytest -q
+150 passed in 3.84s
+
+python -m ruff check .
+All checks passed!
+```
+
+Post-validation Git state reported by the user:
+
+```text
+On branch renewal/domestic-factor-ranking-gate-b-v2
+Your branch is up to date with 'origin/renewal/domestic-factor-ranking-gate-b-v2'.
+
+nothing to commit, working tree clean
+```
+
+GitHub readback at documentation capture:
+
+- branch HEAD: `beb4b4cf5e2c3315962abc8001aea4799a00bf6d`;
+- main base: `02d7a1f1700397aec881539861b89f9a1a8c7234`;
+- ahead: 9;
+- behind: 0;
+- open PR for this target: none before this documentation step.
+
+Gate F interpretation:
+
+- complete repository regression: PASS;
+- Ruff: PASS;
+- the approved synthetic selection contract is unchanged;
+- no legacy compatibility claim is added;
+- the historical 35-name recommendation remains diagnostic evidence only.
+
+**Gate F status: COMPLETE.**
+
+The target now enters **Gate G — Documentation and handoff**. The branch becomes PR-ready after this
+validation/documentation commit. PR creation and merge are separate externally visible actions and
+are not performed by this preparation step.
+

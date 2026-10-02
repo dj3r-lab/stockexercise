@@ -1,38 +1,41 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-01 20:07 KST
-Active gate: Gate F — Validation and regression
+Last updated: 2026-10-02 16:49 KST
+Active gate: Gate G — Documentation and handoff
 Active target: thirteenth migration target — domestic-equity cross-sectional factor ranking / stock selection
-Overall status: implemented — focused tests pass; complete repository pytest/Ruff pending
+Overall status: validated — Gate F passed; branch prepared for pull-request review, PR not opened
 
 Last completed:
-- IMPLEMENTED: `src/stockexercise/domestic_equity_selection.py` under the approved canonical redesign contract.
-- IMPLEMENTED: focused unit and synthetic-fixture regression tests.
-- VERIFIED: targeted pytest passes 15/15.
-- VERIFIED: Python compile check passes and changed Python files have no lines over 100 characters.
-- LIMITATION: Ruff is not installed in the current execution environment, so targeted Ruff was not run.
-- VERIFIED: no pandas/network dependency introduced.
-- VERIFIED: exact legacy final-selection semantics remain DEFERRED; historical 35-name output remains diagnostic evidence only.
+- USER-VERIFIED: complete repository pytest passes 150 tests in 3.84s.
+- USER-VERIFIED: Ruff reports `All checks passed!`.
+- USER-VERIFIED: local branch `renewal/domestic-factor-ranking-gate-b-v2` is up to date with origin and working tree is clean after validation.
+- GITHUB-VERIFIED before documentation commit: remote implementation HEAD `beb4b4cf5e2c3315962abc8001aea4799a00bf6d`, 9 commits ahead / 0 behind main.
+- COMPLETE: Gate F executable validation.
+- VERIFIED: no tolerance relaxation, fixture change, or production correction was required after complete validation.
+- VERIFIED: exact legacy final-selection semantics remain DEFERRED and the historical 35-name set remains diagnostic evidence only.
 
 Current work:
-- Gate E implementation is complete.
-- Gate F complete-repository validation has not been run.
+- Gate G documentation/handoff and PR-readiness recording.
+- PR has not been opened.
 
 Blockers:
-- Current scratch environment does not provide the complete repository checkout or Ruff installation.
+- None.
 
 Open questions:
-- None about the approved selector semantics.
+- None that block PR review.
+- PR creation and merge remain separate explicit repository actions.
 
 Next action:
-- Run complete repository pytest and Ruff on the implementation branch, then reconcile any failures before Gate G closure.
+- Review the final branch diff and open a pull request from `renewal/domestic-factor-ranking-gate-b-v2` into `main`.
+- After PR review/merge, record main-integration closure and refresh canonical handoff state.
 
 Relevant evidence:
-- Code: `src/stockexercise/domestic_equity_selection.py`
+- User-local complete validation: `150 passed in 3.84s`; Ruff `All checks passed!`
+- Validation: section 47
+- Migration map: section 23.12
+- Implementation: `src/stockexercise/domestic_equity_selection.py`
 - Tests: `tests/test_domestic_equity_selection.py`, `tests/test_domestic_equity_selection_regression.py`
 - Fixture: `tests/fixtures/domestic_equity_selection/`
-- Architecture: section 47.9
-- Migration map: section 23.11
 - Working branch: `renewal/domestic-factor-ranking-gate-b-v2`
 
 ---
@@ -8486,4 +8489,93 @@ Run complete repository pytest and Ruff on the branch and reconcile any failures
 - Architecture: section 47.9
 - Migration map: section 23.11
 - Acceptance fixture: `tests/fixtures/domestic_equity_selection/`
+
+## WL-20261002-01 — Thirteenth-target Gate F acceptance and PR preparation
+
+**Time:** 2026-10-02 16:49 KST  
+**Status:** validated — PR-ready, PR not opened  
+**Gate:** Gate F — Validation and regression / Gate G handoff transition  
+
+### Objective
+
+사용자 로컬에서 실행한 complete repository validation을 canonical record에 반영하고,
+13번째 target을 PR review 가능한 Gate G handoff 상태로 전환한다.
+
+### User-local validation evidence
+
+The user reported running validation from:
+
+```text
+renewal/domestic-factor-ranking-gate-b-v2
+```
+
+Results:
+
+```text
+python -m pytest -q
+150 passed in 3.84s
+
+python -m ruff check .
+All checks passed!
+```
+
+Post-validation Git status:
+
+```text
+On branch renewal/domestic-factor-ranking-gate-b-v2
+Your branch is up to date with 'origin/renewal/domestic-factor-ranking-gate-b-v2'.
+
+nothing to commit, working tree clean
+```
+
+### GitHub readback before documentation write
+
+- implementation HEAD: `beb4b4cf5e2c3315962abc8001aea4799a00bf6d`;
+- main: `02d7a1f1700397aec881539861b89f9a1a8c7234`;
+- branch ahead / behind: 9 / 0;
+- open PR for this target: none.
+
+### Result
+
+- Gate F complete-repository regression: PASS.
+- Ruff: PASS.
+- Working tree remained clean after user-local validation.
+- No post-validation implementation change was required.
+- Contract/fixture/tolerance semantics remain unchanged.
+- Legacy exact-selection reconstruction remains DEFERRED by prior user decision.
+
+### Documentation impact
+
+Updated canonical validation:
+
+- `docs/validation.md`
+- `docs/validation.ko.md`
+
+Updated migration state:
+
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+
+Updated operational handoff:
+
+- `docs/worklog/renewal-worklog.ko.md`
+
+### PR preparation
+
+The branch is prepared for review after this documentation commit.
+
+Planned PR boundary:
+
+- base: `main`
+- head: `renewal/domestic-factor-ranking-gate-b-v2`
+- target: thirteenth migration slice — redesigned domestic-equity cross-sectional selection
+- validation evidence: 150 complete-repository tests + Ruff PASS
+
+PR creation is intentionally not performed in this step because the request is to prepare through the
+PR-ready stage rather than to open/merge the PR.
+
+### Next action
+
+Review the final branch diff, then explicitly open the PR to `main`. After review and merge,
+record integration closure in canonical docs/work log.
 
