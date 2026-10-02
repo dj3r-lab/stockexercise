@@ -285,3 +285,24 @@ Verified source evidence:
 
 Gate A consequence: select the **weighted-momentum/WMA quant/USD allocation** as the fourteenth migration target. This is a target-selection decision only, not a Gate D compatibility classification. Gate B must still trace exact input identity, operation order, warm-up/boundary behavior, and a reproducible full-state oracle.
 
+### 11.9 Fourteenth-target deep inspection — WMA quant/USD policy
+
+The selected fourteenth target has now moved from breadth-level MIGRATE evidence to deep Gate B inspection.
+
+Deep-inspected artifacts:
+
+- `실험용/달러+퀀트 백테스트_코드만.ipynb` cell 7 / `#동적자분2`;
+- `실험용/원달러환율.csv`;
+- `실험용/2500거래내역.csv`;
+- `실험용/원본달러+퀀트 백테스트.ipynb` as a stored-output/counterpart check.
+
+Verified architecture-relevant result:
+
+- the WMA target is a distinct allocation-policy layer over the established quant/USD monetary-transition family;
+- the source consumes the same aligned FX/quant input family as the integrated fixed/inverse-volatility/momentum-score slices;
+- its distinctive semantics are the 12 cumulative-horizon flags and literal term-wise weighted accumulation;
+- the source permits uncapped quant weight `a = 1`;
+- no inspected row-level stored WMA output exists, although the notebook's hard-coded `dynamic3 - WMA` CAGR/std point exactly matches the Gate B replay.
+
+Inventory status: **MIGRATE — selected / Gate B deep-inspected**. Gate C baseline capture is next; no Gate D classification is implied.
+

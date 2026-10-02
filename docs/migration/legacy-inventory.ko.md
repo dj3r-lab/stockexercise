@@ -287,3 +287,24 @@ Weighted-momentum/WMA path는 legacy revision `7574aea6b09207b9704261338c3da1007
 
 Gate A 결론: **weighted-momentum/WMA quant/USD allocation**을 14번째 migration target으로 선정한다. 이는 target-selection 결정일 뿐 Gate D compatibility classification이 아니다. Gate B에서는 exact input identity, operation order, warm-up/boundary behavior, reproducible full-state oracle을 별도로 추적해야 한다.
 
+### 11.9 14번째 target deep inspection — WMA quant/USD policy
+
+선정된 14번째 target은 breadth-level MIGRATE evidence에서 deep Gate B inspection 단계로 진행했다.
+
+Deep-inspected artifact:
+
+- `실험용/달러+퀀트 백테스트_코드만.ipynb` cell 7 / `#동적자분2`;
+- `실험용/원달러환율.csv`;
+- `실험용/2500거래내역.csv`;
+- stored-output/counterpart 확인용 `실험용/원본달러+퀀트 백테스트.ipynb`.
+
+확인된 architecture-relevant 결과:
+
+- WMA target은 기존 quant/USD monetary-transition family 위에 놓이는 distinct allocation-policy layer다;
+- 이미 integrated된 fixed/inverse-volatility/momentum-score slice와 같은 aligned FX/quant input family를 사용한다;
+- 고유 semantics는 12개 cumulative-horizon flag와 literal term-wise weighted accumulation이다;
+- source는 uncapped quant weight `a = 1`을 허용한다;
+- 검사 범위에는 row-level stored WMA output이 없지만 notebook의 hard-coded `dynamic3 - WMA` CAGR/std point는 Gate B replay와 exact 일치한다.
+
+Inventory status: **MIGRATE — selected / Gate B deep-inspected**. 다음 단계는 Gate C baseline capture이며 Gate D classification을 의미하지 않는다.
+

@@ -1,37 +1,40 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-02 17:33 KST
-Active gate: Gate B — As-is behavior and data flow
+Last updated: 2026-10-02 18:00 KST
+Active gate: Gate C — Baseline capture
 Active target: fourteenth migration target — weighted-momentum/WMA quant/USD allocation
-Overall status: planned — Gate A target selection complete; Gate B source/data-flow trace not yet started
+Overall status: in progress — Gate B complete; Gate C full-state oracle not yet frozen
 
 Last completed:
-- MERGED: PR #10 `feat: add redesigned domestic equity selection` into `main` at merge commit `900e6a39119cfc1b247ec6449ba3b561d0db2e87`.
-- CLOSED: thirteenth migration target main integration / Gate G handoff.
-- SELECTED: fourteenth migration target — weighted-momentum/WMA quant/USD allocation.
-- VERIFIED: legacy source cell `#동적자분2` in notebook blob `f827e2fdca8529faef499d22dad306a84e586b92` contains explicit weighted-horizon momentum policy logic.
-- VERIFIED: the target is distinct from the integrated momentum-score policy while remaining adjacent to the validated narrow quant/USD accounting family.
+- COMPLETE: fourteenth-target Gate B source/data-flow trace.
+- VERIFIED: source cell `#동적자분2` uses 3,897 aligned quant rows, 189 month transitions, and 178 dynamic WMA updates.
+- VERIFIED: literal WMA accumulation is binary64-sensitive; mathematically equivalent numerator-first rewriting is not yet approved.
+- VERIFIED: first dynamic update is 2008-01-02 with uncapped quant weight `a = 1`.
+- VERIFIED: source-derived final Asset = `3,859,067,234` KRW, legacy CAGR = `0.3175466814583976`, daily population std = `0.006582853765726935`.
+- VERIFIED: replay CAGR/std exactly match notebook cell-5 hard-coded `dynamic3 - WMA` summary.
 
 Current work:
-- Fourteenth target is selected; Gate B evidence trace is the next active work.
+- Prepare Gate C baseline capture for the WMA target.
 
 Blockers:
-- None identified for starting Gate B.
+- None identified for Gate C baseline generation from repository-held inputs.
 
 Open questions:
-- Exact WMA source input identity/date contract and whether a stored historical output can serve as the Gate C oracle.
-- Exact binary64 operation order and boundary behavior, especially warm-up, `WMA == 0`, and `WMA == 1`.
-- Whether the existing `usd_quant_accounting` kernel reproduces the selected legacy cell unchanged once WMA target weights are frozen.
+- Frozen full-state oracle identity/checksum has not yet been created.
+- Source-defined `WMA == 0 -> 1/12` branch is unexercised by the historical dataset.
+- Executable row-by-row equivalence to renewal `usd_quant_accounting` has not yet been demonstrated.
+- Gate D compatibility classification remains open.
 
 Next action:
-- Trace `실험용/달러+퀀트 백테스트_코드만.ipynb` cell `#동적자분2` end-to-end and update `docs/data-flow.md` / `docs/data-flow.ko.md` with the verified Gate B as-is flow.
+- Freeze the 3,897-row source-derived WMA state path as a target-specific Gate C oracle and record provenance/checksum in `docs/validation.md` / `docs/validation.ko.md`.
 
 Relevant evidence:
-- Main integration: `main@900e6a39119cfc1b247ec6449ba3b561d0db2e87`
-- PR #10: https://github.com/dj3r-lab/stockexercise/pull/10
-- Legacy WMA notebook: `stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95`, blob `f827e2fdca8529faef499d22dad306a84e586b92`
-- Legacy inventory: section 11.8
-- Migration map: sections 23.14 and 24
+- Legacy notebook: `stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95/실험용/달러+퀀트 백테스트_코드만.ipynb`
+- Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
+- Raw FX blob: `6c036dc264b5cb1f65f0885c9fffc861a2afed73`
+- Raw quant blob: `8688993278a5ad071c5ee1ab203653202b7ee11a`
+- Data flow: section 30
+- Migration map: section 24.5
 - Working branch: `renewal/pr10-closure-target14-wma`
 
 ---
@@ -8824,5 +8827,143 @@ Trace legacy `#동적자분2` end-to-end and write the paired Gate B as-is data-
 - Legacy notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
 - Renewal code: `src/stockexercise/usd_quant_momentum_score.py`, `src/stockexercise/usd_quant_accounting.py`
 - Docs: legacy-inventory section 11.8; migration-map section 24
+- Git: working branch `renewal/pr10-closure-target14-wma`
+
+## WL-20261002-05 — Fourteenth-target Gate B WMA source/data-flow closure
+
+**Time:** 2026-10-02 18:00 KST  
+**Status:** validated  
+**Gate:** Gate B — As-is behavior and data flow  
+
+### Objective
+
+14번째 target인 weighted-momentum/WMA quant/USD allocation의 legacy source, input contract, policy 계산 순서, accounting flow를 end-to-end로 추적하고 Gate B를 종료한다.
+
+### Starting point
+
+- Gate A에서 notebook cell 7 / `#동적자분2`를 14번째 target으로 선정했다.
+- WMA의 수학적 개요는 확인했지만 exact input identity/date alignment, literal binary64 operation order, full historical replay는 아직 canonical Gate B record에 없었다.
+- Gate C oracle은 존재하지 않았다.
+
+### Scope inspected
+
+- legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`
+- `실험용/달러+퀀트 백테스트_코드만.ipynb`, blob `f827e2fdca8529faef499d22dad306a84e586b92`
+- selected cell index 7 / `#동적자분2`
+- `실험용/원달러환율.csv`, blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`
+- `실험용/2500거래내역.csv`, blob `8688993278a5ad071c5ee1ab203653202b7ee11a`
+- `실험용/원본달러+퀀트 백테스트.ipynb`
+- renewal locked fifth-slice normalized input identities
+- current `src/stockexercise/usd_quant_accounting.py` boundary for source-level comparison
+
+### Work performed
+
+- Raw CSV schema, row count, date range, strict ordering, duplicate date, relevant missing/non-positive values를 검사했다.
+- 모든 3,897 quant date에 exact FX row가 존재함을 확인했다.
+- Source의 initialization, intra-month mark, month transition, WMA calculation, rebalance, row-state/summary flow를 추적했다.
+- Literal WMA accumulation이 term별 division 후 addition이며 binary64-sensitive함을 확인했다.
+- Archived input 전체에 source-derived replay를 수행했다.
+- Notebook cell 5의 hard-coded `dynamic3 - WMA` summary와 replay CAGR/std를 비교했다.
+- Data-flow EN/KO pair, inventory EN/KO pair, migration-map EN/KO pair를 동기화했다.
+
+### Result
+
+Input evidence:
+
+```text
+quant rows: 3,897
+quant dates: 2007-01-02 .. 2022-10-07
+FX rows: 4,117
+FX dates: 2007-01-01 .. 2022-10-10
+quant dates missing FX: 0
+month transitions: 189
+dynamic WMA updates: 178
+```
+
+Source-derived replay:
+
+```text
+INIT                1
+FX_INIT_BUY         1
+REBAL_BUY_USD     122
+REBAL_SELL_USD     67
+HOLD             3706
+
+first dynamic row: 2008-01-02
+raw WMA == 0: 0 occurrences
+raw WMA == 1: 72 occurrences
+applied weight range: 35/78 .. 1
+
+final SMA:          3,810,401,618
+final DMA:             48,665,616
+final ResidualKRW:     -4,583,039.06461142
+final USDHoldings:     37,618
+final Asset:        3,859,067,234
+legacy MDD:            -13.09%
+legacy CAGR:       0.3175466814583976
+daily pop std:     0.006582853765726935
+```
+
+Notebook `dynamic3 - WMA` hard-coded CAGR/std와 exact 일치했다.
+
+### Decisions
+
+None at Gate D level.
+
+Gate B records observed behavior only:
+
+- WMA-zero branch exists but is unexercised;
+- WMA-one is uncapped and produces `a = 1`;
+- literal term-wise WMA binary64 order is materially observable and must be frozen before compatibility classification.
+
+### Validation
+
+- Exact Git blobs에서 source/input을 읽었다.
+- Quant/FX date alignment: 3,897 / 3,897 matched.
+- Full source-derived replay completed over all quant-driven rows.
+- Historical hard-coded WMA summary:
+  - CAGR difference = 0
+  - daily std difference = 0
+- No row-level stored output was found in the inspected selected/counterpart notebook evidence.
+- Production code was not changed.
+
+### Documentation impact
+
+Updated canonical documentation:
+- `docs/data-flow.md`
+- `docs/data-flow.ko.md`
+- `docs/migration/legacy-inventory.md`
+- `docs/migration/legacy-inventory.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+
+Updated operational handoff:
+- `docs/worklog/renewal-worklog.ko.md`
+
+No architecture/backtest-assumption change is approved at Gate B.
+
+### Compatibility
+
+- No renewal WMA compatibility claim yet.
+- Existing quant/USD implementations unchanged.
+- Existing `usd_quant_accounting` kernel is source-structurally adjacent, but executable WMA row-state equivalence is not yet claimed.
+
+### Risks / unknowns
+
+- Gate C full-state oracle/checksum not yet frozen.
+- Raw-WMA-zero branch needs later constructed boundary coverage if Gate D preserves source semantics.
+- Literal term-wise WMA accumulation may diverge from algebraically simplified implementations.
+- Gate D must decide which source quirks are compatibility requirements.
+
+### Next action
+
+Freeze the complete 3,897-row source-derived WMA state path as a target-specific Gate C oracle and record provenance/checksum in `docs/validation.md` / `docs/validation.ko.md`.
+
+### References
+
+- Legacy notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
+- FX blob: `6c036dc264b5cb1f65f0885c9fffc861a2afed73`
+- Quant blob: `8688993278a5ad071c5ee1ab203653202b7ee11a`
+- Docs: data-flow section 30; migration-map section 24.5; legacy-inventory section 11.9
 - Git: working branch `renewal/pr10-closure-target14-wma`
 

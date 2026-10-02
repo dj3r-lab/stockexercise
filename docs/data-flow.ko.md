@@ -4066,3 +4066,224 @@ USER DECISION (2026-10-01):
 
 이 결정으로 thirteenth target의 Gate B evidence trace는 available evidence 범위에서 종료한다. Gate C legacy-compatibility baseline은 생성하지 않으며, Gate D classification은 migration map section 23.9에 기록한다.
 
+## 30. 열네 번째 target Gate B — weighted-momentum/WMA quant/USD allocation
+
+### 30.1 선정 evidence boundary
+
+14번째 target은 fifth/eleventh/twelfth migration slice에서 이미 사용한 USD/quant notebook family의 code cell 7이다.
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`;
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- selected cell: index 7, source comment `#동적자분2`;
+- source FX input: `실험용/원달러환율.csv`, blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`;
+- source quant-account input: `실험용/2500거래내역.csv`, blob `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+
+Selected cell은 FX date/open/close와 quant date/total asset을 사용한다. Archived quant `남은 현금` field는 `TDC`에 할당하지만 selected path에서는 사용하지 않는다.
+
+Raw input 검사 결과:
+
+```text
+quant rows: 3,897
+quant date range: 2007-01-02 .. 2022-10-07
+quant dates: strictly increasing, unique
+quant TotalAsset: missing/non-positive 없음
+
+FX rows: 4,117
+FX date range: 2007-01-01 .. 2022-10-10
+FX dates: strictly increasing, unique
+
+quant date 중 FX row가 없는 날짜: 0
+aligned FX open/close: missing/non-positive 없음
+```
+
+기존 fifth-slice locked normalized input은 같은 source file을 나타내며 Gate C에서 재사용 가능하다.
+
+- `tests/fixtures/usd_quant_50_50/fx_input.csv`, blob `69a6850eb89723eceac20e3656b1a2a26a4be87d`;
+- `tests/fixtures/usd_quant_50_50/quant_input.csv`, blob `89784b81f71556fa75976b5b75c0326b300d5903`.
+
+이번 Gate B에서는 14번째 target Gate C oracle을 아직 freeze하지 않는다.
+
+### 30.2 초기화와 row-driving semantics
+
+Source는 같은 two-sleeve compatibility skeleton에서 시작한다.
+
+```text
+InitialAsset = 50,000,000 KRW
+F = 0.00175
+a = 0.5
+b = 1 - a
+SMA = 25,000,000
+DMA = 25,000,000
+W = 25,000,000 residual KRW
+D = 0 USD
+```
+
+특수 row:
+
+- 2007-01-02에서 quant/FX sleeve 초기화;
+- 2007-01-03에서 `(1 + F) * FX open`으로 integer USD를 매수하고 residual KRW를 남긴 뒤 same-row close로 FX sleeve를 mark한다.
+
+Quant input row가 전체 loop를 구동한다. Month transition은 source의 numeric month comparison과 year-wrap 조건으로 판정한다. 3,897 quant row에서 month transition은 189회이며 2007-02-01부터 2022-10-04까지다.
+
+일반 intra-month row:
+
+```text
+SMA = int((QuantTotalAsset_today / OofSMA) * SMAofBeginningoftheMonth)
+DMA = int(W + D * FXClose_today)
+SMAofEndoftheMonth = QuantTotalAsset_today
+```
+
+따라서 source는 표시된 위치에서 두 sleeve에 integer truncation을 적용하고 FX sleeve를 current close로 mark한다.
+
+### 30.3 관찰된 weighted-momentum policy
+
+각 month transition에서 먼저 다음 값을 append한다.
+
+```text
+MonthlyEarningRate
+  = 1 + (SMAofEndoftheMonth - SMAofBeginningoftheMonth)
+        / SMAofBeginningoftheMonth
+```
+
+Monthly observation이 12개 미만이면 `a = 0.5`다.
+
+12개 이상이면 current-first cumulative-return flag를 만든다.
+
+```text
+one = 1
+for i = 1..12:
+    one *= MonthlyEarningRateList[-i]
+    MomentumScoreList.append(1 if one >= 1 else 0)
+```
+
+따라서 `I_h`는 최근 `h`개월 cumulative gross return이 1 이상인지 나타내며, 개별 `h`번째 월수익의 부호 indicator가 아니다.
+
+Literal weighted-score operation은 다음과 같다.
+
+```text
+WMAzero = 0
+for i = 1..12:
+    WMAzero += (13 - i) * MomentumScoreList[-i] / 78
+MomentumScore = WMAzero
+```
+
+수학적으로는 `sum(h * I_h for h=1..12) / 78`과 같다. 그러나 compatibility 관점에서는 term별 division과 addition 순서가 중요하다. Gate B replay에서는 동일한 수학적 weighted numerator라도 서로 다른 binary64 표현이 관찰된다. 예를 들어 수학적으로 같은 `48/78` 값이 active indicator 조합에 따라 약 `0.6153846153846153` 또는 `0.6153846153846155`로 나타난다. 따라서 source loop를 integer numerator 합산 후 마지막에 한 번만 `/78` 하는 식으로 바꾸는 것은 아직 정당화되지 않는다.
+
+Applied quant weight:
+
+```text
+WMA == 0  -> a = 1/12
+otherwise -> a = WMA
+b = 1 - a
+```
+
+12번째 momentum-score cell과 달리 이 source에는 `WMA == 1 -> 11/12` cap이 없다.
+
+첫 dynamic update는 2008-01-02다. 이 row에서 12개 cumulative horizon이 모두 positive이고 raw WMA는 source replay에서 정확히 1이므로 실제 quant weight는 `a = 1`이다.
+
+### 30.4 Monthly rebalance와 accounting 순서
+
+Target weight 결정 후 source는 같은 legacy-form quant/USD trade arithmetic family를 사용한다.
+
+```text
+if b * SMA >= (1 - b) * DMA:
+    (1 + F) * FX open으로 integer USD 매수
+else:
+    필요한 USD 수량을 ceil하여 FX open으로 매도하고 fee 적용
+```
+
+Source는 condition과 transfer expression 안에서 stored `a`를 대입하지 않고 `1 - b`를 다시 계산한다.
+
+Month transition에서 trade 뒤 operation order:
+
+```text
+SMA = int(
+    (QuantTotalAsset_today / SMAofEndoftheMonth)
+    * (pre-mark SMA + pre-mark DMA)
+    * a
+)
+DMA = int(W + D * FXClose_today)
+OofSMA = QuantTotalAsset_today
+SMAofBeginningoftheMonth = SMA
+```
+
+즉 quant-sleeve rescale은 current close로 mark하기 전의 `DMA`를 사용하고, 그 다음 FX sleeve를 same-row close로 mark한다. Compatibility classification 전에 이 source order를 freeze해야 한다.
+
+Source는 row Asset = `SMA + DMA`, running-peak drawdown, hard-coded 15.76-year CAGR, daily population standard deviation도 계산한다. Daily-return sequence는 initial `Asset = [50_000_000]`에서 시작하므로 first output row 앞의 source initial zero return이 포함된다.
+
+### 30.5 Full source-derived Gate B replay
+
+Archived input 전체에 source-derived replay를 수행한 결과:
+
+```text
+quant-driven rows       3,897
+month transitions         189
+dynamic WMA updates       178
+INIT                         1
+FX_INIT_BUY                  1
+REBAL_BUY_USD              122
+REBAL_SELL_USD              67
+HOLD                      3,706
+```
+
+관찰된 policy boundary:
+
+- first dynamic WMA update: 2008-01-02;
+- raw WMA zero occurrence: 0;
+- raw WMA one occurrence: 72;
+- 실제 적용 quant-weight 범위: `35/78` (약 0.44871794871794873)부터 `1`;
+- source-defined `WMA == 0 -> 1/12` branch는 존재하지만 historical path에서 실행되지 않음;
+- uncapped `a = 1` boundary는 실제 실행되며 first dynamic row부터 나타남.
+
+Legacy residual-KRW path는 2008-01-02에 처음 음수가 되며 총 3,651 row에서 음수다.
+
+2022-10-07 final source-derived state:
+
+```text
+SMA              3,810,401,618 KRW
+DMA                 48,665,616 KRW
+ResidualKRW          -4,583,039.06461142
+USDHoldings                  37,618
+Asset              3,859,067,234 KRW
+legacy MDD                    -13.09%
+legacy CAGR             0.3175466814583976
+daily population std    0.006582853765726935
+```
+
+Notebook cell 5에는 다음 hard-coded plot point가 있다.
+
+```text
+label: dynamic3 - WMA
+daily std: 0.006582853765726935
+CAGR:      0.3175466814583976
+```
+
+두 값은 Gate B replay와 exact 일치한다. 따라서 cell 7과 historical WMA summary를 연결하는 강한 secondary evidence다.
+
+### 30.6 Stored-output 상태와 Gate B 결론
+
+Selected code-only cell은 `execution_count = null`이고 stored output이 없다. 확인한 `원본달러+퀀트 백테스트.ipynb` counterpart에는 earlier fixed-allocation path만 있고 selected WMA cell은 없다. Legacy recursive path survey에서도 별도 이름을 가진 WMA/dynamic output artifact는 확인되지 않았다.
+
+따라서 현재 검사 범위에는 직접 채택할 row-level stored WMA baseline이 없다. Gate C에서는 verified source/input contract로부터 reproducible source-derived full-state oracle을 freeze해야 한다.
+
+**Gate B 완료.**
+
+검증됨:
+
+- exact source 및 raw input identity;
+- raw input shape/date ordering과 quant-to-FX date 완전 정합;
+- initialization, intra-month marking, month-transition 및 trade/accounting 순서;
+- exact weighted-horizon policy semantics와 literal binary64-sensitive accumulation order;
+- full 3,897-row source-derived replay;
+- notebook hard-coded `dynamic3 - WMA` CAGR/std summary와 exact 일치.
+
+아직 확립되지 않음:
+
+- frozen 14번째 target Gate C full-state oracle/checksum;
+- 현재 renewal `usd_quant_accounting` kernel과 executable row-by-row equivalence;
+- Gate D keep/redesign/defer classification;
+- renewal implementation.
+
+다음 gate는 **Gate C — Baseline capture**다.
+

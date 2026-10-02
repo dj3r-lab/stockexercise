@@ -2932,8 +2932,8 @@ Out of scope for this Gate B target:
 
 ```text
 Gate A target selection: COMPLETE
-Gate B as-is behavior/data-flow trace: NOT STARTED
-Gate C baseline: NOT STARTED
+Gate B as-is behavior/data-flow trace: COMPLETE
+Gate C baseline: NOT STARTED — next
 Gate D classification: NOT STARTED
 Implementation: NOT STARTED
 ```
@@ -2945,4 +2945,28 @@ renewal/pr10-closure-target14-wma
 ```
 
 Next action: trace the `#동적자분2` source path end-to-end and record the verified as-is flow in `docs/data-flow.md` / `docs/data-flow.ko.md` before baseline capture or implementation.
+
+### 24.5 Gate B closure — WMA source/data-flow trace
+
+Gate B is complete for the fourteenth target.
+
+Verified evidence:
+
+- exact selected source: notebook cell 7 / `#동적자분2`;
+- exact raw FX/quant input identities and complete date alignment;
+- 3,897 quant-driven rows, 189 month transitions, and 178 dynamic WMA updates;
+- current-first 1..12 month cumulative-return flags;
+- literal term-wise weighted accumulation with binary64-sensitive order;
+- source mapping `WMA == 0 -> 1/12`, otherwise `a = WMA`, with no `WMA == 1` cap;
+- first dynamic row 2008-01-02 uses `a = 1`;
+- full source-derived accounting replay ending at Asset `3,859,067,234` KRW;
+- exact replay match to notebook hard-coded `dynamic3 - WMA` CAGR `0.3175466814583976` and daily std `0.006582853765726935`.
+
+No row-level stored WMA output was identified in the inspected primary/counterpart artifacts. The source-defined raw-WMA-zero branch is not exercised by the historical path.
+
+Gate B does not yet establish executable compatibility with renewal `usd_quant_accounting`; that comparison belongs with Gate C/D evidence after the full-state oracle is frozen.
+
+**Next gate: Gate C — Baseline capture.**
+
+Next action: freeze the 3,897-row source-derived WMA state path as a target-specific oracle, record provenance/checksum in `docs/validation.md` / `docs/validation.ko.md`, and preserve the literal WMA accumulation order in the baseline generator.
 
