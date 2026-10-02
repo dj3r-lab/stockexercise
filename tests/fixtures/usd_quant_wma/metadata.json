@@ -1,0 +1,254 @@
+{
+  "baseline_kind": "source-derived",
+  "legacy_revision": "7574aea6b09207b9704261338c3da10071d9cc95",
+  "source_notebook": "실험용/달러+퀀트 백테스트_코드만.ipynb",
+  "source_notebook_git_blob_sha": "f827e2fdca8529faef499d22dad306a84e586b92",
+  "source_cell": {
+    "index": 7,
+    "source_label": "#동적자분2",
+    "execution_count": null,
+    "stored_outputs": 0
+  },
+  "secondary_summary_evidence": {
+    "cell_index": 5,
+    "execution_count": null,
+    "stored_outputs": 0,
+    "label": "dynamic3 - WMA",
+    "hard_coded_daily_std": 0.006582853765726935,
+    "hard_coded_cagr": 0.3175466814583976,
+    "baseline_daily_std": 0.006582853765726935,
+    "baseline_cagr": 0.3175466814583976,
+    "exact_match": true,
+    "interpretation": "The hard-coded cell-5 dynamic3 - WMA point exactly matches the literal cell-7 source-derived replay on both CAGR and daily population standard deviation. The row-level source-derived oracle remains the Gate C compatibility evidence."
+  },
+  "recorded_python_version": "3.7.11",
+  "package_versions": {
+    "pandas": "unknown",
+    "numpy": "unknown"
+  },
+  "source_inputs": {
+    "fx": {
+      "path": "실험용/원달러환율.csv",
+      "git_blob_sha": "6c036dc264b5cb1f65f0885c9fffc861a2afed73",
+      "source_rows": 4117,
+      "date_from": "2007-01-01",
+      "date_to": "2022-10-10",
+      "consumed_fields": [
+        "날짜",
+        "오픈",
+        "종가"
+      ]
+    },
+    "quant": {
+      "path": "실험용/2500거래내역.csv",
+      "git_blob_sha": "8688993278a5ad071c5ee1ab203653202b7ee11a",
+      "source_rows": 3897,
+      "date_from": "2007-01-02",
+      "date_to": "2022-10-07",
+      "consumed_fields": [
+        "날짜",
+        "총자산"
+      ],
+      "assigned_but_unused_fields": [
+        "남은 현금"
+      ]
+    }
+  },
+  "reused_locked_inputs": {
+    "fx_input": {
+      "path": "tests/fixtures/usd_quant_50_50/fx_input.csv",
+      "rows": 4117,
+      "git_blob_sha": "69a6850eb89723eceac20e3656b1a2a26a4be87d",
+      "sha256": "eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4",
+      "columns": [
+        "Date",
+        "Open",
+        "Close"
+      ]
+    },
+    "quant_input": {
+      "path": "tests/fixtures/usd_quant_50_50/quant_input.csv",
+      "rows": 3897,
+      "git_blob_sha": "89784b81f71556fa75976b5b75c0326b300d5903",
+      "sha256": "9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5",
+      "columns": [
+        "Date",
+        "TotalAsset"
+      ]
+    }
+  },
+  "fixture": {
+    "expected_states": {
+      "path": "tests/fixtures/usd_quant_wma/expected_states.csv",
+      "rows": 3897,
+      "git_blob_sha": "a9e0eab0857f8ebbe8aee7d83fb5aba130072b91",
+      "sha256": "22c004177cf727c514d4467c56ed619ffbcc348ac7050b76ca529c799ac6f333",
+      "columns": [
+        "Date",
+        "Event",
+        "MonthlyReturnCount",
+        "PositiveHorizonCount",
+        "WeightedHorizonNumerator",
+        "RawWMA",
+        "QuantWeight",
+        "FXWeight",
+        "USDTradeQty",
+        "SMA",
+        "DMA",
+        "ResidualKRW",
+        "USDHoldings",
+        "Asset",
+        "RunningPeak",
+        "WorstMDDPercent"
+      ]
+    }
+  },
+  "config": {
+    "initial_asset_krw": 50000000,
+    "initial_quant_weight": 0.5,
+    "initial_fx_weight": 0.5,
+    "fx_fee_rate": 0.00175,
+    "legacy_cagr_years": 15.76,
+    "initialization_dates": [
+      "2007-01-02",
+      "2007-01-03"
+    ]
+  },
+  "allocation_contract": {
+    "monthly_gross_return": "1 + (SMAofEndoftheMonth - SMAofBeginningoftheMonth) / SMAofBeginningoftheMonth",
+    "warmup": "Use quant weight 0.5 while fewer than 12 monthly gross returns are available.",
+    "horizon_order": "Current-first trailing cumulative products over horizons 1 through 12 months.",
+    "horizon_flag": "I_h = 1 when cumulative gross return over the most recent h months is >= 1, else 0.",
+    "weighted_numerator": "sum(h * I_h for h = 1..12)",
+    "raw_wma_source_order": "Initialize WMAzero = 0; for i = 1..12 add (13 - i) * MomentumScoreList[-i] / 78 term by term.",
+    "endpoint_mapping": "raw WMA 0 -> quant weight 1/12; otherwise quant weight = raw WMA. There is no source cap at raw WMA 1.",
+    "fx_weight": "1 - quant_weight",
+    "binary64_note": "The literal term-wise division/addition order is frozen. Algebraically accumulating an integer numerator and dividing once by 78 is not assumed binary64-equivalent."
+  },
+  "expected": {
+    "rows": 3897,
+    "events": {
+      "INIT": 1,
+      "FX_INIT_BUY": 1,
+      "REBAL_BUY_USD": 122,
+      "REBAL_SELL_USD": 67,
+      "HOLD": 3706
+    },
+    "rebalance_count": 189,
+    "dynamic_update_count": 178,
+    "first_dynamic_rebalance": {
+      "date": "2008-01-02",
+      "monthly_return_count": 12,
+      "positive_horizon_count": 12,
+      "weighted_horizon_numerator": 78,
+      "raw_wma": 1,
+      "quant_weight": 1,
+      "fx_weight": 0,
+      "event": "REBAL_SELL_USD",
+      "usd_trade_qty": 35030
+    },
+    "last_dynamic_rebalance": {
+      "date": "2022-10-04",
+      "monthly_return_count": 189,
+      "positive_horizon_count": 11,
+      "weighted_horizon_numerator": 77,
+      "raw_wma": 0.9871794871794872,
+      "quant_weight": 0.9871794871794872,
+      "fx_weight": 0.012820512820512775,
+      "event": "REBAL_BUY_USD",
+      "usd_trade_qty": 34200
+    },
+    "weighted_numerator_counts": {
+      "35": 1,
+      "39": 1,
+      "40": 1,
+      "42": 1,
+      "43": 2,
+      "44": 1,
+      "45": 1,
+      "46": 1,
+      "48": 2,
+      "49": 3,
+      "50": 2,
+      "54": 2,
+      "55": 1,
+      "57": 2,
+      "58": 1,
+      "59": 1,
+      "60": 2,
+      "61": 1,
+      "62": 1,
+      "63": 6,
+      "64": 4,
+      "66": 4,
+      "67": 2,
+      "68": 3,
+      "69": 1,
+      "70": 6,
+      "71": 6,
+      "72": 2,
+      "73": 6,
+      "74": 4,
+      "75": 9,
+      "76": 5,
+      "77": 21,
+      "78": 72
+    },
+    "raw_wma_zero_occurrences": 0,
+    "raw_wma_one_occurrences": 72,
+    "min_quant_weight": 0.44871794871794873,
+    "max_quant_weight": 1,
+    "negative_residual_krw_rows": 3651,
+    "first_negative_residual_krw": {
+      "date": "2008-01-02",
+      "value": -52518.77231249654
+    },
+    "min_residual_krw": {
+      "date": "2022-08-01",
+      "value": -4585455.081132784
+    },
+    "final_date": "2022-10-07",
+    "final_sma_krw": 3810401618,
+    "final_dma_krw": 48665616,
+    "final_residual_krw": -4583039.06461142,
+    "final_usd_holdings": 37618,
+    "final_asset_krw": 3859067234,
+    "running_peak_krw": 4388694093,
+    "running_peak_date": "2022-01-05",
+    "legacy_mdd_percent": -13.09,
+    "legacy_cagr": 0.3175466814583976,
+    "daily_return_population_std": 0.006582853765726935
+  },
+  "comparison_contract": {
+    "exact_fields": [
+      "Date",
+      "Event",
+      "MonthlyReturnCount",
+      "PositiveHorizonCount",
+      "WeightedHorizonNumerator",
+      "USDTradeQty",
+      "SMA",
+      "USDHoldings",
+      "RunningPeak",
+      "WorstMDDPercent"
+    ],
+    "floating_fields": [
+      "RawWMA",
+      "QuantWeight",
+      "FXWeight",
+      "DMA",
+      "ResidualKRW",
+      "Asset"
+    ],
+    "floating_policy": "Gate D/E must define a justified tight tolerance around the literal source binary64 operation order. Do not replace term-wise WMA accumulation or source `1 - b` expressions algebraically without regression evidence.",
+    "summary_policy": "The source-derived row-level oracle is canonical Gate C evidence. The cell-5 hard-coded dynamic3 - WMA point is secondary summary evidence and matches exactly."
+  },
+  "interpretation": {
+    "notebook_output_match": false,
+    "note": "Selected cell 7 has no stored output. This baseline is source-derived from exact archived source identities and literal selected-cell semantics using the already locked fifth-slice normalized inputs.",
+    "score_zero_boundary": "The source defines raw WMA 0 -> quant weight 1/12, but the archived path never exercises raw WMA 0. Preserve this as an unexercised source boundary for later focused testing/classification.",
+    "score_one_boundary": "Raw WMA 1 occurs 72 times and is not capped. Quant weight 1 is therefore part of the observed historical path.",
+    "negative_residual_krw": "Observed and frozen for characterization only; migration classification is deferred to Gate D.",
+    "shared_accounting": "The current renewal usd_quant_accounting kernel is an evidence-backed adjacent boundary, but Gate C freezes the source oracle first. Row-by-row executable equivalence for WMA remains to be demonstrated before reuse is claimed."
+  }
+}

@@ -2819,5 +2819,377 @@ PR 생성 직전 review 결과:
 - Gate F evidence는 USER-VERIFIED `150 passed in 3.84s` 및 Ruff `All checks passed!`로 기록됨;
 - exact legacy selection semantics는 계속 DEFER이며 historical 35-name output은 compatibility oracle이 아님.
 
-PR #10은 현재 **open / not merged** 상태다. Merge 및 main-integration closure는 별도 단계다.
+Section 23.13 기록 시점에는 PR #10이 **open / not merged** 상태였다. 이후 merge 상태는 section 23.14에 기록한다.
+
+### 23.14 Main integration closure — PR #10
+
+PR #10 `feat: add redesigned domestic equity selection`이 2026-10-02 17:26:17 KST에 `main`으로 merge되었다.
+
+Integration identity:
+
+```text
+head: renewal/domestic-factor-ranking-gate-b-v2@7098619fd52b6dd1085d4f741817dbd15e529739
+base: main
+merge commit: 900e6a39119cfc1b247ec6449ba3b561d0db2e87
+```
+
+Merge에 그대로 승계된 executable acceptance:
+
+```text
+python -m pytest -q
+150 passed in 3.84s
+
+python -m ruff check .
+All checks passed!
+```
+
+이 closure 기록 자체는 post-merge production code를 변경하지 않는다.
+
+13번째 target 상태:
+
+- redesigned domestic-equity selection이 `main`에 통합됨;
+- Gate F PASS 유지;
+- Gate G integration/handoff closure 완료;
+- exact legacy final-selection semantics는 계속 DEFERRED;
+- historical 35-name recommendation은 diagnostic evidence로만 유지하며 compatibility oracle이 아님.
+
+## 24. 14번째 migration target — weighted-momentum/WMA quant/USD allocation
+
+### 24.1 Target 선정
+
+14번째 migration target은 다음으로 선정한다.
+
+```text
+weighted-momentum/WMA quant/USD allocation
+```
+
+Primary legacy source:
+
+```text
+stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95
+실험용/달러+퀀트 백테스트_코드만.ipynb
+Git blob: f827e2fdca8529faef499d22dad306a84e586b92
+code-cell marker: #동적자분2
+```
+
+선정 근거:
+
+- PR #10으로 기존 최우선 domestic-selection candidate가 closure됨;
+- 남은 가장 강한 Gate A `MIGRATE` 후보는 WMA allocation policy와 별도 `SmallMT.csv` dollar-market-timing policy다;
+- WMA source path에는 result/provenance evidence만이 아니라 명시적인 executable policy logic이 남아 있다;
+- 이미 통합된 fixed-50:50, inverse-volatility, momentum-score quant/USD slice와 직접 인접한 policy variant다;
+- family-specific monetary transition은 validated `usd_quant_accounting` boundary로 이미 표현되어 있어 다음 조사에서는 distinct allocation-policy semantics에 집중할 수 있다;
+- WMA path는 dollar-market-timing 후보가 요구하는 추가 `SmallMT.csv` dependency를 필요로 하지 않는다.
+
+이는 Gate A target-selection 결정일 뿐이며 compatibility semantics나 구현을 아직 승인하지 않는다.
+
+### 24.2 확인된 source-policy 관찰
+
+선정된 legacy cell은 quant sleeve의 월간 성과에서 quant allocation weight를 계산한다.
+
+확인된 source sequence:
+
+1. 월이 바뀔 때 quant sleeve의 월간 gross return 하나를 계산한다;
+2. 월간 return이 12개 미만이면 `a = 0.5`를 유지한다;
+3. 12개 이상이면 `h = 1..12` horizon별 cumulative gross return을 만든다;
+4. horizon `h`의 cumulative gross return이 `1` 이상이면 `I_h = 1`, 아니면 `0`으로 둔다;
+5. weighted score `WMA = sum(h * I_h for h in 1..12) / 78`를 계산한다;
+6. `WMA == 0`이면 quant weight `a = 1/12`, 그 외에는 `a = WMA`로 둔다;
+7. FX weight를 `b = 1 - a`로 두고 결과 target weight를 legacy-form monthly quant/USD rebalance/accounting block에 공급한다.
+
+이 source cell에는 momentum-score cell의 명시적 `score == 1 -> 11/12` cap이 없다. 따라서 12개 weighted indicator가 모두 positive이면 source expression상 `a = 1`이 가능하다. 이 관찰은 compatibility claim 전에 baseline/regression으로 동결해야 한다.
+
+### 24.3 Initial Gate B boundary
+
+초기 as-is trace boundary:
+
+```text
+normalized FX rows + quant total-asset rows
+        ↓
+monthly quant-sleeve gross returns
+        ↓
+1..12 month cumulative-return indicators
+        ↓
+weighted horizon score / target quant weight
+        ↓
+legacy-form quant/USD accounting transition
+        ↓
+row-level portfolio state + summary metrics
+```
+
+Gate B에서 다음을 확정해야 한다.
+
+- exact source input identity, date coverage, ordering, alignment;
+- cumulative product와 weighted score의 exact binary64 operation order;
+- 12개 monthly observation 이전 warm-up semantics;
+- exact `WMA == 0`, `WMA == 1` boundary behavior;
+- initialization 및 month-transition timing;
+- stored historical output이 존재하여 deterministic oracle로 사용 가능한지;
+- 그렇지 않다면 representative intermediate policy state와 full portfolio state를 포함한 reproducible source-execution baseline;
+- frozen WMA target weight를 공급했을 때 현재 renewal `usd_quant_accounting` kernel이 selected cell을 변경 없이 재현하는지.
+
+이번 Gate B target의 범위 밖:
+
+- 별도 `SmallMT.csv` dollar-market-timing policy;
+- corrected/canonical cash accounting;
+- generic project-wide portfolio/execution abstraction;
+- unrelated domestic-equity/crypto strategy.
+
+### 24.4 현재 상태
+
+```text
+Gate A target selection: COMPLETE
+Gate B as-is behavior/data-flow trace: COMPLETE
+Gate C baseline: COMPLETE
+Gate D classification: COMPLETE
+Implementation: IMPLEMENTED
+Gate F validation: PASS
+Gate G: IN PROGRESS — PR preparation / handoff
+```
+
+Working branch:
+
+```text
+renewal/pr10-closure-target14-wma
+```
+
+다음 작업은 `#동적자분2` source path를 end-to-end로 추적하고, baseline capture나 implementation 전에 verified as-is flow를 `docs/data-flow.md` / `docs/data-flow.ko.md`에 기록하는 것이다.
+
+### 24.5 Gate B closure — WMA source/data-flow trace
+
+14번째 target의 Gate B를 완료했다.
+
+검증된 evidence:
+
+- exact selected source: notebook cell 7 / `#동적자분2`;
+- exact raw FX/quant input identity와 완전한 date alignment;
+- 3,897 quant-driven row, 189 month transition, 178 dynamic WMA update;
+- current-first 1..12개월 cumulative-return flag;
+- binary64-sensitive literal term-wise weighted accumulation;
+- source mapping `WMA == 0 -> 1/12`, 그 외 `a = WMA`, `WMA == 1` cap 없음;
+- first dynamic row 2008-01-02에서 `a = 1`;
+- full source-derived accounting replay의 final Asset `3,859,067,234` KRW;
+- notebook hard-coded `dynamic3 - WMA` CAGR `0.3175466814583976`, daily std `0.006582853765726935`와 exact replay 일치.
+
+검사한 primary/counterpart artifact에는 row-level stored WMA output이 없다. Source-defined raw-WMA-zero branch는 historical path에서 실행되지 않는다.
+
+Gate B에서는 아직 renewal `usd_quant_accounting`과 executable compatibility를 확립하지 않는다. Full-state oracle을 freeze한 뒤 Gate C/D evidence에서 비교한다.
+
+**다음 gate: Gate C — Baseline capture.**
+
+다음 작업은 3,897-row source-derived WMA state path를 target-specific oracle로 freeze하고 `docs/validation.md` / `docs/validation.ko.md`에 provenance/checksum을 기록하며 baseline generator에서 literal WMA accumulation order를 보존하는 것이다.
+
+### 24.6 Gate C baseline frozen — WMA full-state oracle
+
+Gate C를 완료했다.
+
+Frozen target fixture:
+
+```text
+tests/fixtures/usd_quant_wma/expected_states.csv
+rows:   3,897
+blob:   a9e0eab0857f8ebbe8aee7d83fb5aba130072b91
+sha256: 22c004177cf727c514d4467c56ed619ffbcc348ac7050b76ca529c799ac6f333
+
+tests/fixtures/usd_quant_wma/metadata.json
+blob:   18ebb244d99445764598cb8b60f061442071884f
+```
+
+Oracle은 notebook cell 7 / `#동적자분2`의 complete source-derived row state를 freeze한다.
+
+- monthly-return observation count;
+- cumulative-horizon positive count;
+- exact mathematical weighted numerator;
+- literal source-order RawWMA;
+- quant/FX weight;
+- event와 USD trade quantity;
+- SMA / DMA / residual KRW / USD holdings / Asset;
+- running peak와 worst MDD.
+
+Frozen 핵심 boundary:
+
+- month transition 189회;
+- dynamic WMA update 178회;
+- first dynamic update 2008-01-02, `RawWMA = 1`, `quant weight = 1`;
+- raw-WMA-zero branch는 미실행;
+- raw-WMA-one row 72개;
+- final Asset `3,859,067,234` KRW;
+- legacy CAGR `0.3175466814583976`;
+- daily population std `0.006582853765726935`;
+- notebook `dynamic3 - WMA` summary와 exact 일치.
+
+Gate C는 behavior만 freeze한다. Renewal accounting-kernel equivalence와 migration semantics는 아직 classification하지 않는다.
+
+**다음 gate: Gate D — Migration classification and compatibility contract.**
+
+### 24.7 Gate D classification — WMA compatibility contract
+
+Gate D를 완료했다.
+
+- **KEEP / REIMPLEMENT:** literal WMA policy, endpoint behavior, legacy compatibility metric 및 monetary semantics.
+- **REUSE:** 기존 `usd_quant_accounting`.
+- **REDESIGN / DROP:** notebook-local I/O, month-string mechanics, unused/dead exploratory state, side effect.
+- **DEFER / NOT APPROVED:** corrected accounting, canonical CAGR, generic allocation framework, project-wide execution, 별도 `SmallMT.csv` policy.
+
+Kernel diagnostic: Event, USDTradeQty, SMA, DMA, ResidualKRW, USDHoldings, Asset에 대해 **3,897 rows / 189 rebalances / exact mismatch 0**.
+
+Approved Gate E target은 `src/stockexercise/usd_quant_wma.py`이며 `USDQuantWMAConfig`, `USDQuantWMARowResult`, `USDQuantWMAResult`, `run_usd_quant_wma(...)`를 사용한다.
+
+Gate E는 exact RawWMA/weight binary64 값을 보존하고 constructed raw-WMA-zero 및 uncapped raw-WMA-one boundary coverage를 추가해야 한다.
+
+### 24.8 Gate D 이후 현재 상태
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE
+Gate E: IMPLEMENTED
+Gate F: PASS
+Gate G: IN PROGRESS — PR preparation / handoff
+```
+
+### 24.9 Gate E implementation — WMA compatibility slice
+
+Commit `27c490337cf2e5c585a1b494015ff25062d0e81f`에서 `src/stockexercise/usd_quant_wma.py` 구현을 완료했다.
+
+구현은 `usd_quant_accounting`을 재사용하고 literal term-wise WMA floating-point order를 보존하며 weighted numerator/raw WMA/weight를 row state에 노출한다. Dedicated unit/full-oracle regression test도 추가했다.
+
+Checkout-equivalent focused boundary validation 결과: **8 passed in 0.06s**.
+
+Repository-backed full-oracle/full-suite pytest 및 Ruff는 아직 pending이며 Gate F 범위다.
+
+다음 작업은 repository 환경에서 WMA focused test, WMA를 포함한 all-four shared-accounting regression, full repository test suite, Ruff를 실행하는 것이다.
+
+### 24.10 Gate F acceptance — repository validation
+
+USER-VERIFIED repository 실행 결과:
+
+```text
+WMA focused tests:
+10 passed in 0.47s
+
+shared-accounting regression:
+4 passed in 0.58s
+
+complete repository:
+161 passed in 2.75s
+
+Ruff:
+All checks passed!
+```
+
+Gate F 결과: **PASS**.
+
+사용자 repository 환경에서 3,897-row WMA oracle regression, four-policy shared-accounting regression, complete repository suite, Ruff가 모두 통과했다.
+
+Gate F로 인한 추가 production change는 필요하지 않다.
+
+14번째 migration target은 이제 Gate G documentation/handoff 단계다. 다음 작업은 `main` 대비 final branch diff를 검토하고 PR scope/title/body를 확정하는 것이다. PR 생성은 explicit authorization 후 수행한다.
+
+### 24.11 Gate G final diff review 및 PR-ready handoff
+
+`main` 대비 final branch review:
+
+```text
+branch: renewal/pr10-closure-target14-wma
+ahead: 8 commits
+behind: 0 commits
+```
+
+Changed-file set은 다음 범위로 제한된다.
+
+- paired canonical architecture/data-flow/migration/validation documentation;
+- operational worklog;
+- WMA production module;
+- WMA Gate C fixture/metadata;
+- WMA unit/full-oracle regression test;
+- four-consumer shared-accounting regression update.
+
+Unrelated production module 또는 fixture는 포함되지 않는다.
+
+과거 Gate E 기록 안의 “Gate F pending” 표현은 해당 시점의 history로 의도적으로 유지한다. 현재 status는 section 24.10–24.11 및 validation section 51이 authoritative하다.
+
+Proposed pull request:
+
+```text
+title:
+feat: add legacy-compatible WMA quant USD allocation
+```
+
+Suggested body:
+
+```text
+## Summary
+- migrate the weighted-momentum/WMA quant/USD allocation as the fourteenth renewal target
+- freeze a 3,897-row source-derived compatibility oracle with provenance/checksum
+- implement target-local WMA policy semantics while reusing usd_quant_accounting
+- preserve literal term-wise WMA binary64 behavior, zero endpoint 1/12, and uncapped weight 1
+- extend shared-accounting regression coverage to four policy consumers
+- synchronize architecture, data-flow, migration, validation, and worklog documentation
+
+## Validation
+- WMA focused tests: 10 passed in 0.47s
+- shared-accounting regression: 4 passed in 0.58s
+- full repository: 161 passed in 2.75s
+- Ruff: All checks passed!
+```
+
+Gate G status: **PR READY**. Pull request 생성은 explicit external action이므로 이 documentation step에서는 수행하지 않는다.
+
+### 24.12 Pull request 생성 — PR #11
+
+PR #11을 2026-10-02 18:46:20 KST에 생성했다.
+
+```text
+PR: #11
+title: feat: add legacy-compatible WMA quant USD allocation
+head: renewal/pr10-closure-target14-wma@7cf81cfcd68df34625725052af77ae798362ea5f
+base: main@900e6a39119cfc1b247ec6449ba3b561d0db2e87
+state: open
+draft: false
+merged: false
+changed files: 17
+commits: 9
+```
+
+PR scope는 Gate G에서 review한 branch 범위와 일치한다. WMA source-derived oracle/provenance, target-local compatibility implementation, shared-accounting regression 확장, synchronized canonical/operational documentation을 포함한다.
+
+현재 pull request는 **open / not merged** 상태다. Merge는 integration review 이후 별도 explicit authorization이 필요한 external action으로 유지한다.
+
+다음 작업은 PR #11의 state/check/mergeability를 검토하고, integration review가 clean하면 merge 전에 explicit authorization을 받는 것이다.
+
+### 24.13 PR #11 integration review
+
+PR-creation documentation commit으로 head branch가 갱신된 뒤 현재 PR state를 다시 확인했다.
+
+```text
+PR: #11
+state: open
+draft: false
+merged: false
+mergeable: true
+head: renewal/pr10-closure-target14-wma@db59306fe8e99b119fa1497cb827f40fb52eaf59
+base: main@900e6a39119cfc1b247ec6449ba3b561d0db2e87
+changed files: 17
+commits: 10
+```
+
+현재 head에 대한 GitHub-hosted automated check evidence:
+
+```text
+combined commit statuses: 0
+pull-request workflow runs: 0
+```
+
+해석:
+
+- GitHub가 PR을 mergeable로 보고함;
+- merge conflict 보고 없음;
+- 현재 head에 GitHub-hosted CI/status gate가 존재하지 않음;
+- executable acceptance는 validation section 51의 USER-VERIFIED Gate F evidence가 authoritative하다.
+
+Integration review 결과: **CLEAN / READY FOR MERGE AUTHORIZATION**.
+
+이번 review에서는 merge를 수행하지 않는다. Merge는 별도의 explicit authorization이 필요한 external action이다.
 

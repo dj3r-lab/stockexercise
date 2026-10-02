@@ -827,3 +827,119 @@ Python compile check도 통과했고 implementation/test 파일에서 100자를 
 
 따라서 Gate E 구현은 **implemented**다. Complete repository pytest와 Ruff를 포함한 Gate F validation은 아직 수행되지 않았다.
 
+## 48. 14번째 slice Gate D architecture — WMA quant/USD compatibility
+
+Frozen WMA target을 validated narrow `usd_quant_accounting` kernel을 재사용하는 **named legacy-compatibility slice**로 분류한다.
+
+Approved boundary:
+
+```text
+normalized FX / quant rows
+  -> target-local WMA policy
+  -> target quant weight
+  -> usd_quant_accounting
+  -> WMA row/result + compatibility metrics
+```
+
+### 48.1 KEEP SEMANTICS / REIMPLEMENT
+
+다음을 보존한다.
+
+- initial 50,000,000 KRW와 50:50 split;
+- FX fee `0.00175`, 2007-01-02 / 2007-01-03 initialization;
+- quant-row chronology와 exact FX-date alignment;
+- monthly gross-return formula;
+- monthly return 12개 이전 warm-up weight `0.5`;
+- current-first cumulative horizon 1..12;
+- cumulative gross return >= 1이면 `I_h = 1`;
+- source order대로 각 `h * I_h / 78` term을 더하는 literal WMA accumulation;
+- `RawWMA == 0 -> 1/12`, 그 외 `quant_weight = RawWMA`;
+- RawWMA 1 cap 없음; 실제 quant weight 1을 compatibility behavior로 보존;
+- integer USD, `int`, `ceil`, fee, negative residual KRW를 포함한 기존 legacy accounting semantics;
+- fixed-15.76-year legacy CAGR, initial zero return을 포함한 source daily population std, compatibility MDD.
+
+### 48.2 REUSE — existing accounting kernel
+
+Frozen WMA target weight를 현재 `usd_quant_accounting` transition에 공급한 full Gate D diagnostic 결과:
+
+```text
+rows compared:       3,897
+month rebalances:      189
+exact mismatches:        0
+
+fields:
+Event
+USDTradeQty
+SMA
+DMA
+ResidualKRW
+USDHoldings
+Asset
+```
+
+**결정:** Gate E는 `usd_quant_accounting`을 재사용하며 legacy accounting loop를 복사하지 않는다.
+
+### 48.3 REDESIGN / DROP
+
+Machine-specific path, pandas notebook I/O, string/numeric month parsing, dead import/state, unused `TDC`, print/plot side effect, 결과 contract에 필요하지 않은 exploratory annual-statistics state는 보존하지 않는다.
+
+Typed normalized row, explicit validation, `datetime.date` chronology, deterministic result dataclass를 사용한다.
+
+### 48.4 DEFER / NOT APPROVED
+
+계속 범위 밖:
+
+- corrected non-negative cash accounting;
+- canonical calendar CAGR;
+- generic allocation-policy framework;
+- project-wide portfolio/execution engine;
+- 별도 `SmallMT.csv` dollar-market-timing policy.
+
+WMA policy는 target-local로 유지한다.
+
+### 48.5 Approved Gate E target
+
+```text
+src/stockexercise/usd_quant_wma.py
+
+USDQuantWMAConfig
+USDQuantWMARowResult
+USDQuantWMAResult
+run_usd_quant_wma(...)
+```
+
+Gate E는 full 3,897-row oracle에 regression해야 한다. `RawWMA`, `QuantWeight`, `FXWeight`는 exact binary64 값을 보존한다. Constructed test는 warm-up, raw-WMA-zero -> 1/12, uncapped raw-WMA-one -> 1, nontrivial floating-order case, input/missing-FX validation을 포함한다.
+
+### 48.6 Gate E implementation
+
+Approved WMA compatibility slice 구현을 완료했다.
+
+Production:
+
+```text
+src/stockexercise/usd_quant_wma.py
+```
+
+Implemented public type/function:
+
+```text
+USDQuantWMAConfig
+USDQuantWMARowResult
+USDQuantWMAResult
+run_usd_quant_wma(...)
+```
+
+구현은 approved target-local policy boundary를 보존하고 monetary transition 전체를 `usd_quant_accounting`에 위임한다. WMA-specific accounting fork는 추가하지 않았다.
+
+구현된 policy detail:
+
+- monthly observation 12개 이전 warm-up weight 0.5;
+- current-first 1..12 cumulative-horizon flag;
+- exact weighted numerator 노출;
+- literal source-order term-wise WMA accumulation;
+- raw-WMA-zero -> 1/12 mapping;
+- uncapped raw-WMA-one -> quant weight 1;
+- source-form legacy CAGR / daily population std / compatibility MDD.
+
+Focused test에는 binary64-order case, zero endpoint, uncapped-one endpoint, warm-up, year transition, input validation, missing-FX rejection이 명시적으로 포함된다.
+

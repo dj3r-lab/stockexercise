@@ -4075,3 +4075,224 @@ USER DECISION (2026-10-01):
 
 This closes the thirteenth target's Gate B evidence trace to the limit of available evidence. No legacy-compatibility Gate C baseline is created. Gate D classification is recorded in migration-map section 23.9.
 
+## 30. Fourteenth target Gate B — weighted-momentum/WMA quant/USD allocation
+
+### 30.1 Selected evidence boundary
+
+The fourteenth target is code cell 7 of the USD/quant notebook family already used by the fifth, eleventh, and twelfth migration slices.
+
+- legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`;
+- notebook: `실험용/달러+퀀트 백테스트_코드만.ipynb`;
+- notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- selected cell: index 7, source comment `#동적자분2`;
+- source FX input: `실험용/원달러환율.csv`, blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`;
+- source quant-account input: `실험용/2500거래내역.csv`, blob `8688993278a5ad071c5ee1ab203653202b7ee11a`.
+
+The selected cell consumes FX date/open/close and quant date/total asset. The archived quant `남은 현금` field is assigned to `TDC` but is not used by the selected path.
+
+Raw input inspection:
+
+```text
+quant rows: 3,897
+quant date range: 2007-01-02 .. 2022-10-07
+quant dates: strictly increasing, unique
+quant TotalAsset: no missing/non-positive value
+
+FX rows: 4,117
+FX date range: 2007-01-01 .. 2022-10-10
+FX dates: strictly increasing, unique
+
+quant dates missing an FX row: 0
+aligned FX open/close: no missing/non-positive value
+```
+
+The existing locked fifth-slice normalized inputs represent the same source files and remain available for Gate C reuse:
+
+- `tests/fixtures/usd_quant_50_50/fx_input.csv`, blob `69a6850eb89723eceac20e3656b1a2a26a4be87d`;
+- `tests/fixtures/usd_quant_50_50/quant_input.csv`, blob `89784b81f71556fa75976b5b75c0326b300d5903`.
+
+No fourteenth-target Gate C oracle is frozen in this Gate B step.
+
+### 30.2 Initialization and row-driving semantics
+
+The source starts from the same two-sleeve compatibility skeleton:
+
+```text
+InitialAsset = 50,000,000 KRW
+F = 0.00175
+a = 0.5
+b = 1 - a
+SMA = 25,000,000
+DMA = 25,000,000
+W = 25,000,000 residual KRW
+D = 0 USD
+```
+
+Special rows:
+
+- 2007-01-02 initializes the quant/FX sleeves;
+- 2007-01-03 buys integer USD at `(1 + F) * FX open`, retains residual KRW, and marks the FX sleeve at same-row close.
+
+The quant input rows drive the loop. Month transition detection uses the source's numeric month comparison and year-wrap condition. Across the 3,897 quant rows there are 189 month transitions, from 2007-02-01 through 2022-10-04.
+
+On ordinary intra-month rows:
+
+```text
+SMA = int((QuantTotalAsset_today / OofSMA) * SMAofBeginningoftheMonth)
+DMA = int(W + D * FXClose_today)
+SMAofEndoftheMonth = QuantTotalAsset_today
+```
+
+The source therefore preserves integer truncation of both sleeves where shown and marks the FX sleeve at current close.
+
+### 30.3 Observed weighted-momentum policy
+
+At each month transition the source first appends:
+
+```text
+MonthlyEarningRate
+  = 1 + (SMAofEndoftheMonth - SMAofBeginningoftheMonth)
+        / SMAofBeginningoftheMonth
+```
+
+Before 12 monthly observations exist, `a = 0.5`.
+
+Once 12 observations exist, the source builds current-first cumulative-return flags:
+
+```text
+one = 1
+for i = 1..12:
+    one *= MonthlyEarningRateList[-i]
+    MomentumScoreList.append(1 if one >= 1 else 0)
+```
+
+Thus `I_h` means that the cumulative gross return over the most recent `h` months is at least 1; it is not an indicator for the sign of the individual `h`-th month.
+
+The literal weighted-score operation is:
+
+```text
+WMAzero = 0
+for i = 1..12:
+    WMAzero += (13 - i) * MomentumScoreList[-i] / 78
+MomentumScore = WMAzero
+```
+
+Mathematically this is `sum(h * I_h for h=1..12) / 78`. For compatibility work, however, the literal term-wise division and addition order matters. The Gate B replay observes multiple binary64 encodings for some equal mathematical weighted numerators; for example the mathematical value `48/78` appears as both approximately `0.6153846153846153` and `0.6153846153846155` depending on the active indicator combination. Replacing the source loop with integer numerator accumulation followed by one final division is therefore not yet justified.
+
+Applied quant weight:
+
+```text
+WMA == 0  -> a = 1/12
+otherwise -> a = WMA
+b = 1 - a
+```
+
+Unlike the twelfth momentum-score cell, this source contains no `WMA == 1 -> 11/12` cap.
+
+The first dynamic update occurs on 2008-01-02. All twelve cumulative horizons are positive on that row, the raw WMA is exactly 1 in the source replay, and the applied quant weight is therefore `a = 1`.
+
+### 30.4 Monthly rebalance and accounting order
+
+After target weight is chosen, the source uses the same legacy-form quant/USD trade arithmetic family:
+
+```text
+if b * SMA >= (1 - b) * DMA:
+    buy integer USD at (1 + F) * FX open
+else:
+    sell ceil(required USD) at FX open and apply fee
+```
+
+The source recomputes `1 - b` inside the condition and transfer expressions rather than substituting stored `a`.
+
+At a month transition the post-trade operation order is:
+
+```text
+SMA = int(
+    (QuantTotalAsset_today / SMAofEndoftheMonth)
+    * (pre-mark SMA + pre-mark DMA)
+    * a
+)
+DMA = int(W + D * FXClose_today)
+OofSMA = QuantTotalAsset_today
+SMAofBeginningoftheMonth = SMA
+```
+
+In particular, the quant-sleeve rescale uses the pre-close-mark `DMA` value, then the FX sleeve is marked at the same-row close. This is the source order to be frozen before any compatibility classification.
+
+The source also computes row Asset = `SMA + DMA`, running-peak drawdown, a hard-coded 15.76-year CAGR, and daily population standard deviation. The daily-return sequence starts from an initial `Asset = [50_000_000]`, so the first output row contributes the source's initial zero return.
+
+### 30.5 Full source-derived Gate B replay
+
+A complete source-derived replay over the archived inputs produced:
+
+```text
+quant-driven rows       3,897
+month transitions         189
+dynamic WMA updates       178
+INIT                         1
+FX_INIT_BUY                  1
+REBAL_BUY_USD              122
+REBAL_SELL_USD              67
+HOLD                      3,706
+```
+
+Observed policy boundaries:
+
+- first dynamic WMA update: 2008-01-02;
+- raw WMA zero occurrences: 0;
+- raw WMA one occurrences: 72;
+- observed applied quant-weight range: `35/78` (approximately 0.44871794871794873) through `1`;
+- the source-defined `WMA == 0 -> 1/12` branch exists but is not exercised by this historical path;
+- the uncapped `a = 1` boundary is exercised, beginning on the first dynamic row.
+
+The legacy residual-KRW path becomes negative on 2008-01-02 and is negative on 3,651 rows.
+
+Final source-derived state on 2022-10-07:
+
+```text
+SMA              3,810,401,618 KRW
+DMA                 48,665,616 KRW
+ResidualKRW          -4,583,039.06461142
+USDHoldings                  37,618
+Asset              3,859,067,234 KRW
+legacy MDD                    -13.09%
+legacy CAGR             0.3175466814583976
+daily population std    0.006582853765726935
+```
+
+Notebook cell 5 contains the hard-coded plot point:
+
+```text
+label: dynamic3 - WMA
+daily std: 0.006582853765726935
+CAGR:      0.3175466814583976
+```
+
+Both values match the Gate B replay exactly. This is strong secondary evidence connecting cell 7 to the historical WMA summary.
+
+### 30.6 Stored-output status and Gate B conclusion
+
+The selected code-only cell has `execution_count = null` and no stored outputs. The inspected `원본달러+퀀트 백테스트.ipynb` counterpart contains the earlier fixed-allocation path but not the selected WMA cell. A recursive legacy path survey found no separately named WMA/dynamic output artifact.
+
+Therefore there is no inspected row-level stored WMA baseline to adopt directly. Gate C must freeze a reproducible source-derived full-state oracle from the verified source/input contract instead.
+
+**Gate B is complete.**
+
+Verified:
+
+- exact source and raw input identities;
+- raw input shape, date ordering, and complete quant-to-FX date alignment;
+- initialization, intra-month marking, month-transition and trade/accounting order;
+- exact weighted-horizon policy semantics and literal binary64-sensitive accumulation order;
+- full 3,897-row source-derived replay;
+- exact match to the notebook's hard-coded `dynamic3 - WMA` CAGR/std summary.
+
+Not yet established:
+
+- a frozen fourteenth-target Gate C full-state oracle/checksum;
+- executable row-by-row equivalence to the current renewal `usd_quant_accounting` kernel;
+- Gate D keep/redesign/defer classification;
+- renewal implementation.
+
+Next gate: **Gate C — Baseline capture**.
+

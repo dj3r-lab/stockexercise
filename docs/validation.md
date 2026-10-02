@@ -2388,3 +2388,364 @@ Acceptance interpretation:
 
 The branch is ready for Gate G documentation/handoff and pull-request review preparation.
 
+## 48. Fourteenth target Gate C baseline — weighted-momentum/WMA quant/USD allocation
+
+Gate C freezes the complete source-derived state path for legacy notebook cell 7 / `#동적자분2`.
+
+Frozen fixture:
+
+```text
+tests/fixtures/usd_quant_wma/
+    expected_states.csv
+    metadata.json
+```
+
+### 48.1 Provenance
+
+Primary source identity:
+
+```text
+legacy revision:
+7574aea6b09207b9704261338c3da10071d9cc95
+
+notebook:
+실험용/달러+퀀트 백테스트_코드만.ipynb
+
+notebook blob:
+f827e2fdca8529faef499d22dad306a84e586b92
+
+selected cell:
+index 7 / #동적자분2
+execution_count: null
+stored outputs: 0
+```
+
+Raw inputs:
+
+```text
+실험용/원달러환율.csv
+blob: 6c036dc264b5cb1f65f0885c9fffc861a2afed73
+rows: 4,117
+range: 2007-01-01 .. 2022-10-10
+
+실험용/2500거래내역.csv
+blob: 8688993278a5ad071c5ee1ab203653202b7ee11a
+rows: 3,897
+range: 2007-01-02 .. 2022-10-07
+```
+
+The target reuses the already locked fifth-slice normalized inputs by identity rather than duplicating them:
+
+```text
+tests/fixtures/usd_quant_50_50/fx_input.csv
+blob:   69a6850eb89723eceac20e3656b1a2a26a4be87d
+sha256: eb369d27d8024be771ebf1a4835bbb96bfddaa5ea4bb956fe5a6ab0e76c694e4
+
+tests/fixtures/usd_quant_50_50/quant_input.csv
+blob:   89784b81f71556fa75976b5b75c0326b300d5903
+sha256: 9ea858ddd9cbc22cc9655244522b2b6dd398a26935d8b8c70d6a86b81b406da5
+```
+
+Notebook metadata records Python `3.7.11`. Pandas/NumPy package versions are not preserved and remain unknown.
+
+### 48.2 Frozen full-state oracle
+
+```text
+expected_states.csv
+rows:    3,897
+blob:    a9e0eab0857f8ebbe8aee7d83fb5aba130072b91
+sha256:  22c004177cf727c514d4467c56ed619ffbcc348ac7050b76ca529c799ac6f333
+```
+
+Columns:
+
+```text
+Date
+Event
+MonthlyReturnCount
+PositiveHorizonCount
+WeightedHorizonNumerator
+RawWMA
+QuantWeight
+FXWeight
+USDTradeQty
+SMA
+DMA
+ResidualKRW
+USDHoldings
+Asset
+RunningPeak
+WorstMDDPercent
+```
+
+The additional `WeightedHorizonNumerator` field records the exact mathematical weighted numerator `sum(h * I_h)`. `RawWMA` separately freezes the literal source binary64 result from term-wise `h * I_h / 78` accumulation. This allows future regression to detect algebraically equivalent but binary64-different rewrites.
+
+### 48.3 Frozen policy boundaries
+
+The baseline freezes:
+
+```text
+warm-up:
+< 12 monthly returns -> quant weight 0.5
+
+dynamic policy:
+I_h = 1 if trailing h-month cumulative gross return >= 1 else 0
+raw WMA = literal term-wise sum of h * I_h / 78
+
+endpoint:
+raw WMA == 0 -> quant weight 1/12
+otherwise    -> quant weight = raw WMA
+```
+
+There is no source `raw WMA == 1 -> 11/12` cap.
+
+Observed historical path:
+
+```text
+month transitions:       189
+dynamic WMA updates:     178
+raw WMA == 0:              0
+raw WMA == 1:             72
+min applied quant weight: 35/78 ~= 0.44871794871794873
+max applied quant weight: 1
+```
+
+The raw-WMA-zero branch is source-defined but unexercised and therefore remains an explicit later boundary-test item.
+
+### 48.4 Frozen event/state summary
+
+```text
+INIT                1
+FX_INIT_BUY         1
+REBAL_BUY_USD     122
+REBAL_SELL_USD     67
+HOLD             3706
+```
+
+First dynamic row:
+
+```text
+date:                       2008-01-02
+monthly return count:       12
+positive horizon count:     12
+weighted horizon numerator: 78
+raw WMA:                    1
+quant weight:               1
+FX weight:                  0
+event:                      REBAL_SELL_USD
+USD trade qty:              35,030
+```
+
+Last dynamic row:
+
+```text
+date:                       2022-10-04
+monthly return count:       189
+positive horizon count:     11
+weighted horizon numerator: 77
+raw WMA:                    0.9871794871794872
+quant weight:               0.9871794871794872
+FX weight:                  0.012820512820512775
+event:                      REBAL_BUY_USD
+USD trade qty:              34,200
+```
+
+The residual-KRW path is negative on 3,651 rows. The first negative row is 2008-01-02 at `-52,518.77231249654` KRW. The minimum frozen residual is `-4,585,455.081132784` KRW on 2022-08-01.
+
+Final source-derived state:
+
+```text
+date:                2022-10-07
+SMA:                 3,810,401,618 KRW
+DMA:                    48,665,616 KRW
+ResidualKRW:            -4,583,039.06461142
+USDHoldings:                     37,618
+Asset:               3,859,067,234 KRW
+RunningPeak:         4,388,694,093 KRW
+RunningPeakDate:     2022-01-05
+legacy MDD:                   -13.09%
+legacy CAGR:             0.3175466814583976
+daily population std:    0.006582853765726935
+```
+
+### 48.5 Secondary historical summary check
+
+Notebook cell 5 contains the hard-coded point:
+
+```text
+dynamic3 - WMA
+daily std = 0.006582853765726935
+CAGR      = 0.3175466814583976
+```
+
+Both values match the frozen source-derived replay exactly.
+
+This hard-coded point remains **secondary summary evidence**. The 3,897-row `expected_states.csv` is the canonical Gate C behavioral oracle.
+
+### 48.6 Comparison contract and Gate C interpretation
+
+Future Gate D/E regression must treat the following as exact state/integer fields:
+
+```text
+Date
+Event
+MonthlyReturnCount
+PositiveHorizonCount
+WeightedHorizonNumerator
+USDTradeQty
+SMA
+USDHoldings
+RunningPeak
+WorstMDDPercent
+```
+
+Floating-point fields:
+
+```text
+RawWMA
+QuantWeight
+FXWeight
+DMA
+ResidualKRW
+Asset
+```
+
+A tight tolerance must be justified against the literal source operation order. Gate C does not authorize algebraic replacement of the term-wise WMA accumulation or the source `1 - b` accounting expressions.
+
+**Gate C is complete.**
+
+This baseline freezes observed source behavior only. It does not yet:
+
+- classify which source quirks must be preserved;
+- prove row-by-row equivalence with renewal `usd_quant_accounting`;
+- approve a WMA runtime implementation;
+- approve a broader generic allocation abstraction.
+
+Next gate: **Gate D — Migration classification and compatibility contract**.
+
+## 49. Fourteenth target Gate D diagnostic — shared accounting-kernel equivalence
+
+Frozen WMA target weights were supplied to the current `usd_quant_accounting` transition and compared against all frozen accounting states.
+
+```text
+rows compared:       3,897
+month rebalances:      189
+field mismatches:        0
+```
+
+Exact comparison fields:
+
+```text
+Event
+USDTradeQty
+SMA
+DMA
+ResidualKRW
+USDHoldings
+Asset
+```
+
+Final diagnostic state also matches the Gate C oracle exactly:
+
+```text
+SMA          3,810,401,618
+DMA             48,665,616
+ResidualKRW     -4,583,039.06461142
+USDHoldings     37,618
+```
+
+This validates accounting-kernel reuse only; no renewal WMA policy runtime exists yet.
+
+## 50. Fourteenth target Gate E implementation checks
+
+Gate E implementation commit:
+
+```text
+27c490337cf2e5c585a1b494015ff25062d0e81f
+feat: implement WMA quant USD compatibility
+```
+
+Changed executable/test files:
+
+```text
+src/stockexercise/usd_quant_wma.py
+tests/test_usd_quant_wma.py
+tests/test_usd_quant_wma_regression.py
+tests/test_usd_quant_accounting_refactor_regression.py
+```
+
+Committed source review confirms:
+
+- literal `raw_wma += horizon_weight * flag / 78` source-order accumulation;
+- raw-WMA-zero mapping to `1/12`;
+- uncapped raw-WMA-one behavior;
+- reuse of `rebalance_accounting_state` / shared accounting helpers;
+- no copied `USDQuantAccountingState` implementation;
+- row output includes `WeightedHorizonNumerator`.
+
+Focused boundary tests were executed in a checkout-equivalent isolated Python environment against the exact proposed WMA module logic:
+
+```text
+8 passed in 0.06s
+```
+
+The executed set covers:
+
+- literal binary64-order WMA case;
+- raw WMA zero -> 1/12;
+- raw WMA one -> 1;
+- warm-up half weight;
+- December -> January transition;
+- missing FX date rejection;
+- non-finite quant input rejection;
+- invalid initialization-date rejection.
+
+Static compile checks for the production module and both new WMA test files passed. Maximum generated line lengths were 96 / 83 / 91 characters, below the repository's 100-character Ruff limit.
+
+The committed regression suite additionally includes:
+
+- exact 3,897-row Gate C oracle regression;
+- exact RawWMA / QuantWeight / FXWeight comparisons;
+- frozen summary comparison;
+- WMA as the fourth consumer in the shared-accounting oracle regression.
+
+Those repository-backed regression files are committed, but the complete focused/full repository pytest and Ruff commands have **not yet been executed on the user's repository environment**. That remains Gate F work.
+
+**Gate E status: IMPLEMENTED. Gate F validation is next.**
+
+## 51. Fourteenth target Gate F executable acceptance
+
+The user executed the repository validation commands locally on branch `renewal/pr10-closure-target14-wma` after the WMA implementation commit.
+
+USER-VERIFIED results:
+
+```text
+python -m pytest -q tests/test_usd_quant_wma.py tests/test_usd_quant_wma_regression.py
+10 passed in 0.47s
+
+python -m pytest -q tests/test_usd_quant_accounting_refactor_regression.py
+4 passed in 0.58s
+
+python -m pytest -q
+161 passed in 2.75s
+
+python -m ruff check .
+All checks passed!
+```
+
+Acceptance interpretation:
+
+- the target-local WMA boundary/unit tests pass;
+- the exact 3,897-row Gate C oracle regression passes;
+- WMA participates successfully as the fourth policy consumer of the shared quant/USD accounting kernel;
+- the complete repository test suite passes;
+- repository-wide Ruff passes.
+
+No failing test, regression mismatch, or lint violation was reported.
+
+The final `git status` output was not provided in the user report, so local working-tree cleanliness is not independently recorded here. This does not affect the executable Gate F result for the committed branch contents.
+
+**Gate F: PASS.**
+
+The fourteenth target is ready for Gate G documentation/handoff and pull-request integration review.
+

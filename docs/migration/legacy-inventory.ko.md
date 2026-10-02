@@ -264,3 +264,47 @@ Inventory consequence:
 Inventory consequence: 두 파일 모두 **INSPECT / provenance evidence**로 보존하되 하나의 historical universe baseline으로 결합하지 않는다.
 
 Exact 2022-10-04 KOSPI half만으로도 여러 strict legacy-filter interpretation을 배제할 수 있다. Exact joint replay에는 `kosdaq20221004.xlsx`가 계속 필요하다.
+
+### 11.8 PR #10 이후 backlog 갱신 및 14번째 target 선정 — 2026-10-02
+
+PR #10으로 redesigned domestic-equity cross-sectional selection slice가 merge commit `900e6a39119cfc1b247ec6449ba3b561d0db2e87`에서 `main`에 통합되었다. Exact legacy final-selection transform은 migration map에 기록된 대로 계속 DEFER 상태이며, renewal selector는 legacy-regression implementation이 아니다.
+
+남은 Gate A `MIGRATE` 후보 중 현재 가장 강한 두 대상은 다음이다.
+
+1. `실험용/달러+퀀트 백테스트_코드만.ipynb`의 weighted-momentum/WMA quant/USD allocation;
+2. 같은 notebook의 `SmallMT.csv` 기반 dollar-market-timing policy.
+
+Weighted-momentum/WMA path는 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`에서 원본 source를 직접 확인했다.
+
+확인된 source evidence:
+
+- notebook Git blob: `f827e2fdca8529faef499d22dad306a84e586b92`;
+- 관련 code cell marker: `#동적자분2`;
+- 이미 migration된 quant/USD allocation slice들과 같은 FX/quant source family를 사용한다;
+- quant sleeve의 월간 gross return이 12개 이상 쌓이면 1~12개월 cumulative-return horizon indicator 12개를 만들고, horizon weight `1..12`를 적용한 뒤 `78`로 정규화한다;
+- 계산된 policy weight는 renewal의 narrow `usd_quant_accounting` boundary로 표현되는 동일 legacy-form quant/USD rebalance/accounting block에 공급된다;
+- dollar-market-timing 후보와 달리 추가 `SmallMT.csv` signal dependency를 도입하지 않는다.
+
+Gate A 결론: **weighted-momentum/WMA quant/USD allocation**을 14번째 migration target으로 선정한다. 이는 target-selection 결정일 뿐 Gate D compatibility classification이 아니다. Gate B에서는 exact input identity, operation order, warm-up/boundary behavior, reproducible full-state oracle을 별도로 추적해야 한다.
+
+### 11.9 14번째 target deep inspection — WMA quant/USD policy
+
+선정된 14번째 target은 breadth-level MIGRATE evidence에서 deep Gate B inspection 단계로 진행했다.
+
+Deep-inspected artifact:
+
+- `실험용/달러+퀀트 백테스트_코드만.ipynb` cell 7 / `#동적자분2`;
+- `실험용/원달러환율.csv`;
+- `실험용/2500거래내역.csv`;
+- stored-output/counterpart 확인용 `실험용/원본달러+퀀트 백테스트.ipynb`.
+
+확인된 architecture-relevant 결과:
+
+- WMA target은 기존 quant/USD monetary-transition family 위에 놓이는 distinct allocation-policy layer다;
+- 이미 integrated된 fixed/inverse-volatility/momentum-score slice와 같은 aligned FX/quant input family를 사용한다;
+- 고유 semantics는 12개 cumulative-horizon flag와 literal term-wise weighted accumulation이다;
+- source는 uncapped quant weight `a = 1`을 허용한다;
+- 검사 범위에는 row-level stored WMA output이 없지만 notebook의 hard-coded `dynamic3 - WMA` CAGR/std point는 Gate B replay와 exact 일치한다.
+
+Inventory status: **MIGRATE — selected / Gate B deep-inspected**. 다음 단계는 Gate C baseline capture이며 Gate D classification을 의미하지 않는다.
+

@@ -829,3 +829,119 @@ Python compile checks also passed, and no implementation/test line exceeds 100 c
 
 Gate E is therefore **implemented**. Gate F validation, including complete-repository pytest and Ruff, remains pending.
 
+## 48. Fourteenth-slice Gate D architecture — WMA quant/USD compatibility
+
+The frozen WMA target is classified as a **named legacy-compatibility slice** that reuses the validated narrow `usd_quant_accounting` kernel.
+
+Approved boundary:
+
+```text
+normalized FX / quant rows
+  -> target-local WMA policy
+  -> target quant weight
+  -> usd_quant_accounting
+  -> WMA row/result + compatibility metrics
+```
+
+### 48.1 KEEP SEMANTICS / REIMPLEMENT
+
+Preserve:
+
+- initial 50,000,000 KRW and 50:50 split;
+- FX fee `0.00175` and 2007-01-02 / 2007-01-03 initialization;
+- quant-row chronology and exact FX-date alignment;
+- monthly gross-return formula;
+- warm-up weight `0.5` before 12 monthly returns;
+- current-first cumulative horizons 1..12;
+- `I_h = 1` when cumulative gross return >= 1;
+- literal source WMA accumulation: add each `h * I_h / 78` term individually in source order;
+- `RawWMA == 0 -> 1/12`, otherwise `quant_weight = RawWMA`;
+- no cap at RawWMA 1; observed quant weight 1 is compatibility behavior;
+- existing legacy accounting semantics including integer USD, `int`, `ceil`, fees, and negative residual KRW;
+- fixed-15.76-year legacy CAGR, source daily population std including the initial zero return, and compatibility MDD.
+
+### 48.2 REUSE — existing accounting kernel
+
+A full Gate D diagnostic supplied the frozen WMA target weights to the current `usd_quant_accounting` transition.
+
+```text
+rows compared:       3,897
+month rebalances:      189
+exact mismatches:        0
+
+fields:
+Event
+USDTradeQty
+SMA
+DMA
+ResidualKRW
+USDHoldings
+Asset
+```
+
+**Decision:** Gate E must reuse `usd_quant_accounting`; it must not copy the legacy accounting loop.
+
+### 48.3 REDESIGN / DROP
+
+Do not preserve machine-specific paths, pandas notebook I/O, string/numeric month parsing, dead imports/state, unused `TDC`, print/plot side effects, or exploratory annual-statistics state not required by the result contract.
+
+Use typed normalized rows, explicit validation, `datetime.date` chronology, and deterministic result dataclasses.
+
+### 48.4 DEFER / NOT APPROVED
+
+Still outside scope:
+
+- corrected non-negative cash accounting;
+- canonical calendar CAGR;
+- generic allocation-policy framework;
+- project-wide portfolio/execution engine;
+- separate `SmallMT.csv` dollar-market-timing policy.
+
+The WMA policy remains target-local.
+
+### 48.5 Approved Gate E target
+
+```text
+src/stockexercise/usd_quant_wma.py
+
+USDQuantWMAConfig
+USDQuantWMARowResult
+USDQuantWMAResult
+run_usd_quant_wma(...)
+```
+
+Gate E must regress against the full 3,897-row oracle. `RawWMA`, `QuantWeight`, and `FXWeight` must match exact binary64 values. Constructed tests must cover warm-up, raw-WMA-zero -> 1/12, uncapped raw-WMA-one -> 1, a nontrivial floating-order case, and input/missing-FX validation.
+
+### 48.6 Gate E implementation
+
+The approved WMA compatibility slice is now implemented.
+
+Production:
+
+```text
+src/stockexercise/usd_quant_wma.py
+```
+
+Implemented public types/functions:
+
+```text
+USDQuantWMAConfig
+USDQuantWMARowResult
+USDQuantWMAResult
+run_usd_quant_wma(...)
+```
+
+The implementation preserves the approved target-local policy boundary and delegates all monetary transitions to `usd_quant_accounting`. No WMA-specific accounting fork was introduced.
+
+Implemented policy details include:
+
+- warm-up weight 0.5 before 12 monthly observations;
+- current-first 1..12 cumulative-horizon flags;
+- exact weighted numerator exposure;
+- literal source-order term-wise WMA accumulation;
+- raw-WMA-zero -> 1/12 mapping;
+- uncapped raw-WMA-one -> quant weight 1;
+- source-form legacy CAGR / daily population std / compatibility MDD.
+
+Focused tests include explicit coverage for the binary64-order case, zero endpoint, uncapped-one endpoint, warm-up, year transition, input validation, and missing-FX rejection.
+

@@ -2812,5 +2812,377 @@ Pre-PR review findings:
 - Gate F evidence records USER-VERIFIED `150 passed in 3.84s` and Ruff `All checks passed!`;
 - exact legacy selection semantics remain DEFERRED and the historical 35-name output is not a compatibility oracle.
 
-PR #10 is currently **open / not merged**. Merge and main-integration closure are separate subsequent steps.
+At the time section 23.13 was recorded, PR #10 was **open / not merged**. Its subsequent merge is recorded in section 23.14.
+
+### 23.14 Main integration closure — PR #10
+
+PR #10 `feat: add redesigned domestic equity selection` was merged into `main` on 2026-10-02 17:26:17 KST.
+
+Integration identity:
+
+```text
+head: renewal/domestic-factor-ranking-gate-b-v2@7098619fd52b6dd1085d4f741817dbd15e529739
+base: main
+merge commit: 900e6a39119cfc1b247ec6449ba3b561d0db2e87
+```
+
+The executable acceptance carried into the merge remains:
+
+```text
+python -m pytest -q
+150 passed in 3.84s
+
+python -m ruff check .
+All checks passed!
+```
+
+No post-merge production-code change is introduced by this closure record.
+
+Thirteenth-target status:
+
+- redesigned domestic-equity selection is integrated on `main`;
+- Gate F remains PASS;
+- Gate G integration/handoff closure is complete;
+- exact legacy final-selection semantics remain DEFERRED;
+- the historical 35-name recommendation remains diagnostic evidence only and is not a compatibility oracle.
+
+## 24. Fourteenth migration target — weighted-momentum/WMA quant/USD allocation
+
+### 24.1 Target selection
+
+The fourteenth migration target is selected as:
+
+```text
+weighted-momentum/WMA quant/USD allocation
+```
+
+Primary legacy source:
+
+```text
+stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95
+실험용/달러+퀀트 백테스트_코드만.ipynb
+Git blob: f827e2fdca8529faef499d22dad306a84e586b92
+code-cell marker: #동적자분2
+```
+
+Selection rationale:
+
+- PR #10 has closed the previously highest-priority domestic-selection candidate;
+- the remaining strongest Gate A `MIGRATE` candidates are the WMA allocation policy and the separate `SmallMT.csv` dollar-market-timing policy;
+- the WMA source path contains explicit executable policy logic rather than only result/provenance evidence;
+- it is a direct policy variant adjacent to the already integrated fixed-50:50, inverse-volatility, and momentum-score quant/USD slices;
+- the family-specific monetary transition is already represented by the validated `usd_quant_accounting` boundary, allowing the next investigation to focus on the distinct allocation-policy semantics;
+- the WMA path does not require the additional `SmallMT.csv` dependency that the dollar-market-timing candidate requires.
+
+This is a Gate A target-selection decision only. It does not yet approve compatibility semantics or implementation.
+
+### 24.2 Verified source-policy observations
+
+The selected legacy cell computes the quant allocation weight from monthly quant-sleeve performance.
+
+Observed source sequence:
+
+1. compute one monthly gross return at each month transition;
+2. before twelve monthly returns exist, keep `a = 0.5`;
+3. once twelve returns exist, build cumulative gross return for horizons `h = 1..12`;
+4. define `I_h = 1` when the cumulative gross return over horizon `h` is at least `1`, otherwise `0`;
+5. compute the weighted score `WMA = sum(h * I_h for h in 1..12) / 78`;
+6. if `WMA == 0`, set quant weight `a = 1/12`; otherwise set `a = WMA`;
+7. set FX weight `b = 1 - a` and feed the resulting target weight into the legacy-form monthly quant/USD rebalance/accounting block.
+
+The source cell does **not** contain the momentum-score cell's explicit `score == 1 -> 11/12` cap; if all twelve weighted indicators are positive, the observed source expression permits `a = 1`. This observation must be frozen and regression-tested before any compatibility claim.
+
+### 24.3 Initial Gate B boundary
+
+Initial as-is trace boundary:
+
+```text
+normalized FX rows + quant total-asset rows
+        ↓
+monthly quant-sleeve gross returns
+        ↓
+1..12 month cumulative-return indicators
+        ↓
+weighted horizon score / target quant weight
+        ↓
+legacy-form quant/USD accounting transition
+        ↓
+row-level portfolio state + summary metrics
+```
+
+Gate B must establish:
+
+- exact source input identities, date coverage, ordering, and alignment;
+- the exact binary64 operation order of cumulative products and the weighted score;
+- warm-up semantics before twelve monthly observations;
+- exact `WMA == 0` and `WMA == 1` boundary behavior;
+- initialization and month-transition timing;
+- whether a stored historical output exists and can serve as a deterministic oracle;
+- otherwise, a reproducible source-execution baseline with representative intermediate policy states and full portfolio state;
+- whether the existing renewal `usd_quant_accounting` kernel reproduces the selected cell unchanged when supplied the frozen WMA target weights.
+
+Out of scope for this Gate B target:
+
+- the separate `SmallMT.csv` dollar-market-timing policy;
+- corrected/canonical cash accounting;
+- generic project-wide portfolio or execution abstractions;
+- unrelated domestic-equity or crypto strategies.
+
+### 24.4 Current status
+
+```text
+Gate A target selection: COMPLETE
+Gate B as-is behavior/data-flow trace: COMPLETE
+Gate C baseline: COMPLETE
+Gate D classification: COMPLETE
+Implementation: IMPLEMENTED
+Gate F validation: PASS
+Gate G: IN PROGRESS — PR preparation / handoff
+```
+
+Working branch:
+
+```text
+renewal/pr10-closure-target14-wma
+```
+
+Next action: trace the `#동적자분2` source path end-to-end and record the verified as-is flow in `docs/data-flow.md` / `docs/data-flow.ko.md` before baseline capture or implementation.
+
+### 24.5 Gate B closure — WMA source/data-flow trace
+
+Gate B is complete for the fourteenth target.
+
+Verified evidence:
+
+- exact selected source: notebook cell 7 / `#동적자분2`;
+- exact raw FX/quant input identities and complete date alignment;
+- 3,897 quant-driven rows, 189 month transitions, and 178 dynamic WMA updates;
+- current-first 1..12 month cumulative-return flags;
+- literal term-wise weighted accumulation with binary64-sensitive order;
+- source mapping `WMA == 0 -> 1/12`, otherwise `a = WMA`, with no `WMA == 1` cap;
+- first dynamic row 2008-01-02 uses `a = 1`;
+- full source-derived accounting replay ending at Asset `3,859,067,234` KRW;
+- exact replay match to notebook hard-coded `dynamic3 - WMA` CAGR `0.3175466814583976` and daily std `0.006582853765726935`.
+
+No row-level stored WMA output was identified in the inspected primary/counterpart artifacts. The source-defined raw-WMA-zero branch is not exercised by the historical path.
+
+Gate B does not yet establish executable compatibility with renewal `usd_quant_accounting`; that comparison belongs with Gate C/D evidence after the full-state oracle is frozen.
+
+**Next gate: Gate C — Baseline capture.**
+
+Next action: freeze the 3,897-row source-derived WMA state path as a target-specific oracle, record provenance/checksum in `docs/validation.md` / `docs/validation.ko.md`, and preserve the literal WMA accumulation order in the baseline generator.
+
+### 24.6 Gate C baseline frozen — WMA full-state oracle
+
+Gate C is complete.
+
+Frozen target fixture:
+
+```text
+tests/fixtures/usd_quant_wma/expected_states.csv
+rows:   3,897
+blob:   a9e0eab0857f8ebbe8aee7d83fb5aba130072b91
+sha256: 22c004177cf727c514d4467c56ed619ffbcc348ac7050b76ca529c799ac6f333
+
+tests/fixtures/usd_quant_wma/metadata.json
+blob:   18ebb244d99445764598cb8b60f061442071884f
+```
+
+The oracle freezes the complete source-derived row state from notebook cell 7 / `#동적자분2`, including:
+
+- monthly-return observation count;
+- cumulative-horizon positive count;
+- exact mathematical weighted numerator;
+- literal source-order RawWMA;
+- quant/FX weights;
+- event and USD trade quantity;
+- SMA / DMA / residual KRW / USD holdings / Asset;
+- running peak and worst MDD.
+
+Frozen key boundaries:
+
+- 189 month transitions;
+- 178 dynamic WMA updates;
+- first dynamic update 2008-01-02 with `RawWMA = 1` and `quant weight = 1`;
+- raw-WMA-zero branch remains unexercised;
+- 72 raw-WMA-one rows;
+- final Asset `3,859,067,234` KRW;
+- legacy CAGR `0.3175466814583976`;
+- daily population std `0.006582853765726935`;
+- exact match to notebook `dynamic3 - WMA` summary.
+
+Gate C freezes behavior only. Renewal accounting-kernel equivalence and migration semantics are not yet classified.
+
+**Next gate: Gate D — Migration classification and compatibility contract.**
+
+### 24.7 Gate D classification — WMA compatibility contract
+
+Gate D is complete.
+
+- **KEEP / REIMPLEMENT:** literal WMA policy, endpoint behavior, legacy compatibility metrics and monetary semantics.
+- **REUSE:** existing `usd_quant_accounting`.
+- **REDESIGN / DROP:** notebook-local I/O, month-string mechanics, unused/dead exploratory state, side effects.
+- **DEFER / NOT APPROVED:** corrected accounting, canonical CAGR, generic allocation framework, project-wide execution, separate `SmallMT.csv` policy.
+
+Kernel diagnostic: **3,897 rows / 189 rebalances / 0 exact mismatches** for Event, USDTradeQty, SMA, DMA, ResidualKRW, USDHoldings, and Asset.
+
+Approved Gate E target: `src/stockexercise/usd_quant_wma.py` with `USDQuantWMAConfig`, `USDQuantWMARowResult`, `USDQuantWMAResult`, and `run_usd_quant_wma(...)`.
+
+Gate E must preserve exact RawWMA/weight binary64 values and add constructed raw-WMA-zero and uncapped raw-WMA-one boundary coverage.
+
+### 24.8 Current status after Gate D
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE
+Gate E: IMPLEMENTED
+Gate F: PASS
+Gate G: IN PROGRESS — PR preparation / handoff
+```
+
+### 24.9 Gate E implementation — WMA compatibility slice
+
+Implemented in `src/stockexercise/usd_quant_wma.py` at commit `27c490337cf2e5c585a1b494015ff25062d0e81f`.
+
+The implementation reuses `usd_quant_accounting`, preserves literal term-wise WMA floating-point order, exposes weighted numerator/raw WMA/weights in row state, and adds dedicated unit/full-oracle regression tests.
+
+Checkout-equivalent focused boundary validation: **8 passed in 0.06s**.
+
+Repository-backed full-oracle/full-suite pytest and Ruff are still pending and belong to Gate F.
+
+Next action: run the WMA focused tests, the shared-accounting regression including all four policy consumers, the full repository test suite, and Ruff in the repository environment.
+
+### 24.10 Gate F acceptance — repository validation
+
+USER-VERIFIED repository execution:
+
+```text
+WMA focused tests:
+10 passed in 0.47s
+
+shared-accounting regression:
+4 passed in 0.58s
+
+complete repository:
+161 passed in 2.75s
+
+Ruff:
+All checks passed!
+```
+
+Gate F result: **PASS**.
+
+The 3,897-row WMA oracle regression, the four-policy shared-accounting regression, the full repository suite, and Ruff all pass in the user's repository environment.
+
+No additional production change is required by Gate F.
+
+The fourteenth migration target is now in Gate G documentation/handoff. Next action: perform final branch diff review against `main`, confirm PR scope/title/body, and open the PR only with explicit authorization.
+
+### 24.11 Gate G final diff review and PR-ready handoff
+
+Final branch review against `main`:
+
+```text
+branch: renewal/pr10-closure-target14-wma
+ahead: 8 commits
+behind: 0 commits
+```
+
+The changed-file set is limited to:
+
+- paired canonical architecture/data-flow/migration/validation documentation;
+- operational worklog;
+- WMA production module;
+- WMA Gate C fixture/metadata;
+- WMA unit/full-oracle regression tests;
+- four-consumer shared-accounting regression update.
+
+No unrelated production module or fixture is included.
+
+Historical phrases stating that Gate F was still pending remain only inside the earlier Gate E record and are intentionally retained as time-local history; current sections 24.10–24.11 and validation section 51 are authoritative for the present status.
+
+Proposed pull request:
+
+```text
+title:
+feat: add legacy-compatible WMA quant USD allocation
+```
+
+Suggested body:
+
+```text
+## Summary
+- migrate the weighted-momentum/WMA quant/USD allocation as the fourteenth renewal target
+- freeze a 3,897-row source-derived compatibility oracle with provenance/checksum
+- implement target-local WMA policy semantics while reusing usd_quant_accounting
+- preserve literal term-wise WMA binary64 behavior, zero endpoint 1/12, and uncapped weight 1
+- extend shared-accounting regression coverage to four policy consumers
+- synchronize architecture, data-flow, migration, validation, and worklog documentation
+
+## Validation
+- WMA focused tests: 10 passed in 0.47s
+- shared-accounting regression: 4 passed in 0.58s
+- full repository: 161 passed in 2.75s
+- Ruff: All checks passed!
+```
+
+Gate G status: **PR READY**. Opening the pull request remains an explicit external action and is not performed by this documentation step.
+
+### 24.12 Pull request created — PR #11
+
+PR #11 was created on 2026-10-02 18:46:20 KST.
+
+```text
+PR: #11
+title: feat: add legacy-compatible WMA quant USD allocation
+head: renewal/pr10-closure-target14-wma@7cf81cfcd68df34625725052af77ae798362ea5f
+base: main@900e6a39119cfc1b247ec6449ba3b561d0db2e87
+state: open
+draft: false
+merged: false
+changed files: 17
+commits: 9
+```
+
+PR scope matches the reviewed Gate G branch: WMA source-derived oracle/provenance, target-local compatibility implementation, shared-accounting regression extension, and synchronized canonical/operational documentation.
+
+The pull request is **open / not merged**. Merge remains a separate external action requiring explicit authorization after integration review.
+
+Next action: review PR #11 state/checks and mergeability; if integration review is clean, request explicit authorization before merge.
+
+### 24.13 PR #11 integration review
+
+Current PR state was re-read after the PR-creation documentation commit updated the head branch.
+
+```text
+PR: #11
+state: open
+draft: false
+merged: false
+mergeable: true
+head: renewal/pr10-closure-target14-wma@db59306fe8e99b119fa1497cb827f40fb52eaf59
+base: main@900e6a39119cfc1b247ec6449ba3b561d0db2e87
+changed files: 17
+commits: 10
+```
+
+GitHub-hosted automated check evidence for the current head:
+
+```text
+combined commit statuses: 0
+pull-request workflow runs: 0
+```
+
+Interpretation:
+
+- GitHub reports the PR as mergeable;
+- no merge conflict is reported;
+- no GitHub-hosted CI/status gate exists for the current head;
+- executable acceptance therefore remains the USER-VERIFIED Gate F evidence recorded in validation section 51.
+
+Integration review result: **CLEAN / READY FOR MERGE AUTHORIZATION**.
+
+No merge is performed by this review. Merge remains a separate explicitly authorized external action.
 
