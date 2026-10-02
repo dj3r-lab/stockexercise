@@ -2798,3 +2798,26 @@ The target now enters **Gate G — Documentation and handoff**. The branch is PR
 validation/documentation commit. PR creation and merge are separate externally visible actions and
 are not performed by this preparation step.
 
+### 23.13 Integration review / PR #10
+
+13번째 target의 final branch diff review 후 PR #10을 생성했다.
+
+PR:
+
+```text
+#10 feat: add redesigned domestic equity selection
+head: renewal/domestic-factor-ranking-gate-b-v2
+base: main
+```
+
+PR 생성 직전 review 결과:
+
+- branch는 `main` 대비 10 commits ahead / 0 behind;
+- changed file은 canonical docs, work log, domestic-equity selector, synthetic fixture, focused tests로 제한됨;
+- production selector와 approved architecture contract의 factor direction / competition rank / equal-rank sum / tie break / availability / exclusion semantics가 일치함;
+- fixture metadata와 regression expectation이 approved contract와 일치함;
+- Gate F evidence는 USER-VERIFIED `150 passed in 3.84s` 및 Ruff `All checks passed!`로 기록됨;
+- exact legacy selection semantics는 계속 DEFER이며 historical 35-name output은 compatibility oracle이 아님.
+
+PR #10은 현재 **open / not merged** 상태다. Merge 및 main-integration closure는 별도 단계다.
+

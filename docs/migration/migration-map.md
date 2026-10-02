@@ -2791,3 +2791,26 @@ The target now enters **Gate G — Documentation and handoff**. The branch becom
 validation/documentation commit. PR creation and merge are separate externally visible actions and
 are not performed by this preparation step.
 
+### 23.13 Integration review / PR #10
+
+PR #10 was opened after final review of the thirteenth-target branch diff.
+
+PR:
+
+```text
+#10 feat: add redesigned domestic equity selection
+head: renewal/domestic-factor-ranking-gate-b-v2
+base: main
+```
+
+Pre-PR review findings:
+
+- the branch was 10 commits ahead / 0 behind `main`;
+- changed files are limited to canonical docs, work log, the domestic-equity selector, synthetic fixture, and focused tests;
+- production selector semantics match the approved architecture contract for factor direction, competition ranking, equal-rank sum, tie breaking, availability, and exclusions;
+- fixture metadata and regression expectations match the approved contract;
+- Gate F evidence records USER-VERIFIED `150 passed in 3.84s` and Ruff `All checks passed!`;
+- exact legacy selection semantics remain DEFERRED and the historical 35-name output is not a compatibility oracle.
+
+PR #10 is currently **open / not merged**. Merge and main-integration closure are separate subsequent steps.
+

@@ -1,41 +1,36 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-02 16:49 KST
+Last updated: 2026-10-02 17:22 KST
 Active gate: Gate G — Documentation and handoff
 Active target: thirteenth migration target — domestic-equity cross-sectional factor ranking / stock selection
-Overall status: validated — Gate F passed; branch prepared for pull-request review, PR not opened
+Overall status: PR open — Gate F passed; PR #10 created and awaiting integration review/merge
 
 Last completed:
+- REVIEWED: final branch diff against main; no PR-blocking inconsistency found.
+- CREATED: PR #10 `feat: add redesigned domestic equity selection`, head `renewal/domestic-factor-ranking-gate-b-v2` -> base `main`.
 - USER-VERIFIED: complete repository pytest passes 150 tests in 3.84s.
 - USER-VERIFIED: Ruff reports `All checks passed!`.
-- USER-VERIFIED: local branch `renewal/domestic-factor-ranking-gate-b-v2` is up to date with origin and working tree is clean after validation.
-- GITHUB-VERIFIED before documentation commit: remote implementation HEAD `beb4b4cf5e2c3315962abc8001aea4799a00bf6d`, 9 commits ahead / 0 behind main.
 - COMPLETE: Gate F executable validation.
-- VERIFIED: no tolerance relaxation, fixture change, or production correction was required after complete validation.
 - VERIFIED: exact legacy final-selection semantics remain DEFERRED and the historical 35-name set remains diagnostic evidence only.
 
 Current work:
-- Gate G documentation/handoff and PR-readiness recording.
-- PR has not been opened.
+- PR #10 integration review.
 
 Blockers:
-- None.
+- None identified in the final diff review.
 
 Open questions:
-- None that block PR review.
-- PR creation and merge remain separate explicit repository actions.
+- Whether PR #10 should now be merged into main.
 
 Next action:
-- Review the final branch diff and open a pull request from `renewal/domestic-factor-ranking-gate-b-v2` into `main`.
-- After PR review/merge, record main-integration closure and refresh canonical handoff state.
+- Review PR #10 state/checks and, with explicit approval, merge it into main.
+- After merge, record main-integration closure and refresh canonical handoff state.
 
 Relevant evidence:
+- PR #10: https://github.com/dj3r-lab/stockexercise/pull/10
 - User-local complete validation: `150 passed in 3.84s`; Ruff `All checks passed!`
 - Validation: section 47
-- Migration map: section 23.12
-- Implementation: `src/stockexercise/domestic_equity_selection.py`
-- Tests: `tests/test_domestic_equity_selection.py`, `tests/test_domestic_equity_selection_regression.py`
-- Fixture: `tests/fixtures/domestic_equity_selection/`
+- Migration map: sections 23.12–23.13
 - Working branch: `renewal/domestic-factor-ranking-gate-b-v2`
 
 ---
@@ -8578,4 +8573,67 @@ PR-ready stage rather than to open/merge the PR.
 
 Review the final branch diff, then explicitly open the PR to `main`. After review and merge,
 record integration closure in canonical docs/work log.
+
+## WL-20261002-02 — PR #10 creation after final diff review
+
+**Time:** 2026-10-02 17:22 KST  
+**Status:** PR open — integration review pending  
+**Gate:** Gate G — Documentation and handoff  
+
+### Objective
+
+13번째 target의 final branch diff를 review하고, Gate F PASS evidence가 유지되는 상태에서 main 대상 PR을 생성한다.
+
+### Final diff review
+
+PR 생성 직전 GitHub compare:
+
+- base: `main@02d7a1f1700397aec881539861b89f9a1a8c7234`
+- head: `ac21debfc83214a07d36be47167ce8d2c3b1697b`
+- ahead / behind: 10 / 0
+
+Review scope:
+
+- production selector;
+- focused unit/regression tests;
+- synthetic acceptance fixture metadata;
+- architecture/data-flow/inventory/migration/validation documentation;
+- current handoff/work log.
+
+No PR-blocking inconsistency was identified.
+
+### PR creation
+
+Created:
+
+```text
+PR #10
+title: feat: add redesigned domestic equity selection
+head: renewal/domestic-factor-ranking-gate-b-v2
+base: main
+state: open
+draft: false
+```
+
+### Validation carried into PR
+
+USER-VERIFIED:
+
+```text
+python -m pytest -q
+150 passed in 3.84s
+
+python -m ruff check .
+All checks passed!
+```
+
+### Compatibility
+
+- REDESIGN status unchanged.
+- No claim that the selector reproduces the legacy 35-name recommendation.
+- Exact legacy final-selection semantics remain DEFERRED.
+
+### Next action
+
+Inspect PR #10 current checks/review state and merge only after explicit approval. After merge, record main-integration closure.
 
