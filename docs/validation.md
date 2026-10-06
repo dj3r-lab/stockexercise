@@ -3015,5 +3015,117 @@ tests/fixtures/portfolio_optimizer/expected_selected_equity.csv
 tests/fixtures/portfolio_optimizer/metadata.json
 ```
 
-**Gate C status: IN PROGRESS.** Completion requires executing the builder against a local checkout of
-`stockexercise-legacy`, then committing and reading back the generated artifacts.
+**Gate C status at the baseline-design commit: IN PROGRESS.** The generated artifacts were subsequently
+produced and read back. Section 59 records the completed Gate C validation.
+
+
+## 59. Sixteenth target Gate C readback validation — characterization baseline frozen
+
+The committed characterization artifacts were read back from
+`renewal/target16-portfolio-optimizer-gate-b` and independently checked against both
+`metadata.json` and the exact archived legacy inputs.
+
+### 59.1 Source provenance revalidation
+
+Reference source:
+
+```text
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+primary notebook blob: 63e686139055ccc3ea72d785dd07a5648029800a
+primary cell: 0 / ed439de7
+```
+
+The four archived XLSX inputs were fetched from that exact legacy revision. Their Git blob identities
+and raw SHA-256 digests all match the committed Gate C metadata:
+
+| Input | Git blob | Raw SHA-256 |
+|---|---|---|
+| KBSTAR 200에너지화학 | `be48ef5176e0ec712aa73c70a7508fee8ae49e37` | `1d0df7c74096a59f19686619f8064c3365bae013c18ee5049a02875d549cf827` |
+| KBSTAR 비메모리반도체액티브 | `2fb87774472611d67e30c5c1b313067434559800` | `b6cb0019fd7cf02404cc5b1e016ad84a84a3d4a88db6288204746c33e8ede8e3` |
+| TIGER 200 중공업 | `8ac2cc3df3e65d883c910631127e6b069fa16dc5` | `cd144e1a653fd29faf476ba71021e079eea88f758dd4fb0c094b8df8ab93cd3c` |
+| TIGER 2차전지테마 | `08a1de07a52056df8bebd6e946a321f22b2b1bbe` | `f5707fd46fac67875286ab28ccdec3fe49e6b3f496a2ca3a93dea0bd341a48c5` |
+
+### 59.2 Generated-artifact readback
+
+| Artifact | Data rows | Git blob | Bytes | SHA-256 |
+|---|---:|---|---:|---|
+| `input.csv` | 338 | `5a54f45398d3a9c54acedc15a605d2ecc2e31f82` | 15,322 | `13dcb783048aaa8d9e118879302f77bf65bcdbfaeb89341dd8613b754773cfff` |
+| `expected_trials.csv` | 1,751 | `4d568419170e805f10c56b12268d797ca23065ed` | 270,500 | `b5020409afcf7e9a6a371b8fd4ebd69ded039f708c280940475646a09f63486d` |
+| `expected_selected_equity.csv` | 338 | `ce30d91e113428f8ecd3a2b4eb4926f76daaebf7` | 21,915 | `fca50ef917a959e7f231d672c2438582b774ed1f1945672eef3771bb838b68fb` |
+| `metadata.json` | — | `e9540e11c1b53ef2351c676e5b865b82ba434e54` | 3,398 | read back successfully |
+
+All three generated CSV byte counts and SHA-256 values exactly match `metadata.json`.
+
+The normalized input calendar contains 338 strictly increasing, unique dates from `20220103` through
+`20230516`.
+
+### 59.3 Selection and metric cross-check
+
+The 1,751 trial rows contain 1,661 candidates satisfying the source CAGR floor. Re-selecting the
+eligible candidate with minimum daily population standard deviation gives trial `339` exactly:
+
+```text
+full-precision weights:
+0.4505739651762505
+0.21484883886081071
+0.2718084908936947
+0.06276870506924413
+
+full-precision result:
+final Asset = 468575
+CAGR        = 0.5847926068661335
+daily std   = 0.009319908230117203
+MDD         = -8.31%
+```
+
+The maximum sampled CAGR is `0.7788515474724491`, also matching metadata. Trial weights are
+non-negative and sum to one within binary64 error; the maximum observed absolute weight-sum error is
+`2.220446049250313e-16`.
+
+Applying the source asymmetric three-decimal truncation gives:
+
+```text
+rounded weights:
+0.45
+0.214
+0.271
+0.06499999999999995
+
+rounded portfolio:
+final Asset = 468790
+CAGR        = 0.5853255350631232
+daily std   = 0.009321705134135804
+MDD         = -8.29%
+CAGR floor  = PASS
+```
+
+Independent readback recomputation from `expected_selected_equity.csv` reproduces final Asset,
+CAGR, and MDD exactly. Daily population standard deviation differs by only
+`1.734723475976807e-18` under the independent cross-runtime calculation, which is ordinary binary64
+evaluation-order noise and does not change the recorded value or selected candidate.
+
+### 59.4 Interpretation
+
+This baseline is a deterministic **characterization baseline**, not a recovered historical optimizer
+run. Historical selected weights remain unrecoverable because the archived source provides no seed,
+RNG state, stored selected output, or exact historical ordered input list.
+
+The characterization parameters remain explicitly frozen as:
+
+```text
+input order: archived four-ETF order recorded in metadata
+seed: 0
+trials: 1751
+CAGR floor: 0.543
+initial Asset: 250000 KRW
+```
+
+No production implementation changed in this Gate C closure. Repository-wide pytest/Ruff were not
+rerun because this step validates committed fixture/data/documentation rather than executable renewal
+production behavior.
+
+**Gate C result: COMPLETE.**
+
+**Next gate: Gate D — classify the observed sampler/order bias, positional-alignment contract,
+asymmetric final-weight rounding, hard-coded parameters, and zero-eligible-candidate failure before
+authorizing any implementation semantics.**
