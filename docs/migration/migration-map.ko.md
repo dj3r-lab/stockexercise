@@ -3623,3 +3623,171 @@ behavior를 preserve할지도 아직 결정하지 않는다.
 
 Gate D에서 observed defect/ambiguity를 분류하고 renewal production module을 추가하기 전에 가장
 작은 evidence-backed implementation contract를 정의한다.
+
+
+### 26.5 Gate D migration decision — explicit redesigned constrained search
+
+Gate D에서는 source evaluator semantics와 optimizer를 non-reproducible, order-biased 또는 내부적으로
+불일치하게 만드는 부분을 분리해 분류한다.
+
+#### KEEP SEMANTICS / REIMPLEMENT
+
+다음 source semantics는 target-local portfolio-evaluation contract로 유지한다.
+
+- input은 precomputed strategy-equity curve다.
+- candidate weight는 non-negative이고 합이 1이다.
+- candidate 하나는 전체 date range에 대한 static allocation 하나를 뜻한다.
+- portfolio equity는 explicit `initial_asset`에서 시작한다.
+- 이후 각 row의 composite equity는
+  `int(sum(weight[i] * curve[i].asset[row]))`이며 source integer truncation을 유지한다.
+- daily return은 adjacent simple return이다.
+- risk objective는 daily return의 unannualized population standard deviation이다.
+- eligibility는 `CAGR >= cagr_floor`이다.
+- eligible candidate 중 daily population std가 최소인 candidate를 선택한다.
+- CAGR는 calendar-day span / 365를 사용한다.
+- MDD는 diagnostic metric이며 기존 shared running-peak / two-decimal convention을 사용한다.
+- portfolio layer에서 새로운 fee, slippage, financing, turnover, leverage, rebalance model을 추가하지 않는다.
+
+기존 shared `calendar_cagr`와 `running_peak_mdd`는 observed target formula와 일치하므로 재사용을
+승인한다.
+
+#### REDESIGN — random sampler
+
+Legacy hyperspherical-angle sampler는 보존하지 않는다.
+
+검증된 source evidence에서 four-input case의 expected candidate weight는 input position별
+`0.5 / 0.25 / 0.125 / 0.125`다. File order는 interactive input으로 들어오며 position별로 서로
+다른 prior를 의도했다는 evidence가 없다.
+
+따라서 renewal target은 다음 explicit exchangeable simplex distribution을 사용한다.
+
+```text
+u_i = random.Random(seed).random()
+e_i = -log1p(-u_i)
+weight_i = e_i / sum(e)
+```
+
+각 candidate의 모든 coordinate에 같은 규칙을 적용한다. Python standard library만으로 구현하는
+standard Dirichlet(1, ..., 1) construction이며 모든 coordinate가 같은 marginal distribution을
+가지므로 systematic position preference가 없다.
+
+이는 deliberate **REDESIGN**이다. Uniform-simplex sampler가 historical intent였다고 주장하지 않는다.
+Finite seeded run은 exact input order를 run identity의 일부로 여전히 포함하지만 sampling
+distribution 자체는 exchangeable하다.
+
+#### REDESIGN — input/alignment contract
+
+Legacy row-position alignment를 explicit curve contract로 대체한다.
+
+Gate E는 다음을 요구한다.
+
+- curve 최소 2개;
+- 각 curve name은 non-empty이며 unique;
+- curve마다 observation 최소 2개;
+- 모든 curve의 date vector exact equality;
+- date strict increasing / unique;
+- 모든 asset value positive / finite;
+- 모든 curve의 첫 asset은 `config.initial_asset`와 일치;
+- calendar mismatch, length mismatch, duplicate/non-monotonic date, non-finite/non-positive value,
+  initial-capital mismatch는 explicit failure.
+
+첫 Gate E slice에서는 서로 다른 starting capital을 자동 rescale하지 않는다. 해당 policy를
+정당화하는 inspected legacy behavior가 없으므로 automatic rescaling은 defer한다.
+
+#### DROP from financial state — asymmetric post-selection rounding
+
+Source는 selected weight 중 첫 `n-1`개를 3 decimal로 downward truncation하고 마지막 input에
+residual을 몰아준 뒤 second portfolio를 replay한다. 그러나 printed risk/MDD는 original
+full-precision candidate를 계속 가리켜 서로 다른 두 portfolio를 하나의 result처럼 노출한다.
+
+Gate E에서는 이 post-selection mutation을 financial calculation에서 제거한다.
+
+- selected weight는 full precision 유지;
+- selected equity와 모든 reported metric은 동일한 weight vector에서 계산;
+- display rounding 때문에 마지막 curve에 residual을 강제로 배정하지 않음;
+- optional human-facing decimal formatting은 Gate E core 밖이며 result를 mutate할 수 없음.
+
+Gate C rounded replay는 historical characterization evidence로만 유지한다.
+
+#### REDESIGN — hard-coded parameters and randomness
+
+Source literal은 explicit immutable target-local configuration으로 바꾼다.
+
+```text
+PortfolioSearchConfig
+  seed: int                         # required; historical default 없음
+  trials: int = 1751
+  cagr_floor: float = 0.543
+  initial_asset: int = 250000
+```
+
+Validation:
+
+- `trials >= 1`;
+- `cagr_floor` finite;
+- `initial_asset > 0`;
+- 모든 run에서 `seed` explicit 제공.
+
+Seed `0`은 Gate C characterization seed일 뿐 recovered legacy parameter나 투자 recommendation이
+아니다.
+
+#### KEEP WITH FIX — zero eligible candidates
+
+Financial meaning은 계속 “feasible portfolio를 찾지 못함”이지만 legacy의 uncaught empty-list
+failure를 deterministic domain error로 바꾼다.
+
+```text
+NoEligiblePortfolioError
+  trials
+  cagr_floor
+  max_sampled_cagr
+```
+
+Gate E는 sampled candidate가 floor를 하나도 통과하지 못하면 이 error를 raise해야 한다.
+Unconstrained best candidate를 대신 선택하거나 floor를 낮춰서는 안 된다.
+
+#### REDESIGN / DROP — notebook mechanics
+
+Pandas/NumPy/Plotly dependency, `input(...)` prompt, Excel path coupling, plotting, console print,
+exploratory scatter/list state를 calculation core로 옮기지 않는다. Production module은 기존
+`stockexercise.metrics` 재사용을 제외하면 standard-library only로 유지한다.
+
+#### DEFER / NOT APPROVED
+
+16번째 Gate E slice 범위 밖:
+
+- random search를 대체하는 deterministic/global optimization;
+- covariance matrix, Sharpe ratio, turnover-aware, mean-variance objective;
+- short weight, leverage, long-only simplex 밖의 weight;
+- 서로 다른 initial capital curve의 automatic normalization;
+- generic project-wide portfolio/optimizer framework;
+- persistence/reporting UI와 display-rounding helper;
+- redesigned sampler가 historical selected portfolio를 재현한다는 claim.
+
+#### Approved Gate E target
+
+Target-local module:
+
+```text
+src/stockexercise/constrained_portfolio_search.py
+
+PortfolioSearchConfig
+PortfolioEquityCurve
+PortfolioSearchCandidate
+PortfolioSearchPoint
+PortfolioSearchResult
+NoEligiblePortfolioError
+run_constrained_portfolio_search(...)
+```
+
+Frozen matrix-shaped normalized input을 위한 optional CSV boundary:
+
+```text
+src/stockexercise/constrained_portfolio_search_csv.py
+load_constrained_portfolio_search_csv(...)
+```
+
+이 naming은 canonical/project-wide “portfolio optimizer”라고 과장하지 않고 constrained
+random-search slice임을 명시한다.
+
+**Gate D: COMPLETE. Gate E: NEXT.**
