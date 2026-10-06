@@ -1,9 +1,9 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-06 18:36 KST
-Active gate: Gate G — Documentation and handoff
-Active target: fifteenth migration target — SmallMT dollar-market-timing policy
-Overall status: PR #12 open — integration review clean; merge authorization pending
+Last updated: 2026-10-06 18:39 KST
+Active gate: Gate A — Inventory / remaining INSPECT disposition
+Active target: sixteenth migration target — not selected
+Overall status: validated — fifteenth SmallMT target integrated on main; Gates A–G complete
 
 Last completed:
 - COMPLETE: fifteenth-target Gate A selection.
@@ -23,10 +23,10 @@ Blockers:
 - None.
 
 Open questions:
-- None for integration review. Only explicit merge authorization remains.
+- Which, if any, of the six remaining INSPECT families should be promoted to MIGRATE.
 
 Next action:
-- Merge PR #12 only after explicit user authorization.
+- Re-open Gate A and disposition the six remaining INSPECT families before selecting target #16.
 
 Relevant evidence:
 - Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
@@ -9705,3 +9705,34 @@ GitHub-hosted combined status와 PR-triggered workflow run은 0건이고, review
 
 ### Next action
 사용자의 explicit merge authorization이 있으면 expected-head guard를 사용해 PR #12를 merge한다.
+
+
+## WL-20261006-09 — PR #12 main integration closure
+
+**Time:** 2026-10-06 18:39 KST  
+**Status:** validated  
+**Gate:** Gate G — Main integration closure
+
+### Result
+PR #12 `feat: add corrected SmallMT dollar market timing`을 `main`에 merge했다.
+
+```text
+merged head: 8398af6bb099bc5a5c2e634292b4b7f8a410c1ad
+previous main: d50c84bef9987f984587b8b76cc8ee18d669ee1d
+merge commit: 716f9100f58e0ac839cb6856f0d328fc36084af4
+```
+
+PR 상태는 closed / merged이며 `main`이 merge commit을 가리키는 것을 확인했다.
+
+### Validation carried into merge
+- focused SmallMT: `4 passed in 0.24s`
+- complete repository: `165 passed in 2.59s`
+- Ruff: `All checks passed!`
+
+Merged head는 exact USER-VERIFIED branch head다. Merge 이후 production code 변경은 없으며 이 closure commit은 documentation-only이므로 suite를 다시 실행하지 않았다.
+
+### Final target status
+15번째 SmallMT target Gates A–G 및 main integration: **COMPLETE**.
+
+### Next action
+2026-09-28 backlog의 remaining INSPECT 6개 family를 Gate A에서 다시 평가하고, 실제 MIGRATE 승격 대상이 있을 때만 16번째 target을 선정한다.

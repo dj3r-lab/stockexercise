@@ -3427,3 +3427,39 @@ pull-request workflow runs: 0
 Integration review 결과: **CLEAN / READY FOR MERGE AUTHORIZATION**.
 
 이번 review에서는 merge하지 않는다. Merge는 별도 explicit authorization이 필요한 external action이다.
+
+
+### 25.10 Main integration closure — PR #12
+
+PR #12를 2026-10-06 `main`에 merge했다.
+
+```text
+PR: #12
+title: feat: add corrected SmallMT dollar market timing
+merged head: 8398af6bb099bc5a5c2e634292b4b7f8a410c1ad
+previous main: d50c84bef9987f984587b8b76cc8ee18d669ee1d
+merge commit: 716f9100f58e0ac839cb6856f0d328fc36084af4
+```
+
+Merged head는 merge 직전 integration review에서 확인한 exact branch head다. Integration에 승계된 USER-VERIFIED executable acceptance:
+
+```text
+focused SmallMT: 4 passed in 0.24s
+complete repository: 165 passed in 2.59s
+Ruff: All checks passed!
+```
+
+15번째 target 최종 상태:
+
+- Gate A: COMPLETE
+- Gate B: COMPLETE
+- Gate C: COMPLETE
+- Gate D: COMPLETE — KEEP WITH FIX
+- Gate E: IMPLEMENTED
+- Gate F: PASS
+- Gate G: COMPLETE
+- main integration: COMPLETE
+
+이 closure record는 production code를 변경하지 않는다. Merge된 head가 exact USER-VERIFIED head이므로 merge 이후 suite를 재실행하지 않았고, 이번 post-merge commit은 documentation만 변경한다.
+
+이번 integration 이후 2026-09-28 backlog에서 explicit `MIGRATE` label을 유지하는 candidate는 없다. 다음 작업은 remaining `INSPECT` 6개 family에 대해 Gate A를 다시 열고, 16번째 migration target으로 승격할 항목이 있는지 판단하는 것이다.

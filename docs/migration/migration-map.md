@@ -3420,3 +3420,39 @@ Interpretation:
 Integration review result: **CLEAN / READY FOR MERGE AUTHORIZATION**.
 
 No merge is performed by this review. Merge remains a separate external action requiring explicit authorization.
+
+
+### 25.10 Main integration closure — PR #12
+
+PR #12 was merged into `main` on 2026-10-06.
+
+```text
+PR: #12
+title: feat: add corrected SmallMT dollar market timing
+merged head: 8398af6bb099bc5a5c2e634292b4b7f8a410c1ad
+previous main: d50c84bef9987f984587b8b76cc8ee18d669ee1d
+merge commit: 716f9100f58e0ac839cb6856f0d328fc36084af4
+```
+
+The merged head is the exact branch head reviewed immediately before merge. USER-VERIFIED executable acceptance carried into integration:
+
+```text
+focused SmallMT: 4 passed in 0.24s
+complete repository: 165 passed in 2.59s
+Ruff: All checks passed!
+```
+
+Fifteenth-target final status:
+
+- Gate A: COMPLETE
+- Gate B: COMPLETE
+- Gate C: COMPLETE
+- Gate D: COMPLETE — KEEP WITH FIX
+- Gate E: IMPLEMENTED
+- Gate F: PASS
+- Gate G: COMPLETE
+- main integration: COMPLETE
+
+This closure record introduces no production-code change. The suite was not re-run after the merge because the merged head is the exact USER-VERIFIED head; this post-merge commit changes documentation only.
+
+After this integration, no candidate from the 2026-09-28 backlog remains under the explicit `MIGRATE` label. Next action: re-open Gate A for the six remaining `INSPECT` families and decide whether any should be promoted to a sixteenth migration target.
