@@ -1,9 +1,9 @@
 # Current Handoff Snapshot
 
 Last updated: 2026-10-06 17:30 KST
-Active gate: Gate E — Small implementation slice
+Active gate: Gate F — Validation and regression
 Active target: fifteenth migration target — SmallMT dollar-market-timing policy
-Overall status: planned — Gate D KEEP WITH FIX contract approved; Gate E next
+Overall status: implemented — Gate E complete; Gate F executable validation pending
 
 Last completed:
 - COMPLETE: fifteenth-target Gate A selection.
@@ -15,7 +15,8 @@ Last completed:
 Current work:
 - Gate C full-state oracle is frozen and verified.
 - Gate D classification and corrected acceptance reference are complete.
-- Gate E implementation has not started.
+- Gate E target-local implementation and focused/full-regression tests are committed.
+- Gate F executable validation has not yet been run.
 
 Blockers:
 - None.
@@ -26,7 +27,7 @@ Open questions:
 - Whether Gate D should reuse only the monthly transition or justify a narrower shared primitive.
 
 Next action:
-- Implement the target-specific corrected SmallMT slice and executable row-level regression.
+- Run focused SmallMT tests, corrected full-oracle regression, complete repository pytest, and Ruff.
 
 Relevant evidence:
 - Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
@@ -9570,3 +9571,27 @@ Corrected path: SmallMT entry 44, stop liquidation 56, long-only fallback 3, sam
 
 ### Next action
 Gate E target-specific implementation 및 corrected row-level regression test 작성.
+
+
+## WL-20261006-04 — Corrected SmallMT Gate E implementation
+
+**Time:** 2026-10-06 18:35 KST  
+**Status:** implemented  
+**Gate:** Gate E — Small implementation slice
+
+### Result
+Target-local corrected implementation을 추가했다:
+- `src/stockexercise/usd_quant_smallmt.py`
+- `src/stockexercise/usd_quant_smallmt_csv.py`
+- `tests/test_usd_quant_smallmt.py`
+- `tests/test_usd_quant_smallmt_regression.py`
+
+Implementation은 new-entry stop deferral과 long-only monthly fallback을 반영하며 `usd_quant_accounting`은 변경하지 않는다.
+
+### Validation
+Static review에서 production/test line-length >100은 0이다. Corrected full-regression test는 3,897-row fixture의 event/state/summary를 비교하고 same-row entry/liquidation 0, negative USD holdings 0을 요구한다.
+
+Executable pytest/Ruff는 현재 GitHub-hosted CI가 없고 repository-local runner를 사용할 수 없어 아직 수행하지 않았다.
+
+### Next action
+사용자 repository environment에서 focused tests, full repository pytest, Ruff를 실행한다.

@@ -3303,3 +3303,31 @@ The user selected corrected semantics (option B).
 - **DEFER:** generic execution/portfolio/stop abstraction, canonical performance metrics, upstream SmallMT production semantics.
 
 The shared compatibility accounting kernel remains unchanged. Gate D is **COMPLETE**. Gate E may implement the target-specific corrected slice.
+
+
+### 25.6 Gate E implementation
+
+Implemented:
+
+```text
+src/stockexercise/usd_quant_smallmt.py
+src/stockexercise/usd_quant_smallmt_csv.py
+tests/test_usd_quant_smallmt.py
+tests/test_usd_quant_smallmt_regression.py
+```
+
+The implementation follows the Gate D corrected contract and keeps all corrected accounting target-local. Existing shared compatibility accounting code is unchanged.
+
+Current status:
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE
+Gate E: IMPLEMENTED
+Gate F: PENDING
+Gate G: NOT STARTED
+```
+
+Next action: run focused SmallMT tests, corrected full-oracle regression, complete repository pytest, and Ruff.

@@ -2812,3 +2812,34 @@ tests/fixtures/usd_quant_smallmt/corrected_metadata.json
 ```
 
 Corrected path는 승인된 두 fix(new-entry stop deferral, long-only monthly sell fallback)로만 legacy와 의도적으로 달라진다. Gate E는 corrected fixture와 row-level state/event를 비교해야 한다. Same-row entry/liquidation과 negative USD holdings는 모두 0이어야 한다.
+
+
+## 54. 15번째 target Gate E implementation checks
+
+Production implementation:
+
+```text
+src/stockexercise/usd_quant_smallmt.py
+Git blob: 66cd994998af6c55f752014162b77da634a27981
+
+src/stockexercise/usd_quant_smallmt_csv.py
+Git blob: 9551ee2c154cfec9f82db9c07c15dd14f50b4aac
+```
+
+Focused test:
+
+```text
+tests/test_usd_quant_smallmt.py
+Git blob: a143ac36be6675deec9db07da004cda2369fa43c
+
+tests/test_usd_quant_smallmt_regression.py
+Git blob: f2a16082dbfa7217371b546c4f189dbd07d8233a
+```
+
+Static review 결과:
+- production/test 파일에서 repository 100-character limit 초과 line 없음;
+- `usd_quant_accounting`은 변경하지 않음;
+- regression test는 corrected 3,897-row fixture를 기준으로 함;
+- test contract가 same-row entry/liquidation 0과 non-negative USD holdings를 명시적으로 요구함.
+
+Repository environment에서 executable pytest/Ruff는 아직 실행하지 않았다. Gate E는 implemented이고 Gate F는 pending이다.

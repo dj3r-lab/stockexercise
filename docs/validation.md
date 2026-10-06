@@ -2826,3 +2826,34 @@ tests/fixtures/usd_quant_smallmt/corrected_metadata.json
 ```
 
 The corrected path intentionally differs from legacy only through the two approved fixes: new-entry stop deferral and long-only monthly sell fallback. Gate E must compare row-level state/events against this corrected fixture. Same-row entry/liquidations and negative USD holdings must both be zero.
+
+
+## 54. Fifteenth target Gate E implementation checks
+
+Production implementation:
+
+```text
+src/stockexercise/usd_quant_smallmt.py
+Git blob: 66cd994998af6c55f752014162b77da634a27981
+
+src/stockexercise/usd_quant_smallmt_csv.py
+Git blob: 9551ee2c154cfec9f82db9c07c15dd14f50b4aac
+```
+
+Focused tests:
+
+```text
+tests/test_usd_quant_smallmt.py
+Git blob: a143ac36be6675deec9db07da004cda2369fa43c
+
+tests/test_usd_quant_smallmt_regression.py
+Git blob: f2a16082dbfa7217371b546c4f189dbd07d8233a
+```
+
+Static review completed:
+- no production/test line exceeds the repository 100-character limit;
+- implementation leaves `usd_quant_accounting` unchanged;
+- regression test targets the corrected 3,897-row fixture;
+- test contract explicitly requires zero same-row entry/liquidation and non-negative USD holdings.
+
+Executable pytest/Ruff have **not** yet been run in the repository environment. Gate E status is implemented; Gate F remains pending.

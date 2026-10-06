@@ -3310,3 +3310,31 @@ Gate C는 observed behavior만 freeze한다.
 - **DEFER:** generic execution/portfolio/stop abstraction, canonical performance metric, upstream SmallMT production semantics.
 
 Shared compatibility accounting kernel은 변경하지 않는다. Gate D는 **COMPLETE**다. Gate E에서 target-specific corrected slice를 구현한다.
+
+
+### 25.6 Gate E implementation
+
+구현:
+
+```text
+src/stockexercise/usd_quant_smallmt.py
+src/stockexercise/usd_quant_smallmt_csv.py
+tests/test_usd_quant_smallmt.py
+tests/test_usd_quant_smallmt_regression.py
+```
+
+Implementation은 Gate D corrected contract를 따르며 corrected accounting 전체를 target-local로 유지한다. Existing shared compatibility accounting code는 변경하지 않았다.
+
+Current status:
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE
+Gate E: IMPLEMENTED
+Gate F: PENDING
+Gate G: NOT STARTED
+```
+
+다음 작업은 SmallMT focused test, corrected full-oracle regression, complete repository pytest, Ruff 실행이다.

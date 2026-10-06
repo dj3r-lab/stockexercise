@@ -943,3 +943,24 @@ run_usd_quant_wma(...)
 
 Focused test에는 binary64-order case, zero endpoint, uncapped-one endpoint, warm-up, year transition, input validation, missing-FX rejection이 명시적으로 포함된다.
 
+
+
+### 49.1 Gate E implementation
+
+Approved corrected SmallMT slice를 target-local module로 구현했다.
+
+```text
+src/stockexercise/usd_quant_smallmt.py
+src/stockexercise/usd_quant_smallmt_csv.py
+```
+
+Implementation은 normalized `FXRateRow` / `QuantEquityRow` type과 shared final MDD semantics를 재사용하지만 `usd_quant_accounting`은 변경하지 않는다. Corrected monthly long-only fallback과 intra-month SmallMT stop handling은 이번 target 내부에 유지한다.
+
+Focused test:
+
+```text
+tests/test_usd_quant_smallmt.py
+tests/test_usd_quant_smallmt_regression.py
+```
+
+Gate E는 **implemented**다. Repository-backed pytest/Ruff 실행은 Gate F pending이다.

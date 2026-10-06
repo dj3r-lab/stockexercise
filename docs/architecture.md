@@ -945,3 +945,24 @@ Implemented policy details include:
 
 Focused tests include explicit coverage for the binary64-order case, zero endpoint, uncapped-one endpoint, warm-up, year transition, input validation, and missing-FX rejection.
 
+
+
+### 49.1 Gate E implementation
+
+The approved corrected SmallMT slice is implemented as a target-local module:
+
+```text
+src/stockexercise/usd_quant_smallmt.py
+src/stockexercise/usd_quant_smallmt_csv.py
+```
+
+The implementation reuses normalized `FXRateRow` / `QuantEquityRow` types and shared final MDD semantics, but does not modify `usd_quant_accounting`. Corrected monthly long-only fallback and intra-month SmallMT stop handling remain local to this target.
+
+Focused tests:
+
+```text
+tests/test_usd_quant_smallmt.py
+tests/test_usd_quant_smallmt_regression.py
+```
+
+Gate E is **implemented**. Repository-backed pytest/Ruff execution remains Gate F pending.
