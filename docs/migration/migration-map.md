@@ -3356,3 +3356,27 @@ Gate G: NEXT
 ```
 
 The corrected 3,897-row path is executable and repository regression is clean. Next action: Gate G documentation/handoff and final branch-vs-main integration review.
+
+
+### 25.8 Gate G final branch review
+
+Final branch-vs-main tree review:
+
+```text
+base main: d50c84bef9987f984587b8b76cc8ee18d669ee1d
+reviewed branch head: 467ef74b5093c7bd09ad3a2a55a6644d1068ceac
+changed paths: 22
+```
+
+Scope review is clean:
+
+- production additions are limited to `usd_quant_smallmt.py` and its CSV adapter;
+- no pre-existing production strategy module is modified;
+- `usd_quant_accounting` is unchanged;
+- target fixtures/tests and synchronized canonical/operational documentation account for the remaining changes;
+- legacy and corrected oracles remain separate;
+- Gate F acceptance is USER-VERIFIED: focused 4 passed, full 165 passed, Ruff clean.
+
+Integration review result: **CLEAN / PR READY**.
+
+Gate G documentation/handoff is complete for the branch. Pull-request creation and merge remain separate external actions.

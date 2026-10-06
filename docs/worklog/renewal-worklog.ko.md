@@ -1,9 +1,9 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-06 18:45 KST
+Last updated: 2026-10-06 18:31 KST
 Active gate: Gate G — Documentation and handoff
 Active target: fifteenth migration target — SmallMT dollar-market-timing policy
-Overall status: validated — Gate F PASS; Gate G final review next
+Overall status: PR ready — Gates A–G complete on branch; integration pending
 
 Last completed:
 - COMPLETE: fifteenth-target Gate A selection.
@@ -23,10 +23,10 @@ Blockers:
 - None.
 
 Open questions:
-- None for Gate F. Gate G final integration review remains.
+- None for branch-level target closure. Integration remains pending.
 
 Next action:
-- Perform final branch-vs-main integration review, synchronize Gate G handoff, and prepare PR-ready scope.
+- Create/review the pull request when explicitly authorized, then merge only after separate integration approval.
 
 Relevant evidence:
 - Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
@@ -9574,7 +9574,7 @@ Gate E target-specific implementation 및 corrected row-level regression test �
 
 ## WL-20261006-04 — Corrected SmallMT Gate E implementation
 
-**Time:** 2026-10-06 18:35 KST  
+**Time:** 2026-10-06 18:18 KST  
 **Status:** implemented  
 **Gate:** Gate E — Small implementation slice
 
@@ -9622,7 +9622,7 @@ Branch를 pull한 뒤 focused test, complete repository pytest, Ruff를 다시 �
 
 ## WL-20261006-06 — SmallMT Gate F executable acceptance
 
-**Time:** 2026-10-06 18:45 KST  
+**Time:** 2026-10-06 18:31 KST  
 **Status:** validated  
 **Gate:** Gate F — Validation and regression
 
@@ -9647,3 +9647,27 @@ Gate F: **PASS**.
 
 ### Next action
 Gate G documentation/handoff와 final branch-vs-main integration review를 수행한다.
+
+
+## WL-20261006-07 — Fifteenth target Gate G final branch review
+
+**Time:** 2026-10-06 18:31 KST  
+**Status:** validated  
+**Gate:** Gate G — Documentation and handoff
+
+### Result
+`main@d50c84bef9987f984587b8b76cc8ee18d669ee1d` 대비 reviewed branch
+`467ef74b5093c7bd09ad3a2a55a6644d1068ceac`의 tree를 비교했다.
+
+Changed path는 22개다. Existing production module 수정은 없고, production addition은
+`usd_quant_smallmt.py`와 `usd_quant_smallmt_csv.py` 두 파일뿐이다. Shared
+`usd_quant_accounting`도 unchanged다. 나머지는 target fixture/test 및 canonical/operational docs다.
+
+Gate F evidence:
+`4 passed in 0.24s`, `165 passed in 2.59s`, `All checks passed!`.
+
+### Integration review
+**CLEAN / PR READY**.
+
+### Next action
+Explicit authorization을 받으면 pull request를 생성하고 integration review를 수행한다. Merge는 별도 승인 전에는 수행하지 않는다.

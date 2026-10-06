@@ -3363,3 +3363,27 @@ Gate G: NEXT
 ```
 
 Corrected 3,897-row path가 executable acceptance를 통과했고 repository regression도 clean하다. 다음 작업은 Gate G documentation/handoff 및 final branch-vs-main integration review다.
+
+
+### 25.8 Gate G final branch review
+
+Final branch-vs-main tree review:
+
+```text
+base main: d50c84bef9987f984587b8b76cc8ee18d669ee1d
+reviewed branch head: 467ef74b5093c7bd09ad3a2a55a6644d1068ceac
+changed paths: 22
+```
+
+Scope review는 clean하다.
+
+- production addition은 `usd_quant_smallmt.py`와 CSV adapter로 한정;
+- 기존 production strategy module 수정 없음;
+- `usd_quant_accounting` 변경 없음;
+- 나머지 변경은 target fixture/test와 synchronized canonical/operational documentation;
+- legacy oracle과 corrected oracle은 분리 유지;
+- Gate F USER-VERIFIED acceptance: focused 4 passed, full 165 passed, Ruff clean.
+
+Integration review 결과: **CLEAN / PR READY**.
+
+Branch 기준 Gate G documentation/handoff를 완료했다. Pull-request 생성과 merge는 별도 external action으로 남는다.
