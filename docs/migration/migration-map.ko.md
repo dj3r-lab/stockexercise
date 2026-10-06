@@ -3576,4 +3576,50 @@ trial count `1751`, source CAGR floor `0.543`, initial Asset `250000`을 사용�
 Builder는 replay 전에 exact calendar를 검증하고 normalized input, 모든 trial metric, rounded
 selected-equity state, SHA-256 metadata를 생성한다.
 
-**Gate C: IN PROGRESS — local stockexercise-legacy checkout에서 generated fixture 실행 필요.**
+**Baseline-design commit 시점 Gate C: IN PROGRESS.** Generated fixture 생성과 readback closure는
+section 26.4에 기록한다.
+
+
+### 26.4 Gate C characterization baseline closure
+
+Deterministic characterization replay를 생성하고 readback 검증까지 완료했다.
+
+Frozen characterization evidence:
+
+```text
+calendar rows: 338
+trial rows: 1751
+eligible candidates: 1661
+selected trial: 339
+
+full-precision selected weights:
+[0.4505739651762505,
+ 0.21484883886081071,
+ 0.2718084908936947,
+ 0.06276870506924413]
+
+full-precision selected result:
+Asset 468575
+CAGR 0.5847926068661335
+daily std 0.009319908230117203
+MDD -8.31%
+
+rounded replay result:
+Asset 468790
+CAGR 0.5853255350631232
+daily std 0.009321705134135804
+MDD -8.29%
+```
+
+Exact archived workbook 4개의 blob과 raw SHA-256을 fixed legacy revision에서 다시 검증했다.
+Generated CSV byte count와 SHA-256은 `metadata.json`과 일치하며 normalized calendar는 strict
+increasing, unique하다.
+
+이 baseline은 characterization-only다. Historical selected-weight equivalence를 확립하지 않으며,
+observed sampling distribution, positional alignment, rounding, hard-coded threshold, failure
+behavior를 preserve할지도 아직 결정하지 않는다.
+
+**Gate C: COMPLETE. Gate D: NEXT.**
+
+Gate D에서 observed defect/ambiguity를 분류하고 renewal production module을 추가하기 전에 가장
+작은 evidence-backed implementation contract를 정의한다.
