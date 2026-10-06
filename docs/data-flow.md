@@ -4296,3 +4296,104 @@ Not yet established:
 
 Next gate: **Gate C — Baseline capture**.
 
+
+
+## 31. Fifteenth target — SmallMT dollar-market-timing as-is data flow
+
+### 31.1 Gate A selection and exact source
+
+After the fourteenth WMA target was integrated, the remaining explicitly classified Gate A `MIGRATE` candidate is the `SmallMT.csv`-driven dollar-market-timing path.
+
+```text
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+notebook: 실험용/달러+퀀트 백테스트_코드만.ipynb
+notebook blob: f827e2fdca8529faef499d22dad306a84e586b92
+cell: 10 / id f961d1e7 / #달러 마켓타이밍
+execution_count: null
+stored outputs: none
+```
+
+Gate A selection is complete. This is not a Gate D compatibility decision.
+
+### 31.2 Input identities and alignment
+
+```text
+2500거래내역.csv
+blob: 8688993278a5ad071c5ee1ab203653202b7ee11a
+rows: 3,897
+date range: 2007-01-02 .. 2022-10-07
+
+원달러환율.csv
+blob: 6c036dc264b5cb1f65f0885c9fffc861a2afed73
+rows: 4,117
+date range: 2007-01-01 .. 2022-10-10
+
+SmallMT.csv
+blob: 342d0875998312f1e6412ae1516612486d20d177
+rows: 3,919
+date range: 2007-01-02 .. 2022-11-09
+columns: 날짜, 매수 종목수, 매도 종목수, 남은 종목수, 일일수익률, 누적수익률, 총자산, 남은 현금
+```
+
+All date columns are strictly increasing and unique. Every one of the 3,897 quant-driven dates exists in both FX and SmallMT input. SmallMT has 22 later dates outside the selected loop and no missing values in its eight columns.
+
+### 31.3 Source operation order
+
+The source keeps the fixed 50:50 monthly quant/USD rebalance. There are 189 month transitions. The monthly sell branch subtracts `ceil(required USD)` without clamping holdings to zero; the full replay contains three rows with negative `D`, first on 2017-12-01 with `D = -165`.
+
+On an ordinary intra-month row:
+
+```text
+rescale SMA
+if SmallMT_remaining_count_today == 0 and D == 0:
+    buy integer USD at current FX open with fee
+    OofDMA = int(D * current FX close)
+
+entry_stop =
+    (pre-current-close DMA - OofDMA) / OofDMA <= -0.03
+running_dma_stop =
+    (pre-current-close DMA - MAXDMAList[-1]) / MAXDMAList[-1] <= -0.035
+
+if either stop:
+    liquidate at current FX open with fee
+    D = 0
+
+DMA = int(W + D * current FX close)
+```
+
+The stop decision is therefore evaluated before current-close DMA marking, including on a row where a SmallMT entry just occurred.
+
+### 31.4 Full source-derived Gate B replay
+
+```text
+quant-driven rows                         3,897
+month transitions                           189
+SmallMT zero-stock rows on quant dates    1,138
+zero-stock rows in ordinary branch        1,085
+intra-month USD buys                         83
+stop-trigger rows                            321
+entry-DMA -3% trigger                          0
+running-DMA -3.5% trigger                    321
+nonzero-position stop rows                   103
+same-row SmallMT buy -> liquidation            83
+stop-trigger rows with D == 0                 218
+negative-USD-holding rows                       3
+final SMA                              300,608,864 KRW
+final DMA                              300,247,964 KRW
+final Asset                            600,856,828 KRW
+legacy MDD                                  -13.85%
+legacy CAGR                      0.17088782893922638
+daily population std             0.0037733967293719795
+```
+
+The first actual nonzero-position stop liquidation occurs on 2008-02-29. The first SmallMT-triggered intra-month buy occurs on 2010-06-30 and is liquidated on that same row.
+
+This replay is Gate B evidence, not yet a frozen Gate C oracle.
+
+### 31.5 Shared-accounting boundary and Gate B conclusion
+
+The existing `usd_quant_accounting` monthly rebalance path is related, but direct reuse of ordinary-row `mark_accounting_state(...)` is not established because that helper marks SMA and DMA together while the selected legacy source performs entry/stop logic between those updates.
+
+No production interface change is approved in Gate B. The selected cell has no stored output, and the inspected `원본달러+퀀트 백테스트.ipynb` counterpart does not contain the selected SmallMT path.
+
+**Gate B is complete. Next gate: Gate C — baseline capture.**

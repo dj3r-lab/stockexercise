@@ -3224,3 +3224,49 @@ The weighted-momentum/WMA quant/USD allocation is now integrated on `main`. The 
 
 Next action: return to Gate A inventory and select the fifteenth migration target from the remaining evidence-backed candidates.
 
+
+
+## 25. Fifteenth migration target — SmallMT dollar-market timing
+
+### 25.1 Gate A selection
+
+The fifteenth target is the `SmallMT.csv`-driven dollar-market-timing policy in legacy notebook cell 10 / `#달러 마켓타이밍`.
+
+Gate A selection: **COMPLETE**.
+
+### 25.2 Gate B source/data-flow trace
+
+Full source-derived replay:
+
+```text
+rows                                 3,897
+month transitions                       189
+ordinary-branch zero-stock rows       1,085
+intra-month USD buys                      83
+stop-trigger rows                        321
+nonzero-position stop rows               103
+same-row buy -> liquidation               83
+negative-USD-holding rows                  3
+final Asset                     600,856,828 KRW
+legacy MDD                          -13.85%
+legacy CAGR               0.17088782893922638
+daily population std      0.0037733967293719795
+```
+
+The entry-DMA -3% stop never triggers; all observed stop triggers come from the running-DMA -3.5% condition. These are observed as-is semantics only. Gate B makes no keep/fix/redesign decision.
+
+### 25.3 Current boundary
+
+The existing `usd_quant_accounting` monthly rebalance arithmetic is related, but direct reuse of ordinary-row `mark_accounting_state(...)` is not established because that helper marks DMA before target-local entry/stop logic.
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: NEXT
+Gate D: NOT STARTED
+Gate E: NOT STARTED
+Gate F: NOT STARTED
+Gate G: NOT STARTED
+```
+
+Next action: freeze a deterministic 3,897-row source-derived full-state oracle with provenance/checksum and enough intermediate state to localize divergence.

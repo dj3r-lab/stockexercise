@@ -1,39 +1,37 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-02 18:51 KST
-Active gate: Gate A — Inventory / next-target selection
-Active target: fifteenth migration target — selection pending
-Overall status: validated — fourteenth WMA target integrated on main; Gate G complete
+Last updated: 2026-10-06 17:30 KST
+Active gate: Gate C — Baseline capture
+Active target: fifteenth migration target — SmallMT dollar-market-timing policy
+Overall status: in progress — Gate A selection and Gate B as-is trace complete; Gate C next
 
 Last completed:
-- MERGED: PR #11 `feat: add legacy-compatible WMA quant USD allocation`.
-- VERIFIED: merge commit `d4627aa1ee2d4ec96330bb21aa051889d67d05de`.
-- COMPLETE: fourteenth migration target Gates A–G.
-- PASS: USER-VERIFIED WMA focused tests — `10 passed in 0.47s`.
-- PASS: USER-VERIFIED shared-accounting regression — `4 passed in 0.58s`.
-- PASS: USER-VERIFIED complete repository pytest — `161 passed in 2.75s`.
-- PASS: USER-VERIFIED repository-wide Ruff — `All checks passed!`.
+- COMPLETE: fifteenth-target Gate A selection.
+- COMPLETE: SmallMT Gate B source/data-flow trace.
+- VERIFIED: exact notebook/input identities and complete 3,897-row quant-date coverage.
+- VERIFIED: final Asset `600856828`, MDD `-13.85%`, CAGR `0.17088782893922638`.
+- VERIFIED: all 83 historical intra-month SmallMT buys are same-row liquidations.
 
 Current work:
-- Fourteenth-target main integration closure is complete.
-- Fifteenth-target selection has not started.
+- Gate C full-state oracle has not yet been frozen.
 
 Blockers:
 - None.
 
 Open questions:
-- Which remaining evidence-backed MIGRATE candidate should become the fifteenth target.
-- The separate `SmallMT.csv` dollar-market-timing policy remains a strong candidate.
+- Whether same-row buy/liquidation is compatibility behavior or a legacy defect.
+- Whether negative USD holdings are compatibility behavior or a legacy defect.
+- Whether Gate D should reuse only the monthly transition or justify a narrower shared primitive.
 
 Next action:
-- Re-open Gate A inventory, compare the remaining migration candidates, and select the fifteenth target before any Gate B deep trace.
+- Freeze a deterministic 3,897-row source-derived Gate C oracle with provenance/checksum and divergence-localizing intermediate state.
 
 Relevant evidence:
-- PR #11: https://github.com/dj3r-lab/stockexercise/pull/11
-- Main merge commit: `d4627aa1ee2d4ec96330bb21aa051889d67d05de`
-- Fourteenth target: weighted-momentum/WMA quant/USD allocation — integrated
-- Migration map: section 24.14
-
+- Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
+- SmallMT blob: `342d0875998312f1e6412ae1516612486d20d177`
+- Quant blob: `8688993278a5ad071c5ee1ab203653202b7ee11a`
+- FX blob: `6c036dc264b5cb1f65f0885c9fffc861a2afed73`
+- Branch: `renewal/target15-dollar-market-timing-gate-b`
 ---
 
 # Chronological Work Log
@@ -9509,3 +9507,25 @@ Return to Gate A inventory and select the fifteenth migration target from the re
 - Merge commit: `d4627aa1ee2d4ec96330bb21aa051889d67d05de`
 - Docs: migration-map section 24.14
 
+
+
+## WL-20261006-01 — Fifteenth target selection and SmallMT Gate B trace
+
+**Time:** 2026-10-06 17:30 KST  
+**Status:** validated  
+**Gate:** Gate B — As-is behavior and data flow
+
+### Objective
+`SmallMT.csv` 기반 dollar-market-timing path를 15번째 migration target으로 선정하고 source/input/state-transition flow를 검증한다.
+
+### Result
+Gate A selection과 Gate B trace를 완료했다. 3,897 quant dates 모두 FX/SmallMT와 정렬되며, 189 month transitions, 83 intra-month USD buys, 321 stop-trigger rows를 확인했다. 83 SmallMT buy는 모두 same-row liquidation이다. Negative USD-holding row는 3개다. Final Asset은 `600856828`, MDD는 `-13.85%`, CAGR은 `0.17088782893922638`이다.
+
+### Decisions
+Gate D compatibility decision과 production interface change는 아직 없다. Same-row liquidation과 negative USD holdings는 observed legacy behavior로만 기록한다.
+
+### Validation
+Fixed legacy revision의 exact source/input을 사용해 source-order replay를 수행했다. Gate C oracle/checksum은 아직 freeze하지 않았다.
+
+### Next action
+Deterministic 3,897-row Gate C full-state oracle을 provenance/checksum과 함께 freeze한다.

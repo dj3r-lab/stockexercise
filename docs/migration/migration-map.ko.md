@@ -3231,3 +3231,49 @@ Weighted-momentum/WMA quant/USD allocation은 이제 `main`에 통합 완료됐�
 
 다음 작업은 Gate A inventory로 돌아가 remaining evidence-backed candidate 중 15번째 migration target을 선정하는 것이다.
 
+
+
+## 25. 15번째 migration target — SmallMT 달러 마켓타이밍
+
+### 25.1 Gate A 선정
+
+15번째 target은 legacy notebook cell 10 / `#달러 마켓타이밍`의 `SmallMT.csv` 기반 dollar-market-timing policy다.
+
+Gate A 선정: **COMPLETE**.
+
+### 25.2 Gate B source/data-flow trace
+
+Full source-derived replay:
+
+```text
+rows                                 3,897
+month transitions                       189
+ordinary-branch zero-stock rows       1,085
+intra-month USD buys                      83
+stop-trigger rows                        321
+nonzero-position stop rows               103
+same-row buy -> liquidation               83
+negative-USD-holding rows                  3
+final Asset                     600,856,828 KRW
+legacy MDD                          -13.85%
+legacy CAGR               0.17088782893922638
+daily population std      0.0037733967293719795
+```
+
+Entry-DMA -3% stop은 trigger되지 않고 observed stop trigger는 모두 running-DMA -3.5% condition에서 발생한다. 이는 observed as-is semantics일 뿐이며 Gate B에서는 keep/fix/redesign 결정을 하지 않는다.
+
+### 25.3 Current boundary
+
+기존 `usd_quant_accounting` monthly rebalance arithmetic은 관련되어 있지만 ordinary-row `mark_accounting_state(...)`의 direct reuse는 아직 확립되지 않았다. 이 helper는 target-local entry/stop logic보다 먼저 DMA를 mark하기 때문이다.
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: NEXT
+Gate D: NOT STARTED
+Gate E: NOT STARTED
+Gate F: NOT STARTED
+Gate G: NOT STARTED
+```
+
+다음 작업은 provenance/checksum을 갖는 deterministic 3,897-row source-derived full-state oracle을 freeze하여 divergence를 localize할 수 있게 하는 것이다.

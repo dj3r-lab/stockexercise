@@ -4287,3 +4287,104 @@ Selected code-only cell은 `execution_count = null`이고 stored output이 없�
 
 다음 gate는 **Gate C — Baseline capture**다.
 
+
+
+## 31. 15번째 target — SmallMT 달러 마켓타이밍 as-is data flow
+
+### 31.1 Gate A 선정 및 exact source
+
+14번째 WMA target 통합 후 명시적으로 남아 있던 Gate A `MIGRATE` 후보는 `SmallMT.csv` 기반 dollar-market-timing path다.
+
+```text
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+notebook: 실험용/달러+퀀트 백테스트_코드만.ipynb
+notebook blob: f827e2fdca8529faef499d22dad306a84e586b92
+cell: 10 / id f961d1e7 / #달러 마켓타이밍
+execution_count: null
+stored outputs: none
+```
+
+Gate A 선정은 완료했다. 이는 Gate D compatibility decision이 아니다.
+
+### 31.2 Input identity 및 alignment
+
+```text
+2500거래내역.csv
+blob: 8688993278a5ad071c5ee1ab203653202b7ee11a
+rows: 3,897
+date range: 2007-01-02 .. 2022-10-07
+
+원달러환율.csv
+blob: 6c036dc264b5cb1f65f0885c9fffc861a2afed73
+rows: 4,117
+date range: 2007-01-01 .. 2022-10-10
+
+SmallMT.csv
+blob: 342d0875998312f1e6412ae1516612486d20d177
+rows: 3,919
+date range: 2007-01-02 .. 2022-11-09
+columns: 날짜, 매수 종목수, 매도 종목수, 남은 종목수, 일일수익률, 누적수익률, 총자산, 남은 현금
+```
+
+세 date column은 strict increasing / unique다. Quant-driven 3,897개 날짜는 모두 FX와 SmallMT에 존재한다. SmallMT에는 selected loop 밖의 뒤쪽 날짜 22개가 더 있고 8개 column에는 missing value가 없다.
+
+### 31.3 Source operation order
+
+Source는 fixed 50:50 monthly quant/USD rebalance를 유지한다. Month transition은 189회다. Monthly sell branch는 holdings를 0으로 clamp하지 않고 `ceil(required USD)`를 차감하므로 full replay에서 `D < 0`인 row가 3개 발생하며 첫 row는 2017-12-01, `D = -165`다.
+
+Ordinary intra-month row에서는:
+
+```text
+SMA rescale
+if SmallMT_remaining_count_today == 0 and D == 0:
+    current FX open에서 fee 포함 integer USD 매수
+    OofDMA = int(D * current FX close)
+
+entry_stop =
+    (current-close 이전 DMA - OofDMA) / OofDMA <= -0.03
+running_dma_stop =
+    (current-close 이전 DMA - MAXDMAList[-1]) / MAXDMAList[-1] <= -0.035
+
+if either stop:
+    current FX open에서 fee 포함 청산
+    D = 0
+
+DMA = int(W + D * current FX close)
+```
+
+따라서 SmallMT entry가 같은 row에서 방금 발생한 경우에도 stop decision은 current-close DMA mark 이전 상태를 사용한다.
+
+### 31.4 Full source-derived Gate B replay
+
+```text
+quant-driven rows                         3,897
+month transitions                           189
+SmallMT zero-stock rows on quant dates    1,138
+zero-stock rows in ordinary branch        1,085
+intra-month USD buys                         83
+stop-trigger rows                            321
+entry-DMA -3% trigger                          0
+running-DMA -3.5% trigger                    321
+nonzero-position stop rows                   103
+same-row SmallMT buy -> liquidation            83
+stop-trigger rows with D == 0                 218
+negative-USD-holding rows                       3
+final SMA                              300,608,864 KRW
+final DMA                              300,247,964 KRW
+final Asset                            600,856,828 KRW
+legacy MDD                                  -13.85%
+legacy CAGR                      0.17088782893922638
+daily population std             0.0037733967293719795
+```
+
+Nonzero-position 첫 실제 stop liquidation은 2008-02-29이다. 첫 SmallMT-triggered intra-month buy는 2010-06-30이며 같은 row에서 liquidation된다.
+
+이 replay는 Gate B evidence이며 아직 frozen Gate C oracle이 아니다.
+
+### 31.5 Shared-accounting boundary 및 Gate B 결론
+
+기존 `usd_quant_accounting` monthly rebalance path는 관련되어 있지만 ordinary-row `mark_accounting_state(...)`의 direct reuse는 아직 확립되지 않았다. 해당 helper는 SMA와 DMA를 함께 mark하지만 selected legacy source는 두 update 사이에 entry/stop logic을 수행하기 때문이다.
+
+Gate B에서는 production interface 변경을 승인하지 않는다. Selected cell에는 stored output이 없고 확인한 `원본달러+퀀트 백테스트.ipynb` counterpart에도 selected SmallMT path가 없다.
+
+**Gate B 완료. 다음 gate: Gate C — baseline capture.**
