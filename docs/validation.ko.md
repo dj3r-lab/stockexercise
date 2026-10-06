@@ -3111,3 +3111,79 @@ fixture/data/documentation을 검증하는 작업이므로 repository-wide pytes
 **다음 gate: Gate D — implementation semantics를 승인하기 전에 sampler/order bias,
 positional-alignment contract, asymmetric final-weight rounding, hard-coded parameter,
 zero-eligible-candidate failure를 분류한다.**
+
+
+## 60. 16번째 target Gate D acceptance contract
+
+Gate D는 **source evaluator compatibility**와 **redesigned search behavior**를 의도적으로 분리한다.
+
+### 60.1 Evaluator regression anchor
+
+Gate E는 frozen Gate C trial-339 full-precision weight를
+`tests/fixtures/portfolio_optimizer/input.csv`에 적용해 다음 Gate C candidate summary를 재현해야
+한다.
+
+```text
+weights:
+0.4505739651762505
+0.21484883886081071
+0.2718084908936947
+0.06276870506924413
+
+final Asset = 468575
+CAGR        = 0.5847926068661335
+daily std   = 0.009319908230117203
+MDD         = -8.31%
+```
+
+이 test는 redesigned sampler와 독립적으로 preserved portfolio-evaluation formula를 검증한다.
+Floating comparison은 사전에 고정한 tight tolerance를 사용하고 source integer equity path와 MDD는
+exact를 기대한다.
+
+### 60.2 Redesigned seeded-search acceptance
+
+같은 frozen input matrix에 다음 configuration으로 redesigned sampler를 실행한다.
+
+```text
+seed = 0
+trials = 1751
+cagr_floor = 0.543
+initial_asset = 250000
+```
+
+결과 renewal-selected candidate, full-precision weight, selected-equity path, eligible count, maximum
+sampled CAGR, summary metric을 Gate C source-characterization file과 분리된 **새 renewal acceptance
+reference**로 freeze해야 한다.
+
+Acceptance record에는 이 값이 recovered historical output이 아니라 Gate-D-approved renewal
+behavior임을 명시한다.
+
+### 60.3 Required focused tests
+
+Gate E test는 다음을 포함한다.
+
+- same seed + same ordered input -> identical candidate sequence/result;
+- generated weight finite / non-negative / sum-to-one within justified binary64 tolerance;
+- 모든 coordinate에 동일 exponential-transform sampler rule 적용;
+- curve 최소 2개;
+- curve name non-empty / unique;
+- curve 간 exact date-vector equality;
+- strict increasing / unique date;
+- positive finite asset;
+- 모든 curve의 first asset == `config.initial_asset`;
+- `trials >= 1`, finite CAGR floor, positive initial asset;
+- eligible candidate 0개 -> trials/floor/max-CAGR diagnostics를 가진 `NoEligiblePortfolioError`;
+- selected result는 full-precision weight를 사용하며 post-selection rounding/replay 없음.
+
+### 60.4 Gate F boundary
+
+16번째 target Gate F 통과 전 다음을 모두 만족해야 한다.
+
+```text
+focused constrained-portfolio-search tests: PASS
+renewal seeded-search regression: PASS
+complete repository pytest: PASS
+Ruff: PASS
+```
+
+Redesigned production code를 통과시키기 위해 Gate C characterization fixture를 수정해서는 안 된다.
