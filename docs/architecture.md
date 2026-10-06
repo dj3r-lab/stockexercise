@@ -966,3 +966,56 @@ tests/test_usd_quant_smallmt_regression.py
 ```
 
 Gate E is **implemented**. Repository-backed pytest/Ruff execution remains Gate F pending.
+
+
+## 50. Planned sixteenth-slice Gate D architecture — constrained portfolio search
+
+The sixteenth target introduces a **target-local constrained random-search component**, not a
+project-wide portfolio optimization framework.
+
+Approved planned flow:
+
+```text
+normalized aligned strategy-equity curves
+        ↓
+strict curve/calendar/initial-capital validation
+        ↓
+exchangeable seeded simplex candidate sampler
+        ↓
+target-local static portfolio evaluator
+        ├─ integer composite equity
+        ├─ daily population std
+        ├─ calendar CAGR
+        └─ running-peak MDD
+        ↓
+CAGR-floor filter
+        ↓
+minimum-daily-std eligible candidate
+        ↓
+full-precision selected result
+```
+
+Planned module boundary:
+
+```text
+stockexercise.constrained_portfolio_search
+    PortfolioSearchConfig
+    PortfolioEquityCurve
+    PortfolioSearchCandidate
+    PortfolioSearchPoint
+    PortfolioSearchResult
+    NoEligiblePortfolioError
+    run_constrained_portfolio_search
+```
+
+A normalized matrix CSV adapter may be added as
+`stockexercise.constrained_portfolio_search_csv`, but Excel/pandas/Plotly/notebook behavior remains
+outside the reusable core.
+
+The module may reuse `stockexercise.metrics.calendar_cagr` and
+`stockexercise.metrics.running_peak_mdd`. It must not introduce a new generic portfolio engine,
+execution model, optimizer hierarchy, or sampler mode flag. The sampler is one explicit target-local
+renewal rule justified by Gate D.
+
+The Gate C source sampler and rounded replay are retained only as characterization evidence. They are not
+alternate runtime modes.
