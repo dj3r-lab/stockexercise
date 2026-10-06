@@ -3331,3 +3331,28 @@ Gate G: NOT STARTED
 ```
 
 Next action: run focused SmallMT tests, corrected full-oracle regression, complete repository pytest, and Ruff.
+
+
+### 25.7 Gate F executable acceptance
+
+USER-VERIFIED acceptance:
+
+```text
+focused SmallMT: 4 passed in 0.24s
+complete repository: 165 passed in 2.59s
+Ruff: All checks passed!
+```
+
+Current status:
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE
+Gate E: IMPLEMENTED
+Gate F: PASS
+Gate G: NEXT
+```
+
+The corrected 3,897-row path is executable and repository regression is clean. Next action: Gate G documentation/handoff and final branch-vs-main integration review.

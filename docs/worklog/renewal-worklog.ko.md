@@ -1,9 +1,9 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-06 18:26 KST
-Active gate: Gate F — Validation and regression
+Last updated: 2026-10-06 18:45 KST
+Active gate: Gate G — Documentation and handoff
 Active target: fifteenth migration target — SmallMT dollar-market-timing policy
-Overall status: in progress — initial Gate F run found one test-only defect; correction committed
+Overall status: validated — Gate F PASS; Gate G final review next
 
 Last completed:
 - COMPLETE: fifteenth-target Gate A selection.
@@ -16,17 +16,17 @@ Current work:
 - Gate C full-state oracle is frozen and verified.
 - Gate D classification and corrected acceptance reference are complete.
 - Gate E target-local implementation and focused/full-regression tests are committed.
-- Initial Gate F user-local run completed and exposed one test-only config-passing defect.
-- The test defect is corrected; Gate F rerun is pending.
+- Initial Gate F run exposed one test-only config-passing defect; correction committed.
+- USER-VERIFIED Gate F rerun PASS: focused 4 passed, full 165 passed, Ruff clean.
 
 Blockers:
-- None technical. Gate F acceptance awaits rerun after the test-only correction.
+- None.
 
 Open questions:
-- None for approved semantics. Only executable rerun remains.
+- None for Gate F. Gate G final integration review remains.
 
 Next action:
-- Rerun focused SmallMT tests, complete repository pytest, and Ruff after pulling the test correction.
+- Perform final branch-vs-main integration review, synchronize Gate G handoff, and prepare PR-ready scope.
 
 Relevant evidence:
 - Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
@@ -9618,3 +9618,32 @@ Failure 원인은 `test_invalid_initial_dates_are_rejected`가 invalid-date `con
 
 ### Next action
 Branch를 pull한 뒤 focused test, complete repository pytest, Ruff를 다시 실행한다.
+
+
+## WL-20261006-06 — SmallMT Gate F executable acceptance
+
+**Time:** 2026-10-06 18:45 KST  
+**Status:** validated  
+**Gate:** Gate F — Validation and regression
+
+### Result
+Test-only correction 이후 USER-VERIFIED 재실행이 모두 통과했다.
+
+```text
+focused SmallMT: 4 passed in 0.24s
+complete repository: 165 passed in 2.59s
+Ruff: All checks passed!
+```
+
+### Interpretation
+- corrected SmallMT focused behavior PASS;
+- corrected 3,897-row regression oracle PASS;
+- complete repository regression PASS;
+- lint PASS;
+- production implementation 추가 수정 불필요.
+
+### Gate status
+Gate F: **PASS**.
+
+### Next action
+Gate G documentation/handoff와 final branch-vs-main integration review를 수행한다.

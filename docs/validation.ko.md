@@ -2870,3 +2870,32 @@ Correction: `test_invalid_initial_dates_are_rejected`에서 `config`를 네 번�
 
 이 test-only correction 이후 focused test, complete repository suite, Ruff를 다시 실행하기 전까지
 Gate F는 **PENDING**이다.
+
+
+## 56. 15번째 target Gate F executable acceptance
+
+Test-only correction 이후 USER-VERIFIED 재실행 결과:
+
+```text
+focused SmallMT:
+4 passed in 0.24s
+
+complete repository:
+165 passed in 2.59s
+
+Ruff:
+All checks passed!
+```
+
+Acceptance 해석:
+
+- focused corrected SmallMT test PASS;
+- 3,897-row corrected oracle regression이 focused suite 안에서 PASS;
+- complete repository regression 165 tests PASS;
+- repository-wide Ruff PASS;
+- initial Gate F test defect 이후 production 변경은 필요하지 않았음;
+- test-only config-passing correction이 validated branch head에 포함됨.
+
+**Gate F: PASS.**
+
+15번째 target은 Gate G documentation/handoff 및 final integration review 준비 상태다.

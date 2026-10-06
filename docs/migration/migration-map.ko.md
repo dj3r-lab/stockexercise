@@ -3338,3 +3338,28 @@ Gate G: NOT STARTED
 ```
 
 다음 작업은 SmallMT focused test, corrected full-oracle regression, complete repository pytest, Ruff 실행이다.
+
+
+### 25.7 Gate F executable acceptance
+
+USER-VERIFIED acceptance:
+
+```text
+focused SmallMT: 4 passed in 0.24s
+complete repository: 165 passed in 2.59s
+Ruff: All checks passed!
+```
+
+Current status:
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE
+Gate E: IMPLEMENTED
+Gate F: PASS
+Gate G: NEXT
+```
+
+Corrected 3,897-row path가 executable acceptance를 통과했고 repository regression도 clean하다. 다음 작업은 Gate G documentation/handoff 및 final branch-vs-main integration review다.

@@ -2884,3 +2884,32 @@ Correction: pass `config` as the fourth argument in
 
 Gate F remains **PENDING** until focused tests, the complete repository suite, and Ruff are rerun
 after this test-only correction.
+
+
+## 56. Fifteenth target Gate F executable acceptance
+
+USER-VERIFIED rerun after the test-only correction:
+
+```text
+focused SmallMT:
+4 passed in 0.24s
+
+complete repository:
+165 passed in 2.59s
+
+Ruff:
+All checks passed!
+```
+
+Acceptance interpretation:
+
+- focused corrected SmallMT tests PASS;
+- the 3,897-row corrected oracle regression PASSes inside the focused suite;
+- complete repository regression PASSes with 165 tests;
+- repository-wide Ruff PASSes;
+- no production change was needed after the initial Gate F test defect;
+- the test-only config-passing correction is included in the validated branch head.
+
+**Gate F: PASS.**
+
+The fifteenth target is ready for Gate G documentation/handoff and final integration review.
