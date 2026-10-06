@@ -964,3 +964,56 @@ tests/test_usd_quant_smallmt_regression.py
 ```
 
 Gate E는 **implemented**다. Repository-backed pytest/Ruff 실행은 Gate F pending이다.
+
+
+## 50. Planned 16번째 slice Gate D architecture — constrained portfolio search
+
+16번째 target은 project-wide portfolio optimization framework가 아니라 **target-local constrained
+random-search component**를 도입한다.
+
+승인된 planned flow:
+
+```text
+normalized aligned strategy-equity curves
+        ↓
+strict curve/calendar/initial-capital validation
+        ↓
+exchangeable seeded simplex candidate sampler
+        ↓
+target-local static portfolio evaluator
+        ├─ integer composite equity
+        ├─ daily population std
+        ├─ calendar CAGR
+        └─ running-peak MDD
+        ↓
+CAGR-floor filter
+        ↓
+minimum-daily-std eligible candidate
+        ↓
+full-precision selected result
+```
+
+Planned module boundary:
+
+```text
+stockexercise.constrained_portfolio_search
+    PortfolioSearchConfig
+    PortfolioEquityCurve
+    PortfolioSearchCandidate
+    PortfolioSearchPoint
+    PortfolioSearchResult
+    NoEligiblePortfolioError
+    run_constrained_portfolio_search
+```
+
+Normalized matrix CSV adapter는
+`stockexercise.constrained_portfolio_search_csv`로 추가할 수 있지만 Excel/pandas/Plotly/notebook
+behavior는 reusable core 밖에 둔다.
+
+Module은 `stockexercise.metrics.calendar_cagr`,
+`stockexercise.metrics.running_peak_mdd`를 재사용할 수 있다. 새로운 generic portfolio engine,
+execution model, optimizer hierarchy, sampler mode flag는 도입하지 않는다. Sampler는 Gate D가
+정당화한 하나의 explicit target-local renewal rule이다.
+
+Gate C source sampler와 rounded replay는 characterization evidence로만 유지하며 alternate runtime
+mode로 제공하지 않는다.
