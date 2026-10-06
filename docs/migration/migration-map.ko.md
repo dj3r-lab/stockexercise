@@ -3387,3 +3387,43 @@ Scope review는 clean하다.
 Integration review 결과: **CLEAN / PR READY**.
 
 Branch 기준 Gate G documentation/handoff를 완료했다. Pull-request 생성과 merge는 별도 external action으로 남는다.
+
+
+### 25.9 Pull request 생성 및 integration review — PR #12
+
+2026-10-06 PR #12를 생성했다.
+
+```text
+PR: #12
+title: feat: add corrected SmallMT dollar market timing
+head: renewal/target15-dollar-market-timing-gate-b@c815d8ef0c9100ae54e2e63a34b3bc9e9418240a
+base: main@d50c84bef9987f984587b8b76cc8ee18d669ee1d
+state: open
+draft: false
+changed files: 24
+commits: 10
+```
+
+생성 직후 GitHub가 일시적인 non-mergeable snapshot을 반환했지만 PR을 직접 다시 읽은 결과:
+
+```text
+mergeable: true
+mergeable_state: clean
+rebaseable: true
+comments: 0
+review comments: 0
+reviews: 0
+review threads: 0
+combined commit statuses: 0
+pull-request workflow runs: 0
+```
+
+해석:
+- merge conflict 보고 없음;
+- PR scope는 예상한 target-local production code, fixture/test, synchronized documentation으로 구성됨;
+- reviewed head에 GitHub-hosted CI/status gate가 없음;
+- executable acceptance는 USER-VERIFIED Gate F evidence인 focused 4 passed, full 165 passed, Ruff clean이 authoritative함.
+
+Integration review 결과: **CLEAN / READY FOR MERGE AUTHORIZATION**.
+
+이번 review에서는 merge하지 않는다. Merge는 별도 explicit authorization이 필요한 external action이다.

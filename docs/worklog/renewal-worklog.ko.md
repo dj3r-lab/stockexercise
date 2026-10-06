@@ -1,9 +1,9 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-06 18:31 KST
+Last updated: 2026-10-06 18:36 KST
 Active gate: Gate G — Documentation and handoff
 Active target: fifteenth migration target — SmallMT dollar-market-timing policy
-Overall status: PR ready — Gates A–G complete on branch; integration pending
+Overall status: PR #12 open — integration review clean; merge authorization pending
 
 Last completed:
 - COMPLETE: fifteenth-target Gate A selection.
@@ -23,10 +23,10 @@ Blockers:
 - None.
 
 Open questions:
-- None for branch-level target closure. Integration remains pending.
+- None for integration review. Only explicit merge authorization remains.
 
 Next action:
-- Create/review the pull request when explicitly authorized, then merge only after separate integration approval.
+- Merge PR #12 only after explicit user authorization.
 
 Relevant evidence:
 - Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
@@ -9671,3 +9671,37 @@ Gate F evidence:
 
 ### Next action
 Explicit authorization을 받으면 pull request를 생성하고 integration review를 수행한다. Merge는 별도 승인 전에는 수행하지 않는다.
+
+
+## WL-20261006-08 — PR #12 creation and integration review
+
+**Time:** 2026-10-06 18:36 KST  
+**Status:** validated  
+**Gate:** Gate G — Integration review
+
+### Result
+PR #12 `feat: add corrected SmallMT dollar market timing`을 생성했다.
+
+```text
+head: c815d8ef0c9100ae54e2e63a34b3bc9e9418240a
+base: d50c84bef9987f984587b8b76cc8ee18d669ee1d
+state: open
+mergeable: true
+mergeable_state: clean
+rebaseable: true
+changed files: 24
+commits: 10
+```
+
+GitHub-hosted combined status와 PR-triggered workflow run은 0건이고, review/review thread도 0건이다.
+
+### Validation carried into integration review
+- focused SmallMT: `4 passed in 0.24s`
+- complete repository: `165 passed in 2.59s`
+- Ruff: `All checks passed!`
+
+### Integration review
+**CLEAN / READY FOR MERGE AUTHORIZATION**.
+
+### Next action
+사용자의 explicit merge authorization이 있으면 expected-head guard를 사용해 PR #12를 merge한다.

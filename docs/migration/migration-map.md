@@ -3380,3 +3380,43 @@ Scope review is clean:
 Integration review result: **CLEAN / PR READY**.
 
 Gate G documentation/handoff is complete for the branch. Pull-request creation and merge remain separate external actions.
+
+
+### 25.9 Pull request created and integration review — PR #12
+
+PR #12 was created on 2026-10-06.
+
+```text
+PR: #12
+title: feat: add corrected SmallMT dollar market timing
+head: renewal/target15-dollar-market-timing-gate-b@c815d8ef0c9100ae54e2e63a34b3bc9e9418240a
+base: main@d50c84bef9987f984587b8b76cc8ee18d669ee1d
+state: open
+draft: false
+changed files: 24
+commits: 10
+```
+
+GitHub initially returned a transient non-mergeable snapshot immediately after creation. A direct PR re-read then reported:
+
+```text
+mergeable: true
+mergeable_state: clean
+rebaseable: true
+comments: 0
+review comments: 0
+reviews: 0
+review threads: 0
+combined commit statuses: 0
+pull-request workflow runs: 0
+```
+
+Interpretation:
+- no merge conflict is reported;
+- the PR scope contains the expected target-local production code, fixtures/tests, and synchronized documentation;
+- there is no GitHub-hosted CI/status gate on the reviewed head;
+- executable acceptance remains the USER-VERIFIED Gate F evidence: focused 4 passed, full 165 passed, Ruff clean.
+
+Integration review result: **CLEAN / READY FOR MERGE AUTHORIZATION**.
+
+No merge is performed by this review. Merge remains a separate external action requiring explicit authorization.
