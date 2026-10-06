@@ -2857,3 +2857,30 @@ Static review completed:
 - test contract explicitly requires zero same-row entry/liquidation and non-negative USD holdings.
 
 Executable pytest/Ruff have **not** yet been run in the repository environment. Gate E status is implemented; Gate F remains pending.
+
+
+## 55. Fifteenth target Gate F initial user-local validation — test defect found
+
+USER-VERIFIED initial repository execution:
+
+```text
+focused SmallMT:
+1 failed, 3 passed in 1.17s
+
+complete repository:
+1 failed, 164 passed in 5.42s
+
+Ruff:
+F841 Local variable `config` is assigned to but never used
+tests/test_usd_quant_smallmt.py:62
+```
+
+The single failure is a test defect, not evidence of a production-semantic mismatch. The test
+constructs `USDQuantSmallMTConfig(initial_date=date(2007, 1, 3))` but did not pass that config
+to `run_usd_quant_smallmt(...)`. The same omission explains Ruff F841.
+
+Correction: pass `config` as the fourth argument in
+`test_invalid_initial_dates_are_rejected`.
+
+Gate F remains **PENDING** until focused tests, the complete repository suite, and Ruff are rerun
+after this test-only correction.

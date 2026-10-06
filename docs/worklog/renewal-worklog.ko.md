@@ -1,9 +1,9 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-06 17:30 KST
+Last updated: 2026-10-06 18:26 KST
 Active gate: Gate F — Validation and regression
 Active target: fifteenth migration target — SmallMT dollar-market-timing policy
-Overall status: implemented — Gate E complete; Gate F executable validation pending
+Overall status: in progress — initial Gate F run found one test-only defect; correction committed
 
 Last completed:
 - COMPLETE: fifteenth-target Gate A selection.
@@ -16,18 +16,17 @@ Current work:
 - Gate C full-state oracle is frozen and verified.
 - Gate D classification and corrected acceptance reference are complete.
 - Gate E target-local implementation and focused/full-regression tests are committed.
-- Gate F executable validation has not yet been run.
+- Initial Gate F user-local run completed and exposed one test-only config-passing defect.
+- The test defect is corrected; Gate F rerun is pending.
 
 Blockers:
-- None.
+- None technical. Gate F acceptance awaits rerun after the test-only correction.
 
 Open questions:
-- Whether same-row buy/liquidation is compatibility behavior or a legacy defect.
-- Whether negative USD holdings are compatibility behavior or a legacy defect.
-- Whether Gate D should reuse only the monthly transition or justify a narrower shared primitive.
+- None for approved semantics. Only executable rerun remains.
 
 Next action:
-- Run focused SmallMT tests, corrected full-oracle regression, complete repository pytest, and Ruff.
+- Rerun focused SmallMT tests, complete repository pytest, and Ruff after pulling the test correction.
 
 Relevant evidence:
 - Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
@@ -9595,3 +9594,27 @@ Executable pytest/Ruff는 현재 GitHub-hosted CI가 없고 repository-local run
 
 ### Next action
 사용자 repository environment에서 focused tests, full repository pytest, Ruff를 실행한다.
+
+
+## WL-20261006-05 — Gate F initial run and test-only correction
+
+**Time:** 2026-10-06 18:26 KST  
+**Status:** in progress  
+**Gate:** Gate F — Validation and regression
+
+### Objective
+User-local Gate F results를 판독하고 failure 원인을 production defect와 test defect로 분리한다.
+
+### Result
+Initial focused run은 `1 failed, 3 passed in 1.17s`, complete repository는
+`1 failed, 164 passed in 5.42s`, Ruff는 `F841` 1건이었다.
+
+Failure 원인은 `test_invalid_initial_dates_are_rejected`가 invalid-date `config`를 생성하고도
+`run_usd_quant_smallmt`에 전달하지 않은 test-only defect다. Production implementation 변경은
+필요하지 않다.
+
+### Correction
+`run_usd_quant_smallmt(fx_rows, quant_rows, signal_rows, config)`로 test call을 수정했다.
+
+### Next action
+Branch를 pull한 뒤 focused test, complete repository pytest, Ruff를 다시 실행한다.

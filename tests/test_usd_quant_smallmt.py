@@ -62,4 +62,4 @@ def test_invalid_initial_dates_are_rejected() -> None:
     config = USDQuantSmallMTConfig(initial_date=date(2007, 1, 3))
 
     with pytest.raises(ValueError, match="initial_date"):
-        run_usd_quant_smallmt(fx_rows, quant_rows, signal_rows)
+        run_usd_quant_smallmt(fx_rows, quant_rows, signal_rows, config)

@@ -2843,3 +2843,30 @@ Static review 결과:
 - test contract가 same-row entry/liquidation 0과 non-negative USD holdings를 명시적으로 요구함.
 
 Repository environment에서 executable pytest/Ruff는 아직 실행하지 않았다. Gate E는 implemented이고 Gate F는 pending이다.
+
+
+## 55. 15번째 target Gate F initial user-local validation — test defect 발견
+
+USER-VERIFIED initial repository 실행:
+
+```text
+focused SmallMT:
+1 failed, 3 passed in 1.17s
+
+complete repository:
+1 failed, 164 passed in 5.42s
+
+Ruff:
+F841 Local variable `config` is assigned to but never used
+tests/test_usd_quant_smallmt.py:62
+```
+
+단일 failure는 production semantics mismatch evidence가 아니라 test defect다.
+`USDQuantSmallMTConfig(initial_date=date(2007, 1, 3))`를 생성했지만
+`run_usd_quant_smallmt(...)` 호출에 해당 `config`를 전달하지 않았다. 같은 누락 때문에 Ruff의
+F841도 발생했다.
+
+Correction: `test_invalid_initial_dates_are_rejected`에서 `config`를 네 번째 argument로 전달한다.
+
+이 test-only correction 이후 focused test, complete repository suite, Ruff를 다시 실행하기 전까지
+Gate F는 **PENDING**이다.
