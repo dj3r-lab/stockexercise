@@ -1,39 +1,40 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-06 18:39 KST
-Active gate: Gate A — Inventory / remaining INSPECT disposition
-Active target: sixteenth migration target — not selected
-Overall status: validated — fifteenth SmallMT target integrated on main; Gates A–G complete
+Last updated: 2026-10-06 18:48 KST
+Active gate: Gate B — As-is behavior and data flow
+Active target: sixteenth migration target — portfolio allocation / constrained random-search optimizer
+Overall status: in progress — remaining INSPECT families reclassified; target #16 selected
 
 Last completed:
-- COMPLETE: fifteenth-target Gate A selection.
-- COMPLETE: SmallMT Gate B source/data-flow trace.
-- VERIFIED: exact notebook/input identities and complete 3,897-row quant-date coverage.
-- VERIFIED: final Asset `600856828`, MDD `-13.85%`, CAGR `0.17088782893922638`.
-- VERIFIED: all 83 historical intra-month SmallMT buys are same-row liquidations.
+- COMPLETE: remaining six INSPECT-family Gate A re-evaluation.
+- RECLASSIFIED: TradingView/crypto .cell family -> ARCHIVE.
+- RECLASSIFIED: latest domestic acquisition implementation -> ARCHIVE legacy implementation / future redesign if needed.
+- RECLASSIFIED: unmigrated volatility-breakout helper branch -> ARCHIVE.
+- DEFERRED: Pine-script strategy remains INSPECT pending execution/baseline evidence.
+- DEFERRED: local-only KOSPI/KOSDAQ family remains INSPECT because source is unavailable.
+- SELECTED: portfolio-allocation / constrained random-search optimizer as target #16.
 
 Current work:
-- Gate C full-state oracle is frozen and verified.
-- Gate D classification and corrected acceptance reference are complete.
-- Gate E target-local implementation and focused/full-regression tests are committed.
-- Initial Gate F run exposed one test-only config-passing defect; correction committed.
-- USER-VERIFIED Gate F rerun PASS: focused 4 passed, full 165 passed, Ruff clean.
+- Gate A for target #16 is complete.
+- Gate B deep trace has not started.
 
 Blockers:
-- None.
+- No blocker to Gate B.
+- Historical exact input combination and stable output for the optimizer are currently unknown.
 
 Open questions:
-- Which, if any, of the six remaining INSPECT families should be promoted to MIGRATE.
+- Which notebook cell/variant best represents the intended optimizer role?
+- Can a representative faithful baseline be reconstructed despite unseeded randomness and absent stored output?
+- Which behaviors are role-defining versus defects that should be redesigned?
 
 Next action:
-- Re-open Gate A and disposition the six remaining INSPECT families before selecting target #16.
+- Deep-trace the portfolio optimizer variants and representative input workbooks, then determine the Gate C baseline boundary.
 
 Relevant evidence:
-- Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
-- SmallMT blob: `342d0875998312f1e6412ae1516612486d20d177`
-- Quant blob: `8688993278a5ad071c5ee1ab203653202b7ee11a`
-- FX blob: `6c036dc264b5cb1f65f0885c9fffc861a2afed73`
-- Branch: `renewal/target15-dollar-market-timing-gate-b`
+- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
+- Portfolio notebook blob: `63e686139055ccc3ea72d785dd07a5648029800a`
+- Primary cell: 0 / id `ed439de7`
+- Branch: `renewal/target16-portfolio-optimizer-gate-b`
 ---
 
 # Chronological Work Log
@@ -9736,3 +9737,35 @@ Merged head는 exact USER-VERIFIED branch head다. Merge 이후 production code 
 
 ### Next action
 2026-09-28 backlog의 remaining INSPECT 6개 family를 Gate A에서 다시 평가하고, 실제 MIGRATE 승격 대상이 있을 때만 16번째 target을 선정한다.
+
+
+## WL-20261006-10 — Remaining INSPECT disposition and target #16 selection
+
+**Time:** 2026-10-06 18:48 KST  
+**Status:** validated  
+**Gate:** Gate A — Inventory
+
+### Objective
+15번째 target 통합 이후 remaining INSPECT 6개 family를 다시 평가하고 실제 16번째 migration target으로 승격할 대상을 결정한다.
+
+### Result
+- `포트폴리오 이론.ipynb`: **MIGRATE**, target #16으로 선정.
+- Pine-script strategy: **INSPECT / DEFER**.
+- Remaining TradingView/crypto `.cell`: **ARCHIVE**.
+- Latest domestic acquisition legacy implementation: **ARCHIVE / future redesign if needed**.
+- Unmigrated volatility-breakout helper branch: **ARCHIVE**.
+- Local-only `코스피 코스닥 정보/`: **INSPECT / DEFER**.
+
+Portfolio target primary source는 notebook blob `63e686139055ccc3ea72d785dd07a5648029800a`, cell 0 / id
+`ed439de7`이다. Source는 seed 없는 1,751 random hyperspherical sample, squared non-negative weights,
+portfolio equity synthesis, CAGR/MDD/daily std, hard-coded CAGR 0.543 floor, minimum-risk retained sample
+선택을 수행한다. Stored output은 없다.
+
+### Decision
+16번째 target = **portfolio allocation / constrained random-search optimizer**.
+
+이는 compatibility decision이 아니다. Exact historical input combination, randomness, positional
+alignment, hard-coded thresholds 때문에 Gate B/C evidence가 필요하다.
+
+### Next action
+Gate B에서 notebook variant와 representative input workbook의 as-is flow를 deep trace한다.

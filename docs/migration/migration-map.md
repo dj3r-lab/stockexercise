@@ -3456,3 +3456,57 @@ Fifteenth-target final status:
 This closure record introduces no production-code change. The suite was not re-run after the merge because the merged head is the exact USER-VERIFIED head; this post-merge commit changes documentation only.
 
 After this integration, no candidate from the 2026-09-28 backlog remains under the explicit `MIGRATE` label. Next action: re-open Gate A for the six remaining `INSPECT` families and decide whether any should be promoted to a sixteenth migration target.
+
+
+## 26. Sixteenth migration target — portfolio allocation / constrained random-search optimizer
+
+### 26.1 Gate A selection
+
+Selected target:
+
+```text
+legacy family:
+실험용/변동성돌파/포트폴리오 이론.ipynb
+
+legacy revision:
+7574aea6b09207b9704261338c3da10071d9cc95
+
+notebook blob:
+63e686139055ccc3ea72d785dd07a5648029800a
+
+primary cell:
+0 / id ed439de7
+```
+
+Selection rationale:
+
+- the family has independent portfolio-construction semantics not represented by an existing renewal module;
+- representative strategy-equity input workbooks exist in the archived subtree;
+- the source defines an explicit risk/return constrained search role rather than only acquisition or reporting;
+- other remaining INSPECT families are either archival/helper artifacts or still lack the execution/baseline evidence needed for safe target promotion.
+
+Observed primary-cell role:
+
+```text
+strategy-equity workbooks
+  -> random non-negative weight generation on a hyperspherical parameterization
+  -> portfolio equity synthesis
+  -> daily population std / CAGR / MDD
+  -> hard-coded CAGR floor filter
+  -> minimum-risk retained portfolio
+```
+
+Known Gate B risks already visible at selection time:
+
+- no random seed and no stored output;
+- exact historical input combination is not fixed;
+- source assumes positional row alignment across input workbooks;
+- hard-coded initial capital and CAGR floor;
+- multiple notebook variants/cells contain different trial counts and thresholds;
+- the primary cell is therefore not yet a reproducible compatibility oracle.
+
+Gate A: **COMPLETE**.
+
+Next action: Gate B deep trace of the portfolio-optimizer source variants and representative input
+workbooks before deciding whether Gate C can capture a faithful baseline or Gate D must treat the
+target primarily as REDESIGN.

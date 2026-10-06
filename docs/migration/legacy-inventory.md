@@ -327,3 +327,57 @@ Gate G: READY
 The renewal intentionally corrects two verified legacy defects: same-row SmallMT entry/liquidation and negative USD holdings on would-short monthly rebalances. Legacy characterization remains frozen separately from the corrected acceptance path.
 
 After this target, there are no remaining candidates still carrying the explicit `MIGRATE` label from the 2026-09-28 backlog table. The six `INSPECT` families remain to be re-evaluated before any sixteenth target is selected. `ARCHIVE` and `DROP-CANDIDATE` families remain disposition/cleanup work, not automatic migration targets.
+
+
+### 11.11 Re-evaluation of the six remaining INSPECT families — 2026-10-06
+
+The six remaining INSPECT families were re-opened against the archived legacy revision
+`7574aea6b09207b9704261338c3da10071d9cc95`.
+
+Current Gate A disposition:
+
+| Family | New disposition | Evidence |
+| --- | --- | --- |
+| `실험용/변동성돌파/포트폴리오 이론.ipynb` | **MIGRATE — select as target #16** | independent portfolio-allocation semantics are explicit; source and representative strategy-equity workbooks are present; the role is not represented in renewal today |
+| `코인전략/파인스크립트 코드.txt` | **INSPECT / DEFER** | explicit Pine v5 strategy logic exists, but the exact TradingView execution context and matching lower-timeframe historical baseline are absent |
+| remaining TradingView / crypto `.cell` family | **ARCHIVE** | twelve workbook artifacts reduce to ten unique blobs; two exact-duplicate groups exist; strategy 4 already has a migrated analytics slice, while strategies 5–8 have notes but no separately recoverable executable source/baseline established |
+| latest domestic acquisition representatives (`stock program_ver_naver007*`, `Values.py`, `DownloadingKOSPIList.py`) | **ARCHIVE legacy implementation / future REDESIGN if needed** | current-snapshot Selenium/Naver/WiseReport/KRX scraping, local absolute paths, broad exception swallowing, and no point-in-time acquisition contract; direct migration would preserve brittle provenance semantics rather than a reliable data layer |
+| unmigrated helper branch in `실험용/변동성돌파/변동성 돌파.ipynb` | **ARCHIVE** | financially material BTC/ETF breakout semantics and price/quantity-step helpers are already represented by migrated breakout modules; remaining cells are acquisition, resampling, pyupbit download, and scratch helpers rather than an independent strategy target |
+| local-only `코스피 코스닥 정보/` | **INSPECT / DEFER** | repository source is unavailable and current Project/Library search did not recover matching raw files; historical snapshots remain provenance evidence, while the exact generator/schema/timestamp path is still unresolved |
+
+#### Selected sixteenth target
+
+The strongest promotion candidate is the portfolio-allocation family in
+`실험용/변동성돌파/포트폴리오 이론.ipynb`.
+
+Primary source evidence:
+
+```text
+notebook blob: 63e686139055ccc3ea72d785dd07a5648029800a
+primary cell: 0 / id ed439de7
+execution_count: null
+stored outputs: none
+```
+
+Observed primary-cell semantics:
+
+- interactively loads `n` strategy/equity workbooks;
+- generates 1,751 random hyperspherical samples with no random seed;
+- converts coordinates to non-negative weights via squared coordinates;
+- constructs portfolio equity from each input workbook's third column;
+- computes daily population standard deviation, CAGR, and running MDD;
+- retains samples with hard-coded `CAGR >= 0.543`;
+- chooses the retained sample with minimum daily standard deviation;
+- truncates displayed weights to three decimals and assigns the residual to the final weight.
+
+Representative portfolio/backtest result workbooks are present under the same legacy subtree, including
+the `포폴/` ETF asset-result family. The exact historical input combination for the primary cell is
+not fixed by source, and the notebook has no stored output or random seed.
+
+Gate A consequence: **promote this family to MIGRATE and select it as migration target #16**.
+This selection does not claim legacy compatibility. Gate B must trace the source variants, input
+contract/alignment assumptions, random-search behavior, hard-coded return floor, and the boundary
+between observed role and defects that may require Gate D redesign.
+
+The Pine-script and local-only families remain the only two unresolved INSPECT families after this
+reclassification.

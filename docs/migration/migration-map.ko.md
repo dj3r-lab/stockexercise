@@ -3463,3 +3463,57 @@ Ruff: All checks passed!
 이 closure record는 production code를 변경하지 않는다. Merge된 head가 exact USER-VERIFIED head이므로 merge 이후 suite를 재실행하지 않았고, 이번 post-merge commit은 documentation만 변경한다.
 
 이번 integration 이후 2026-09-28 backlog에서 explicit `MIGRATE` label을 유지하는 candidate는 없다. 다음 작업은 remaining `INSPECT` 6개 family에 대해 Gate A를 다시 열고, 16번째 migration target으로 승격할 항목이 있는지 판단하는 것이다.
+
+
+## 26. 16번째 migration target — portfolio allocation / constrained random-search optimizer
+
+### 26.1 Gate A 선정
+
+Selected target:
+
+```text
+legacy family:
+실험용/변동성돌파/포트폴리오 이론.ipynb
+
+legacy revision:
+7574aea6b09207b9704261338c3da10071d9cc95
+
+notebook blob:
+63e686139055ccc3ea72d785dd07a5648029800a
+
+primary cell:
+0 / id ed439de7
+```
+
+선정 근거:
+
+- 기존 renewal module에 없는 독립 portfolio-construction semantics가 있다.
+- archived subtree에 representative strategy-equity input workbook이 존재한다.
+- acquisition/reporting helper가 아니라 explicit risk/return constrained search role을 가진다.
+- 다른 remaining INSPECT family는 archival/helper 성격이 강하거나 safe target promotion에 필요한 execution/baseline evidence가 아직 부족하다.
+
+Primary cell의 observed role:
+
+```text
+strategy-equity workbooks
+  -> hyperspherical parameterization 기반 random non-negative weight 생성
+  -> portfolio equity synthesis
+  -> daily population std / CAGR / MDD
+  -> hard-coded CAGR floor filter
+  -> retained portfolio 중 minimum-risk 선택
+```
+
+Selection 시점에 이미 보이는 Gate B risk:
+
+- random seed와 stored output이 없다.
+- exact historical input combination이 고정되어 있지 않다.
+- input workbook 간 positional row alignment를 가정한다.
+- initial capital과 CAGR floor가 hard-coded다.
+- notebook의 여러 variant/cell에서 trial count와 threshold가 다르다.
+- 따라서 primary cell은 아직 reproducible compatibility oracle이 아니다.
+
+Gate A: **COMPLETE**.
+
+다음 작업은 portfolio-optimizer source variant와 representative input workbook을 Gate B에서 deep
+trace하여, Gate C faithful baseline을 만들 수 있는지 또는 Gate D에서 target을 주로 REDESIGN으로
+분류해야 하는지를 판단하는 것이다.
