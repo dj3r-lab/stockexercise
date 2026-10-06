@@ -2999,5 +2999,115 @@ tests/fixtures/portfolio_optimizer/expected_selected_equity.csv
 tests/fixtures/portfolio_optimizer/metadata.json
 ```
 
-**Gate C 상태: IN PROGRESS.** Local `stockexercise-legacy` checkout에서 builder를 실행하고 generated
-artifact를 commit/readback해야 Gate C를 완료할 수 있다.
+**Baseline-design commit 시점 Gate C 상태: IN PROGRESS.** 이후 generated artifact가 생성·commit되었고
+readback 검증까지 완료되었다. Gate C closure는 section 59에 기록한다.
+
+
+## 59. 16번째 target Gate C readback validation — characterization baseline freeze 완료
+
+`renewal/target16-portfolio-optimizer-gate-b`에 commit된 characterization artifact를 다시 읽어
+`metadata.json` 및 exact archived legacy input과 독립적으로 대조했다.
+
+### 59.1 Source provenance 재검증
+
+Reference source:
+
+```text
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+primary notebook blob: 63e686139055ccc3ea72d785dd07a5648029800a
+primary cell: 0 / ed439de7
+```
+
+해당 exact legacy revision에서 archived XLSX input 4개를 다시 읽었다. Git blob identity와 raw
+SHA-256은 모두 committed Gate C metadata와 일치한다.
+
+| Input | Git blob | Raw SHA-256 |
+|---|---|---|
+| KBSTAR 200에너지화학 | `be48ef5176e0ec712aa73c70a7508fee8ae49e37` | `1d0df7c74096a59f19686619f8064c3365bae013c18ee5049a02875d549cf827` |
+| KBSTAR 비메모리반도체액티브 | `2fb87774472611d67e30c5c1b313067434559800` | `b6cb0019fd7cf02404cc5b1e016ad84a84a3d4a88db6288204746c33e8ede8e3` |
+| TIGER 200 중공업 | `8ac2cc3df3e65d883c910631127e6b069fa16dc5` | `cd144e1a653fd29faf476ba71021e079eea88f758dd4fb0c094b8df8ab93cd3c` |
+| TIGER 2차전지테마 | `08a1de07a52056df8bebd6e946a321f22b2b1bbe` | `f5707fd46fac67875286ab28ccdec3fe49e6b3f496a2ca3a93dea0bd341a48c5` |
+
+### 59.2 Generated artifact readback
+
+| Artifact | Data rows | Git blob | Bytes | SHA-256 |
+|---|---:|---|---:|---|
+| `input.csv` | 338 | `5a54f45398d3a9c54acedc15a605d2ecc2e31f82` | 15,322 | `13dcb783048aaa8d9e118879302f77bf65bcdbfaeb89341dd8613b754773cfff` |
+| `expected_trials.csv` | 1,751 | `4d568419170e805f10c56b12268d797ca23065ed` | 270,500 | `b5020409afcf7e9a6a371b8fd4ebd69ded039f708c280940475646a09f63486d` |
+| `expected_selected_equity.csv` | 338 | `ce30d91e113428f8ecd3a2b4eb4926f76daaebf7` | 21,915 | `fca50ef917a959e7f231d672c2438582b774ed1f1945672eef3771bb838b68fb` |
+| `metadata.json` | — | `e9540e11c1b53ef2351c676e5b865b82ba434e54` | 3,398 | readback 성공 |
+
+생성된 CSV 3개의 byte count와 SHA-256은 `metadata.json` 기록과 exact match한다.
+
+Normalized input calendar는 `20220103`부터 `20230516`까지 338 row이며 strict increasing,
+unique date다.
+
+### 59.3 Selection 및 metric 대조
+
+1,751 trial 중 source CAGR floor를 만족하는 candidate는 1,661개다. Eligible candidate에서 daily
+population std가 최소인 항목을 다시 선택하면 정확히 trial `339`가 나온다.
+
+```text
+full-precision weights:
+0.4505739651762505
+0.21484883886081071
+0.2718084908936947
+0.06276870506924413
+
+full-precision result:
+final Asset = 468575
+CAGR        = 0.5847926068661335
+daily std   = 0.009319908230117203
+MDD         = -8.31%
+```
+
+Maximum sampled CAGR `0.7788515474724491`도 metadata와 일치한다. Trial weight는 모두
+non-negative이며 binary64 오차 범위에서 합이 1이다. 관측된 최대 absolute weight-sum error는
+`2.220446049250313e-16`이다.
+
+Source의 asymmetric three-decimal truncation을 적용하면 다음과 같다.
+
+```text
+rounded weights:
+0.45
+0.214
+0.271
+0.06499999999999995
+
+rounded portfolio:
+final Asset = 468790
+CAGR        = 0.5853255350631232
+daily std   = 0.009321705134135804
+MDD         = -8.29%
+CAGR floor  = PASS
+```
+
+`expected_selected_equity.csv`에서 독립적으로 다시 계산한 final Asset, CAGR, MDD는 exact
+match한다. Daily population std는 독립적인 cross-runtime 계산에서
+`1.734723475976807e-18` 차이만 발생했으며, 이는 ordinary binary64 evaluation-order noise로
+recorded value나 selected candidate를 바꾸지 않는다.
+
+### 59.4 해석
+
+이 baseline은 deterministic **characterization baseline**이며 recovered historical optimizer run이
+아니다. Archived source에 seed, RNG state, stored selected output, exact historical ordered input
+list가 없으므로 historical selected weight는 여전히 복구할 수 없다.
+
+Characterization parameter는 다음과 같이 explicit freeze한다.
+
+```text
+input order: metadata에 기록된 archived four-ETF order
+seed: 0
+trials: 1751
+CAGR floor: 0.543
+initial Asset: 250000 KRW
+```
+
+이번 Gate C closure에서는 production implementation을 변경하지 않았다. 이 step은 committed
+fixture/data/documentation을 검증하는 작업이므로 repository-wide pytest/Ruff는 재실행하지 않았다.
+
+**Gate C 결과: COMPLETE.**
+
+**다음 gate: Gate D — implementation semantics를 승인하기 전에 sampler/order bias,
+positional-alignment contract, asymmetric final-weight rounding, hard-coded parameter,
+zero-eligible-candidate failure를 분류한다.**
