@@ -1,42 +1,36 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-06 19:11 KST
+Last updated: 2026-10-06 21:39 KST
 Active gate: Gate C — Baseline capture
 Active target: sixteenth migration target — portfolio allocation / constrained random-search optimizer
-Overall status: in progress — Gate B as-is trace complete; historical final-weight oracle unavailable
+Overall status: in progress — deterministic characterization builder committed; local fixture generation pending
 
 Last completed:
-- COMPLETE: target #16 source-variant deep trace.
-- VERIFIED: cell 0 / `ed439de7` is the primary optimizer source.
-- VERIFIED: cell 1 is a manual evaluator; cell 2 and cell 16 are experimental/inconsistent variants.
-- VERIFIED: upstream result-workbook writer creates Date/Asset/CAGR/MDD with pandas index, explaining positional Asset access.
-- VERIFIED: representative archived four-ETF result filenames share 2022-01-03~2023-05-16 endpoints.
-- DERIVED: source sampler is input-order biased; four-input expected candidate weights are 0.5 / 0.25 / 0.125 / 0.125 by position.
+- COMPLETE: target #16 Gate B as-is trace.
+- COMMITTED: stdlib-only Gate C fixture builder and README.
+- FROZEN: representative input order, seed 0, 1,751 trials, CAGR floor 0.543, initial Asset 250,000 KRW.
 
 Current work:
-- Gate B is complete.
-- Gate C baseline design has not yet been frozen.
+- Gate C replay procedure is frozen.
+- Generated characterization artifacts are not yet committed.
 
 Blockers:
-- Exact historical ordered input list is not stored.
-- RNG seed/process state is not stored.
-- Primary optimizer cell has no stored output.
-- Legacy code does not validate row-by-row date alignment across input workbooks.
+- Historical optimizer final-weight recovery is impossible from archived evidence.
+- Gate C completion requires local access to the four archived XLSX workbooks in stockexercise-legacy.
 
 Open questions:
-- Which archived representative input set/order should be used for a deterministic characterization baseline?
-- Which explicit seed should Gate C use for reproducibility?
-- Gate D must later decide whether order-biased sampling and asymmetric final-weight rounding are semantics to preserve or defects to redesign.
+- Whether seed 0 produces at least one qualifying candidate on the representative four-ETF set.
+- Gate D must later classify order-biased sampling and asymmetric final-weight rounding as preserve/fix/redesign.
 
 Next action:
-- Build a Gate C source-characterization baseline that separates immutable source invariants from a deterministic representative replay; do not claim recovered historical final weights.
+- Run the committed fixture builder against the local stockexercise-legacy checkout and return the console output.
 
 Relevant evidence:
-- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
-- Portfolio notebook blob: `63e686139055ccc3ea72d785dd07a5648029800a`
-- Primary cell: 0 / `ed439de7`
-- Upstream breakout notebook blob: `d900c1016b9b62ab6590aacf6b336b20d77db36c`
 - Branch: `renewal/target16-portfolio-optimizer-gate-b`
+- Builder commit: `9d5bf99ed5af12772a8da84f78670a4b444605db`
+- Builder: `tests/fixtures/portfolio_optimizer/build_fixture.py`
+- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
+- Primary notebook blob: `63e686139055ccc3ea72d785dd07a5648029800a`
 ---
 
 # Chronological Work Log
@@ -9799,3 +9793,32 @@ Gate B: **COMPLETE**.
 
 ### Next action
 Gate C에서 immutable source characterization과 explicit input order/seed를 가진 deterministic representative replay를 분리해 baseline을 설계한다.
+
+
+## WL-20261006-12 — Target #16 Gate C characterization builder
+
+**Time:** 2026-10-06 21:39 KST  
+**Status:** in progress  
+**Gate:** Gate C — Baseline capture
+
+### Objective
+Historical selected optimizer output이 없는 상태에서 reproducible characterization baseline 생성 절차를 고정한다.
+
+### Result
+Stdlib-only builder와 README를 commit했다. Builder는 archived XLSX schema/date alignment를 검증하고
+cell-0 random-search formula를 explicit seed/order로 replay한다.
+
+Representative parameter:
+- input order: archived 4-ETF family explicit order
+- seed: 0
+- trials: 1,751
+- CAGR floor: 0.543
+- initial Asset: 250,000 KRW
+
+Seed/order는 historical fact가 아니라 characterization parameter다.
+
+### Validation
+Builder source committed. Real XLSX replay: NOT RUN in agent runtime.
+
+### Next action
+Local checkout에서 builder를 실행하고 console output을 확인한 뒤 generated fixture를 commit/readback한다.

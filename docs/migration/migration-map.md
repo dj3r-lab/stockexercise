@@ -3551,3 +3551,23 @@ Representative archived four-ETF result workbooks provide a viable future charac
 **Gate B: COMPLETE. Gate C: NEXT.**
 
 Gate C must freeze source invariants and, if a representative replay is created, explicitly record the chosen input order and seed as characterization parameters rather than historical provenance.
+
+
+### 26.3 Gate C characterization baseline design
+
+Gate C will not invent a historical selected portfolio because no historical selected output is
+recoverable.
+
+Committed replay procedure:
+
+```text
+tests/fixtures/portfolio_optimizer/build_fixture.py
+```
+
+Representative characterization uses the archived four-ETF family, explicit input order, seed `0`,
+source trial count `1751`, source CAGR floor `0.543`, and initial Asset `250000`.
+
+The builder validates exact calendars before replay and generates normalized input, all trial metrics,
+rounded selected-equity state, and SHA-256 metadata.
+
+**Gate C: IN PROGRESS — generated fixture pending local execution against stockexercise-legacy.**

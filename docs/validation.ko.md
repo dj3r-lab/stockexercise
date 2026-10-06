@@ -2950,3 +2950,54 @@ Characterization conclusion:
 **Gate B status: COMPLETE.**
 
 Gate C에서 historical-output equivalence를 주장할 수는 없다. Deterministic representative baseline은 가능하지만, 선택한 input set/order와 RNG seed를 새 characterization parameter로 명시해야 하며 recovered historical fact로 설명해서는 안 된다.
+
+
+## 58. 16번째 target Gate C baseline design — deterministic characterization replay
+
+Gate B에서 archived primary optimizer cell에 saved output, RNG seed/state, exact historical ordered
+input list가 없음을 확인했으므로 historical final-weight equivalence는 freeze할 수 없다.
+
+따라서 Gate C baseline을 두 층으로 분리한다.
+
+1. Gate B에서 기록한 immutable source characterization;
+2. historical run 복구가 아닌 deterministic **representative characterization replay**.
+
+Committed builder:
+
+```text
+tests/fixtures/portfolio_optimizer/build_fixture.py
+```
+
+Builder는 stdlib-only이며 characterization 대상으로 선정한 archived ETF strategy-equity workbook
+4개를 정확히 읽는다. Replay 전에 upstream writer에서 예상되는 workbook schema, 네 input의 exact
+Date equality, 동일 row count, valid YYYYMMDD date, numeric Asset value를 검증한 뒤 inspected
+cell-0 formula를 replay한다.
+
+고정 characterization parameter:
+
+```text
+input order:
+1. KBSTAR 200에너지화학
+2. KBSTAR 비메모리반도체액티브
+3. TIGER 200 중공업
+4. TIGER 2차전지테마
+
+seed: 0
+trials: 1751
+CAGR floor: 0.543
+initial Asset: 250000 KRW
+```
+
+Seed와 input order는 새 characterization parameter이며 historical provenance라고 설명해서는 안 된다.
+
+생성 예정 artifact:
+
+```text
+tests/fixtures/portfolio_optimizer/input.csv
+tests/fixtures/portfolio_optimizer/expected_trials.csv
+tests/fixtures/portfolio_optimizer/expected_selected_equity.csv
+tests/fixtures/portfolio_optimizer/metadata.json
+```
+
+**Gate C 상태: IN PROGRESS.** Local `stockexercise-legacy` checkout에서 builder를 실행하고 generated
+artifact를 commit/readback해야 Gate C를 완료할 수 있다.

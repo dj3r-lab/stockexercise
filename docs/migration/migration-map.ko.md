@@ -3558,3 +3558,22 @@ Archived 4-ETF result workbook은 generated filename endpoint가 모두 2022-01-
 **Gate B: COMPLETE. Gate C: NEXT.**
 
 Gate C에서 source invariant를 freeze하고 representative replay를 만든다면 chosen input order와 seed를 historical provenance가 아닌 characterization parameter로 명시해야 한다.
+
+
+### 26.3 Gate C characterization baseline design
+
+Historical selected portfolio를 복구할 수 없으므로 Gate C에서 임의의 결과를 과거 결과라고 만들지 않는다.
+
+Committed replay procedure:
+
+```text
+tests/fixtures/portfolio_optimizer/build_fixture.py
+```
+
+Representative characterization은 archived 4-ETF family, explicit input order, seed `0`, source
+trial count `1751`, source CAGR floor `0.543`, initial Asset `250000`을 사용한다.
+
+Builder는 replay 전에 exact calendar를 검증하고 normalized input, 모든 trial metric, rounded
+selected-equity state, SHA-256 metadata를 생성한다.
+
+**Gate C: IN PROGRESS — local stockexercise-legacy checkout에서 generated fixture 실행 필요.**

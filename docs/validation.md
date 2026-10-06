@@ -2964,3 +2964,56 @@ Characterization conclusions:
 **Gate B status: COMPLETE.**
 
 Gate C historical-output equivalence is currently blocked. A deterministic representative baseline is technically possible only if its chosen input set/order and RNG seed are recorded as new characterization parameters, not presented as recovered historical facts.
+
+
+## 58. Sixteenth target Gate C baseline design — deterministic characterization replay
+
+Historical final-weight equivalence cannot be frozen because Gate B established that the archived
+primary optimizer cell has no saved output, no RNG seed/state, and no exact historical ordered input
+list.
+
+Gate C therefore uses a two-layer baseline:
+
+1. immutable source characterization from Gate B;
+2. a deterministic **representative characterization replay**, explicitly not a recovered historical run.
+
+Committed builder:
+
+```text
+tests/fixtures/portfolio_optimizer/build_fixture.py
+```
+
+The builder is standard-library only. It reads the exact four archived ETF strategy-equity workbooks
+selected for characterization, verifies the expected upstream workbook schema, exact Date equality,
+equal row counts, valid YYYYMMDD dates and numeric Asset values, then replays the inspected cell-0
+formulas.
+
+Fixed characterization parameters:
+
+```text
+input order:
+1. KBSTAR 200에너지화학
+2. KBSTAR 비메모리반도체액티브
+3. TIGER 200 중공업
+4. TIGER 2차전지테마
+
+seed: 0
+trials: 1751
+CAGR floor: 0.543
+initial Asset: 250000 KRW
+```
+
+The seed and input order are new characterization parameters and MUST NOT be described as historical
+provenance.
+
+Expected generated artifacts:
+
+```text
+tests/fixtures/portfolio_optimizer/input.csv
+tests/fixtures/portfolio_optimizer/expected_trials.csv
+tests/fixtures/portfolio_optimizer/expected_selected_equity.csv
+tests/fixtures/portfolio_optimizer/metadata.json
+```
+
+**Gate C status: IN PROGRESS.** Completion requires executing the builder against a local checkout of
+`stockexercise-legacy`, then committing and reading back the generated artifacts.
