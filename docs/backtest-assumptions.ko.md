@@ -1298,3 +1298,28 @@ daily population std    0.0037903947161058104
 ### 26.6 Environment evidence
 
 Archived notebook metadata는 Python 3.9.13 / `python3` ipykernel을 기록한다. Exact pandas, NumPy, Plotly version과 Python-random process state는 기록되어 있지 않다.
+
+
+### 26.7 Gate D 승인 renewal assumptions
+
+16번째 target은 legacy-compatible selected-portfolio reproduction이 아니다. Gate C는 source
+characterization으로 유지하고 Gate D에서는 다음 renewal semantics를 승인한다.
+
+- long-only static simplex weight;
+- explicit seed를 갖는 stochastic search;
+- standard-library exponential transform으로 구현하는 exchangeable Dirichlet(1, ..., 1) candidate
+  sampling;
+- 모든 input equity curve의 exact common-calendar validation;
+- 모든 curve는 configured common initial asset에서 시작;
+- initial row 이후 composite equity에 source integer truncation 유지;
+- source daily-simple-return population std를 constrained risk objective로 유지;
+- calendar-day / 365 CAGR와 shared running-peak MDD;
+- full-precision selected weight만 financial weight vector로 사용;
+- post-selection three-decimal truncation/replay 제거;
+- CAGR floor를 통과하는 sampled candidate가 없으면 explicit failure.
+
+Gate C source-form sampler와 rounded replay는 historical characterization evidence로만 유지하며 renewal
+production semantics가 아니다.
+
+Redesigned search도 sampled candidate set을 넘어서는 optimality를 주장하지 않는다. Convex/global
+optimizer가 아니라 reproducible constrained random search다.
