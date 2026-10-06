@@ -3224,3 +3224,199 @@ The weighted-momentum/WMA quant/USD allocation is now integrated on `main`. The 
 
 Next action: return to Gate A inventory and select the fifteenth migration target from the remaining evidence-backed candidates.
 
+
+
+## 25. Fifteenth migration target — SmallMT dollar-market timing
+
+### 25.1 Gate A selection
+
+The fifteenth target is the `SmallMT.csv`-driven dollar-market-timing policy in legacy notebook cell 10 / `#달러 마켓타이밍`.
+
+Gate A selection: **COMPLETE**.
+
+### 25.2 Gate B source/data-flow trace
+
+Full source-derived replay:
+
+```text
+rows                                 3,897
+month transitions                       189
+ordinary-branch zero-stock rows       1,085
+intra-month USD buys                      83
+stop-trigger rows                        321
+nonzero-position stop rows               103
+same-row buy -> liquidation               83
+negative-USD-holding rows                  3
+final Asset                     600,856,828 KRW
+legacy MDD                          -13.85%
+legacy CAGR               0.17088782893922638
+daily population std      0.0037733967293719795
+```
+
+The entry-DMA -3% stop never triggers; all observed stop triggers come from the running-DMA -3.5% condition. These are observed as-is semantics only. Gate B makes no keep/fix/redesign decision.
+
+### 25.3 Current boundary
+
+The existing `usd_quant_accounting` monthly rebalance arithmetic is related, but direct reuse of ordinary-row `mark_accounting_state(...)` is not established because that helper marks DMA before target-local entry/stop logic.
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: NEXT
+Gate D: NOT STARTED
+Gate E: NOT STARTED
+Gate F: NOT STARTED
+Gate G: NOT STARTED
+```
+
+Next action: freeze a deterministic 3,897-row source-derived full-state oracle with provenance/checksum and enough intermediate state to localize divergence.
+
+
+### 25.4 Gate C baseline frozen
+
+Gate C is complete.
+
+```text
+fixture: tests/fixtures/usd_quant_smallmt/expected_states.csv
+rows: 3,897
+Git blob: 784a49c56e9f5d967238b677d2aeb1346099d354
+SHA-256: 99dc63929c2e7629b509e21338dae7654856c87ebc128788d0dbb6a99fe6a5a6
+metadata: tests/fixtures/usd_quant_smallmt/metadata.json
+```
+
+The frozen oracle includes entry/stop/liquidation intermediate state in addition to monetary row state, so a future implementation can identify the first semantic divergence instead of comparing only final portfolio value.
+
+Frozen boundaries include 83 SmallMT entries, 321 stop-trigger rows, 103 monetary liquidations, 83 same-row entry/liquidations, three negative-USD-holding rows, final Asset `600856828`, MDD `-13.85%`, CAGR `0.17088782893922638`, and daily population std `0.0037733967293719795`.
+
+Gate C freezes observed behavior only.
+
+**Next gate: Gate D — classify preserve/fix/redesign/defer semantics before implementation.**
+
+
+### 25.5 Gate D classification — KEEP WITH FIX
+
+The user selected corrected semantics (option B).
+
+- **KEEP SEMANTICS / REIMPLEMENT:** inputs/alignment, initialization, fixed 50:50 role, SmallMT entry signal, fee, open/close timing, stop thresholds, previous-mark stop timing for positions held at row start, legacy-style metrics.
+- **KEEP WITH FIX:** same-row entry/liquidation and negative USD holdings.
+- **REDESIGN:** notebook/pandas/path/print mechanics into typed target-local implementation.
+- **DEFER:** generic execution/portfolio/stop abstraction, canonical performance metrics, upstream SmallMT production semantics.
+
+The shared compatibility accounting kernel remains unchanged. Gate D is **COMPLETE**. Gate E may implement the target-specific corrected slice.
+
+
+### 25.6 Gate E implementation
+
+Implemented:
+
+```text
+src/stockexercise/usd_quant_smallmt.py
+src/stockexercise/usd_quant_smallmt_csv.py
+tests/test_usd_quant_smallmt.py
+tests/test_usd_quant_smallmt_regression.py
+```
+
+The implementation follows the Gate D corrected contract and keeps all corrected accounting target-local. Existing shared compatibility accounting code is unchanged.
+
+Current status:
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE
+Gate E: IMPLEMENTED
+Gate F: PENDING
+Gate G: NOT STARTED
+```
+
+Next action: run focused SmallMT tests, corrected full-oracle regression, complete repository pytest, and Ruff.
+
+
+### 25.7 Gate F executable acceptance
+
+USER-VERIFIED acceptance:
+
+```text
+focused SmallMT: 4 passed in 0.24s
+complete repository: 165 passed in 2.59s
+Ruff: All checks passed!
+```
+
+Current status:
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE
+Gate E: IMPLEMENTED
+Gate F: PASS
+Gate G: NEXT
+```
+
+The corrected 3,897-row path is executable and repository regression is clean. Next action: Gate G documentation/handoff and final branch-vs-main integration review.
+
+
+### 25.8 Gate G final branch review
+
+Final branch-vs-main tree review:
+
+```text
+base main: d50c84bef9987f984587b8b76cc8ee18d669ee1d
+reviewed branch head: 467ef74b5093c7bd09ad3a2a55a6644d1068ceac
+changed paths: 22
+```
+
+Scope review is clean:
+
+- production additions are limited to `usd_quant_smallmt.py` and its CSV adapter;
+- no pre-existing production strategy module is modified;
+- `usd_quant_accounting` is unchanged;
+- target fixtures/tests and synchronized canonical/operational documentation account for the remaining changes;
+- legacy and corrected oracles remain separate;
+- Gate F acceptance is USER-VERIFIED: focused 4 passed, full 165 passed, Ruff clean.
+
+Integration review result: **CLEAN / PR READY**.
+
+Gate G documentation/handoff is complete for the branch. Pull-request creation and merge remain separate external actions.
+
+
+### 25.9 Pull request created and integration review — PR #12
+
+PR #12 was created on 2026-10-06.
+
+```text
+PR: #12
+title: feat: add corrected SmallMT dollar market timing
+head: renewal/target15-dollar-market-timing-gate-b@c815d8ef0c9100ae54e2e63a34b3bc9e9418240a
+base: main@d50c84bef9987f984587b8b76cc8ee18d669ee1d
+state: open
+draft: false
+changed files: 24
+commits: 10
+```
+
+GitHub initially returned a transient non-mergeable snapshot immediately after creation. A direct PR re-read then reported:
+
+```text
+mergeable: true
+mergeable_state: clean
+rebaseable: true
+comments: 0
+review comments: 0
+reviews: 0
+review threads: 0
+combined commit statuses: 0
+pull-request workflow runs: 0
+```
+
+Interpretation:
+- no merge conflict is reported;
+- the PR scope contains the expected target-local production code, fixtures/tests, and synchronized documentation;
+- there is no GitHub-hosted CI/status gate on the reviewed head;
+- executable acceptance remains the USER-VERIFIED Gate F evidence: focused 4 passed, full 165 passed, Ruff clean.
+
+Integration review result: **CLEAN / READY FOR MERGE AUTHORIZATION**.
+
+No merge is performed by this review. Merge remains a separate external action requiring explicit authorization.

@@ -3231,3 +3231,199 @@ Weighted-momentum/WMA quant/USD allocation은 이제 `main`에 통합 완료됐�
 
 다음 작업은 Gate A inventory로 돌아가 remaining evidence-backed candidate 중 15번째 migration target을 선정하는 것이다.
 
+
+
+## 25. 15번째 migration target — SmallMT 달러 마켓타이밍
+
+### 25.1 Gate A 선정
+
+15번째 target은 legacy notebook cell 10 / `#달러 마켓타이밍`의 `SmallMT.csv` 기반 dollar-market-timing policy다.
+
+Gate A 선정: **COMPLETE**.
+
+### 25.2 Gate B source/data-flow trace
+
+Full source-derived replay:
+
+```text
+rows                                 3,897
+month transitions                       189
+ordinary-branch zero-stock rows       1,085
+intra-month USD buys                      83
+stop-trigger rows                        321
+nonzero-position stop rows               103
+same-row buy -> liquidation               83
+negative-USD-holding rows                  3
+final Asset                     600,856,828 KRW
+legacy MDD                          -13.85%
+legacy CAGR               0.17088782893922638
+daily population std      0.0037733967293719795
+```
+
+Entry-DMA -3% stop은 trigger되지 않고 observed stop trigger는 모두 running-DMA -3.5% condition에서 발생한다. 이는 observed as-is semantics일 뿐이며 Gate B에서는 keep/fix/redesign 결정을 하지 않는다.
+
+### 25.3 Current boundary
+
+기존 `usd_quant_accounting` monthly rebalance arithmetic은 관련되어 있지만 ordinary-row `mark_accounting_state(...)`의 direct reuse는 아직 확립되지 않았다. 이 helper는 target-local entry/stop logic보다 먼저 DMA를 mark하기 때문이다.
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: NEXT
+Gate D: NOT STARTED
+Gate E: NOT STARTED
+Gate F: NOT STARTED
+Gate G: NOT STARTED
+```
+
+다음 작업은 provenance/checksum을 갖는 deterministic 3,897-row source-derived full-state oracle을 freeze하여 divergence를 localize할 수 있게 하는 것이다.
+
+
+### 25.4 Gate C baseline frozen
+
+Gate C를 완료했다.
+
+```text
+fixture: tests/fixtures/usd_quant_smallmt/expected_states.csv
+rows: 3,897
+Git blob: 784a49c56e9f5d967238b677d2aeb1346099d354
+SHA-256: 99dc63929c2e7629b509e21338dae7654856c87ebc128788d0dbb6a99fe6a5a6
+metadata: tests/fixtures/usd_quant_smallmt/metadata.json
+```
+
+Frozen oracle에는 monetary row state뿐 아니라 entry/stop/liquidation intermediate state도 포함되어 future implementation이 final portfolio value만 비교하지 않고 first semantic divergence를 찾을 수 있다.
+
+Frozen boundary에는 SmallMT entry 83회, stop-trigger row 321개, monetary liquidation 103회, same-row entry/liquidation 83회, negative-USD-holding row 3개, final Asset `600856828`, MDD `-13.85%`, CAGR `0.17088782893922638`, daily population std `0.0037733967293719795`가 포함된다.
+
+Gate C는 observed behavior만 freeze한다.
+
+**다음 gate: Gate D — 구현 전에 preserve/fix/redesign/defer semantics를 분류한다.**
+
+
+### 25.5 Gate D classification — KEEP WITH FIX
+
+사용자가 corrected semantics(option B)를 선택했다.
+
+- **KEEP SEMANTICS / REIMPLEMENT:** input/alignment, initialization, fixed 50:50 role, SmallMT entry signal, fee, open/close timing, stop threshold, row 시작 시 보유 position의 previous-mark stop timing, legacy-style metric.
+- **KEEP WITH FIX:** same-row entry/liquidation과 negative USD holdings.
+- **REDESIGN:** notebook/pandas/path/print mechanics를 typed target-local implementation으로 교체.
+- **DEFER:** generic execution/portfolio/stop abstraction, canonical performance metric, upstream SmallMT production semantics.
+
+Shared compatibility accounting kernel은 변경하지 않는다. Gate D는 **COMPLETE**다. Gate E에서 target-specific corrected slice를 구현한다.
+
+
+### 25.6 Gate E implementation
+
+구현:
+
+```text
+src/stockexercise/usd_quant_smallmt.py
+src/stockexercise/usd_quant_smallmt_csv.py
+tests/test_usd_quant_smallmt.py
+tests/test_usd_quant_smallmt_regression.py
+```
+
+Implementation은 Gate D corrected contract를 따르며 corrected accounting 전체를 target-local로 유지한다. Existing shared compatibility accounting code는 변경하지 않았다.
+
+Current status:
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE
+Gate E: IMPLEMENTED
+Gate F: PENDING
+Gate G: NOT STARTED
+```
+
+다음 작업은 SmallMT focused test, corrected full-oracle regression, complete repository pytest, Ruff 실행이다.
+
+
+### 25.7 Gate F executable acceptance
+
+USER-VERIFIED acceptance:
+
+```text
+focused SmallMT: 4 passed in 0.24s
+complete repository: 165 passed in 2.59s
+Ruff: All checks passed!
+```
+
+Current status:
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE
+Gate E: IMPLEMENTED
+Gate F: PASS
+Gate G: NEXT
+```
+
+Corrected 3,897-row path가 executable acceptance를 통과했고 repository regression도 clean하다. 다음 작업은 Gate G documentation/handoff 및 final branch-vs-main integration review다.
+
+
+### 25.8 Gate G final branch review
+
+Final branch-vs-main tree review:
+
+```text
+base main: d50c84bef9987f984587b8b76cc8ee18d669ee1d
+reviewed branch head: 467ef74b5093c7bd09ad3a2a55a6644d1068ceac
+changed paths: 22
+```
+
+Scope review는 clean하다.
+
+- production addition은 `usd_quant_smallmt.py`와 CSV adapter로 한정;
+- 기존 production strategy module 수정 없음;
+- `usd_quant_accounting` 변경 없음;
+- 나머지 변경은 target fixture/test와 synchronized canonical/operational documentation;
+- legacy oracle과 corrected oracle은 분리 유지;
+- Gate F USER-VERIFIED acceptance: focused 4 passed, full 165 passed, Ruff clean.
+
+Integration review 결과: **CLEAN / PR READY**.
+
+Branch 기준 Gate G documentation/handoff를 완료했다. Pull-request 생성과 merge는 별도 external action으로 남는다.
+
+
+### 25.9 Pull request 생성 및 integration review — PR #12
+
+2026-10-06 PR #12를 생성했다.
+
+```text
+PR: #12
+title: feat: add corrected SmallMT dollar market timing
+head: renewal/target15-dollar-market-timing-gate-b@c815d8ef0c9100ae54e2e63a34b3bc9e9418240a
+base: main@d50c84bef9987f984587b8b76cc8ee18d669ee1d
+state: open
+draft: false
+changed files: 24
+commits: 10
+```
+
+생성 직후 GitHub가 일시적인 non-mergeable snapshot을 반환했지만 PR을 직접 다시 읽은 결과:
+
+```text
+mergeable: true
+mergeable_state: clean
+rebaseable: true
+comments: 0
+review comments: 0
+reviews: 0
+review threads: 0
+combined commit statuses: 0
+pull-request workflow runs: 0
+```
+
+해석:
+- merge conflict 보고 없음;
+- PR scope는 예상한 target-local production code, fixture/test, synchronized documentation으로 구성됨;
+- reviewed head에 GitHub-hosted CI/status gate가 없음;
+- executable acceptance는 USER-VERIFIED Gate F evidence인 focused 4 passed, full 165 passed, Ruff clean이 authoritative함.
+
+Integration review 결과: **CLEAN / READY FOR MERGE AUTHORIZATION**.
+
+이번 review에서는 merge하지 않는다. Merge는 별도 explicit authorization이 필요한 external action이다.

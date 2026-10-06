@@ -1,0 +1,56 @@
+{
+  "contract": "Gate D corrected SmallMT semantics",
+  "legacy_reference": "tests/fixtures/usd_quant_smallmt/expected_states.csv",
+  "intentional_fixes": [
+    "A SmallMT entry opened on the current row is not eligible for stop evaluation until a later row.",
+    "Monthly USD sell quantity may not exceed USD holdings; only would-short rows use a cash-first long-only fallback."
+  ],
+  "preserved": [
+    "fixed 50:50 target role",
+    "0.00175 FX fee",
+    "integer USD holdings",
+    "previous-mark DMA stop evaluation for positions held at row start",
+    "-3% entry-DMA stop threshold",
+    "-3.5% running-DMA stop threshold",
+    "current-open execution and current-close marking",
+    "legacy 15.76-year CAGR and daily population std reporting"
+  ],
+  "normalized_smallmt_input": {
+    "rows": 3897,
+    "sha256": "948493c608753c426cc00ae79d3181c62a8f84fa4921374eeedfb6921897dfad",
+    "columns": [
+      "Date",
+      "RemainingCount"
+    ]
+  },
+  "expected_corrected_states": {
+    "rows": 3897,
+    "sha256": "dc01ae6f5e0c788a78e2814a8aae78595b3edca92c7f3c1d72c73270d2b7d40b"
+  },
+  "expected": {
+    "events": {
+      "INIT": 1,
+      "FX_INIT_BUY": 1,
+      "HOLD": 3606,
+      "REBAL_SELL_USD": 55,
+      "REBAL_BUY_USD": 131,
+      "STOP_LIQUIDATE": 56,
+      "SMALLMT_BUY": 44,
+      "REBAL_SELL_USD_LONG_ONLY": 3
+    },
+    "rebalance_count": 189,
+    "smallmt_entries": 44,
+    "stop_liquidations": 56,
+    "long_only_fallbacks": 3,
+    "same_row_entry_liquidations": 0,
+    "negative_usd_holding_rows": 0,
+    "final_sma": 325629937,
+    "final_dma": 325061424,
+    "final_residual_krw": 325061424.37808037,
+    "final_usd_holdings": 0,
+    "final_asset": 650691361,
+    "mdd_percent": -6.33,
+    "legacy_cagr": 0.17682254409774245,
+    "daily_return_population_std": 0.0037903947161058104
+  }
+}

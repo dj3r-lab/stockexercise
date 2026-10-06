@@ -308,3 +308,24 @@ Deep-inspected artifact:
 
 Inventory status: **MIGRATE — selected / Gate B deep-inspected**. 다음 단계는 Gate C baseline capture이며 Gate D classification을 의미하지 않는다.
 
+
+
+### 11.10 15번째 target disposition — SmallMT 달러 마켓타이밍
+
+Remaining explicit Gate A `MIGRATE` 후보였던 `SmallMT.csv` 기반 dollar-market-timing path를 15번째 migration target으로 선정하고 처리했다.
+
+Current disposition:
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE — KEEP WITH FIX
+Gate E: IMPLEMENTED
+Gate F: PASS
+Gate G: READY
+```
+
+Renewal은 검증된 legacy defect 두 개, 즉 same-row SmallMT entry/liquidation과 would-short monthly rebalance의 negative USD holdings를 의도적으로 수정한다. Legacy characterization과 corrected acceptance path는 별도로 freeze해 유지한다.
+
+이번 target 이후 2026-09-28 backlog table에서 명시적으로 `MIGRATE` label을 유지하는 후보는 더 이상 없다. 16번째 target을 선정하기 전에 `INSPECT` 6개 family를 다시 평가해야 한다. `ARCHIVE`와 `DROP-CANDIDATE` family는 자동 migration target이 아니라 disposition/cleanup 작업으로 남는다.

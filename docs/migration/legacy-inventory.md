@@ -306,3 +306,24 @@ Verified architecture-relevant result:
 
 Inventory status: **MIGRATE — selected / Gate B deep-inspected**. Gate C baseline capture is next; no Gate D classification is implied.
 
+
+
+### 11.10 Fifteenth target disposition — SmallMT dollar market timing
+
+The remaining explicit Gate A `MIGRATE` candidate, the `SmallMT.csv`-driven dollar-market-timing path, has been selected and processed as the fifteenth migration target.
+
+Current disposition:
+
+```text
+Gate A: COMPLETE
+Gate B: COMPLETE
+Gate C: COMPLETE
+Gate D: COMPLETE — KEEP WITH FIX
+Gate E: IMPLEMENTED
+Gate F: PASS
+Gate G: READY
+```
+
+The renewal intentionally corrects two verified legacy defects: same-row SmallMT entry/liquidation and negative USD holdings on would-short monthly rebalances. Legacy characterization remains frozen separately from the corrected acceptance path.
+
+After this target, there are no remaining candidates still carrying the explicit `MIGRATE` label from the 2026-09-28 backlog table. The six `INSPECT` families remain to be re-evaluated before any sixteenth target is selected. `ARCHIVE` and `DROP-CANDIDATE` families remain disposition/cleanup work, not automatic migration targets.

@@ -1,0 +1,50 @@
+{
+  "target": "SmallMT.csv-driven dollar-market-timing policy",
+  "legacy_revision": "7574aea6b09207b9704261338c3da10071d9cc95",
+  "source_notebook": {
+    "path": "실험용/달러+퀀트 백테스트_코드만.ipynb",
+    "blob": "f827e2fdca8529faef499d22dad306a84e586b92",
+    "cell_index": 10,
+    "cell_id": "f961d1e7"
+  },
+  "inputs": [
+    {
+      "path": "실험용/SmallMT.csv",
+      "blob": "342d0875998312f1e6412ae1516612486d20d177",
+      "rows": 3919
+    },
+    {
+      "path": "실험용/2500거래내역.csv",
+      "blob": "8688993278a5ad071c5ee1ab203653202b7ee11a",
+      "rows": 3897
+    },
+    {
+      "path": "실험용/원달러환율.csv",
+      "blob": "6c036dc264b5cb1f65f0885c9fffc861a2afed73",
+      "rows": 4117
+    }
+  ],
+  "expected_states": {
+    "rows": 3897,
+    "sha256": "99dc63929c2e7629b509e21338dae7654856c87ebc128788d0dbb6a99fe6a5a6"
+  },
+  "replay_summary": {
+    "month_transitions": 189,
+    "intra_month_usd_buys": 83,
+    "stop_trigger_rows": 321,
+    "nonzero_position_stop_rows": 103,
+    "same_row_smallmt_buy_liquidations": 83,
+    "entry_dma_stop_rows": 0,
+    "running_dma_stop_rows": 321,
+    "negative_usd_holding_rows": 3,
+    "final_sma": 300608864,
+    "final_dma": 300247964,
+    "final_residual_krw": 300247964.0343066,
+    "final_usd_holdings": 0,
+    "final_asset": 600856828,
+    "legacy_mdd_percent": -13.85,
+    "legacy_cagr": 0.17088782893922638,
+    "daily_return_population_std": 0.0037733967293719795
+  },
+  "note": "Source-derived Gate C oracle; no Gate D migration classification implied."
+}

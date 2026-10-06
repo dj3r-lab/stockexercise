@@ -2749,3 +2749,167 @@ The final `git status` output was not provided in the user report, so local work
 
 The fourteenth target is ready for Gate G documentation/handoff and pull-request integration review.
 
+
+
+## 52. Fifteenth target Gate C baseline — SmallMT dollar market timing
+
+Gate C freezes the source-derived full-state oracle for the selected `SmallMT.csv` dollar-market-timing path.
+
+Frozen fixture:
+
+```text
+tests/fixtures/usd_quant_smallmt/expected_states.csv
+rows: 3,897
+Git blob: 784a49c56e9f5d967238b677d2aeb1346099d354
+SHA-256: 99dc63929c2e7629b509e21338dae7654856c87ebc128788d0dbb6a99fe6a5a6
+
+tests/fixtures/usd_quant_smallmt/metadata.json
+```
+
+The oracle records each quant-driven row with enough intermediate state to localize future divergence:
+
+- event and month-transition marker;
+- SmallMT remaining-count and entry marker;
+- entry-DMA and running-DMA stop flags;
+- liquidation and monetary-liquidation flags;
+- pre-stop DMA and entry `OofDMA`;
+- SMA, DMA, residual KRW, USD holdings, Asset;
+- running peak and worst MDD.
+
+Independent readback of the committed fixture confirms:
+
+```text
+rows:                              3897
+SmallMT entry rows:                   83
+stop-trigger rows:                  321
+monetary-liquidation rows:          103
+entry-DMA stop rows:                  0
+running-DMA stop rows:              321
+same-row entry + liquidation:        83
+negative-USD-holding rows:             3
+final SMA:                    300608864
+final DMA:                    300247964
+final residual KRW:           300247964.0343066
+final USD holdings:                    0
+final Asset:                  600856828
+final worst MDD:                    -13.85%
+```
+
+Source-form summary values frozen in metadata:
+
+```text
+legacy CAGR:              0.17088782893922638
+daily population std:     0.0037733967293719795
+```
+
+Provenance is fixed to legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`, notebook blob `f827e2fdca8529faef499d22dad306a84e586b92`, SmallMT blob `342d0875998312f1e6412ae1516612486d20d177`, quant blob `8688993278a5ad071c5ee1ab203653202b7ee11a`, and FX blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`.
+
+This Gate C baseline freezes behavior only. It does not classify same-row buy/liquidation, negative USD holdings, or stop-order semantics as behavior to preserve.
+
+**Gate C status: COMPLETE. Next gate: Gate D — migration classification and compatibility contract.**
+
+
+## 53. Fifteenth target Gate D corrected acceptance reference
+
+The user approved corrected semantics (option B). The legacy Gate C oracle remains unchanged.
+
+A separate corrected acceptance path is frozen at:
+
+```text
+tests/fixtures/usd_quant_smallmt/smallmt_input.csv
+SHA-256 948493c608753c426cc00ae79d3181c62a8f84fa4921374eeedfb6921897dfad
+
+tests/fixtures/usd_quant_smallmt/expected_corrected_states.csv
+SHA-256 dc01ae6f5e0c788a78e2814a8aae78595b3edca92c7f3c1d72c73270d2b7d40b
+
+tests/fixtures/usd_quant_smallmt/corrected_metadata.json
+```
+
+The corrected path intentionally differs from legacy only through the two approved fixes: new-entry stop deferral and long-only monthly sell fallback. Gate E must compare row-level state/events against this corrected fixture. Same-row entry/liquidations and negative USD holdings must both be zero.
+
+
+## 54. Fifteenth target Gate E implementation checks
+
+Production implementation:
+
+```text
+src/stockexercise/usd_quant_smallmt.py
+Git blob: 66cd994998af6c55f752014162b77da634a27981
+
+src/stockexercise/usd_quant_smallmt_csv.py
+Git blob: 9551ee2c154cfec9f82db9c07c15dd14f50b4aac
+```
+
+Focused tests:
+
+```text
+tests/test_usd_quant_smallmt.py
+Git blob: a143ac36be6675deec9db07da004cda2369fa43c
+
+tests/test_usd_quant_smallmt_regression.py
+Git blob: f2a16082dbfa7217371b546c4f189dbd07d8233a
+```
+
+Static review completed:
+- no production/test line exceeds the repository 100-character limit;
+- implementation leaves `usd_quant_accounting` unchanged;
+- regression test targets the corrected 3,897-row fixture;
+- test contract explicitly requires zero same-row entry/liquidation and non-negative USD holdings.
+
+Executable pytest/Ruff have **not** yet been run in the repository environment. Gate E status is implemented; Gate F remains pending.
+
+
+## 55. Fifteenth target Gate F initial user-local validation — test defect found
+
+USER-VERIFIED initial repository execution:
+
+```text
+focused SmallMT:
+1 failed, 3 passed in 1.17s
+
+complete repository:
+1 failed, 164 passed in 5.42s
+
+Ruff:
+F841 Local variable `config` is assigned to but never used
+tests/test_usd_quant_smallmt.py:62
+```
+
+The single failure is a test defect, not evidence of a production-semantic mismatch. The test
+constructs `USDQuantSmallMTConfig(initial_date=date(2007, 1, 3))` but did not pass that config
+to `run_usd_quant_smallmt(...)`. The same omission explains Ruff F841.
+
+Correction: pass `config` as the fourth argument in
+`test_invalid_initial_dates_are_rejected`.
+
+Gate F remains **PENDING** until focused tests, the complete repository suite, and Ruff are rerun
+after this test-only correction.
+
+
+## 56. Fifteenth target Gate F executable acceptance
+
+USER-VERIFIED rerun after the test-only correction:
+
+```text
+focused SmallMT:
+4 passed in 0.24s
+
+complete repository:
+165 passed in 2.59s
+
+Ruff:
+All checks passed!
+```
+
+Acceptance interpretation:
+
+- focused corrected SmallMT tests PASS;
+- the 3,897-row corrected oracle regression PASSes inside the focused suite;
+- complete repository regression PASSes with 165 tests;
+- repository-wide Ruff PASSes;
+- no production change was needed after the initial Gate F test defect;
+- the test-only config-passing correction is included in the validated branch head.
+
+**Gate F: PASS.**
+
+The fifteenth target is ready for Gate G documentation/handoff and final integration review.

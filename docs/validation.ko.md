@@ -2735,3 +2735,167 @@ Failing test, regression mismatch, lint violation은 보고되지 않았다.
 
 14번째 target은 Gate G documentation/handoff 및 pull-request integration review 준비 상태다.
 
+
+
+## 52. 15번째 target Gate C baseline — SmallMT 달러 마켓타이밍
+
+Gate C에서 선정된 `SmallMT.csv` dollar-market-timing path의 source-derived full-state oracle을 freeze한다.
+
+Frozen fixture:
+
+```text
+tests/fixtures/usd_quant_smallmt/expected_states.csv
+rows: 3,897
+Git blob: 784a49c56e9f5d967238b677d2aeb1346099d354
+SHA-256: 99dc63929c2e7629b509e21338dae7654856c87ebc128788d0dbb6a99fe6a5a6
+
+tests/fixtures/usd_quant_smallmt/metadata.json
+```
+
+Oracle은 future divergence를 localize할 수 있도록 각 quant-driven row에 다음 intermediate state를 기록한다.
+
+- event 및 month-transition marker;
+- SmallMT remaining-count 및 entry marker;
+- entry-DMA / running-DMA stop flag;
+- liquidation / monetary-liquidation flag;
+- pre-stop DMA 및 entry `OofDMA`;
+- SMA, DMA, residual KRW, USD holdings, Asset;
+- running peak 및 worst MDD.
+
+Committed fixture를 독립 readback한 결과:
+
+```text
+rows:                              3897
+SmallMT entry rows:                   83
+stop-trigger rows:                  321
+monetary-liquidation rows:          103
+entry-DMA stop rows:                  0
+running-DMA stop rows:              321
+same-row entry + liquidation:        83
+negative-USD-holding rows:             3
+final SMA:                    300608864
+final DMA:                    300247964
+final residual KRW:           300247964.0343066
+final USD holdings:                    0
+final Asset:                  600856828
+final worst MDD:                    -13.85%
+```
+
+Metadata에 freeze한 source-form summary:
+
+```text
+legacy CAGR:              0.17088782893922638
+daily population std:     0.0037733967293719795
+```
+
+Provenance는 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`, notebook blob `f827e2fdca8529faef499d22dad306a84e586b92`, SmallMT blob `342d0875998312f1e6412ae1516612486d20d177`, quant blob `8688993278a5ad071c5ee1ab203653202b7ee11a`, FX blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`로 고정한다.
+
+Gate C baseline은 behavior만 freeze한다. Same-row buy/liquidation, negative USD holdings, stop-order semantics를 preserve 대상으로 분류하지 않는다.
+
+**Gate C 상태: COMPLETE. 다음 gate: Gate D — migration classification and compatibility contract.**
+
+
+## 53. 15번째 target Gate D corrected acceptance reference
+
+사용자가 corrected semantics(option B)를 승인했다. Legacy Gate C oracle은 변경하지 않는다.
+
+별도의 corrected acceptance path를 다음에 freeze했다.
+
+```text
+tests/fixtures/usd_quant_smallmt/smallmt_input.csv
+SHA-256 948493c608753c426cc00ae79d3181c62a8f84fa4921374eeedfb6921897dfad
+
+tests/fixtures/usd_quant_smallmt/expected_corrected_states.csv
+SHA-256 dc01ae6f5e0c788a78e2814a8aae78595b3edca92c7f3c1d72c73270d2b7d40b
+
+tests/fixtures/usd_quant_smallmt/corrected_metadata.json
+```
+
+Corrected path는 승인된 두 fix(new-entry stop deferral, long-only monthly sell fallback)로만 legacy와 의도적으로 달라진다. Gate E는 corrected fixture와 row-level state/event를 비교해야 한다. Same-row entry/liquidation과 negative USD holdings는 모두 0이어야 한다.
+
+
+## 54. 15번째 target Gate E implementation checks
+
+Production implementation:
+
+```text
+src/stockexercise/usd_quant_smallmt.py
+Git blob: 66cd994998af6c55f752014162b77da634a27981
+
+src/stockexercise/usd_quant_smallmt_csv.py
+Git blob: 9551ee2c154cfec9f82db9c07c15dd14f50b4aac
+```
+
+Focused test:
+
+```text
+tests/test_usd_quant_smallmt.py
+Git blob: a143ac36be6675deec9db07da004cda2369fa43c
+
+tests/test_usd_quant_smallmt_regression.py
+Git blob: f2a16082dbfa7217371b546c4f189dbd07d8233a
+```
+
+Static review 결과:
+- production/test 파일에서 repository 100-character limit 초과 line 없음;
+- `usd_quant_accounting`은 변경하지 않음;
+- regression test는 corrected 3,897-row fixture를 기준으로 함;
+- test contract가 same-row entry/liquidation 0과 non-negative USD holdings를 명시적으로 요구함.
+
+Repository environment에서 executable pytest/Ruff는 아직 실행하지 않았다. Gate E는 implemented이고 Gate F는 pending이다.
+
+
+## 55. 15번째 target Gate F initial user-local validation — test defect 발견
+
+USER-VERIFIED initial repository 실행:
+
+```text
+focused SmallMT:
+1 failed, 3 passed in 1.17s
+
+complete repository:
+1 failed, 164 passed in 5.42s
+
+Ruff:
+F841 Local variable `config` is assigned to but never used
+tests/test_usd_quant_smallmt.py:62
+```
+
+단일 failure는 production semantics mismatch evidence가 아니라 test defect다.
+`USDQuantSmallMTConfig(initial_date=date(2007, 1, 3))`를 생성했지만
+`run_usd_quant_smallmt(...)` 호출에 해당 `config`를 전달하지 않았다. 같은 누락 때문에 Ruff의
+F841도 발생했다.
+
+Correction: `test_invalid_initial_dates_are_rejected`에서 `config`를 네 번째 argument로 전달한다.
+
+이 test-only correction 이후 focused test, complete repository suite, Ruff를 다시 실행하기 전까지
+Gate F는 **PENDING**이다.
+
+
+## 56. 15번째 target Gate F executable acceptance
+
+Test-only correction 이후 USER-VERIFIED 재실행 결과:
+
+```text
+focused SmallMT:
+4 passed in 0.24s
+
+complete repository:
+165 passed in 2.59s
+
+Ruff:
+All checks passed!
+```
+
+Acceptance 해석:
+
+- focused corrected SmallMT test PASS;
+- 3,897-row corrected oracle regression이 focused suite 안에서 PASS;
+- complete repository regression 165 tests PASS;
+- repository-wide Ruff PASS;
+- initial Gate F test defect 이후 production 변경은 필요하지 않았음;
+- test-only config-passing correction이 validated branch head에 포함됨.
+
+**Gate F: PASS.**
+
+15번째 target은 Gate G documentation/handoff 및 final integration review 준비 상태다.

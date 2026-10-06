@@ -1,39 +1,39 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-02 18:51 KST
-Active gate: Gate A — Inventory / next-target selection
-Active target: fifteenth migration target — selection pending
-Overall status: validated — fourteenth WMA target integrated on main; Gate G complete
+Last updated: 2026-10-06 18:36 KST
+Active gate: Gate G — Documentation and handoff
+Active target: fifteenth migration target — SmallMT dollar-market-timing policy
+Overall status: PR #12 open — integration review clean; merge authorization pending
 
 Last completed:
-- MERGED: PR #11 `feat: add legacy-compatible WMA quant USD allocation`.
-- VERIFIED: merge commit `d4627aa1ee2d4ec96330bb21aa051889d67d05de`.
-- COMPLETE: fourteenth migration target Gates A–G.
-- PASS: USER-VERIFIED WMA focused tests — `10 passed in 0.47s`.
-- PASS: USER-VERIFIED shared-accounting regression — `4 passed in 0.58s`.
-- PASS: USER-VERIFIED complete repository pytest — `161 passed in 2.75s`.
-- PASS: USER-VERIFIED repository-wide Ruff — `All checks passed!`.
+- COMPLETE: fifteenth-target Gate A selection.
+- COMPLETE: SmallMT Gate B source/data-flow trace.
+- VERIFIED: exact notebook/input identities and complete 3,897-row quant-date coverage.
+- VERIFIED: final Asset `600856828`, MDD `-13.85%`, CAGR `0.17088782893922638`.
+- VERIFIED: all 83 historical intra-month SmallMT buys are same-row liquidations.
 
 Current work:
-- Fourteenth-target main integration closure is complete.
-- Fifteenth-target selection has not started.
+- Gate C full-state oracle is frozen and verified.
+- Gate D classification and corrected acceptance reference are complete.
+- Gate E target-local implementation and focused/full-regression tests are committed.
+- Initial Gate F run exposed one test-only config-passing defect; correction committed.
+- USER-VERIFIED Gate F rerun PASS: focused 4 passed, full 165 passed, Ruff clean.
 
 Blockers:
 - None.
 
 Open questions:
-- Which remaining evidence-backed MIGRATE candidate should become the fifteenth target.
-- The separate `SmallMT.csv` dollar-market-timing policy remains a strong candidate.
+- None for integration review. Only explicit merge authorization remains.
 
 Next action:
-- Re-open Gate A inventory, compare the remaining migration candidates, and select the fifteenth target before any Gate B deep trace.
+- Merge PR #12 only after explicit user authorization.
 
 Relevant evidence:
-- PR #11: https://github.com/dj3r-lab/stockexercise/pull/11
-- Main merge commit: `d4627aa1ee2d4ec96330bb21aa051889d67d05de`
-- Fourteenth target: weighted-momentum/WMA quant/USD allocation — integrated
-- Migration map: section 24.14
-
+- Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
+- SmallMT blob: `342d0875998312f1e6412ae1516612486d20d177`
+- Quant blob: `8688993278a5ad071c5ee1ab203653202b7ee11a`
+- FX blob: `6c036dc264b5cb1f65f0885c9fffc861a2afed73`
+- Branch: `renewal/target15-dollar-market-timing-gate-b`
 ---
 
 # Chronological Work Log
@@ -9509,3 +9509,199 @@ Return to Gate A inventory and select the fifteenth migration target from the re
 - Merge commit: `d4627aa1ee2d4ec96330bb21aa051889d67d05de`
 - Docs: migration-map section 24.14
 
+
+
+## WL-20261006-01 — Fifteenth target selection and SmallMT Gate B trace
+
+**Time:** 2026-10-06 17:30 KST  
+**Status:** validated  
+**Gate:** Gate B — As-is behavior and data flow
+
+### Objective
+`SmallMT.csv` 기반 dollar-market-timing path를 15번째 migration target으로 선정하고 source/input/state-transition flow를 검증한다.
+
+### Result
+Gate A selection과 Gate B trace를 완료했다. 3,897 quant dates 모두 FX/SmallMT와 정렬되며, 189 month transitions, 83 intra-month USD buys, 321 stop-trigger rows를 확인했다. 83 SmallMT buy는 모두 same-row liquidation이다. Negative USD-holding row는 3개다. Final Asset은 `600856828`, MDD는 `-13.85%`, CAGR은 `0.17088782893922638`이다.
+
+### Decisions
+Gate D compatibility decision과 production interface change는 아직 없다. Same-row liquidation과 negative USD holdings는 observed legacy behavior로만 기록한다.
+
+### Validation
+Fixed legacy revision의 exact source/input을 사용해 source-order replay를 수행했다. Gate C oracle/checksum은 아직 freeze하지 않았다.
+
+### Next action
+Deterministic 3,897-row Gate C full-state oracle을 provenance/checksum과 함께 freeze한다.
+
+
+## WL-20261006-02 — SmallMT Gate C full-state oracle freeze
+
+**Time:** 2026-10-06 17:45 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture
+
+### Objective
+15번째 SmallMT target의 source-derived 3,897-row state path를 deterministic regression oracle로 freeze한다.
+
+### Result
+`tests/fixtures/usd_quant_smallmt/expected_states.csv`와 `metadata.json`을 생성했다. Expected-state fixture는 3897 rows이며 Git blob은 `784a49c56e9f5d967238b677d2aeb1346099d354`, SHA-256은 `99dc63929c2e7629b509e21338dae7654856c87ebc128788d0dbb6a99fe6a5a6`다.
+
+Readback 검증에서 SmallMT entry 83, stop-trigger 321, monetary liquidation 103, same-row entry/liquidation 83, negative-USD-holding row 3, final Asset `600856828`, MDD `-13.85%`가 frozen evidence와 일치했다.
+
+### Decisions
+None. Gate C는 behavior만 freeze한다.
+
+### Next action
+Gate D에서 preserve/fix/redesign/defer semantics와 shared-accounting reuse boundary를 결정한다.
+
+
+## WL-20261006-03 — SmallMT Gate D KEEP WITH FIX decision
+
+**Time:** 2026-10-06 18:10 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision
+
+### Result
+사용자 승인 option B를 적용해 15번째 target을 KEEP WITH FIX로 분류했다. New-entry stop deferral과 long-only monthly sell fallback을 승인했다. Legacy Gate C oracle은 보존하고 corrected 3,897-row acceptance fixture를 별도로 freeze했다.
+
+Corrected path: SmallMT entry 44, stop liquidation 56, long-only fallback 3, same-row entry/liquidation 0, negative USD holdings 0, final Asset `650691361`, MDD `-6.33%`.
+
+### Compatibility
+이번 target은 두 verified defect에 대해 intentionally incompatible하다. Existing shared compatibility accounting kernel은 변경하지 않는다.
+
+### Next action
+Gate E target-specific implementation 및 corrected row-level regression test 작성.
+
+
+## WL-20261006-04 — Corrected SmallMT Gate E implementation
+
+**Time:** 2026-10-06 18:18 KST  
+**Status:** implemented  
+**Gate:** Gate E — Small implementation slice
+
+### Result
+Target-local corrected implementation을 추가했다:
+- `src/stockexercise/usd_quant_smallmt.py`
+- `src/stockexercise/usd_quant_smallmt_csv.py`
+- `tests/test_usd_quant_smallmt.py`
+- `tests/test_usd_quant_smallmt_regression.py`
+
+Implementation은 new-entry stop deferral과 long-only monthly fallback을 반영하며 `usd_quant_accounting`은 변경하지 않는다.
+
+### Validation
+Static review에서 production/test line-length >100은 0이다. Corrected full-regression test는 3,897-row fixture의 event/state/summary를 비교하고 same-row entry/liquidation 0, negative USD holdings 0을 요구한다.
+
+Executable pytest/Ruff는 현재 GitHub-hosted CI가 없고 repository-local runner를 사용할 수 없어 아직 수행하지 않았다.
+
+### Next action
+사용자 repository environment에서 focused tests, full repository pytest, Ruff를 실행한다.
+
+
+## WL-20261006-05 — Gate F initial run and test-only correction
+
+**Time:** 2026-10-06 18:26 KST  
+**Status:** in progress  
+**Gate:** Gate F — Validation and regression
+
+### Objective
+User-local Gate F results를 판독하고 failure 원인을 production defect와 test defect로 분리한다.
+
+### Result
+Initial focused run은 `1 failed, 3 passed in 1.17s`, complete repository는
+`1 failed, 164 passed in 5.42s`, Ruff는 `F841` 1건이었다.
+
+Failure 원인은 `test_invalid_initial_dates_are_rejected`가 invalid-date `config`를 생성하고도
+`run_usd_quant_smallmt`에 전달하지 않은 test-only defect다. Production implementation 변경은
+필요하지 않다.
+
+### Correction
+`run_usd_quant_smallmt(fx_rows, quant_rows, signal_rows, config)`로 test call을 수정했다.
+
+### Next action
+Branch를 pull한 뒤 focused test, complete repository pytest, Ruff를 다시 실행한다.
+
+
+## WL-20261006-06 — SmallMT Gate F executable acceptance
+
+**Time:** 2026-10-06 18:31 KST  
+**Status:** validated  
+**Gate:** Gate F — Validation and regression
+
+### Result
+Test-only correction 이후 USER-VERIFIED 재실행이 모두 통과했다.
+
+```text
+focused SmallMT: 4 passed in 0.24s
+complete repository: 165 passed in 2.59s
+Ruff: All checks passed!
+```
+
+### Interpretation
+- corrected SmallMT focused behavior PASS;
+- corrected 3,897-row regression oracle PASS;
+- complete repository regression PASS;
+- lint PASS;
+- production implementation 추가 수정 불필요.
+
+### Gate status
+Gate F: **PASS**.
+
+### Next action
+Gate G documentation/handoff와 final branch-vs-main integration review를 수행한다.
+
+
+## WL-20261006-07 — Fifteenth target Gate G final branch review
+
+**Time:** 2026-10-06 18:31 KST  
+**Status:** validated  
+**Gate:** Gate G — Documentation and handoff
+
+### Result
+`main@d50c84bef9987f984587b8b76cc8ee18d669ee1d` 대비 reviewed branch
+`467ef74b5093c7bd09ad3a2a55a6644d1068ceac`의 tree를 비교했다.
+
+Changed path는 22개다. Existing production module 수정은 없고, production addition은
+`usd_quant_smallmt.py`와 `usd_quant_smallmt_csv.py` 두 파일뿐이다. Shared
+`usd_quant_accounting`도 unchanged다. 나머지는 target fixture/test 및 canonical/operational docs다.
+
+Gate F evidence:
+`4 passed in 0.24s`, `165 passed in 2.59s`, `All checks passed!`.
+
+### Integration review
+**CLEAN / PR READY**.
+
+### Next action
+Explicit authorization을 받으면 pull request를 생성하고 integration review를 수행한다. Merge는 별도 승인 전에는 수행하지 않는다.
+
+
+## WL-20261006-08 — PR #12 creation and integration review
+
+**Time:** 2026-10-06 18:36 KST  
+**Status:** validated  
+**Gate:** Gate G — Integration review
+
+### Result
+PR #12 `feat: add corrected SmallMT dollar market timing`을 생성했다.
+
+```text
+head: c815d8ef0c9100ae54e2e63a34b3bc9e9418240a
+base: d50c84bef9987f984587b8b76cc8ee18d669ee1d
+state: open
+mergeable: true
+mergeable_state: clean
+rebaseable: true
+changed files: 24
+commits: 10
+```
+
+GitHub-hosted combined status와 PR-triggered workflow run은 0건이고, review/review thread도 0건이다.
+
+### Validation carried into integration review
+- focused SmallMT: `4 passed in 0.24s`
+- complete repository: `165 passed in 2.59s`
+- Ruff: `All checks passed!`
+
+### Integration review
+**CLEAN / READY FOR MERGE AUTHORIZATION**.
+
+### Next action
+사용자의 explicit merge authorization이 있으면 expected-head guard를 사용해 PR #12를 merge한다.
