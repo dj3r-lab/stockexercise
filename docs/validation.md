@@ -3129,3 +3129,78 @@ production behavior.
 **Next gate: Gate D — classify the observed sampler/order bias, positional-alignment contract,
 asymmetric final-weight rounding, hard-coded parameters, and zero-eligible-candidate failure before
 authorizing any implementation semantics.**
+
+
+## 60. Sixteenth target Gate D acceptance contract
+
+Gate D intentionally separates **source-evaluator compatibility** from **redesigned search behavior**.
+
+### 60.1 Evaluator regression anchor
+
+Gate E must evaluate the frozen Gate C trial-339 full-precision weights against
+`tests/fixtures/portfolio_optimizer/input.csv` and reproduce the Gate C candidate summary:
+
+```text
+weights:
+0.4505739651762505
+0.21484883886081071
+0.2718084908936947
+0.06276870506924413
+
+final Asset = 468575
+CAGR        = 0.5847926068661335
+daily std   = 0.009319908230117203
+MDD         = -8.31%
+```
+
+This test validates the preserved portfolio-evaluation formula independently of the redesigned sampler.
+Floating comparisons must use predeclared tight tolerances; the source integer equity path and MDD are
+expected exactly.
+
+### 60.2 Redesigned seeded-search acceptance
+
+For the same frozen input matrix, Gate E must run the redesigned sampler with:
+
+```text
+seed = 0
+trials = 1751
+cagr_floor = 0.543
+initial_asset = 250000
+```
+
+The resulting renewal-selected candidate, full-precision weights, selected-equity path, eligible count,
+maximum sampled CAGR, and summary metrics must be frozen as a **new renewal acceptance reference**,
+separate from the Gate C source-characterization files.
+
+The acceptance record must state that the values are Gate-D-approved renewal behavior, not recovered
+historical output.
+
+### 60.3 Required focused tests
+
+Gate E tests must cover:
+
+- same seed + same ordered input -> identical candidate sequence/result;
+- generated weights are finite, non-negative, and sum to one within a justified binary64 tolerance;
+- the sampler uses the same exponential-transform rule for every coordinate;
+- at least two curves are required;
+- curve names are non-empty and unique;
+- exact date-vector equality across curves;
+- strict increasing / unique dates;
+- positive finite asset values;
+- first asset equals `config.initial_asset` for every curve;
+- `trials >= 1`, finite CAGR floor, positive initial asset;
+- no eligible candidate -> `NoEligiblePortfolioError` with trials/floor/max-CAGR diagnostics;
+- selected result uses full-precision weights with no post-selection rounding/replay.
+
+### 60.4 Gate F boundary
+
+Before the sixteenth target can pass Gate F:
+
+```text
+focused constrained-portfolio-search tests: PASS
+renewal seeded-search regression: PASS
+complete repository pytest: PASS
+Ruff: PASS
+```
+
+No Gate C characterization fixture may be rewritten to make the redesigned production code pass.
