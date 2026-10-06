@@ -3570,4 +3570,50 @@ source trial count `1751`, source CAGR floor `0.543`, and initial Asset `250000`
 The builder validates exact calendars before replay and generates normalized input, all trial metrics,
 rounded selected-equity state, and SHA-256 metadata.
 
-**Gate C: IN PROGRESS — generated fixture pending local execution against stockexercise-legacy.**
+**Gate C at baseline-design commit: IN PROGRESS.** Generated fixture creation and readback closure are
+recorded in section 26.4.
+
+
+### 26.4 Gate C characterization baseline closure
+
+The deterministic characterization replay has been generated and read back.
+
+Frozen characterization evidence:
+
+```text
+calendar rows: 338
+trial rows: 1751
+eligible candidates: 1661
+selected trial: 339
+
+full-precision selected weights:
+[0.4505739651762505,
+ 0.21484883886081071,
+ 0.2718084908936947,
+ 0.06276870506924413]
+
+full-precision selected result:
+Asset 468575
+CAGR 0.5847926068661335
+daily std 0.009319908230117203
+MDD -8.31%
+
+rounded replay result:
+Asset 468790
+CAGR 0.5853255350631232
+daily std 0.009321705134135804
+MDD -8.29%
+```
+
+The exact four archived workbook blobs and raw SHA-256 digests were revalidated against the fixed
+legacy revision. Generated CSV byte counts and SHA-256 digests match `metadata.json`, and the
+normalized calendar is strictly increasing and unique.
+
+This remains a characterization-only baseline. It does not establish historical selected-weight
+equivalence and does not decide whether the observed sampling distribution, positional alignment,
+rounding, hard-coded thresholds, or failure behavior should be preserved.
+
+**Gate C: COMPLETE. Gate D: NEXT.**
+
+Gate D must classify the observed defects/ambiguities and define the smallest evidence-backed
+implementation contract before any renewal production module is added.
