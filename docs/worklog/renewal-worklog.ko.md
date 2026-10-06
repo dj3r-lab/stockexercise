@@ -1,34 +1,37 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-06 21:39 KST
-Active gate: Gate C — Baseline capture
+Last updated: 2026-10-06 22:10 KST
+Active gate: Gate D — Migration decision
 Active target: sixteenth migration target — portfolio allocation / constrained random-search optimizer
-Overall status: in progress — deterministic characterization builder committed; local fixture generation pending
+Overall status: in progress — Gate C deterministic characterization baseline validated; Gate D classification next
 
 Last completed:
 - COMPLETE: target #16 Gate B as-is trace.
-- COMMITTED: stdlib-only Gate C fixture builder and README.
-- FROZEN: representative input order, seed 0, 1,751 trials, CAGR floor 0.543, initial Asset 250,000 KRW.
+- VALIDATED: Gate C deterministic four-ETF characterization replay.
+- VERIFIED: exact notebook and four archived XLSX identities against legacy revision.
+- VERIFIED: generated fixture byte counts/SHA-256, 338-row calendar, 1,751 trials, and trial-339 selection.
 
 Current work:
-- Gate C replay procedure is frozen.
-- Generated characterization artifacts are not yet committed.
+- Gate C characterization baseline is frozen and readback-validated.
+- No renewal production implementation exists yet for target #16.
 
 Blockers:
-- Historical optimizer final-weight recovery is impossible from archived evidence.
-- Gate C completion requires local access to the four archived XLSX workbooks in stockexercise-legacy.
+- None for progression to Gate D.
+- Historical selected optimizer weights remain unrecoverable; this is an explicit evidence limitation, not a Gate D blocker.
 
 Open questions:
-- Whether seed 0 produces at least one qualifying candidate on the representative four-ETF set.
-- Gate D must later classify order-biased sampling and asymmetric final-weight rounding as preserve/fix/redesign.
+- Gate D must classify the order-biased sampler, positional input alignment, asymmetric final-weight rounding, hard-coded parameters, and zero-eligible-candidate failure.
 
 Next action:
-- Run the committed fixture builder against the local stockexercise-legacy checkout and return the console output.
+- Perform Gate D migration classification and define the smallest approved implementation contract for target #16.
 
 Relevant evidence:
 - Branch: `renewal/target16-portfolio-optimizer-gate-b`
-- Builder commit: `9d5bf99ed5af12772a8da84f78670a4b444605db`
+- Generated-fixture head before closure: `6174bbfb58138ce1162c7e931c08b08581012527`
 - Builder: `tests/fixtures/portfolio_optimizer/build_fixture.py`
+- Fixture metadata: `tests/fixtures/portfolio_optimizer/metadata.json`
+- Validation: `docs/validation.md` section 59 / `docs/validation.ko.md` section 59
+- Migration map: `docs/migration/migration-map.md` section 26.4 / Korean counterpart
 - Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
 - Primary notebook blob: `63e686139055ccc3ea72d785dd07a5648029800a`
 ---
@@ -9822,3 +9825,142 @@ Builder source committed. Real XLSX replay: NOT RUN in agent runtime.
 
 ### Next action
 Local checkout에서 builder를 실행하고 console output을 확인한 뒤 generated fixture를 commit/readback한다.
+
+
+## WL-20261006-13 — Target #16 Gate C characterization readback closure
+
+**Time:** 2026-10-06 22:10 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture
+
+### Objective
+
+이미 생성·commit된 portfolio-optimizer characterization fixture를 repository에서 다시 읽어
+source provenance, file identity, trial selection, summary metric을 검증하고 Gate C를 공식적으로
+종료한다.
+
+### Starting point
+
+- Gate B는 complete였다.
+- Stdlib-only builder는 commit되어 있었다.
+- Branch head `6174bbfb58138ce1162c7e931c08b08581012527`에 generated fixture가 존재했지만
+  worklog/canonical docs는 아직 local fixture generation pending 상태였다.
+- Historical selected output, RNG seed/state, exact historical ordered input list는 archival evidence에
+  존재하지 않으므로 historical final-weight equivalence는 복구할 수 없다.
+
+### Scope inspected
+
+- `tests/fixtures/portfolio_optimizer/input.csv`
+- `tests/fixtures/portfolio_optimizer/expected_trials.csv`
+- `tests/fixtures/portfolio_optimizer/expected_selected_equity.csv`
+- `tests/fixtures/portfolio_optimizer/metadata.json`
+- `tests/fixtures/portfolio_optimizer/build_fixture.py`
+- exact four archived XLSX inputs at legacy revision
+  `7574aea6b09207b9704261338c3da10071d9cc95`
+- primary notebook `실험용/변동성돌파/포트폴리오 이론.ipynb`
+- paired validation/migration canonical docs
+
+### Work performed
+
+- Generated CSV 3개의 UTF-8 byte count와 SHA-256을 독립적으로 계산해 metadata와 대조했다.
+- Exact legacy revision에서 four XLSX의 Git blob과 raw SHA-256을 다시 검증했다.
+- Input calendar row count/order/duplicate 여부를 확인했다.
+- 1,751 trial을 readback하여 eligible count와 minimum-daily-std selection을 다시 계산했다.
+- Selected trial 339의 full-precision weights/metrics를 metadata와 대조했다.
+- Rounded selected-equity path에서 final Asset, CAGR, daily std, MDD를 독립 재계산했다.
+- Canonical validation EN/KO와 migration-map EN/KO를 Gate C complete 상태로 동기화했다.
+
+### Result
+
+VERIFIED:
+
+```text
+input rows: 338
+trial rows: 1751
+eligible candidates: 1661
+selected trial: 339
+
+full-precision:
+weights = [0.4505739651762505,
+           0.21484883886081071,
+           0.2718084908936947,
+           0.06276870506924413]
+Asset = 468575
+CAGR = 0.5847926068661335
+daily std = 0.009319908230117203
+MDD = -8.31%
+
+rounded replay:
+weights = [0.45, 0.214, 0.271, 0.06499999999999995]
+Asset = 468790
+CAGR = 0.5853255350631232
+daily std = 0.009321705134135804
+MDD = -8.29%
+CAGR floor = PASS
+```
+
+Generated CSV byte counts/SHA-256은 metadata와 exact match했다. Four archived XLSX의 Git blob과
+raw SHA-256도 metadata와 exact match했다.
+
+### Decisions
+
+Gate C validation decision only:
+
+- deterministic representative characterization baseline을 target #16 Gate C baseline으로 freeze한다.
+- seed 0과 explicit four-ETF input order는 historical provenance가 아니라 characterization
+  parameter다.
+- historical selected-weight equivalence는 주장하지 않는다.
+- preserve/fix/redesign semantics는 Gate D로 넘긴다.
+
+### Validation
+
+- `input.csv`: 338 data rows, strict increasing / unique dates, SHA-256
+  `13dcb783048aaa8d9e118879302f77bf65bcdbfaeb89341dd8613b754773cfff`.
+- `expected_trials.csv`: 1,751 rows, eligible 1,661, selected trial 339, SHA-256
+  `b5020409afcf7e9a6a371b8fd4ebd69ded039f708c280940475646a09f63486d`.
+- `expected_selected_equity.csv`: 338 rows, SHA-256
+  `fca50ef917a959e7f231d672c2438582b774ed1f1945672eef3771bb838b68fb`.
+- Independent rounded-path recomputation matched final Asset/CAGR/MDD exactly; daily std cross-runtime
+  difference was `1.734723475976807e-18`.
+- Production code change가 없으므로 repository-wide pytest/Ruff는 이번 closure에서 재실행하지 않았다.
+
+### Documentation impact
+
+Updated and synchronized:
+
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- Renewal production behavior change 없음.
+- Historical compatibility claim 추가 없음.
+- Frozen artifact는 characterization-only baseline이다.
+- Gate D 이전에 financially/architecturally meaningful semantics를 승인하지 않았다.
+
+### Risks / unknowns
+
+- Historical exact optimizer output/weights는 복구 불가.
+- Source sampler는 input-order-biased다.
+- Legacy source는 positional alignment, asymmetric rounding, hard-coded threshold/capital,
+  zero-eligible uncaught failure를 포함한다.
+- 위 항목의 migration classification은 아직 결정되지 않았다.
+
+### Next action
+
+Gate D에서 target #16의 observed behavior를 KEEP SEMANTICS / KEEP WITH FIX / REDESIGN / DROP /
+DEFER로 분류하고, Gate E에 허용할 최소 implementation contract를 확정한다.
+
+### References
+
+- Generated-fixture head before closure: `6174bbfb58138ce1162c7e931c08b08581012527`
+- Builder commit: `9d5bf99ed5af12772a8da84f78670a4b444605db`
+- Canonical documentation commits:
+  - `36a9a3ff4c7a53aaaceedb94395909034347626b`
+  - `4eae0de92d595d5fde802b64526c7a1d3da9bd32`
+  - `456c521c1cd0169b58e9e32e9187ab92239dace2`
+  - `b49e3efe76593341e7729e4858fba4c502c17398`
+- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
