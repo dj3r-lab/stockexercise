@@ -1333,3 +1333,28 @@ For four inputs, source-form expected candidate weights are 0.5 / 0.25 / 0.125 /
 ### 26.6 Environment evidence
 
 Archived notebook metadata identifies Python 3.9.13 / `python3` ipykernel. Exact pandas, NumPy, Plotly, and Python-random process state are not recorded.
+
+
+### 26.7 Gate D approved renewal assumptions
+
+The sixteenth target is **not** a legacy-compatible selected-portfolio reproduction. Gate C is retained as
+source characterization, while Gate D approves the following renewal semantics:
+
+- long-only static weights on the simplex;
+- explicit seeded stochastic search;
+- exchangeable Dirichlet(1, ..., 1) candidate sampling implemented with standard-library exponential
+  transforms;
+- exact common-calendar validation across all input equity curves;
+- all curves must start from the configured common initial asset;
+- source integer truncation of composite equity after the initial row;
+- source daily-simple-return population standard deviation as the constrained risk objective;
+- calendar-day / 365 CAGR and shared running-peak MDD;
+- full-precision selected weights are the only financial weight vector;
+- no post-selection three-decimal truncation/replay;
+- explicit failure when no sampled candidate satisfies the CAGR floor.
+
+The Gate C source-form sampler and rounded replay remain historical characterization evidence, not renewal
+production semantics.
+
+The redesigned search still does not claim optimality beyond the sampled candidate set. It is a reproducible
+constrained random search, not a convex/global optimizer.
