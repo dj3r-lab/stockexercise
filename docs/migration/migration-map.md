@@ -3617,3 +3617,172 @@ rounding, hard-coded thresholds, or failure behavior should be preserved.
 
 Gate D must classify the observed defects/ambiguities and define the smallest evidence-backed
 implementation contract before any renewal production module is added.
+
+
+### 26.5 Gate D migration decision — explicit redesigned constrained search
+
+Gate D classifies the source evaluator separately from the parts that make the optimizer
+non-reproducible, order-biased, or internally inconsistent.
+
+#### KEEP SEMANTICS / REIMPLEMENT
+
+The following source semantics remain the target-local portfolio-evaluation contract:
+
+- inputs are precomputed strategy-equity curves;
+- candidate weights are non-negative and sum to one;
+- a candidate represents one static allocation over the complete date range;
+- portfolio equity starts at explicit `initial_asset`;
+- for every later row, composite equity is
+  `int(sum(weight[i] * curve[i].asset[row]))`, preserving source integer truncation;
+- daily returns are simple adjacent-period returns;
+- risk objective is the unannualized population standard deviation of those daily returns;
+- eligibility is `CAGR >= cagr_floor`;
+- the selected candidate is the eligible candidate with minimum daily population standard deviation;
+- CAGR uses calendar-day span divided by 365;
+- MDD remains a diagnostic metric and uses the existing shared running-peak / two-decimal convention;
+- no new fee, slippage, financing, turnover, leverage, or rebalance model is added at this portfolio layer.
+
+The existing shared `calendar_cagr` and `running_peak_mdd` metric functions are approved for reuse because
+their formulas match the observed target semantics.
+
+#### REDESIGN — random sampler
+
+The legacy hyperspherical-angle sampler is **not** preserved.
+
+Verified source evidence shows that for four inputs its expected candidate weights are
+`0.5 / 0.25 / 0.125 / 0.125` by input position. File order is supplied interactively and no evidence
+shows that those positions were intended to encode different priors.
+
+The renewal target therefore uses an explicit exchangeable simplex distribution:
+
+```text
+u_i = random.Random(seed).random()
+e_i = -log1p(-u_i)
+weight_i = e_i / sum(e)
+```
+
+for every coordinate of every candidate. This is the standard Dirichlet(1, ..., 1) construction using
+only the Python standard library. Every coordinate has the same marginal distribution; the sampler
+therefore has no systematic position preference.
+
+This is a deliberate **REDESIGN**, not a claim that a uniform-simplex sampler was the unrecoverable
+historical intent. Finite seeded runs still depend on the exact input order as part of run identity, but
+the sampling distribution itself is exchangeable.
+
+#### REDESIGN — input/alignment contract
+
+Legacy row-position alignment is replaced by explicit curve contracts.
+
+Gate E must require:
+
+- at least two curves;
+- each curve has a unique non-empty name;
+- each curve has at least two observations;
+- every curve has the exact same date vector;
+- dates are strictly increasing and unique;
+- every asset value is positive and finite;
+- every curve starts at `config.initial_asset`;
+- calendar mismatch, length mismatch, duplicate/non-monotonic dates, non-finite values, non-positive
+  values, or initial-capital mismatch fail explicitly.
+
+The first Gate E slice does **not** rescale curves with different starting capital. Automatic rescaling
+is deferred because no inspected legacy behavior establishes that policy.
+
+#### DROP from financial state — asymmetric post-selection rounding
+
+The source truncates the first `n-1` selected weights downward to three decimals, gives the residual to
+the final input, and then replays a second portfolio. The printed risk/MDD still refer to the original
+full-precision candidate, so the source exposes two different portfolios as if they were one result.
+
+Gate E drops this post-selection mutation from financial calculation:
+
+- selected weights remain full precision;
+- selected equity and all reported metrics are computed from that same weight vector;
+- no residual is assigned to the final curve merely because of display rounding;
+- optional human-facing decimal formatting is outside the Gate E core and is not allowed to mutate the
+  result.
+
+The Gate C rounded replay remains frozen as historical characterization evidence only.
+
+#### REDESIGN — hard-coded parameters and randomness
+
+Source literals become an explicit immutable target-local configuration:
+
+```text
+PortfolioSearchConfig
+  seed: int                         # required; no historical default exists
+  trials: int = 1751
+  cagr_floor: float = 0.543
+  initial_asset: int = 250000
+```
+
+Validation:
+
+- `trials >= 1`;
+- `cagr_floor` finite;
+- `initial_asset > 0`;
+- `seed` is explicitly supplied for every run.
+
+Seed `0` remains only the Gate C characterization seed. It is not described as a recovered legacy
+parameter or an investment recommendation.
+
+#### KEEP WITH FIX — zero eligible candidates
+
+The financial meaning is still “no feasible portfolio was found”, but the legacy uncaught empty-list
+failure is replaced with a deterministic domain error:
+
+```text
+NoEligiblePortfolioError
+  trials
+  cagr_floor
+  max_sampled_cagr
+```
+
+Gate E must raise this error when no sampled candidate satisfies the floor. It must not silently select
+the unconstrained best candidate or lower the floor.
+
+#### REDESIGN / DROP — notebook mechanics
+
+Do not migrate pandas/NumPy/Plotly requirements, `input(...)` prompts, Excel-path coupling, plotting,
+console prints, or exploratory scatter/list state into the calculation core. The production module must
+remain standard-library only apart from reuse of existing `stockexercise.metrics`.
+
+#### DEFER / NOT APPROVED
+
+Outside the sixteenth Gate E slice:
+
+- deterministic/global optimization replacing random search;
+- covariance-matrix, Sharpe-ratio, turnover-aware, or mean-variance objectives;
+- short weights, leverage, or weights outside the long-only simplex;
+- automatic normalization of curves with different initial capital;
+- a generic project-wide portfolio/optimizer framework;
+- persistence/reporting UI and display-rounding helpers;
+- claims that the redesigned sampler reproduces any historical selected portfolio.
+
+#### Approved Gate E target
+
+Target-local module:
+
+```text
+src/stockexercise/constrained_portfolio_search.py
+
+PortfolioSearchConfig
+PortfolioEquityCurve
+PortfolioSearchCandidate
+PortfolioSearchPoint
+PortfolioSearchResult
+NoEligiblePortfolioError
+run_constrained_portfolio_search(...)
+```
+
+Optional normalized CSV boundary for the frozen matrix-shaped input:
+
+```text
+src/stockexercise/constrained_portfolio_search_csv.py
+load_constrained_portfolio_search_csv(...)
+```
+
+The names deliberately describe a constrained random-search slice rather than a canonical or
+project-wide “portfolio optimizer”.
+
+**Gate D: COMPLETE. Gate E: NEXT.**
