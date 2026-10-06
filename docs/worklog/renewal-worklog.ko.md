@@ -1,37 +1,37 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-06 22:10 KST
-Active gate: Gate D — Migration decision
-Active target: sixteenth migration target — portfolio allocation / constrained random-search optimizer
-Overall status: in progress — Gate C deterministic characterization baseline validated; Gate D classification next
+Last updated: 2026-10-06 22:33 KST
+Active gate: Gate E — Small implementation slice
+Active target: sixteenth migration target — constrained portfolio random search
+Overall status: in progress — Gate D redesign contract approved; Gate E implementation next
 
 Last completed:
 - COMPLETE: target #16 Gate B as-is trace.
-- VALIDATED: Gate C deterministic four-ETF characterization replay.
-- VERIFIED: exact notebook and four archived XLSX identities against legacy revision.
-- VERIFIED: generated fixture byte counts/SHA-256, 338-row calendar, 1,751 trials, and trial-339 selection.
+- COMPLETE: Gate C deterministic characterization baseline and readback validation.
+- COMPLETE: Gate D migration classification and Gate E acceptance contract.
+- APPROVED: exchangeable seeded simplex sampler, strict aligned-curve contract, full-precision selected result, explicit no-eligible error.
 
 Current work:
-- Gate C characterization baseline is frozen and readback-validated.
-- No renewal production implementation exists yet for target #16.
+- No target #16 production module exists yet.
+- Gate E contract is documented in migration-map, architecture, backtest-assumptions, validation, and legacy-deviations EN/KO pairs.
 
 Blockers:
-- None for progression to Gate D.
-- Historical selected optimizer weights remain unrecoverable; this is an explicit evidence limitation, not a Gate D blocker.
+- None for Gate E implementation.
 
 Open questions:
-- Gate D must classify the order-biased sampler, positional input alignment, asymmetric final-weight rounding, hard-coded parameters, and zero-eligible-candidate failure.
+- None that block the approved Gate E slice.
+- Global/deterministic optimization, automatic curve normalization, short/leverage support, and generic optimizer abstractions remain deferred.
 
 Next action:
-- Perform Gate D migration classification and define the smallest approved implementation contract for target #16.
+- Implement `src/stockexercise/constrained_portfolio_search.py` and its focused/regression tests against the Gate D contract, then freeze the redesigned seed-0 renewal acceptance fixture.
 
 Relevant evidence:
 - Branch: `renewal/target16-portfolio-optimizer-gate-b`
-- Generated-fixture head before closure: `6174bbfb58138ce1162c7e931c08b08581012527`
-- Builder: `tests/fixtures/portfolio_optimizer/build_fixture.py`
-- Fixture metadata: `tests/fixtures/portfolio_optimizer/metadata.json`
-- Validation: `docs/validation.md` section 59 / `docs/validation.ko.md` section 59
-- Migration map: `docs/migration/migration-map.md` section 26.4 / Korean counterpart
+- Gate C closure head: `7835d09594efae8950fdf149362fd0dc8afbf030`
+- Gate D migration map: `docs/migration/migration-map.md` section 26.5 / Korean counterpart
+- Gate D validation contract: `docs/validation.md` section 60 / Korean counterpart
+- Gate D planned architecture: `docs/architecture.md` section 50 / Korean counterpart
+- Intentional deviations: `docs/migration/legacy-deviations.md` section 2 / Korean counterpart
 - Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
 - Primary notebook blob: `63e686139055ccc3ea72d785dd07a5648029800a`
 ---
@@ -9964,3 +9964,162 @@ DEFER로 분류하고, Gate E에 허용할 최소 implementation contract를 확
   - `456c521c1cd0169b58e9e32e9187ab92239dace2`
   - `b49e3efe76593341e7729e4858fba4c502c17398`
 - Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
+
+
+## WL-20261006-14 — Target #16 Gate D redesign classification
+
+**Time:** 2026-10-06 22:33 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision
+
+### Objective
+
+Portfolio optimizer target의 Gate B/C evidence를 바탕으로 financially meaningful source semantics와
+verified defect/ambiguity를 분리하고, Gate E에 허용할 최소 implementation contract를 확정한다.
+
+### Starting point
+
+- Gate C deterministic characterization baseline은 validated 상태였다.
+- Historical selected output, RNG seed/state, exact historical ordered input list는 복구 불가능했다.
+- Source-form sampler는 four-input case에서 position별 expected candidate weight가
+  `0.5 / 0.25 / 0.125 / 0.125`로 분석되어 input-order bias가 확인됐다.
+- Legacy source는 positional calendar alignment, asymmetric post-selection rounding, hard-coded
+  parameters, zero-eligible uncaught failure를 포함했다.
+
+### Scope inspected
+
+- `stockexercise-legacy/실험용/변동성돌파/포트폴리오 이론.ipynb`
+  - primary cell 0 / `ed439de7`
+  - comparison cells 1, 2, 16
+- `tests/fixtures/portfolio_optimizer/*`
+- `src/stockexercise/metrics.py`
+- `pyproject.toml`
+- target #16 sections in canonical data-flow, backtest-assumptions, migration-map, validation,
+  architecture, and legacy-deviations documentation
+
+### Work performed
+
+Gate D classification을 다음과 같이 확정했다.
+
+- **KEEP SEMANTICS / REIMPLEMENT**
+  - static long-only allocation role;
+  - non-negative weights summing to one;
+  - source integer-truncated composite equity;
+  - adjacent simple returns;
+  - unannualized daily population std objective;
+  - `CAGR >= cagr_floor` eligibility;
+  - minimum daily-std candidate selection;
+  - calendar-day / 365 CAGR;
+  - shared running-peak MDD;
+  - no additional portfolio-layer fees/slippage/rebalancing.
+- **REDESIGN**
+  - order-biased hyperspherical sampler -> explicit seeded exchangeable Dirichlet(1,...,1) sampler;
+  - row-position alignment -> exact common-calendar curve validation;
+  - hard-coded trials/floor/capital/randomness -> explicit immutable config.
+- **DROP from financial state**
+  - asymmetric three-decimal post-selection truncation/replay.
+- **KEEP WITH FIX**
+  - zero eligible candidate -> explicit `NoEligiblePortfolioError`.
+- **DEFER**
+  - deterministic/global optimization, mean-variance/Sharpe/turnover objectives, short/leverage,
+    automatic starting-capital normalization, generic portfolio/optimizer framework, persistence/reporting.
+
+### Result
+
+Gate D는 **COMPLETE**다.
+
+Approved Gate E target:
+
+```text
+src/stockexercise/constrained_portfolio_search.py
+
+PortfolioSearchConfig
+PortfolioEquityCurve
+PortfolioSearchCandidate
+PortfolioSearchPoint
+PortfolioSearchResult
+NoEligiblePortfolioError
+run_constrained_portfolio_search(...)
+```
+
+Optional normalized CSV adapter:
+
+```text
+src/stockexercise/constrained_portfolio_search_csv.py
+load_constrained_portfolio_search_csv(...)
+```
+
+Sampler는 Python standard library만 사용해 각 coordinate에 동일한 exponential-transform rule을
+적용하는 exchangeable Dirichlet(1,...,1) construction으로 고정했다.
+
+### Decisions
+
+- Sampler bias는 verified defect라고 단정하지 않고 **deliberate REDESIGN**으로 기록한다.
+- Gate C source sampler/rounded replay는 immutable characterization evidence로 유지한다.
+- Gate E production result는 full-precision selected weight 하나만 사용한다.
+- Seed는 모든 run에서 explicit하게 제공한다. Gate C의 seed 0은 historical default가 아니다.
+- Existing `calendar_cagr` / `running_peak_mdd`는 재사용한다.
+- New generic optimizer hierarchy 또는 mode flag는 도입하지 않는다.
+
+### Validation
+
+Documentation-level Gate D consistency review:
+
+- primary legacy cell 0을 다시 읽어 source trial count, sampler, integer equity, objective,
+  threshold, rounding, zero-eligible behavior를 재확인했다.
+- `src/stockexercise/metrics.py`가 approved CAGR/MDD formulas와 일치함을 확인했다.
+- Runtime dependency가 비어 있는 현재 package policy를 확인해 standard-library-only target을 유지했다.
+- Gate E validation contract에 source evaluator anchor와 redesigned seeded-search acceptance를 분리했다.
+- No production code was changed in Gate D, so pytest/Ruff were not rerun.
+
+### Documentation impact
+
+Updated and synchronized:
+
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/backtest-assumptions.md`
+- `docs/backtest-assumptions.ko.md`
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/architecture.md`
+- `docs/architecture.ko.md`
+- `docs/migration/legacy-deviations.md`
+- `docs/migration/legacy-deviations.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+이번 target은 selected-portfolio historical compatibility target이 아니다.
+
+Preserved claim:
+- target-local source portfolio evaluator semantics.
+
+Intentional incompatibilities:
+- sampler distribution;
+- input calendar/alignment validation;
+- post-selection weight mutation;
+- zero-eligible failure surface.
+
+Historical selected weights/result를 재현한다는 claim은 하지 않는다.
+
+### Risks / unknowns
+
+- Redesigned sampler의 finite seed-0 result는 Gate E에서 새 renewal acceptance fixture로 freeze해야 한다.
+- Random search는 sampled candidate set 밖의 global optimum을 보장하지 않는다.
+- 다른 initial capital의 strategy-equity curve normalization policy는 아직 승인되지 않았다.
+
+### Next action
+
+Approved Gate D contract에 따라 target-local production module과 focused tests를 구현하고,
+seed 0 / 1,751 trials / CAGR floor 0.543 / initial Asset 250,000의 redesigned renewal acceptance
+fixture를 별도로 freeze한다.
+
+### References
+
+- Primary source: `stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95/실험용/변동성돌파/포트폴리오 이론.ipynb`
+- Gate C characterization: `tests/fixtures/portfolio_optimizer/`
+- Migration decision: `docs/migration/migration-map.md` section 26.5
+- Validation contract: `docs/validation.md` section 60
+- Planned architecture: `docs/architecture.md` section 50
+- Intentional deviations: `docs/migration/legacy-deviations.md` section 2
