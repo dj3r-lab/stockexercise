@@ -2793,3 +2793,22 @@ Provenance는 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`, notebo
 Gate C baseline은 behavior만 freeze한다. Same-row buy/liquidation, negative USD holdings, stop-order semantics를 preserve 대상으로 분류하지 않는다.
 
 **Gate C 상태: COMPLETE. 다음 gate: Gate D — migration classification and compatibility contract.**
+
+
+## 53. 15번째 target Gate D corrected acceptance reference
+
+사용자가 corrected semantics(option B)를 승인했다. Legacy Gate C oracle은 변경하지 않는다.
+
+별도의 corrected acceptance path를 다음에 freeze했다.
+
+```text
+tests/fixtures/usd_quant_smallmt/smallmt_input.csv
+SHA-256 948493c608753c426cc00ae79d3181c62a8f84fa4921374eeedfb6921897dfad
+
+tests/fixtures/usd_quant_smallmt/expected_corrected_states.csv
+SHA-256 dc01ae6f5e0c788a78e2814a8aae78595b3edca92c7f3c1d72c73270d2b7d40b
+
+tests/fixtures/usd_quant_smallmt/corrected_metadata.json
+```
+
+Corrected path는 승인된 두 fix(new-entry stop deferral, long-only monthly sell fallback)로만 legacy와 의도적으로 달라진다. Gate E는 corrected fixture와 row-level state/event를 비교해야 한다. Same-row entry/liquidation과 negative USD holdings는 모두 0이어야 한다.

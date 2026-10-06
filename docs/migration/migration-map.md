@@ -3291,3 +3291,15 @@ Frozen boundaries include 83 SmallMT entries, 321 stop-trigger rows, 103 monetar
 Gate C freezes observed behavior only.
 
 **Next gate: Gate D — classify preserve/fix/redesign/defer semantics before implementation.**
+
+
+### 25.5 Gate D classification — KEEP WITH FIX
+
+The user selected corrected semantics (option B).
+
+- **KEEP SEMANTICS / REIMPLEMENT:** inputs/alignment, initialization, fixed 50:50 role, SmallMT entry signal, fee, open/close timing, stop thresholds, previous-mark stop timing for positions held at row start, legacy-style metrics.
+- **KEEP WITH FIX:** same-row entry/liquidation and negative USD holdings.
+- **REDESIGN:** notebook/pandas/path/print mechanics into typed target-local implementation.
+- **DEFER:** generic execution/portfolio/stop abstraction, canonical performance metrics, upstream SmallMT production semantics.
+
+The shared compatibility accounting kernel remains unchanged. Gate D is **COMPLETE**. Gate E may implement the target-specific corrected slice.

@@ -1241,3 +1241,38 @@ Any later refactor must use all three frozen oracles simultaneously and keep the
 - corrected/non-negative cash accounting;
 - canonical CAGR;
 - generic project-wide execution/portfolio semantics.
+
+
+## 25. Fifteenth-target corrected assumptions — SmallMT dollar market timing
+
+Gate D classifies the fifteenth target as **KEEP WITH FIX**.
+
+Preserved semantics: 50:50 quant/USD role, fee 0.00175, 2007-01-02/03 initialization, exact date alignment, SmallMT `RemainingCount == 0` entry signal, -3% entry-DMA stop, -3.5% running-DMA stop, current-open execution/current-close marking, and source-form legacy reporting metrics.
+
+Approved corrections:
+
+1. **New-entry stop deferral.** A position opened on the current row is not stop-eligible until a later row. A position already held at row start retains the source's previous-mark DMA stop timing.
+2. **Long-only monthly sell fallback.** If the legacy monthly sell quantity would exceed USD holdings, do not short USD. Use non-negative residual KRW first, then sell at most the USD actually held. Rescale the quant sleeve from the actual transferred value.
+
+The existing shared `usd_quant_accounting` compatibility kernel is not changed, because its legacy behavior is already part of validated fifth/eleventh/twelfth/fourteenth compatibility slices.
+
+Corrected acceptance:
+
+```text
+smallmt input SHA-256:
+948493c608753c426cc00ae79d3181c62a8f84fa4921374eeedfb6921897dfad
+
+corrected expected states SHA-256:
+dc01ae6f5e0c788a78e2814a8aae78595b3edca92c7f3c1d72c73270d2b7d40b
+
+rows                              3,897
+SmallMT entries                      44
+stop liquidations                    56
+long-only fallbacks                   3
+same-row entry/liquidations           0
+negative USD holdings                 0
+final Asset                 650,691,361 KRW
+MDD                              -6.33%
+legacy-style CAGR       0.17682254409774245
+daily population std    0.0037903947161058104
+```

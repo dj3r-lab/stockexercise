@@ -1,9 +1,9 @@
 # Current Handoff Snapshot
 
 Last updated: 2026-10-06 17:30 KST
-Active gate: Gate D — Migration decision
+Active gate: Gate E — Small implementation slice
 Active target: fifteenth migration target — SmallMT dollar-market-timing policy
-Overall status: validated — Gates A–C complete; Gate D next
+Overall status: planned — Gate D KEEP WITH FIX contract approved; Gate E next
 
 Last completed:
 - COMPLETE: fifteenth-target Gate A selection.
@@ -14,7 +14,8 @@ Last completed:
 
 Current work:
 - Gate C full-state oracle is frozen and verified.
-- Gate D migration classification has not started.
+- Gate D classification and corrected acceptance reference are complete.
+- Gate E implementation has not started.
 
 Blockers:
 - None.
@@ -25,7 +26,7 @@ Open questions:
 - Whether Gate D should reuse only the monthly transition or justify a narrower shared primitive.
 
 Next action:
-- Classify same-row entry/liquidation, negative USD holdings, stop evaluation order, and shared-accounting reuse in Gate D before implementation.
+- Implement the target-specific corrected SmallMT slice and executable row-level regression.
 
 Relevant evidence:
 - Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
@@ -9551,3 +9552,21 @@ None. Gate C는 behavior만 freeze한다.
 
 ### Next action
 Gate D에서 preserve/fix/redesign/defer semantics와 shared-accounting reuse boundary를 결정한다.
+
+
+## WL-20261006-03 — SmallMT Gate D KEEP WITH FIX decision
+
+**Time:** 2026-10-06 18:10 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision
+
+### Result
+사용자 승인 option B를 적용해 15번째 target을 KEEP WITH FIX로 분류했다. New-entry stop deferral과 long-only monthly sell fallback을 승인했다. Legacy Gate C oracle은 보존하고 corrected 3,897-row acceptance fixture를 별도로 freeze했다.
+
+Corrected path: SmallMT entry 44, stop liquidation 56, long-only fallback 3, same-row entry/liquidation 0, negative USD holdings 0, final Asset `650691361`, MDD `-6.33%`.
+
+### Compatibility
+이번 target은 두 verified defect에 대해 intentionally incompatible하다. Existing shared compatibility accounting kernel은 변경하지 않는다.
+
+### Next action
+Gate E target-specific implementation 및 corrected row-level regression test 작성.

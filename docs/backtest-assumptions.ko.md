@@ -1206,3 +1206,38 @@ Gate F는 fifth/eleventh/twelfth의 policy-independent quant/USD accounting tran
 - corrected/non-negative cash accounting;
 - canonical CAGR;
 - generic project-wide execution/portfolio semantics.
+
+
+## 25. 15번째 target corrected assumptions — SmallMT 달러 마켓타이밍
+
+Gate D에서 15번째 target을 **KEEP WITH FIX**로 분류한다.
+
+보존 semantics: 50:50 quant/USD role, fee 0.00175, 2007-01-02/03 initialization, exact date alignment, SmallMT `RemainingCount == 0` entry signal, -3% entry-DMA stop, -3.5% running-DMA stop, current-open execution/current-close marking, source-form legacy reporting metric.
+
+승인 correction:
+
+1. **New-entry stop deferral.** Current row에서 새로 연 position은 이후 row부터 stop 대상이다. Row 시작 시 이미 보유한 position은 source의 previous-mark DMA stop timing을 유지한다.
+2. **Long-only monthly sell fallback.** Legacy monthly sell quantity가 USD holdings를 초과하면 USD short를 만들지 않는다. Non-negative residual KRW를 먼저 사용하고, 이후 실제 보유 USD 이하만 매도한다. Quant sleeve는 실제 transfer된 금액으로 rescale한다.
+
+기존 shared `usd_quant_accounting` compatibility kernel은 변경하지 않는다. 그 legacy behavior는 이미 validated된 fifth/eleventh/twelfth/fourteenth compatibility slice의 일부이기 때문이다.
+
+Corrected acceptance:
+
+```text
+smallmt input SHA-256:
+948493c608753c426cc00ae79d3181c62a8f84fa4921374eeedfb6921897dfad
+
+corrected expected states SHA-256:
+dc01ae6f5e0c788a78e2814a8aae78595b3edca92c7f3c1d72c73270d2b7d40b
+
+rows                              3,897
+SmallMT entries                      44
+stop liquidations                    56
+long-only fallbacks                   3
+same-row entry/liquidations           0
+negative USD holdings                 0
+final Asset                 650,691,361 KRW
+MDD                              -6.33%
+legacy-style CAGR       0.17682254409774245
+daily population std    0.0037903947161058104
+```

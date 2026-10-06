@@ -2807,3 +2807,22 @@ Provenance is fixed to legacy revision `7574aea6b09207b9704261338c3da10071d9cc95
 This Gate C baseline freezes behavior only. It does not classify same-row buy/liquidation, negative USD holdings, or stop-order semantics as behavior to preserve.
 
 **Gate C status: COMPLETE. Next gate: Gate D — migration classification and compatibility contract.**
+
+
+## 53. Fifteenth target Gate D corrected acceptance reference
+
+The user approved corrected semantics (option B). The legacy Gate C oracle remains unchanged.
+
+A separate corrected acceptance path is frozen at:
+
+```text
+tests/fixtures/usd_quant_smallmt/smallmt_input.csv
+SHA-256 948493c608753c426cc00ae79d3181c62a8f84fa4921374eeedfb6921897dfad
+
+tests/fixtures/usd_quant_smallmt/expected_corrected_states.csv
+SHA-256 dc01ae6f5e0c788a78e2814a8aae78595b3edca92c7f3c1d72c73270d2b7d40b
+
+tests/fixtures/usd_quant_smallmt/corrected_metadata.json
+```
+
+The corrected path intentionally differs from legacy only through the two approved fixes: new-entry stop deferral and long-only monthly sell fallback. Gate E must compare row-level state/events against this corrected fixture. Same-row entry/liquidations and negative USD holdings must both be zero.

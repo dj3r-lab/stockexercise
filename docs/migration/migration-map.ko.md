@@ -3298,3 +3298,15 @@ Frozen boundary에는 SmallMT entry 83회, stop-trigger row 321개, monetary liq
 Gate C는 observed behavior만 freeze한다.
 
 **다음 gate: Gate D — 구현 전에 preserve/fix/redesign/defer semantics를 분류한다.**
+
+
+### 25.5 Gate D classification — KEEP WITH FIX
+
+사용자가 corrected semantics(option B)를 선택했다.
+
+- **KEEP SEMANTICS / REIMPLEMENT:** input/alignment, initialization, fixed 50:50 role, SmallMT entry signal, fee, open/close timing, stop threshold, row 시작 시 보유 position의 previous-mark stop timing, legacy-style metric.
+- **KEEP WITH FIX:** same-row entry/liquidation과 negative USD holdings.
+- **REDESIGN:** notebook/pandas/path/print mechanics를 typed target-local implementation으로 교체.
+- **DEFER:** generic execution/portfolio/stop abstraction, canonical performance metric, upstream SmallMT production semantics.
+
+Shared compatibility accounting kernel은 변경하지 않는다. Gate D는 **COMPLETE**다. Gate E에서 target-specific corrected slice를 구현한다.
