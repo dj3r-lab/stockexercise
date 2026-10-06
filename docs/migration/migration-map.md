@@ -3270,3 +3270,24 @@ Gate G: NOT STARTED
 ```
 
 Next action: freeze a deterministic 3,897-row source-derived full-state oracle with provenance/checksum and enough intermediate state to localize divergence.
+
+
+### 25.4 Gate C baseline frozen
+
+Gate C is complete.
+
+```text
+fixture: tests/fixtures/usd_quant_smallmt/expected_states.csv
+rows: 3,897
+Git blob: 784a49c56e9f5d967238b677d2aeb1346099d354
+SHA-256: 99dc63929c2e7629b509e21338dae7654856c87ebc128788d0dbb6a99fe6a5a6
+metadata: tests/fixtures/usd_quant_smallmt/metadata.json
+```
+
+The frozen oracle includes entry/stop/liquidation intermediate state in addition to monetary row state, so a future implementation can identify the first semantic divergence instead of comparing only final portfolio value.
+
+Frozen boundaries include 83 SmallMT entries, 321 stop-trigger rows, 103 monetary liquidations, 83 same-row entry/liquidations, three negative-USD-holding rows, final Asset `600856828`, MDD `-13.85%`, CAGR `0.17088782893922638`, and daily population std `0.0037733967293719795`.
+
+Gate C freezes observed behavior only.
+
+**Next gate: Gate D — classify preserve/fix/redesign/defer semantics before implementation.**

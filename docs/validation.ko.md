@@ -2735,3 +2735,61 @@ Failing test, regression mismatch, lint violation은 보고되지 않았다.
 
 14번째 target은 Gate G documentation/handoff 및 pull-request integration review 준비 상태다.
 
+
+
+## 52. 15번째 target Gate C baseline — SmallMT 달러 마켓타이밍
+
+Gate C에서 선정된 `SmallMT.csv` dollar-market-timing path의 source-derived full-state oracle을 freeze한다.
+
+Frozen fixture:
+
+```text
+tests/fixtures/usd_quant_smallmt/expected_states.csv
+rows: 3,897
+Git blob: 784a49c56e9f5d967238b677d2aeb1346099d354
+SHA-256: 99dc63929c2e7629b509e21338dae7654856c87ebc128788d0dbb6a99fe6a5a6
+
+tests/fixtures/usd_quant_smallmt/metadata.json
+```
+
+Oracle은 future divergence를 localize할 수 있도록 각 quant-driven row에 다음 intermediate state를 기록한다.
+
+- event 및 month-transition marker;
+- SmallMT remaining-count 및 entry marker;
+- entry-DMA / running-DMA stop flag;
+- liquidation / monetary-liquidation flag;
+- pre-stop DMA 및 entry `OofDMA`;
+- SMA, DMA, residual KRW, USD holdings, Asset;
+- running peak 및 worst MDD.
+
+Committed fixture를 독립 readback한 결과:
+
+```text
+rows:                              3897
+SmallMT entry rows:                   83
+stop-trigger rows:                  321
+monetary-liquidation rows:          103
+entry-DMA stop rows:                  0
+running-DMA stop rows:              321
+same-row entry + liquidation:        83
+negative-USD-holding rows:             3
+final SMA:                    300608864
+final DMA:                    300247964
+final residual KRW:           300247964.0343066
+final USD holdings:                    0
+final Asset:                  600856828
+final worst MDD:                    -13.85%
+```
+
+Metadata에 freeze한 source-form summary:
+
+```text
+legacy CAGR:              0.17088782893922638
+daily population std:     0.0037733967293719795
+```
+
+Provenance는 legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`, notebook blob `f827e2fdca8529faef499d22dad306a84e586b92`, SmallMT blob `342d0875998312f1e6412ae1516612486d20d177`, quant blob `8688993278a5ad071c5ee1ab203653202b7ee11a`, FX blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`로 고정한다.
+
+Gate C baseline은 behavior만 freeze한다. Same-row buy/liquidation, negative USD holdings, stop-order semantics를 preserve 대상으로 분류하지 않는다.
+
+**Gate C 상태: COMPLETE. 다음 gate: Gate D — migration classification and compatibility contract.**

@@ -3277,3 +3277,24 @@ Gate G: NOT STARTED
 ```
 
 다음 작업은 provenance/checksum을 갖는 deterministic 3,897-row source-derived full-state oracle을 freeze하여 divergence를 localize할 수 있게 하는 것이다.
+
+
+### 25.4 Gate C baseline frozen
+
+Gate C를 완료했다.
+
+```text
+fixture: tests/fixtures/usd_quant_smallmt/expected_states.csv
+rows: 3,897
+Git blob: 784a49c56e9f5d967238b677d2aeb1346099d354
+SHA-256: 99dc63929c2e7629b509e21338dae7654856c87ebc128788d0dbb6a99fe6a5a6
+metadata: tests/fixtures/usd_quant_smallmt/metadata.json
+```
+
+Frozen oracle에는 monetary row state뿐 아니라 entry/stop/liquidation intermediate state도 포함되어 future implementation이 final portfolio value만 비교하지 않고 first semantic divergence를 찾을 수 있다.
+
+Frozen boundary에는 SmallMT entry 83회, stop-trigger row 321개, monetary liquidation 103회, same-row entry/liquidation 83회, negative-USD-holding row 3개, final Asset `600856828`, MDD `-13.85%`, CAGR `0.17088782893922638`, daily population std `0.0037733967293719795`가 포함된다.
+
+Gate C는 observed behavior만 freeze한다.
+
+**다음 gate: Gate D — 구현 전에 preserve/fix/redesign/defer semantics를 분류한다.**

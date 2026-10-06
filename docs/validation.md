@@ -2749,3 +2749,61 @@ The final `git status` output was not provided in the user report, so local work
 
 The fourteenth target is ready for Gate G documentation/handoff and pull-request integration review.
 
+
+
+## 52. Fifteenth target Gate C baseline — SmallMT dollar market timing
+
+Gate C freezes the source-derived full-state oracle for the selected `SmallMT.csv` dollar-market-timing path.
+
+Frozen fixture:
+
+```text
+tests/fixtures/usd_quant_smallmt/expected_states.csv
+rows: 3,897
+Git blob: 784a49c56e9f5d967238b677d2aeb1346099d354
+SHA-256: 99dc63929c2e7629b509e21338dae7654856c87ebc128788d0dbb6a99fe6a5a6
+
+tests/fixtures/usd_quant_smallmt/metadata.json
+```
+
+The oracle records each quant-driven row with enough intermediate state to localize future divergence:
+
+- event and month-transition marker;
+- SmallMT remaining-count and entry marker;
+- entry-DMA and running-DMA stop flags;
+- liquidation and monetary-liquidation flags;
+- pre-stop DMA and entry `OofDMA`;
+- SMA, DMA, residual KRW, USD holdings, Asset;
+- running peak and worst MDD.
+
+Independent readback of the committed fixture confirms:
+
+```text
+rows:                              3897
+SmallMT entry rows:                   83
+stop-trigger rows:                  321
+monetary-liquidation rows:          103
+entry-DMA stop rows:                  0
+running-DMA stop rows:              321
+same-row entry + liquidation:        83
+negative-USD-holding rows:             3
+final SMA:                    300608864
+final DMA:                    300247964
+final residual KRW:           300247964.0343066
+final USD holdings:                    0
+final Asset:                  600856828
+final worst MDD:                    -13.85%
+```
+
+Source-form summary values frozen in metadata:
+
+```text
+legacy CAGR:              0.17088782893922638
+daily population std:     0.0037733967293719795
+```
+
+Provenance is fixed to legacy revision `7574aea6b09207b9704261338c3da10071d9cc95`, notebook blob `f827e2fdca8529faef499d22dad306a84e586b92`, SmallMT blob `342d0875998312f1e6412ae1516612486d20d177`, quant blob `8688993278a5ad071c5ee1ab203653202b7ee11a`, and FX blob `6c036dc264b5cb1f65f0885c9fffc861a2afed73`.
+
+This Gate C baseline freezes behavior only. It does not classify same-row buy/liquidation, negative USD holdings, or stop-order semantics as behavior to preserve.
+
+**Gate C status: COMPLETE. Next gate: Gate D — migration classification and compatibility contract.**

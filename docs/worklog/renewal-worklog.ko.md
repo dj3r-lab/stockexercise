@@ -1,9 +1,9 @@
 # Current Handoff Snapshot
 
 Last updated: 2026-10-06 17:30 KST
-Active gate: Gate C — Baseline capture
+Active gate: Gate D — Migration decision
 Active target: fifteenth migration target — SmallMT dollar-market-timing policy
-Overall status: in progress — Gate A selection and Gate B as-is trace complete; Gate C next
+Overall status: validated — Gates A–C complete; Gate D next
 
 Last completed:
 - COMPLETE: fifteenth-target Gate A selection.
@@ -13,7 +13,8 @@ Last completed:
 - VERIFIED: all 83 historical intra-month SmallMT buys are same-row liquidations.
 
 Current work:
-- Gate C full-state oracle has not yet been frozen.
+- Gate C full-state oracle is frozen and verified.
+- Gate D migration classification has not started.
 
 Blockers:
 - None.
@@ -24,7 +25,7 @@ Open questions:
 - Whether Gate D should reuse only the monthly transition or justify a narrower shared primitive.
 
 Next action:
-- Freeze a deterministic 3,897-row source-derived Gate C oracle with provenance/checksum and divergence-localizing intermediate state.
+- Classify same-row entry/liquidation, negative USD holdings, stop evaluation order, and shared-accounting reuse in Gate D before implementation.
 
 Relevant evidence:
 - Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
@@ -9529,3 +9530,24 @@ Fixed legacy revision의 exact source/input을 사용해 source-order replay를 
 
 ### Next action
 Deterministic 3,897-row Gate C full-state oracle을 provenance/checksum과 함께 freeze한다.
+
+
+## WL-20261006-02 — SmallMT Gate C full-state oracle freeze
+
+**Time:** 2026-10-06 17:45 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture
+
+### Objective
+15번째 SmallMT target의 source-derived 3,897-row state path를 deterministic regression oracle로 freeze한다.
+
+### Result
+`tests/fixtures/usd_quant_smallmt/expected_states.csv`와 `metadata.json`을 생성했다. Expected-state fixture는 3897 rows이며 Git blob은 `784a49c56e9f5d967238b677d2aeb1346099d354`, SHA-256은 `99dc63929c2e7629b509e21338dae7654856c87ebc128788d0dbb6a99fe6a5a6`다.
+
+Readback 검증에서 SmallMT entry 83, stop-trigger 321, monetary liquidation 103, same-row entry/liquidation 83, negative-USD-holding row 3, final Asset `600856828`, MDD `-13.85%`가 frozen evidence와 일치했다.
+
+### Decisions
+None. Gate C는 behavior만 freeze한다.
+
+### Next action
+Gate D에서 preserve/fix/redesign/defer semantics와 shared-accounting reuse boundary를 결정한다.
