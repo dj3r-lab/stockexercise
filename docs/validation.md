@@ -2913,3 +2913,54 @@ Acceptance interpretation:
 **Gate F: PASS.**
 
 The fifteenth target is ready for Gate G documentation/handoff and final integration review.
+
+
+## 57. Sixteenth target Gate B source characterization
+
+Gate B deep trace completed for the portfolio-allocation / constrained random-search optimizer.
+
+Verified source identity:
+
+```text
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+notebook blob: 63e686139055ccc3ea72d785dd07a5648029800a
+primary cell: 0 / ed439de7
+notebook Python metadata: 3.9.13
+primary cell execution_count: null
+primary cell stored outputs: 0
+```
+
+Verified upstream writer identity:
+
+```text
+실험용/변동성돌파/변동성 돌파.ipynb
+blob: d900c1016b9b62ab6590aacf6b336b20d77db36c
+```
+
+The writer creates `Date, Asset, CAGR, MDD` and saves with the default pandas index. That explains the optimizer's positional `iloc[b][2]` access to Asset.
+
+Representative archived output identities:
+
+```text
+be48ef5176e0ec712aa73c70a7508fee8ae49e37  KBSTAR 200에너지화학
+2fb87774472611d67e30c5c1b313067434559800  KBSTAR 비메모리반도체액티브
+8ac2cc3df3e65d883c910631127e6b069fa16dc5  TIGER 200 중공업
+08a1de07a52056df8bebd6e946a321f22b2b1bbe  TIGER 2차전지테마
+```
+
+All four filenames encode 2022-01-03 through 2023-05-16 using the writer's first-date/last-date filename convention. Exact row-by-row calendar equality is not proven by the legacy optimizer because it never performs date alignment.
+
+Characterization conclusions:
+
+- primary cell 0 is the only consistent optimizer source;
+- cell 1 is a manual fixed-weight evaluator;
+- cell 2 and cell 16 are experimental/inconsistent variants and are excluded from the primary compatibility source;
+- no historical final-weight oracle exists in the repository;
+- no historical RNG seed/state exists;
+- exact historical ordered input list is not recorded;
+- source sampling is input-order biased;
+- final three-decimal weight transformation is inconsistent with the metrics printed for the full-precision selected candidate.
+
+**Gate B status: COMPLETE.**
+
+Gate C historical-output equivalence is currently blocked. A deterministic representative baseline is technically possible only if its chosen input set/order and RNG seed are recorded as new characterization parameters, not presented as recovered historical facts.

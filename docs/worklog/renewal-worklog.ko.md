@@ -1,39 +1,41 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-06 18:48 KST
-Active gate: Gate B — As-is behavior and data flow
+Last updated: 2026-10-06 19:11 KST
+Active gate: Gate C — Baseline capture
 Active target: sixteenth migration target — portfolio allocation / constrained random-search optimizer
-Overall status: in progress — remaining INSPECT families reclassified; target #16 selected
+Overall status: in progress — Gate B as-is trace complete; historical final-weight oracle unavailable
 
 Last completed:
-- COMPLETE: remaining six INSPECT-family Gate A re-evaluation.
-- RECLASSIFIED: TradingView/crypto .cell family -> ARCHIVE.
-- RECLASSIFIED: latest domestic acquisition implementation -> ARCHIVE legacy implementation / future redesign if needed.
-- RECLASSIFIED: unmigrated volatility-breakout helper branch -> ARCHIVE.
-- DEFERRED: Pine-script strategy remains INSPECT pending execution/baseline evidence.
-- DEFERRED: local-only KOSPI/KOSDAQ family remains INSPECT because source is unavailable.
-- SELECTED: portfolio-allocation / constrained random-search optimizer as target #16.
+- COMPLETE: target #16 source-variant deep trace.
+- VERIFIED: cell 0 / `ed439de7` is the primary optimizer source.
+- VERIFIED: cell 1 is a manual evaluator; cell 2 and cell 16 are experimental/inconsistent variants.
+- VERIFIED: upstream result-workbook writer creates Date/Asset/CAGR/MDD with pandas index, explaining positional Asset access.
+- VERIFIED: representative archived four-ETF result filenames share 2022-01-03~2023-05-16 endpoints.
+- DERIVED: source sampler is input-order biased; four-input expected candidate weights are 0.5 / 0.25 / 0.125 / 0.125 by position.
 
 Current work:
-- Gate A for target #16 is complete.
-- Gate B deep trace has not started.
+- Gate B is complete.
+- Gate C baseline design has not yet been frozen.
 
 Blockers:
-- No blocker to Gate B.
-- Historical exact input combination and stable output for the optimizer are currently unknown.
+- Exact historical ordered input list is not stored.
+- RNG seed/process state is not stored.
+- Primary optimizer cell has no stored output.
+- Legacy code does not validate row-by-row date alignment across input workbooks.
 
 Open questions:
-- Which notebook cell/variant best represents the intended optimizer role?
-- Can a representative faithful baseline be reconstructed despite unseeded randomness and absent stored output?
-- Which behaviors are role-defining versus defects that should be redesigned?
+- Which archived representative input set/order should be used for a deterministic characterization baseline?
+- Which explicit seed should Gate C use for reproducibility?
+- Gate D must later decide whether order-biased sampling and asymmetric final-weight rounding are semantics to preserve or defects to redesign.
 
 Next action:
-- Deep-trace the portfolio optimizer variants and representative input workbooks, then determine the Gate C baseline boundary.
+- Build a Gate C source-characterization baseline that separates immutable source invariants from a deterministic representative replay; do not claim recovered historical final weights.
 
 Relevant evidence:
 - Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
 - Portfolio notebook blob: `63e686139055ccc3ea72d785dd07a5648029800a`
-- Primary cell: 0 / id `ed439de7`
+- Primary cell: 0 / `ed439de7`
+- Upstream breakout notebook blob: `d900c1016b9b62ab6590aacf6b336b20d77db36c`
 - Branch: `renewal/target16-portfolio-optimizer-gate-b`
 ---
 
@@ -9769,3 +9771,31 @@ alignment, hard-coded thresholds 때문에 Gate B/C evidence가 필요하다.
 
 ### Next action
 Gate B에서 notebook variant와 representative input workbook의 as-is flow를 deep trace한다.
+
+
+## WL-20261006-11 — Target #16 Gate B portfolio-optimizer deep trace
+
+**Time:** 2026-10-06 19:11 KST  
+**Status:** validated  
+**Gate:** Gate B — As-is behavior and data flow
+
+### Objective
+Target #16의 source variant, input workbook contract, randomness, alignment, metric/output flow를 deep trace한다.
+
+### Result
+Primary source를 `포트폴리오 이론.ipynb` cell 0 / `ed439de7`로 확정했다. Cell 1은 manual evaluator이며 cell 2와 cell 16은 primary optimizer와 동등하지 않은 experimental/inconsistent variant다.
+
+Primary flow는 ordered strategy-equity curve -> 1,751 random allocation -> static composite equity -> CAGR/daily population std/MDD -> CAGR 0.543 floor -> minimum daily-std selection -> asymmetric three-decimal rounding이다.
+
+Upstream workbook writer가 `Date, Asset, CAGR, MDD`를 pandas default index와 함께 저장하고 optimizer가 `iloc[b][2]`로 Asset을 positional access하는 구조를 확인했다. Date는 first workbook만 사용하며 다른 input에 date join/validation이 없다.
+
+Source formula에서 four-input sampler expected weight가 position별 0.5 / 0.25 / 0.125 / 0.125임을 수학적으로 확인했다. 따라서 input order는 financially material하다.
+
+### Reproducibility
+Historical exact input order, RNG seed/state, stored selected output이 없으므로 historical final-weight oracle은 복구할 수 없다. 이는 Gate C에서 명시적으로 제한해야 한다.
+
+### Gate status
+Gate B: **COMPLETE**.
+
+### Next action
+Gate C에서 immutable source characterization과 explicit input order/seed를 가진 deterministic representative replay를 분리해 baseline을 설계한다.

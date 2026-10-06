@@ -2899,3 +2899,54 @@ Acceptance 해석:
 **Gate F: PASS.**
 
 15번째 target은 Gate G documentation/handoff 및 final integration review 준비 상태다.
+
+
+## 57. 16번째 target Gate B source characterization
+
+Portfolio-allocation / constrained random-search optimizer의 Gate B deep trace를 완료했다.
+
+Verified source identity:
+
+```text
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+notebook blob: 63e686139055ccc3ea72d785dd07a5648029800a
+primary cell: 0 / ed439de7
+notebook Python metadata: 3.9.13
+primary cell execution_count: null
+primary cell stored outputs: 0
+```
+
+Verified upstream writer identity:
+
+```text
+실험용/변동성돌파/변동성 돌파.ipynb
+blob: d900c1016b9b62ab6590aacf6b336b20d77db36c
+```
+
+Writer는 `Date, Asset, CAGR, MDD`를 만들고 pandas default index와 함께 저장한다. 따라서 optimizer의 positional `iloc[b][2]`가 Asset을 가리키는 구조가 설명된다.
+
+Representative archived output identity:
+
+```text
+be48ef5176e0ec712aa73c70a7508fee8ae49e37  KBSTAR 200에너지화학
+2fb87774472611d67e30c5c1b313067434559800  KBSTAR 비메모리반도체액티브
+8ac2cc3df3e65d883c910631127e6b069fa16dc5  TIGER 200 중공업
+08a1de07a52056df8bebd6e946a321f22b2b1bbe  TIGER 2차전지테마
+```
+
+네 filename 모두 writer의 first-date/last-date naming convention으로 2022-01-03~2023-05-16을 encode한다. 그러나 legacy optimizer가 date alignment를 하지 않으므로 row-by-row calendar equality까지 증명하는 evidence는 아니다.
+
+Characterization conclusion:
+
+- primary cell 0만 consistent optimizer source;
+- cell 1은 manual fixed-weight evaluator;
+- cell 2 / 16은 experimental/inconsistent variant로 primary compatibility source에서 제외;
+- repository에 historical final-weight oracle 없음;
+- historical RNG seed/state 없음;
+- exact historical ordered input list 없음;
+- source sampler가 input-order biased;
+- final 3-decimal weight transformation과 full-precision selected candidate의 printed metric이 서로 불일치.
+
+**Gate B status: COMPLETE.**
+
+Gate C에서 historical-output equivalence를 주장할 수는 없다. Deterministic representative baseline은 가능하지만, 선택한 input set/order와 RNG seed를 새 characterization parameter로 명시해야 하며 recovered historical fact로 설명해서는 안 된다.

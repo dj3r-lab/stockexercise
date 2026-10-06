@@ -4397,3 +4397,189 @@ The existing `usd_quant_accounting` monthly rebalance path is related, but direc
 No production interface change is approved in Gate B. The selected cell has no stored output, and the inspected `원본달러+퀀트 백테스트.ipynb` counterpart does not contain the selected SmallMT path.
 
 **Gate B is complete. Next gate: Gate C — baseline capture.**
+
+
+## 32. Sixteenth target Gate B — portfolio allocation / constrained random-search optimizer
+
+### 32.1 Source and variant boundary
+
+Primary legacy source:
+
+```text
+revision: 7574aea6b09207b9704261338c3da10071d9cc95
+notebook: 실험용/변동성돌파/포트폴리오 이론.ipynb
+blob: 63e686139055ccc3ea72d785dd07a5648029800a
+primary optimizer: cell 0 / id ed439de7
+kernel metadata: Python 3.9.13
+```
+
+The notebook contains multiple experiments and they are not equivalent.
+
+| Cell | Observed role | Gate B treatment |
+| --- | --- | --- |
+| 0 | generic `n`-asset constrained random-search optimizer | **primary as-is source** |
+| 1 | manually supplied fixed-weight portfolio evaluator/plotter | supporting evaluator, not optimizer |
+| 2 | 751-sample test variant | experimental; excludes one input from the equity sum and stores raw signed coordinates instead of the squared weights actually used |
+| 16 | hard-coded four-term experiment | experimental; uses one source twice, leaves another loaded source unused, and mixes source files with incompatible start dates |
+
+Cell 0, 1, 2, and 16 all have `execution_count = null` and no stored output in the archived notebook. No historical selected weight vector is recoverable from notebook output.
+
+### 32.2 Upstream workbook contract
+
+The optimizer consumes strategy-equity workbooks produced by the volatility-breakout notebook family.
+
+The writer source constructs:
+
+```python
+AssetDF = pd.DataFrame({
+    "Date": ...,
+    "Asset": Asset,
+    "CAGR": ...,
+    "MDD": ...
+})
+AssetDF.to_excel(...)
+```
+
+Because `to_excel` is called without `index=False`, the saved workbook includes the pandas index. On readback the optimizer uses:
+
+```python
+files[c].iloc[b][2]
+```
+
+so the third positional column is expected to be `Asset`. This is a positional schema dependency, not a named-column contract.
+
+The first workbook alone supplies `DD = files[0]["Date"]`. Other workbooks are never date-joined, sorted, or checked for equal dates/lengths.
+
+A representative archived four-ETF family exists under `실험용/변동성돌파/포폴/`:
+
+```text
+KBSTAR 200에너지화학_Asset_20220103-20230516_k=0.2.xlsx
+  blob be48ef5176e0ec712aa73c70a7508fee8ae49e37
+KBSTAR 비메모리반도체액티브_Asset_20220103-20230516_k=0.2.xlsx
+  blob 2fb87774472611d67e30c5c1b313067434559800
+TIGER 200 중공업_Asset_20220103-20230516_k=0.2.xlsx
+  blob 8ac2cc3df3e65d883c910631127e6b069fa16dc5
+TIGER 2차전지테마_Asset_20220103-20230516_k=0.2.xlsx
+  blob 08a1de07a52056df8bebd6e946a321f22b2b1bbe
+```
+
+The output naming code uses `DD.iloc[0]` and `DD.iloc[-1]`, so these filenames are evidence that each recorded output had the same first/last dates, 2022-01-03 and 2023-05-16. The optimizer itself still provides no row-by-row alignment check, so equal endpoints do not prove equal internal calendars.
+
+The separate `포트폴리오 구성.txt` note names a five-stock "test portfolio", but none of those named result workbooks exists in the archived Git snapshot. Therefore that note does not establish the historical input set for cell 0.
+
+### 32.3 Primary cell-0 data flow
+
+Observed flow:
+
+```text
+interactive ordered workbook list
+  -> pandas read_excel for each workbook
+  -> dates and elapsed period from first workbook only
+  -> 1,751 random hyperspherical-coordinate samples
+  -> square coordinates to obtain non-negative weights
+  -> static weighted sum of strategy Asset levels
+  -> integer-truncated portfolio equity per row
+  -> daily return series
+  -> population daily standard deviation
+  -> calendar-day CAGR
+  -> running MDD
+  -> retain samples with CAGR >= 0.543
+  -> choose retained sample with minimum daily standard deviation
+  -> truncate first n-1 weights to 3 decimals
+  -> assign all rounding residual to the final asset
+  -> re-evaluate the rounded portfolio for a plotted marker
+```
+
+The portfolio layer does not add transaction fees, slippage, leverage, or execution. Those effects, when present, are already embedded inside each input strategy equity curve.
+
+The weights are static coefficients on strategy-equity curves. There is no portfolio-level periodic rebalancing.
+
+### 32.4 Random sampler semantics
+
+For cell 0:
+
+- `Aa = np.arange(0, 1751)` supplies exactly 1,751 trials;
+- Python `random.uniform` is used, not NumPy RNG;
+- there is no `random.seed` call;
+- the saved notebook contains no prior RNG state or selected output.
+
+The code labels the construction an n-sphere method, but the angle draws are uniform rather than distributed for uniform spherical surface measure. After squaring coordinates, input order is therefore economically material.
+
+For a four-input run, the source sampler's analytically derived expected weights are:
+
+```text
+input 1: 0.500
+input 2: 0.250
+input 3: 0.125
+input 4: 0.125
+```
+
+This is a source-derived mathematical consequence, not a stored historical result. Reordering the same equity curves changes the candidate-weight distribution. The final three-decimal truncation adds another asymmetry because the final input receives the entire rounding residual.
+
+### 32.5 Metric flow
+
+Cell 0 uses:
+
+- initial portfolio equity: `250000`;
+- row 0: forced initial value only; weighted source equity begins at row index 1;
+- portfolio equity: `int(sum(weight_i * source_asset_i))`;
+- daily return: simple percentage change of integer-truncated portfolio equity;
+- risk objective: population standard deviation, divisor `N`, with no annualization;
+- CAGR period: `(last_date - first_date).days / 365`;
+- CAGR: `(final_equity / 250000) ** (1 / Period) - 1`;
+- MDD: running-peak percentage drawdown, new worst values rounded to two decimals;
+- eligibility constraint: literal `CAGR >= 0.543`;
+- objective among eligible candidates: minimum unannualized daily standard deviation.
+
+MDD is reported but is not an optimization constraint or objective.
+
+If no sampled candidate reaches the CAGR floor, `min(Dstdlist2)` raises because there is no fallback path.
+
+### 32.6 Selected-weight representation mismatch
+
+Two different weight vectors appear in the same source path:
+
+1. `abcdList[minriskIndex]`: the full-precision squared-coordinate weights used when selecting the minimum-risk eligible sample;
+2. `ABCDList`: first `n-1` weights truncated downward to three decimals, with the remaining mass assigned to the final weight.
+
+The source re-evaluates and plots the rounded `ABCDList`, but the final diagnostic print still reports the original full-precision weights, original MDD, and original daily standard deviation. It does not re-check the `0.543` CAGR constraint after rounding.
+
+Gate B treats this as observed inconsistency; Gate D has not yet classified it as compatibility behavior or a defect.
+
+### 32.7 Non-primary variants
+
+Cell 2 is not a reliable compatibility source:
+
+- fixed three-coordinate generation is mixed with generic `n`;
+- portfolio equity sums only `range(n-1)`;
+- the stored/printed vector uses raw signed coordinates even though portfolio equity uses squared coordinates;
+- threshold is `CAGR >= 0.29` and trial count is 751.
+
+Cell 16 is also not a reliable compatibility source:
+
+- 601 trials;
+- hard-coded files;
+- one KODEX 2nd-battery file is loaded twice under two variables;
+- `HD` is loaded but unused;
+- KODEX semiconductor is used twice in the weighted sum;
+- source filenames mix 2022-01-03 and 2018-09-12 starts while rows are combined positionally;
+- the referenced 2023-05-10 workbooks are absent from the archived Git revision.
+
+These cells are experiment evidence, not the target's primary semantics.
+
+### 32.8 Gate B conclusion
+
+The role of target #16 is now clear: search over **static allocations across precomputed strategy-equity curves** subject to a minimum CAGR constraint, minimizing unannualized daily return volatility.
+
+A faithful historical final-weight oracle is not available because:
+
+- the exact historical ordered input list is not stored;
+- the RNG seed/state is not stored;
+- the primary cell has no saved output;
+- input dates beyond endpoint evidence are not validated by the optimizer.
+
+**Gate B: COMPLETE.**
+
+Gate C must not invent a historical selected weight. The next baseline step should distinguish:
+- immutable source characterization/invariants; and
+- a deterministic representative replay using an explicitly recorded input set/order and seed, clearly labeled as source-derived characterization rather than a recovered historical run.

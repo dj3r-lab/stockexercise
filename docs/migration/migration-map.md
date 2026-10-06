@@ -3510,3 +3510,44 @@ Gate A: **COMPLETE**.
 Next action: Gate B deep trace of the portfolio-optimizer source variants and representative input
 workbooks before deciding whether Gate C can capture a faithful baseline or Gate D must treat the
 target primarily as REDESIGN.
+
+
+### 26.2 Gate B deep trace
+
+Gate B is complete for target #16.
+
+Primary source remains cell 0 / `ed439de7`. The inspected notebook variants are not interchangeable:
+
+- cell 0: primary generic constrained random-search optimizer;
+- cell 1: manual fixed-weight evaluator;
+- cell 2: inconsistent test variant;
+- cell 16: hard-coded experiment with duplicated/unused inputs and positional date mismatch.
+
+The as-is role is now defined as:
+
+```text
+ordered strategy-equity curves
+  -> 1,751 source-form random non-negative allocations
+  -> static portfolio-equity combination
+  -> CAGR / unannualized daily std / MDD
+  -> CAGR >= 0.543 filter
+  -> minimum daily-std candidate
+  -> asymmetric 3-decimal weight truncation for replay/plot
+```
+
+Material source defects/ambiguities observed but not yet classified:
+
+- no seed or stored selected output;
+- no date alignment across inputs;
+- positional `Asset` access;
+- order-biased random sampler;
+- exact historical ordered input set absent;
+- final rounded portfolio is not the same weight vector whose risk/MDD are printed;
+- rounded portfolio does not re-check the CAGR constraint;
+- no qualifying candidate causes an uncaught failure.
+
+Representative archived four-ETF result workbooks provide a viable future characterization set because their generated filenames share 2022-01-03~2023-05-16 endpoints. They do not prove the historical run's exact inputs.
+
+**Gate B: COMPLETE. Gate C: NEXT.**
+
+Gate C must freeze source invariants and, if a representative replay is created, explicitly record the chosen input order and seed as characterization parameters rather than historical provenance.

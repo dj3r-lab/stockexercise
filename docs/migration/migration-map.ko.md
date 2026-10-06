@@ -3517,3 +3517,44 @@ Gate A: **COMPLETE**.
 다음 작업은 portfolio-optimizer source variant와 representative input workbook을 Gate B에서 deep
 trace하여, Gate C faithful baseline을 만들 수 있는지 또는 Gate D에서 target을 주로 REDESIGN으로
 분류해야 하는지를 판단하는 것이다.
+
+
+### 26.2 Gate B deep trace
+
+Target #16 Gate B를 완료했다.
+
+Primary source는 cell 0 / `ed439de7`로 유지한다. Inspected notebook variant는 서로 interchangeable하지 않다.
+
+- cell 0: primary generic constrained random-search optimizer;
+- cell 1: manual fixed-weight evaluator;
+- cell 2: inconsistent test variant;
+- cell 16: duplicated/unused input과 positional date mismatch가 있는 hard-coded experiment.
+
+As-is role:
+
+```text
+ordered strategy-equity curves
+  -> source-form random non-negative allocation 1,751개
+  -> static portfolio-equity combination
+  -> CAGR / unannualized daily std / MDD
+  -> CAGR >= 0.543 filter
+  -> minimum daily-std candidate
+  -> replay/plot용 asymmetric 3-decimal weight truncation
+```
+
+아직 Gate D classification을 하지 않은 material source defect/ambiguity:
+
+- seed 및 stored selected output 없음;
+- input 간 date alignment 없음;
+- positional `Asset` access;
+- order-biased random sampler;
+- exact historical ordered input set 부재;
+- final rounded portfolio와 printed risk/MDD가 계산된 weight vector가 서로 다름;
+- rounded portfolio에서 CAGR constraint 재검사 없음;
+- qualifying candidate 0개일 때 uncaught failure.
+
+Archived 4-ETF result workbook은 generated filename endpoint가 모두 2022-01-03~2023-05-16이므로 future characterization set 후보로 사용할 수 있다. 그러나 historical run의 exact input이었다는 증거는 아니다.
+
+**Gate B: COMPLETE. Gate C: NEXT.**
+
+Gate C에서 source invariant를 freeze하고 representative replay를 만든다면 chosen input order와 seed를 historical provenance가 아닌 characterization parameter로 명시해야 한다.
