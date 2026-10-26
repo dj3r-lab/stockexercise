@@ -3187,3 +3187,70 @@ Ruff: PASS
 ```
 
 Redesigned production code를 통과시키기 위해 Gate C characterization fixture를 수정해서는 안 된다.
+
+
+### 60.5 준비된 Gate E acceptance reference — 실행 검증 대기
+
+새로운 독립 계산 renewal acceptance fixture:
+`tests/fixtures/portfolio_optimizer/renewal_acceptance_seed0.json`.
+
+Frozen `input.csv`, `seed=0`, `trials=1751`, `cagr_floor=0.543`, `initial_asset=250000` 기준
+잠정 기대 결과는 selected trial 1270, eligible count 1634, final Asset 465933,
+CAGR 0.5782384428983094, daily population std 0.009315598744769317, MDD -8.65%다.
+새 reference에는 selected 338-point integer equity path 전체가 포함된다. 이는 frozen CSV와
+CPython 호환 MT19937 난수열로 독립 계산했다. 첫 난수들과 trial-1270 weight는 Python
+`random.Random(0)`을 사용해 별도 대조했다.
+
+이 값은 **Gate D에서 승인한 renewal behavior reference이지 과거 실행 결과가 아니다**.
+Agent-local synthetic unit test: `28 passed` (Python 3.13). Source fixture를 통한 end-to-end
+regression, repository 전체 pytest, Ruff는 **agent runtime에서 NOT RUN**이며 사용자
+노트북의 Gate F PASS가 필요하다. Source characterization fixture는 변경하지 않았다.
+불일치가 발생하면 최초 divergence를 확인하고, 단순 테스트 통과를 위해 expected 값을
+덮어써서는 안 된다.
+
+
+### 60.6 Gate F reference 정정 — executable acceptance 재검증 대기
+
+사용자 노트북의 target #16 focused Gate F 결과는 `29 passed, 1 failed`였으며,
+기존 `renewal_acceptance_seed0.json`의 숫자와 Python 계산이 불일치했다.
+기존 reference는 두 번째 row equity를 249999로 기록했지만, 해당 row의 4개 input asset은
+모두 250000이어서 Python의 승인된 source-order 가중합 정수 절삭 결과는 250000이다.
+최초 divergence는 20220104이며 총 1개 equity row에 차이가 확인되었다.
+
+별도로 분리된 Gate D renewal acceptance reference를 Python `random.Random(seed)`,
+승인된 exponential-transform sampler, source-order integer truncation, population std,
+calendar CAGR, running-peak MDD로 독립 재계산했다. 정정한 selected daily std는
+`0.009315598744769317`이다. Selected trial 1270, eligible count 1634, final Asset 465933,
+MDD -8.65%는 유지되었다. Production code, test, frozen Gate C fixture는 변경하지 않았다.
+기존 비-Python 생성 acceptance 값의 오류를 정정한 것으로 전략 semantics 변경은 아니다.
+
+정정 이후 focused/full pytest 및 Ruff는 **아직 재실행하지 않았다**.
+따라서 Gate F 상태는 verification pending이다.
+
+### 60.7 Gate F executable acceptance — 2026-10-26 사용자 검증 통과
+
+새로운 **renewal acceptance reference** 정정 이후 사용자 노트북에서 얻은 결과:
+
+```text
+python -m pytest -q
+195 passed in 3.70s
+
+python -m ruff check .
+All checks passed!
+
+git diff --check
+(출력 없음; PASS)
+```
+
+전체 pytest에는 target #16 focused/regression test가 포함된다. 사용자는 focused 명령도
+Gate F 단계에서 실행했다고 보고했지만, 정정 이후 focused test의 별도 통과 개수는 제공하지 않았다.
+위 결과는 개인 로컬 working tree에서 agent가 직접 재실행한 것이 아니라 **사용자가 보고한 검증**이다.
+
+`renewal_acceptance_seed0.json`의 새 seeded-search acceptance는 불변인 Gate C source
+characterization과 별개다: `seed=0`, `trials=1751`, `cagr_floor=0.543`,
+`initial_asset=250000`, selected trial `1270`, eligible count `1634`, final Asset `465933`,
+selected daily population std 약 `0.009315598744769317`, MDD `-8.65%`.
+기존 잘못된 acceptance path의 독립 정정 근거는 60.6절에 보존하며, 승인된 Gate D 금융
+semantics 자체를 변경한 것은 아니다.
+
+**Gate F: PASS (사용자 검증).** 로컬 미커밋 변경분은 별도 review와 통합이 필요하다.

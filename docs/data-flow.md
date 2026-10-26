@@ -4583,3 +4583,31 @@ A faithful historical final-weight oracle is not available because:
 Gate C must not invent a historical selected weight. The next baseline step should distinguish:
 - immutable source characterization/invariants; and
 - a deterministic representative replay using an explicitly recorded input set/order and seed, clearly labeled as source-derived characterization rather than a recovered historical run.
+
+
+## 33. Target #16 renewal Gate E data flow — not yet Gate F validated
+
+The new target-local renewal path is distinct from the as-is source flow in section 32:
+
+```text
+frozen normalized strategy equity input matrix
+ -> explicitly typed PortfolioEquityCurve per ordered strategy
+ -> strict matching date vectors / positive finite assets / common initial capital validation
+ -> seeded, exchangeable Dirichlet(1,...,1) long-only candidates
+ -> integer-truncated composite equity on each row after initialization
+ -> adjacent daily simple returns / population std / shared calendar CAGR and MDD
+ -> CAGR >= configured floor -> minimum daily std (first tie wins)
+ -> one full-precision selected candidate and 338 row state points in the seed-0 fixture
+```
+
+No new I/O or runtime side effects occur in the core; CSV fixture loading remains in tests.
+The source-form sampler and its rounded replay remain frozen under Gate C and are not runtime modes.
+The path is **implemented, with executable Gate F regression pending**.
+
+## 34. Target #16 Gate F data-flow validation state
+
+The target-local calculation flow in section 33 is now covered by a **user-verified** complete
+repository pytest run (`195 passed in 3.70s`) and clean Ruff on 2026-10-26.
+The earlier Gate E pending statement describes the pre-validation state; this section records the
+subsequent status. The source characterization path in section 32 remains separate and unchanged.
+See `docs/validation.md` section 60.7 for validation detail.

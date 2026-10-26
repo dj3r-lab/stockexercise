@@ -11,7 +11,7 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-Twelve migration slices are complete through Gate G and integrated into `main`:
+Fifteen migration slices are complete through Gate G and integrated into `main`:
 
 1. **KFAC BTC backtest**
    - full 2,087-row equity regression;
@@ -69,14 +69,32 @@ Twelve migration slices are complete through Gate G and integrated into `main`:
    - final Asset 3,495,957,225 KRW; legacy MDD -10.62%; legacy CAGR 0.3093112519046879;
    - preserves current-first 1..12-month cumulative-horizon scoring and source binary64 accounting order; corrected cash accounting and canonical calendar CAGR remain deferred.
 
-The current repository validation result after PR #8 shared-accounting integration is:
+13. **Domestic-equity factor-ranking/selection redesign**
+   - validated against the approved synthetic selection contract; exact historical selection
+     equivalence is not claimed; integrated through PR #10.
+14. **Weighted-momentum (WMA) quant/USD allocation**
+   - target-specific source-derived compatibility/regression with the shared accounting kernel;
+     integrated through PR #11.
+15. **SmallMT dollar-market timing (corrected)**
+   - target-local correction for same-row entry/exit and negative-USD holdings;
+     validated against separate source and corrected references; integrated through PR #12.
+
+**Current integration and validation snapshot (2026-10-26):** `main` contains 15 integrated
+migration targets. The last recorded user-verified complete `main` suite was `165 passed in
+2.59s` with Ruff passing. On this target-16 work branch, the **uncommitted** constrained
+portfolio search is locally **Gate F validated** (`195 passed in 3.70s`, Ruff passing,
+`git diff --check` clean). Target #16 is **not yet merged into main**. These runs refer
+to different repository states and must not be conflated. See
+`docs/validation.md` section 60.7 and `docs/migration/migration-map.md` section 26.7.
+
+Historical validation at PR #8 shared-accounting integration was:
 
 ```text
 135 passed in 1.96s
 All checks passed!
 ```
 
-Across the twelve completed slices, the implemented shared calculation boundaries
+Across the first twelve completed slices, the implemented shared calculation boundaries
 now include the metrics layer and the narrow fifth/eleventh/twelfth quant/USD
 monetary transition in `stockexercise.usd_quant_accounting`. The three allocation
 policies remain strategy-local, while the shared kernel is regression-validated
@@ -183,12 +201,17 @@ normalized strategy input
     ├─ normalized fundamental input ────→ stockexercise.domestic_fundamental_factors
     ├─ aligned small-cap closes ────────→ stockexercise.small_cap_market_timing
     ├─ locked FX/quant rows ────────────→ stockexercise.usd_quant_inverse_volatility
-    └─ locked FX/quant rows ────────────→ stockexercise.usd_quant_momentum_score
+    ├─ locked FX/quant rows ────────────→ stockexercise.usd_quant_momentum_score
+    ├─ domestic selection candidates ──→ stockexercise.domestic_equity_selection
+    ├─ WMA FX/quant rows ──────────────→ stockexercise.usd_quant_wma
+    ├─ aligned SmallMT/FX/quant rows ─→ stockexercise.usd_quant_smallmt
+    └─ aligned strategy equity curves → stockexercise.constrained_portfolio_search (branch)
 
 quant/USD family runners
     ├─ usd_quant_50_50 ────────────────┐
     ├─ usd_quant_inverse_volatility ───┼─→ stockexercise.usd_quant_accounting
-    └─ usd_quant_momentum_score ───────┘
+    ├─ usd_quant_momentum_score ───────┤
+    └─ usd_quant_wma ─────────────────┘
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
@@ -201,7 +224,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-The twelve implemented migration slices intentionally retain different execution, sizing,
+The fifteen main-integrated migration slices intentionally retain different execution, sizing,
 accounting, alignment, and precision semantics. Shared abstractions are limited
 to behavior that repeated migration evidence has actually justified.
 
@@ -215,12 +238,14 @@ python -m pytest -q
 python -m ruff check .
 ```
 
-Latest completed validation:
+Most recent **user-local target-16 branch** acceptance (not yet on `main`):
 
 ```text
-135 passed in 1.96s
+195 passed in 3.70s
 All checks passed!
 ```
+
+Last recorded validated `main` acceptance: `165 passed in 2.59s`, Ruff clean.
 
 ## Documentation
 

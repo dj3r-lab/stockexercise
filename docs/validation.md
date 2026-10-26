@@ -3204,3 +3204,73 @@ Ruff: PASS
 ```
 
 No Gate C characterization fixture may be rewritten to make the redesigned production code pass.
+
+
+### 60.5 Prepared Gate E acceptance reference — pending executable Gate F
+
+New independently calculated renewal acceptance fixture:
+`tests/fixtures/portfolio_optimizer/renewal_acceptance_seed0.json`.
+
+With frozen `input.csv`, `seed=0`, `trials=1751`, `cagr_floor=0.543`, `initial_asset=250000`,
+provisional expected selected trial is 1270, eligible count 1634, final Asset 465933,
+CAGR 0.5782384428983094, daily population std 0.009315598744769317, and MDD -8.65%.
+The reference contains the complete 338-point selected integer equity path. It was independently
+computed from the frozen CSV and a CPython-compatible MT19937 draw sequence; the first draws and
+trial-1270 weights were separately cross-checked against Python `random.Random(0)`.
+
+These are **Gate-D-approved renewal behavior reference values, not historical output**.
+Agent-local synthetic unit tests: `28 passed` (Python 3.13); source-fixture end-to-end regression,
+repository-wide pytest, and Ruff: **NOT RUN in agent runtime**. All require user-local Gate F PASS.
+The source-characterization fixtures have not been modified. If acceptance differs, investigate the
+first divergence; do not replace expected values solely to make a test pass.
+
+
+### 60.6 Gate F reference correction — executable acceptance still pending
+
+During user-local target-16 focused Gate F, `29 passed, 1 failed` because the
+previous `renewal_acceptance_seed0.json` disagreed with Python portfolio arithmetic.
+The old expectation gave second-row equity 249999 even though all four input
+curves begin with the same 250000 asset and Python's ordered weighted sum
+truncates to 250000. The first divergence occurs at 20220104 and
+1 equity rows differ from the old reference.
+
+The separate new Gate D acceptance reference was independently recalculated
+using Python `random.Random(seed)`, the approved exponential-transform sampler,
+source-ordered integer portfolio truncation, population std, calendar CAGR,
+and running-peak MDD. Corrected selected daily std: `0.009315598744769317`.
+Selection trial 1270, eligible count 1634, final Asset 465933, and MDD -8.65%
+were preserved. No production code, tests, or frozen Gate C artifact changed.
+The previous non-Python-generated acceptance values were incorrect; this is a
+**reference correction**, not an intentional change in strategy semantics.
+
+Post-correction focused/full pytest and Ruff: **NOT RUN yet**;
+Gate F remains pending until verified in the user's actual checkout.
+
+### 60.7 Gate F executable acceptance — user-verified on 2026-10-26
+
+In the target-16 local checkout after correcting the **new renewal** reference:
+
+```text
+python -m pytest -q
+195 passed in 3.70s
+
+python -m ruff check .
+All checks passed!
+
+git diff --check
+(no output; PASS)
+```
+
+The full pytest suite includes the target-16 focused and regression tests. The focused command
+was also run during the user's Gate F sequence, although a separate post-correction focused count
+was not supplied. This validation result is **USER-REPORTED**, not independently executed by the
+agent against the private local working tree.
+
+The renewed seeded-search acceptance in `renewal_acceptance_seed0.json` is distinct from the
+immutable Gate C source characterization: `seed=0`, `trials=1751`, `cagr_floor=0.543`,
+`initial_asset=250000`, selected trial `1270`, eligible count `1634`, selected final Asset `465933`,
+selected daily population std approximately `0.009315598744769317`, MDD `-8.65%`.
+The previously incorrect numerical acceptance path was independently corrected in section 60.6;
+the correction was **not** a change to approved Gate D financial semantics.
+
+**Gate F: PASS (user-verified).** Local uncommitted files remain to be reviewed and integrated.

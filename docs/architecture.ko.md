@@ -1017,3 +1017,20 @@ execution model, optimizer hierarchy, sampler mode flag는 도입하지 않는�
 
 Gate C source sampler와 rounded replay는 characterization evidence로만 유지하며 alternate runtime
 mode로 제공하지 않는다.
+
+
+### 50.1 Gate E 구현 boundary — Gate F 검증 전
+
+`stockexercise.constrained_portfolio_search`에 승인된 여섯 type/exception 및
+`run_constrained_portfolio_search(curves, config)`를 구현했다. Normalized calendar-date curve를
+명시적으로 입력받으며 XLSX/pandas에는 의존하지 않는다. 샘플링과 평가 회계는 target 내부에
+유지하고 CAGR/MDD는 기존 `stockexercise.metrics` 함수를 재사용한다. Internal evaluator와
+seeded sampler는 각각 별도로 테스트할 수 있다. Generic optimizer hierarchy, execution engine,
+persistence adapter는 도입하지 않았다. 현재는 **implemented이며 Gate F validation 전**이다.
+
+### 50.2 Gate F 검증 상태
+
+50.1절의 target-local module boundary는 2026-10-26 사용자 환경에서 전체 pytest
+(195 passed)와 Ruff (all checks passed)로 **검증**되었다.
+이는 검증 상태 기록이며 새로운 shared portfolio framework나 architecture decision은 아니다.
+Executable acceptance 기록은 `docs/validation.ko.md` 60.7절을 참조한다.

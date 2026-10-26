@@ -3791,3 +3791,37 @@ load_constrained_portfolio_search_csv(...)
 random-search slice임을 명시한다.
 
 **Gate D: COMPLETE. Gate E: NEXT.**
+
+
+### 26.6 Gate E 구현 — Gate F 검증 전
+
+Target-local `src/stockexercise/constrained_portfolio_search.py` 구현과 focused/regression test,
+독립된 renewal seed-0 acceptance reference를 준비했다.
+
+구현은 Gate D에서 승인한 Dirichlet(1,...,1) 분포, calendar/초기 자본의 exact 검증,
+source integer composite equity·daily-return population std·CAGR·MDD convention,
+full-precision selected weight, 명시적인 `NoEligiblePortfolioError` 진단을 따른다.
+
+현재 상태는 **IMPLEMENTED — GATE F PENDING**이며 `validated`가 아니다. 기존 Gate C의
+`input.csv`, `expected_trials.csv`, `expected_selected_equity.csv`, `metadata.json`은 변경하지 않았다.
+새 reference는 과거 실행의 복원이 아니라 별도의
+`tests/fixtures/portfolio_optimizer/renewal_acceptance_seed0.json`이다.
+
+다음 단계는 사용자 노트북에서 focused/full pytest와 Ruff, acceptance readback/reconciliation을
+수행한 뒤 Gate G를 진행하는 것이다.
+
+### 26.7 Gate F 검증 및 Gate G handoff 준비
+
+Target #16 Gate E는 `stockexercise.constrained_portfolio_search`에 구현했다. 최초 equity path
+불일치를 확인한 후 별도 redesigned acceptance reference를 정정했다. 승인된 Gate D 계약은
+변경하지 않았으며 불변인 Gate C characterization fixture도 수정하지 않았다.
+
+Gate F: **PASS, 사용자 검증** (2026-10-26): 전체 pytest `195 passed in 3.70s`,
+Ruff `All checks passed!`, `git diff --check` 출력 없음.
+정정 과정과 검증 근거는 `docs/validation.ko.md` 60.6–60.7절에 기록했다.
+
+Gate G: **IN PROGRESS**. 영문·국문 canonical documentation과 work log handoff를
+정리하고 있다. 현 단계에서는 target #16을 아직 commit/push하거나 `main`에 통합하지 않았다.
+Dirichlet sampler 변경은 의도적 비호환성으로, 과거의 실제 selected portfolio 복원은 아니다.
+
+다음 단계: 로컬 working tree diff 및 stage 대상 검토 후 reviewable branch commit 준비.

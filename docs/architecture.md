@@ -1019,3 +1019,20 @@ renewal rule justified by Gate D.
 
 The Gate C source sampler and rounded replay are retained only as characterization evidence. They are not
 alternate runtime modes.
+
+
+### 50.1 Gate E implemented boundary — Gate F pending
+
+`stockexercise.constrained_portfolio_search` now has the six approved types/exception and
+`run_constrained_portfolio_search(curves, config)`. It consumes explicit normalized calendar-date
+curves (not XLSX/pandas), keeps sampled/evaluation accounting within the target, and reuses the
+existing `stockexercise.metrics` functions for CAGR and MDD. Its internal evaluator is testable
+separately from the seeded sampler. No generic optimizer hierarchy, execution engine, or persistence
+adapter is added. This is an **implemented but not Gate F validated** slice.
+
+### 50.2 Gate F validation state
+
+The target-local module boundary described in section 50.1 was **user-validated** on
+2026-10-26 with complete repository pytest (195 passed) and Ruff (all checks passed).
+This is a validation-state update, not a new shared portfolio framework or architecture decision.
+See `docs/validation.md` section 60.7 for the executable acceptance record.

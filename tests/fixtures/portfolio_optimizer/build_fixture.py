@@ -23,14 +23,31 @@ INITIAL_ASSET = 250_000
 SOURCE_TRIALS = 1_751
 SOURCE_CAGR_FLOOR = 0.543
 INPUTS = (
-    ("KBSTAR 200에너지화학", "실험용/변동성돌파/포폴/KBSTAR 200에너지화학_Asset_20220103-20230516_k=0.2.xlsx", "be48ef5176e0ec712aa73c70a7508fee8ae49e37"),
-    ("KBSTAR 비메모리반도체액티브", "실험용/변동성돌파/포폴/KBSTAR 비메모리반도체액티브_Asset_20220103-20230516_k=0.2.xlsx", "2fb87774472611d67e30c5c1b313067434559800"),
-    ("TIGER 200 중공업", "실험용/변동성돌파/포폴/TIGER 200 중공업_Asset_20220103-20230516_k=0.2.xlsx", "8ac2cc3df3e65d883c910631127e6b069fa16dc5"),
-    ("TIGER 2차전지테마", "실험용/변동성돌파/포폴/TIGER 2차전지테마_Asset_20220103-20230516_k=0.2.xlsx", "08a1de07a52056df8bebd6e946a321f22b2b1bbe"),
+    (
+        "KBSTAR 200에너지화학",
+        "실험용/변동성돌파/포폴/KBSTAR 200에너지화학_Asset_20220103-20230516_k=0.2.xlsx",
+        "be48ef5176e0ec712aa73c70a7508fee8ae49e37",
+    ),
+    (
+        "KBSTAR 비메모리반도체액티브",
+        "실험용/변동성돌파/포폴/KBSTAR 비메모리반도체액티브_Asset_20220103-20230516_k=0.2.xlsx",
+        "2fb87774472611d67e30c5c1b313067434559800",
+    ),
+    (
+        "TIGER 200 중공업",
+        "실험용/변동성돌파/포폴/TIGER 200 중공업_Asset_20220103-20230516_k=0.2.xlsx",
+        "8ac2cc3df3e65d883c910631127e6b069fa16dc5",
+    ),
+    (
+        "TIGER 2차전지테마",
+        "실험용/변동성돌파/포폴/TIGER 2차전지테마_Asset_20220103-20230516_k=0.2.xlsx",
+        "08a1de07a52056df8bebd6e946a321f22b2b1bbe",
+    ),
 )
 
 _NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 _REF = re.compile(r"([A-Z]+)([0-9]+)")
+
 
 @dataclass(frozen=True, slots=True)
 class Curve:
@@ -40,6 +57,7 @@ class Curve:
     raw_sha256: str
     dates: tuple[str, ...]
     assets: tuple[float, ...]
+
 
 @dataclass(frozen=True, slots=True)
 class Eval:
@@ -52,6 +70,7 @@ class Eval:
     running_peaks: tuple[int, ...]
     worst_mdds: tuple[float, ...]
 
+
 def _col(ref: str) -> int:
     m = _REF.fullmatch(ref)
     if m is None:
@@ -61,12 +80,16 @@ def _col(ref: str) -> int:
         n = n * 26 + ord(ch) - ord("A") + 1
     return n - 1
 
+
 def _shared(z: zipfile.ZipFile) -> list[str]:
     try:
         root = ET.fromstring(z.read("xl/sharedStrings.xml"))
     except KeyError:
         return []
-    return ["".join(t.text or "" for t in si.iter(f"{{{_NS}}}t")) for si in root.findall(f"{{{_NS}}}si")]
+    return [
+        "".join(t.text or "" for t in si.iter(f"{{{_NS}}}t")) for si in root.findall(f"{{{_NS}}}si")
+    ]
+
 
 def _value(c: ET.Element, shared: list[str]) -> str | float | int | None:
     t = c.attrib.get("t")
@@ -84,6 +107,7 @@ def _value(c: ET.Element, shared: list[str]) -> str | float | int | None:
     x = float(raw)
     return int(x) if x.is_integer() else x
 
+
 def _sheet(path: Path) -> list[list[str | float | int | None]]:
     with zipfile.ZipFile(path) as z:
         shared = _shared(z)
@@ -99,12 +123,14 @@ def _sheet(path: Path) -> list[list[str | float | int | None]]:
         out.append([cells.get(i) for i in range(max_i + 1)])
     return out
 
+
 def _date(v: object) -> str:
     s = str(v).strip()
     if s.endswith(".0"):
         s = s[:-2]
     datetime.strptime(s, "%Y%m%d")
     return s
+
 
 def _load(root: Path, spec: tuple[str, str, str]) -> Curve:
     label, rel, blob = spec
@@ -117,7 +143,10 @@ def _load(root: Path, spec: tuple[str, str, str]) -> Curve:
     for row in rows[1:]:
         dates.append(_date(row[1]))
         assets.append(float(row[2]))
-    return Curve(label, rel, blob, hashlib.sha256(path.read_bytes()).hexdigest(), tuple(dates), tuple(assets))
+    return Curve(
+        label, rel, blob, hashlib.sha256(path.read_bytes()).hexdigest(), tuple(dates), tuple(assets)
+    )
+
 
 def _weights(rng: random.Random, n: int) -> tuple[float, ...]:
     theta = [rng.uniform(0, math.pi) for _ in range(n - 2)]
@@ -126,14 +155,17 @@ def _weights(rng: random.Random, n: int) -> tuple[float, ...]:
     xn = math.cos(theta[0])
     for i in range(1, n - 1):
         xs.append(xn)
-        xn = math.sqrt(1 - sum(x*x for x in xs)) * math.cos(theta[i])
+        xn = math.sqrt(1 - sum(x * x for x in xs)) * math.cos(theta[i])
     xs.append(xn)
-    xs.append(math.sqrt(1 - sum(x*x for x in xs)))
-    return tuple(x*x for x in xs)
+    xs.append(math.sqrt(1 - sum(x * x for x in xs)))
+    return tuple(x * x for x in xs)
+
 
 def _eval(weights: tuple[float, ...], curves: tuple[Curve, ...]) -> Eval:
     dates = curves[0].dates
-    period = (datetime.strptime(dates[-1], "%Y%m%d") - datetime.strptime(dates[0], "%Y%m%d")).days / 365
+    period = (
+        datetime.strptime(dates[-1], "%Y%m%d") - datetime.strptime(dates[0], "%Y%m%d")
+    ).days / 365
     equity = [INITIAL_ASSET]
     rets = []
     max_legacy = [0]
@@ -155,12 +187,23 @@ def _eval(weights: tuple[float, ...], curves: tuple[Curve, ...]) -> Eval:
     mean = sum(rets) / len(rets)
     std = math.sqrt(sum((r - mean) ** 2 for r in rets) / len(rets))
     final = equity[-1]
-    return Eval(final, (final / INITIAL_ASSET) ** (1 / period) - 1, std, mdds[-1], tuple(equity), tuple(rets), tuple(peaks), tuple(worst))
+    return Eval(
+        final,
+        (final / INITIAL_ASSET) ** (1 / period) - 1,
+        std,
+        mdds[-1],
+        tuple(equity),
+        tuple(rets),
+        tuple(peaks),
+        tuple(worst),
+    )
+
 
 def _rounded(w: tuple[float, ...]) -> tuple[float, ...]:
-    out = [math.trunc(1000*x) / 1000 for x in w[:-1]]
+    out = [math.trunc(1000 * x) / 1000 for x in w[:-1]]
     out.append(1 - sum(out))
     return tuple(out)
+
 
 def _csv(path: Path, header: list[str], rows: list[list[object]]) -> None:
     with path.open("w", encoding="utf-8", newline="") as f:
@@ -168,13 +211,18 @@ def _csv(path: Path, header: list[str], rows: list[list[object]]) -> None:
         w.writerow(header)
         w.writerows(rows)
 
+
 def build(legacy_root: Path, output: Path, seed: int) -> None:
     curves = tuple(_load(legacy_root, spec) for spec in INPUTS)
     dates = curves[0].dates
     if any(c.dates != dates for c in curves[1:]):
         raise ValueError("representative input calendars are not exactly equal")
     output.mkdir(parents=True, exist_ok=True)
-    _csv(output/"input.csv", ["Date", *(c.label for c in curves)], [[d, *(c.assets[i] for c in curves)] for i, d in enumerate(dates)])
+    _csv(
+        output / "input.csv",
+        ["Date", *(c.label for c in curves)],
+        [[d, *(c.assets[i] for c in curves)] for i, d in enumerate(dates)],
+    )
     rng = random.Random(seed)
     trials = []
     eligible = []
@@ -184,10 +232,35 @@ def build(legacy_root: Path, output: Path, seed: int) -> None:
         e = _eval(w, curves)
         ok = e.cagr >= SOURCE_CAGR_FLOOR
         max_cagr = max(max_cagr, e.cagr)
-        trials.append([i, *[format(x, ".17g") for x in w], e.final_asset, format(e.cagr, ".17g"), format(e.daily_std, ".17g"), format(e.mdd_percent, ".17g"), int(ok)])
+        trials.append(
+            [
+                i,
+                *[format(x, ".17g") for x in w],
+                e.final_asset,
+                format(e.cagr, ".17g"),
+                format(e.daily_std, ".17g"),
+                format(e.mdd_percent, ".17g"),
+                int(ok),
+            ]
+        )
         if ok:
             eligible.append((i, w, e))
-    _csv(output/"expected_trials.csv", ["Trial","Weight1","Weight2","Weight3","Weight4","FinalAsset","CAGR","DailyStd","MDDPercent","Eligible"], trials)
+    _csv(
+        output / "expected_trials.csv",
+        [
+            "Trial",
+            "Weight1",
+            "Weight2",
+            "Weight3",
+            "Weight4",
+            "FinalAsset",
+            "CAGR",
+            "DailyStd",
+            "MDDPercent",
+            "Eligible",
+        ],
+        trials,
+    )
     if not eligible:
         raise RuntimeError(f"no eligible candidate; max_cagr={max_cagr:.17g}")
     trial, full_w, full_e = min(eligible, key=lambda x: x[2].daily_std)
@@ -195,31 +268,87 @@ def build(legacy_root: Path, output: Path, seed: int) -> None:
     round_e = _eval(round_w, curves)
     rows = []
     for i, d in enumerate(dates):
-        ret = "" if i == 0 else format(round_e.daily_returns[i-1], ".17g")
-        rows.append([d, round_e.equity[i], ret, round_e.running_peaks[i], format(round_e.worst_mdds[i], ".17g")])
-    _csv(output/"expected_selected_equity.csv", ["Date","Asset","DailyReturn","RunningPeak","WorstMDDPercent"], rows)
+        ret = "" if i == 0 else format(round_e.daily_returns[i - 1], ".17g")
+        rows.append(
+            [
+                d,
+                round_e.equity[i],
+                ret,
+                round_e.running_peaks[i],
+                format(round_e.worst_mdds[i], ".17g"),
+            ]
+        )
+    _csv(
+        output / "expected_selected_equity.csv",
+        ["Date", "Asset", "DailyReturn", "RunningPeak", "WorstMDDPercent"],
+        rows,
+    )
     meta = {
         "characterization_only": True,
         "historical_run_recovered": False,
-        "source": {"legacy_revision": LEGACY_REVISION, "notebook_blob": NOTEBOOK_BLOB, "cell_index": 0, "cell_id": "ed439de7"},
-        "parameters": {"seed": seed, "trials": SOURCE_TRIALS, "cagr_floor": SOURCE_CAGR_FLOOR, "initial_asset_krw": INITIAL_ASSET},
-        "inputs": [{"position": i+1, "label": c.label, "path": c.source_path, "git_blob": c.git_blob, "raw_sha256": c.raw_sha256, "rows": len(c.dates), "first_date": c.dates[0], "last_date": c.dates[-1]} for i,c in enumerate(curves)],
-        "calendar": {"rows": len(dates), "first_date": dates[0], "last_date": dates[-1], "all_input_dates_exactly_equal": True},
+        "source": {
+            "legacy_revision": LEGACY_REVISION,
+            "notebook_blob": NOTEBOOK_BLOB,
+            "cell_index": 0,
+            "cell_id": "ed439de7",
+        },
+        "parameters": {
+            "seed": seed,
+            "trials": SOURCE_TRIALS,
+            "cagr_floor": SOURCE_CAGR_FLOOR,
+            "initial_asset_krw": INITIAL_ASSET,
+        },
+        "inputs": [
+            {
+                "position": i + 1,
+                "label": c.label,
+                "path": c.source_path,
+                "git_blob": c.git_blob,
+                "raw_sha256": c.raw_sha256,
+                "rows": len(c.dates),
+                "first_date": c.dates[0],
+                "last_date": c.dates[-1],
+            }
+            for i, c in enumerate(curves)
+        ],
+        "calendar": {
+            "rows": len(dates),
+            "first_date": dates[0],
+            "last_date": dates[-1],
+            "all_input_dates_exactly_equal": True,
+        },
         "selection": {
             "eligible_count": len(eligible),
             "selected_trial": trial,
             "full_precision_weights": full_w,
-            "full_precision_metrics": {"final_asset": full_e.final_asset, "cagr": full_e.cagr, "daily_std": full_e.daily_std, "mdd_percent": full_e.mdd_percent},
+            "full_precision_metrics": {
+                "final_asset": full_e.final_asset,
+                "cagr": full_e.cagr,
+                "daily_std": full_e.daily_std,
+                "mdd_percent": full_e.mdd_percent,
+            },
             "rounded_weights": round_w,
-            "rounded_metrics": {"final_asset": round_e.final_asset, "cagr": round_e.cagr, "daily_std": round_e.daily_std, "mdd_percent": round_e.mdd_percent, "passes_cagr_floor": round_e.cagr >= SOURCE_CAGR_FLOOR},
+            "rounded_metrics": {
+                "final_asset": round_e.final_asset,
+                "cagr": round_e.cagr,
+                "daily_std": round_e.daily_std,
+                "mdd_percent": round_e.mdd_percent,
+                "passes_cagr_floor": round_e.cagr >= SOURCE_CAGR_FLOOR,
+            },
             "max_sampled_cagr": max_cagr,
         },
     }
-    for name in ("input.csv","expected_trials.csv","expected_selected_equity.csv"):
-        raw = (output/name).read_bytes()
-        meta.setdefault("fixtures", {})[name] = {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
-    (output/"metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    for name in ("input.csv", "expected_trials.csv", "expected_selected_equity.csv"):
+        raw = (output / name).read_bytes()
+        meta.setdefault("fixtures", {})[name] = {
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "bytes": len(raw),
+        }
+    (output / "metadata.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     print(json.dumps(meta["selection"], ensure_ascii=False, indent=2))
+
 
 def main() -> int:
     p = argparse.ArgumentParser()
@@ -233,6 +362,7 @@ def main() -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

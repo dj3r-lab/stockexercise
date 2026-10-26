@@ -3786,3 +3786,37 @@ The names deliberately describe a constrained random-search slice rather than a 
 project-wide “portfolio optimizer”.
 
 **Gate D: COMPLETE. Gate E: NEXT.**
+
+
+### 26.6 Gate E implementation — not yet Gate F validated
+
+The target-local `src/stockexercise/constrained_portfolio_search.py` implementation, focused tests,
+regression tests, and independent renewal seed-0 acceptance reference have been prepared.
+
+The implementation applies the Gate D-approved Dirichlet(1,...,1) distribution; exact input
+calendar/initial-asset validation; source integer-composite-equity/daily-return population-std/CAGR/MDD
+conventions; full-precision selected weights; and explicit `NoEligiblePortfolioError` diagnostics.
+
+The target remains **IMPLEMENTED — GATE F PENDING**, not `validated`. The original Gate C
+`input.csv`, `expected_trials.csv`, `expected_selected_equity.csv`, and `metadata.json` are unchanged.
+The redesigned reference is a separate
+`tests/fixtures/portfolio_optimizer/renewal_acceptance_seed0.json`, not a recovered legacy run.
+
+Next: user-local focused/complete pytest and Ruff checks, then acceptance readback/reconciliation and Gate G.
+
+### 26.7 Gate F acceptance and Gate G handoff preparation
+
+Target #16 Gate E is implemented in `stockexercise.constrained_portfolio_search`; the separate
+redesigned acceptance reference was corrected following the first equity-path divergence.
+No approved Gate D contract changed, and no immutable Gate C characterization fixture was revised.
+
+Gate F: **PASS, user-verified** on 2026-10-26: complete pytest `195 passed in 3.70s`,
+Ruff `All checks passed!`, and `git diff --check` with no output.
+The exact correction and validation evidence is in `docs/validation.md`, sections 60.6–60.7.
+
+Gate G: **IN PROGRESS**. The paired canonical documentation and work-log handoff are being
+reconciled. Target #16 is **not yet committed/pushed or integrated into main** at this handoff.
+The redesigned Dirichlet sampler remains an explicit intentional incompatibility with the historical
+source, not a reconstructed historical selected portfolio.
+
+Next: review the local working-tree diff and staged file list, then prepare a reviewable branch commit.

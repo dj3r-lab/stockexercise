@@ -4575,3 +4575,31 @@ Gate C에서 historical selected weight를 만들어내어 과거 결과라고 �
 
 - immutable source characterization/invariant;
 - 명시적으로 기록한 representative input set/order와 seed를 사용하는 deterministic replay. 이는 recovered historical run이 아니라 source-derived characterization임을 표시해야 한다.
+
+
+## 33. Target #16 renewal Gate E 데이터 흐름 — Gate F 검증 전
+
+32절의 as-is source flow와 구분되는 새 target-local renewal 경로는 다음과 같다.
+
+```text
+frozen normalized strategy equity 입력 행렬
+ -> ordered strategy별 typed PortfolioEquityCurve
+ -> date vector 일치 / positive finite asset / 공통 initial capital 검증
+ -> seeded exchangeable Dirichlet(1,...,1) long-only candidate
+ -> 초기화 이후 매 row composite equity integer truncation
+ -> 인접 daily simple returns / population std / shared calendar CAGR 및 MDD
+ -> CAGR >= configured floor -> 최저 daily std 선택 (동률이면 최초 candidate)
+ -> 하나의 full-precision selected candidate와 seed-0 fixture의 338 row state
+```
+
+Core에는 새 I/O/runtime side effect가 없고 CSV fixture load는 test에서 수행한다.
+Source-form sampler와 rounded replay는 Gate C에 별도 보존하며 runtime mode로 제공하지 않는다.
+현재 상태는 **implemented, executable Gate F regression pending**이다.
+
+## 34. Target #16 Gate F 데이터 흐름 검증 상태
+
+33절의 target-local 계산 흐름은 2026-10-26 사용자 환경에서 전체 pytest
+(`195 passed in 3.70s`)와 Ruff 통과로 **검증**되었다.
+33절의 pending 표시는 검증 이전 Gate E 상태를 기록하며, 본 절이 후속 상태를 기록한다.
+32절 source characterization flow는 계속 분리되어 있으며 변경하지 않았다.
+검증 상세는 `docs/validation.ko.md` 60.7절을 참조한다.
