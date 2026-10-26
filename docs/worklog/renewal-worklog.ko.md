@@ -1,36 +1,40 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-26 14:36 KST
+Last updated: 2026-10-26 18:47 KST
 Active gate: Gate A — Inventory
-Active target: remaining legacy INSPECT / DEFER families — Pine Script and local-only KOSPI/KOSDAQ archive
-Overall status: in progress — 16 migration targets integrated through Gate G; post-merge main checks user-reported PASS; remaining Gate A disposition pending
+Active target: local-only KOSPI/KOSDAQ dated snapshot archive — provenance and source-generator trace
+Overall status: in progress — 16 migration slices completed through Gate G; Pine Script INSPECT / DEFER; dated domestic snapshot sample verified but point-in-time lineage incomplete
 
 Last completed:
-- GitHub VERIFIED: sixteenth target PR #13 merged on 2026-10-26; merged code commit `75b2875c07bfea5dd7eec1f095d9d3aafd68b004`.
-- GitHub VERIFIED: post-merge documentation-only closure was committed to `main` at `acf2e9a1459fb973dcb07a0d0c5a534b669e081c` (2026-10-26 14:12 KST).
-- USER-REPORTED: the requested latest-main local verification commands completed successfully, including pytest, Ruff, and Git checks. Exact stdout/test count and locally checked full HEAD were not supplied; agent did not execute these checks.
-- Gate A breadth-first inventory identifies two remaining `INSPECT / DEFER` source families; no new migration target is approved.
+- USER DECISION: defer the separate Pine Script family without attempting a Pine-to-Python migration; continue with the local domestic archive.
+- VERIFIED local byte inspection: user-uploaded 2023-02-28 KOSPI/KOSDAQ/selected-name triple; 773 + 1,526 = 2,299 same-date saved universe rows; 32/32 selected names matched (10 KOSPI, 22 KOSDAQ).
+- VERIFIED: 56 common named snapshot fields plus exported index, three-sheet structure, no persisted formulas; 33/10 excluded/held company rows; Excel missing-value/text normalization hazards.
+- VERIFIED: 11/32 historical selected names fail current redesigned positive-PER/PCR eligibility; 20/32 overlap with archived 2022-10-04 names after one historical name normalization. No legacy selector or PIT-safe baseline is claimed.
+- INFERRED with source evidence: archived `stock program_ver_naver007KOSPI/KOSDAQ.ipynb` are strong writer candidates, but not exact-proven output-generator versions.
+- GitHub VERIFIED before this doc change: `main@dd09322eed6b39141306d4495a45ca1e275ed7ab`, including WL-20261026-05.
 
 Current work:
-- Reassess evidence and baseline feasibility for remaining Pine Script and local-only dated domestic-market archive before selecting another migration target.
+- Trace original domestic acquisition writer notebooks and `Values.py`, especially company-level filing availability, filename/collection timestamp and `시가총액(천)` unit semantics.
 
 Blockers:
-- Pine Script: matching TradingView execution settings and reproducible lower-timeframe trade/reference baseline have not been established.
-- Local-only `코스피 코스닥 정보/`: raw archive/generator and complete timestamp/provenance evidence are not available in the GitHub legacy snapshot.
+- No source-to-upload exact-run/commit identity or provider capture log; Excel core metadata does not certify data availability.
+- Financial statement filing/publication dates and revisions are absent from the uploaded raw workbook fields; cannot assert point-in-time or survivorship-safe inputs.
+- Pine Script still lacks matching TradingView lower-timeframe baseline and is separately deferred.
 
 Open questions:
-- Exact local pytest pass count, command output, and checked local HEAD have not been independently read back.
-- Does a representative reproducible Pine Script trade/output baseline exist, and is the historical script executable in its original TradingView context?
-- Is further migration of either deferred family justified relative to archiving or a future redesigned data pipeline?
+- Was the supplied 2023-02-28 sample produced by the archived `stock program_ver_naver007*` source version or a later fork?
+- What are precise company statement availability, source revision, market-cap unit, and trading-calendar semantics?
+- Should the raw dated archive remain research-only historical evidence, or can parts supply a well-specified diagnostic fixture for a future ingestion redesign?
 
 Next action:
-- Inspect candidate Pine Script trade/result artifacts in `stockexercise-legacy/코인전략/` against `코인전략/파인스크립트 코드.txt` to determine whether a reproducible historical baseline is available.
+- Perform a targeted source trace of `stockexercise-legacy/실험용/stock program_ver_naver007KOSPI.ipynb`, `stock program_ver_naver007KOSDAQ.ipynb`, and `Values.py` for date/availability and numeric-units contracts; do not begin a new migration slice until disposition is approved.
 
 Relevant evidence:
-- Code: `stockexercise-legacy/코인전략/파인스크립트 코드.txt`; `src/stockexercise/constrained_portfolio_search.py`
-- Tests: `python -m pytest -q`; `python -m ruff check .` (user-reported success; exact output unavailable)
-- Documentation: `docs/migration/legacy-inventory.md`, `docs/migration/legacy-inventory.ko.md` section 11.11; `docs/migration/migration-map.md`, `docs/migration/migration-map.ko.md` section 26.9; `docs/validation.md`, `docs/validation.ko.md` section 60.8
-- Git: `main@acf2e9a1459fb973dcb07a0d0c5a534b669e081c` before this work-log update; PR #13 https://github.com/dj3r-lab/stockexercise/pull/13
+- User-provided `archive-sample-20230228.zip` (untracked private source; no raw file added to repository)
+- Canonical: `docs/migration/legacy-inventory.md` and `docs/migration/legacy-inventory.ko.md` section 11.12
+- Previous domestic REDESIGN: `docs/migration/migration-map.md` and `docs/migration/migration-map.ko.md` section 23.9
+- Legacy source: `stockexercise-legacy/실험용/stock program_ver_naver007KOSPI.ipynb`, `stock program_ver_naver007KOSDAQ.ipynb`, `Values.py`
+- Previous Git: `main@dd09322eed6b39141306d4495a45ca1e275ed7ab`
 ---
 
 # Chronological Work Log
@@ -10436,3 +10440,82 @@ Compare `stockexercise-legacy/코인전략/` candidate trade/result artifacts wi
 - Tests: `tests/test_constrained_portfolio_search.py`, `tests/test_constrained_portfolio_search_regression.py`; user-reported full-suite command
 - Docs: `docs/migration/legacy-inventory.md`, `docs/migration/legacy-inventory.ko.md`, `docs/migration/migration-map.md`, `docs/validation.md` and matching Korean counterpart
 - Git: `main@acf2e9a1459fb973dcb07a0d0c5a534b669e081c` before this log-only commit; https://github.com/dj3r-lab/stockexercise/pull/13
+
+## WL-20261026-06 — Local 2023-02-28 archive sample inspection and Gate A continuation
+
+**Time:** 2026-10-26 18:47 KST  
+**Status:** in progress — domestic local archive provenance  
+**Gate:** Gate A — Inventory
+
+### Objective
+
+사용자 요청에 따라 TradingView Pine Script migration은 `INSPECT / DEFER` 상태로 유지하고 local-only `코스피 코스닥 정보/`의 2023-02-28 historical input/output 표본을 검사하여 baseline 가능성과 provenance blocker를 확인한다.
+
+### Starting point
+
+- 이전 GitHub Work Log `WL-20261026-05`, `main@dd09322eed6b39141306d4495a45ca1e275ed7ab`.
+- 기존 2022-10-04 snapshot 및 35-name output은 조사 완료되었지만 exact legacy selection transform과 PIT acquisition policy가 미해결이다.
+- 새 파일은 사용자 업로드 `archive-sample-20230228.zip`, 내부 원본 3개다.
+
+### Scope inspected
+
+- `kospi20230228.xlsx`; `kosdaq20230228.xlsx`; `20230228추천종목.txt`
+- Legacy `20221004추천종목.txt`
+- Archived `stock program_ver_naver007KOSPI.ipynb`, `stock program_ver_naver007KOSDAQ.ipynb`, `Values.py`
+- Canonical inventory/data-flow history 및 GitHub `main` before update.
+
+### Work performed
+
+- 업로드 ZIP의 원본 바이트와 개별 SHA-256를 검사하고 XLSX 내부 OOXML을 read-only로 분석했다.
+- Stored data column schemas, sheet row counts, nonformula values, stock codes, recommendation exact-name join과 eligibility discrepancy를 확인했다.
+- 2022-10-04 archived recommendation과 2023-02-28 recommendation의 공통 회사명을 비교했다.
+- Writer 후보 source의 filename pattern, exported sheets/columns, market-cap label을 확인했다.
+- Canonical bilingual inventory section 11.12에 검증 결과 및 미확인 사항을 기록한다. Raw/proprietary XLSX/TXT는 저장소에 커밋하지 않는다.
+
+### Result
+
+- VERIFIED: `저장` KOSPI 773 + KOSDAQ 1,526 = 2,299 distinct companies; `20230228추천종목.txt` 32 unique names = 10 KOSPI + 22 KOSDAQ exact matches. `보류` KOSPI 33 / KOSDAQ 10; `재무정보_없음` 0 / 0 rows.
+- VERIFIED: 56 named input fields + exported index; formula records absent; `NA`, `NA2`, nonbreaking blanks and comma-formatted financial strings exist.
+- VERIFIED: historical 32 names include 8 negative PER, 5 negative PCR, 11 distinct failing current redesigned positive-factor filter. 2022-10-04 set has 20 names in common after `한솔pns` normalization.
+- VERIFIED SOURCE / INFERRED LINK: two `stock program_ver_naver007*` notebooks contain matching named outputs; exact byte-generating source revision remains unproven. Market-cap unit contract is a known hazard.
+- NOT VERIFIED: daily snapshots are point-in-time safe; original scraper environment, market calendar, provider acquisition timing and filing availability.
+- Status: local archive remains `INSPECT / DEFER`. No Gate D decision or new migration slice.
+
+### Decisions
+
+- USER DECISION: keep Pine family deferred and prioritize local KOSPI/KOSDAQ inventory.
+- No new finance rule, selected-stock compatibility baseline, or domestic data ingestion contract is approved.
+
+### Validation
+
+- Uploaded exact byte hashes are stored in `docs/migration/legacy-inventory.*` section 11.12.
+- 32/32 matched, unique six-digit stock codes, and historical eligibility/count checks performed on uploaded data.
+- XLSX read performed via bounded ZIP/OOXML inspection; bulk `artifact_tool` import timed out, so no whole-workbook recalculation or rendering is claimed.
+- New executable code and tests: NONE; no pytest/Ruff re-run claimed.
+- GitHub commit readback to be checked after documentation update.
+
+### Documentation impact
+
+- Paired canonical `docs/migration/legacy-inventory.md` and `docs/migration/legacy-inventory.ko.md` section 11.12.
+- This operational `docs/worklog/renewal-worklog.ko.md` Snapshot and append-only chronological entry.
+
+### Compatibility
+
+No executable strategy/accounting code, input fixtures, previously frozen historical selection output, or user-provided original bytes were modified. The existing domestic selection redesign does not claim equivalence to the new historical 32-stock output.
+
+### Risks / unknowns
+
+- Vintage financial statement availability dates, provider timestamp and revision history not encoded.
+- Header `시가총액(천)` contradicts `Values.py` print convention in won; inspect source and sample independently before fixing units.
+- Exact production generator revision for uploaded 2023-02-28 snapshot unverified.
+
+### Next action
+
+Review `stock program_ver_naver007KOSPI/KOSDAQ.ipynb` and `Values.py` acquisition timestamp / statement availability / units in Gate A, then define a bounded provenance disposition or request missing acquisition logs.
+
+### References
+
+- Git legacy: `stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95`
+- Docs: `docs/migration/legacy-inventory.md` and `docs/migration/legacy-inventory.ko.md` section 11.12; `docs/migration/migration-map.ko.md` section 23.9
+- Upload: `archive-sample-20230228.zip` (private, not committed)
+- Git baseline: `main@dd09322eed6b39141306d4495a45ca1e275ed7ab`
