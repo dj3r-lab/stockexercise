@@ -1,39 +1,36 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-26 14:11 KST
-Active gate: Gate G — Documentation and handoff
-Active target: sixteenth migration target — constrained portfolio random search
-Overall status: validated — Gate F user-local PASS; PR #13 merged into main; post-merge documentation closure pending commit
+Last updated: 2026-10-26 14:36 KST
+Active gate: Gate A — Inventory
+Active target: remaining legacy INSPECT / DEFER families — Pine Script and local-only KOSPI/KOSDAQ archive
+Overall status: in progress — 16 migration targets integrated through Gate G; post-merge main checks user-reported PASS; remaining Gate A disposition pending
 
 Last completed:
-- Gate A–D contracts approved; Gate E target-local implementation and Gate F user-local regression verified.
-- User-local source-branch pytest `195 passed in 3.70s`, Ruff PASS, Git whitespace checks PASS.
-- Gate C characterization frozen; separate corrected Gate D seed-0 renewal reference retained.
-- GitHub VERIFIED: PR #13 merged on 2026-10-26 13:59:39 KST.
-- GitHub VERIFIED: main merge commit `75b2875c07bfea5dd7eec1f095d9d3aafd68b004`.
+- GitHub VERIFIED: sixteenth target PR #13 merged on 2026-10-26; merged code commit `75b2875c07bfea5dd7eec1f095d9d3aafd68b004`.
+- GitHub VERIFIED: post-merge documentation-only closure was committed to `main` at `acf2e9a1459fb973dcb07a0d0c5a534b669e081c` (2026-10-26 14:12 KST).
+- USER-REPORTED: the requested latest-main local verification commands completed successfully, including pytest, Ruff, and Git checks. Exact stdout/test count and locally checked full HEAD were not supplied; agent did not execute these checks.
+- Gate A breadth-first inventory identifies two remaining `INSPECT / DEFER` source families; no new migration target is approved.
 
 Current work:
-- Prepare and validate post-merge canonical documentation, README, renewal fixture status and Work Log closure.
+- Reassess evidence and baseline feasibility for remaining Pine Script and local-only dated domestic-market archive before selecting another migration target.
 
 Blockers:
-- None for documentation closure; no post-merge `main` execution or hosted CI result has been reported.
+- Pine Script: matching TradingView execution settings and reproducible lower-timeframe trade/reference baseline have not been established.
+- Local-only `코스피 코스닥 정보/`: raw archive/generator and complete timestamp/provenance evidence are not available in the GitHub legacy snapshot.
 
 Open questions:
-- The 195-test result was executed on the pre-merge source branch, not independently re-run on the merged main.
-- The next migration target has not yet been selected.
+- Exact local pytest pass count, command output, and checked local HEAD have not been independently read back.
+- Does a representative reproducible Pine Script trade/output baseline exist, and is the historical script executable in its original TradingView context?
+- Is further migration of either deferred family justified relative to archiving or a future redesigned data pipeline?
 
 Next action:
-- Review and commit the post-merge documentation-only closure to `main`; then resume Gate A inventory.
+- Inspect candidate Pine Script trade/result artifacts in `stockexercise-legacy/코인전략/` against `코인전략/파인스크립트 코드.txt` to determine whether a reproducible historical baseline is available.
 
 Relevant evidence:
-- PR: https://github.com/dj3r-lab/stockexercise/pull/13
-- Merged head: `107730095f71cb96a3a98678958301d14b980761`
-- Merge commit: `75b2875c07bfea5dd7eec1f095d9d3aafd68b004`
-- Source: `src/stockexercise/constrained_portfolio_search.py`
-- Tests: `tests/test_constrained_portfolio_search.py`; `tests/test_constrained_portfolio_search_regression.py`
-- Renewal acceptance: `tests/fixtures/portfolio_optimizer/renewal_acceptance_seed0.json`
-- Canonical status: `docs/migration/migration-map.md` section 26.9 and Korean counterpart
-- Validation: `docs/validation.md` section 60.8 and Korean counterpart
+- Code: `stockexercise-legacy/코인전략/파인스크립트 코드.txt`; `src/stockexercise/constrained_portfolio_search.py`
+- Tests: `python -m pytest -q`; `python -m ruff check .` (user-reported success; exact output unavailable)
+- Documentation: `docs/migration/legacy-inventory.md`, `docs/migration/legacy-inventory.ko.md` section 11.11; `docs/migration/migration-map.md`, `docs/migration/migration-map.ko.md` section 26.9; `docs/validation.md`, `docs/validation.ko.md` section 60.8
+- Git: `main@acf2e9a1459fb973dcb07a0d0c5a534b669e081c` before this work-log update; PR #13 https://github.com/dj3r-lab/stockexercise/pull/13
 ---
 
 # Chronological Work Log
@@ -10364,3 +10361,78 @@ closure to `main`. Afterward select the next candidate under Gate A.
 - Code: `src/stockexercise/constrained_portfolio_search.py`
 - Tests: `tests/test_constrained_portfolio_search.py`, `tests/test_constrained_portfolio_search_regression.py`
 - Docs: migration-map section 26.9 / Korean counterpart; validation section 60.8 / Korean counterpart
+
+## WL-20261026-05 — Post-merge verification report and Gate A handoff correction
+
+**Time:** 2026-10-26 14:36 KST  
+**Status:** in progress — Gate A backlog disposition  
+**Gate:** Gate G — Documentation and handoff (transition to Gate A)
+
+### Objective
+
+16번째 target의 이미 완료된 post-merge documentation closure를 실제 GitHub 상태와 일치시키고, 사용자 로컬 검증 보고 및 remaining Gate A 작업을 다음 세션에서 추적할 수 있도록 기록한다.
+
+### Starting point
+
+- GitHub `main` HEAD는 `acf2e9a1459fb973dcb07a0d0c5a534b669e081c`였다.
+- PR #13 통합은 완료되었고, 이전 Snapshot에는 이미 수행된 documentation-only commit이 아직 대기 중이라고 기록되어 있었다.
+- 최종 테스트 결과의 정확한 출력은 ChatGPT에 제공되지 않았으며, 기존 증거는 source branch의 `195 passed in 3.70s`였다.
+- Canonical Gate A inventory는 Pine Script와 local-only KOSPI/KOSDAQ archive 두 family를 `INSPECT / DEFER`로 기록한다.
+
+### Scope inspected
+
+- `docs/worklog/renewal-worklog.ko.md` Snapshot 및 마지막 chronological entry
+- `docs/migration/legacy-inventory.ko.md` section 11.11
+- GitHub `main` branch HEAD 및 documentation-closure commit
+- Archived `stockexercise-legacy/코인전략/파인스크립트 코드.txt` 및 `코인전략/` artifact listing
+- 사용자의 전체 검증 명령 정상 실행 보고
+
+### Work performed
+
+- `Current Handoff Snapshot`의 완료 여부를 실제 `main` revision에 맞게 수정했다.
+- 사용자 보고를 `USER-REPORTED`로 표시하고, test count와 raw logs 및 로컬 HEAD를 독립 확인하지 못한 점을 분리했다.
+- Active gate를 Gate A로 전환하고 미해결 `INSPECT / DEFER` 두 family를 명시했다.
+- Pine Script의 baseline 확인을 다음 단일 작업으로 정했다.
+- 이전 chronological entry는 변경하지 않고 이 entry를 append했다.
+
+### Result
+
+- VERIFIED (GitHub): `main@acf2e9a1459fb973dcb07a0d0c5a534b669e081c`에 16번째 target의 documentation-only closure가 이미 반영되어 있다.
+- USER-REPORTED: 제시된 로컬 pytest, Ruff, Git 검증 명령은 정상 실행되었다. 실제 terminal output과 정확한 통과 개수는 미제공이며 GitHub CI PASS를 주장하지 않는다.
+- PLANNED: 미해결 Gate A 두 family의 evidence-based disposition. 새로운 Gate D migration decision은 없다.
+
+### Decisions
+
+None. Existing `INSPECT / DEFER` classification, portfolio redesign, compatibility contracts, and data policy remain unchanged.
+
+### Validation
+
+- GitHub readback: pre-update `main` HEAD `acf2e9a1459fb973dcb07a0d0c5a534b669e081c`; pre-update Work Log blob `7cfaa8c70c4575a1b9e75b66148860c754f8dd77`.
+- USER-REPORTED: `py -3.12 -m pytest -q`, `py -3.12 -m ruff check .`, `git diff --check`, and other suggested Git commands executed normally; exact counts/output not independently captured.
+- Agent-executed pytest/Ruff: NOT RUN — no attached local checkout/execution environment for the user's `main` working tree.
+- GitHub-hosted CI: no completed check run available at the time of this handoff.
+
+### Documentation impact
+
+Only the non-canonical operational record `docs/worklog/renewal-worklog.ko.md` is updated. No canonical documentation change required: no new migration classification, verified finance semantics, architecture contract, or reproducible baseline has been established.
+
+### Compatibility
+
+No executable code, frozen fixture, financial rule, or legacy behavior was changed. No new compatibility claim is made.
+
+### Risks / unknowns
+
+- Exact local test count/output and locally verified revision are not independently available.
+- Pine Script lower-timeframe TradingView context and baseline remain unresolved.
+- Local-only dated domestic archive remains outside the available GitHub source snapshot.
+
+### Next action
+
+Compare `stockexercise-legacy/코인전략/` candidate trade/result artifacts with `코인전략/파인스크립트 코드.txt` and determine whether a reproducible historical baseline exists; record any verified new inventory facts in the synchronized canonical EN/KO inventory pair.
+
+### References
+
+- Code: `stockexercise-legacy/코인전략/파인스크립트 코드.txt`; `src/stockexercise/constrained_portfolio_search.py`
+- Tests: `tests/test_constrained_portfolio_search.py`, `tests/test_constrained_portfolio_search_regression.py`; user-reported full-suite command
+- Docs: `docs/migration/legacy-inventory.md`, `docs/migration/legacy-inventory.ko.md`, `docs/migration/migration-map.md`, `docs/validation.md` and matching Korean counterpart
+- Git: `main@acf2e9a1459fb973dcb07a0d0c5a534b669e081c` before this log-only commit; https://github.com/dj3r-lab/stockexercise/pull/13
