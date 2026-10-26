@@ -382,3 +382,33 @@ assumption, random-search behavior, hard-coded return floor, 그리고 Gate D re
 observed role/defect boundary를 추적해야 한다.
 
 이번 재분류 후 unresolved INSPECT는 Pine-script family와 local-only family 두 개만 남는다.
+
+### 11.12 로컬 국내주식 스냅샷 대표 표본 검사 — 2026-10-26
+
+사용자가 Pine Script family의 `INSPECT / DEFER` 유지를 선택함에 따라 Gate A 조사 대상을 local-only `코스피 코스닥 정보/` family로 전환했다. 사용자가 제공한 `archive-sample-20230228.zip`의 3개 파일을 원본 변경 없이 확인했다. 원시 데이터는 Git에 추가하지 않는다.
+
+**원본 바이트 근거:**
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `kospi20230228.xlsx` | 404,981 | `a5fa3448b1690dc9b6e26bc196a984c93af8386d58569c8e2075cf8a6d81db16` |
+| `kosdaq20230228.xlsx` | 705,951 | `39e2152534f7eb5d0ffcf985641a07a5d9aca5e3784e5304b2cc4e7d97cee18f` |
+| `20230228추천종목.txt` | 460 | `1afa40f52082bda7179b51dcada569a98258b3f969caf6934f7b8cd2adbfd9cb` |
+
+**검증된 대표 파일 구조:**
+
+- 두 날짜별 XLSX에는 `저장`, `재무정보_없음`, `보류` 시트가 존재한다. `저장`에는 이름을 가진 데이터 필드 56개와 별도 이름 없는 exported index 열이 공통으로 있으며 저장된 Excel 수식 record는 없다.
+- `kospi20230228.xlsx`: `저장` 773개 회사 행, `보류` 33개 회사 행, `재무정보_없음` 회사 행 0개.
+- `kosdaq20230228.xlsx`: `저장` 1,526개 회사 행, `보류` 10개 회사 행, `재무정보_없음` 회사 행 0개.
+- `저장` 통합 universe는 2,299개 회사 행이다. 제공된 두 시장에서 회사명과 6자리 종목코드가 중복되지 않았고, cross-market 종목코드 중복도 관찰되지 않았다.
+- `20230228추천종목.txt`에는 중복 없는 회사명 32개가 있다. 동일 날짜 `저장`에서 회사명 exact match로 **32/32** 모두 찾았으며 KOSPI 10개, KOSDAQ 22개다. 종목코드는 matching snapshot에서 획득했다. 이는 역사적 input/output pair의 존재를 뒷받침하지만 **해당 추천종목을 산출한 알고리즘을 확정하지 않는다**.
+- 추천종목 32개 중 PER 음수 8개, PCR 음수 5개이며 양자 중 하나라도 음수인 고유 종목은 11개다. 현재 redesigned 양수 factor eligibility는 이 11개를 제외하므로 역사적 추천목록의 exact reproduction은 redesign acceptance 대상이 아니다.
+- archived `20221004추천종목.txt` 35개와 2023-02-28의 32개를 `한솔pns` -> `한솔피엔에스` normalization 후 비교하면 공통 종목은 20개다. 날짜 간 설명적 비교일 뿐 생성 rule 검증은 아니다.
+- 원시 재무제표 열은 천단위 구분자가 포함된 문자열과 수치형이 혼재하고 `NA`, `NA2`, nonbreaking space가 별개의 missing representation으로 존재한다.
+- XLSX core metadata의 timestamp는 KOSPI 2023-02-28 09:08:49 UTC, KOSDAQ 11:07:40 UTC이다. workbook timestamp는 provider 데이터 수신 시각이나 개별 공시 availability timestamp의 검증 결과가 아니다.
+- legacy `실험용/stock program_ver_naver007KOSPI.ipynb`와 `stock program_ver_naver007KOSDAQ.ipynb`에는 `kospi/kosdaq + YYYYMMDD + .xlsx` 저장 패턴, 동일한 필드 명칭 및 3개 시트 출력이 존재한다. **generator source 후보**이나 이번 업로드 2023-02-28 파일을 생성한 exact version이라고 입증하지 못했다. writer의 `시가총액(천)` 레이블과 `Values.py`의 원화 기준 출력이 불일치하는 정황이 있어 정규화 전 단위 계약을 검증해야 한다.
+- legacy 코드의 current-page scraping과 제공 XLSX 열에는 개별 기업 공시 원본, revision, provider capture time, 회계정보 availability timestamp가 결여되어 있다. 이 표본은 point-in-time 또는 survivorship-safe data라는 증거가 아니다.
+
+**Gate A 결론:** 이 local family를 **INSPECT / DEFER — historical evidence 및 provenance 조사**로 유지한다. 이제 대표 원본 스냅샷을 전혀 확인하지 못한 상태는 아니지만, exact 수집 환경과 보고서 availability semantics 및 파일-수집버전 연결은 계속 미해결이다. 이 표본만으로 새 MIGRATE/REDESIGN 결정을 내리지 않으며, 기존 국내주식 선정 REDESIGN 및 historical compatibility 제외 정책은 유지한다.
+
+**다음 작업:** `stock program_ver_naver007*` 노트북과 `Values.py`의 수집·필드 생성·파일명/타임스탬프·공시 시각 처리를 추적한다. 존재한다면 원래 수집 metadata 또는 다른 날짜의 대표 원본을 검토한 뒤 disposition을 결정한다.
