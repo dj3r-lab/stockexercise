@@ -3274,3 +3274,16 @@ The previously incorrect numerical acceptance path was independently corrected i
 the correction was **not** a change to approved Gate D financial semantics.
 
 **Gate F: PASS (user-verified).** Local uncommitted files remain to be reviewed and integrated.
+
+### 60.8 PR #13 integration readback (no post-merge test claim)
+
+GitHub confirmed PR #13 was merged into `main` at 2026-10-26 13:59:39 KST, with
+merge commit `75b2875c07bfea5dd7eec1f095d9d3aafd68b004` and reviewed PR head `107730095f71cb96a3a98678958301d14b980761`.
+The original 27-file target-16 PR was reported mergeable/clean before merge.
+The acceptance evidence carried into integration is the **USER-REPORTED source-branch**
+full suite `195 passed in 3.70s`, Ruff `All checks passed!`, and Git whitespace
+checks passing. GitHub-hosted workflow and check-run counts at PR review were zero.
+No separate post-merge `main` execution has been observed or claimed.
+The fixture's status label is updated to reflect this completed integration;
+its seeded-search parameters, metrics, and 338-row equity values are unchanged.
+The frozen Gate C characterization artifacts remain untouched.

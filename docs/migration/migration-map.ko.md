@@ -3843,3 +3843,27 @@ Gate G 영문·국문 문서 및 브랜치 handoff: **COMPLETE**.
 PR 생성·검토, merge 승인, `main` 통합: **PENDING**.
 다음 작업: `base=main`, `head=renewal/target16-portfolio-optimizer-gate-b`로
 PR을 생성한 뒤 변경 범위·mergeability·available check를 검토하고 merge는 별도 승인한다.
+
+### 26.9 PR #13 main 통합 종료 기록
+
+PR #13 `feat: add validated constrained portfolio search`는 2026-10-26 13:59:39 KST에
+`main`으로 병합되었다. GitHub에서 확인한 통합 근거:
+
+```text
+PR: #13
+state: closed
+merged: true
+reviewed head: 107730095f71cb96a3a98678958301d14b980761
+merge commit: 75b2875c07bfea5dd7eec1f095d9d3aafd68b004
+previous main: 4a2cd2770c8dc683cd358f309024467f3ddc1327
+changed files: 27
+```
+
+Gate D 승인 target-local Dirichlet 탐색, 별도 Gate C characterization, 정정된
+seed-0 renewal acceptance가 `main`에 통합되었다. Gate F는 병합 **이전** 소스
+브랜치에서 사용자 로컬 검증을 통해 **PASS** (`195 passed in 3.70s`, Ruff 통과,
+Git 공백 검사 통과)였다. 병합 후 `main`에서의 별도 pytest/Ruff 또는 GitHub CI
+통과 기록을 주장하지 않는다. Gate G 코드·브랜치 handoff: **COMPLETE**;
+`main` 통합: **COMPLETE**. 이번 문서-only closure는 승인된 금융 semantics나
+불변 Gate C fixture를 수정하지 않는다. 다음 작업: `main`에서 이번 closure 문서
+변경을 검증·커밋한 다음 Gate A로 복귀하여 다음 evidence-backed target을 선정한다.

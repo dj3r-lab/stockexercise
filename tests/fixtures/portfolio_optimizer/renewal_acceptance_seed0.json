@@ -1,5 +1,5 @@
 {
-  "status": "Gate E corrected Python renewal acceptance (Gate F rerun pending)",
+  "status": "Gate F PASS (user-local source branch); merged via PR #13; no post-merge CI claim",
   "historical_run_recovered": false,
   "source_fixture": "tests/fixtures/portfolio_optimizer/input.csv",
   "source_fixture_sha256": "13dcb783048aaa8d9e118879302f77bf65bcdbfaeb89341dd8613b754773cfff",

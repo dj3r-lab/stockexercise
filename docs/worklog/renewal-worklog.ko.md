@@ -1,37 +1,39 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-26 13:49 KST
+Last updated: 2026-10-26 14:11 KST
 Active gate: Gate G — Documentation and handoff
 Active target: sixteenth migration target — constrained portfolio random search
-Overall status: validated — user-local Gate F PASS; Gate G branch handoff complete; PR/integration pending
+Overall status: validated — Gate F user-local PASS; PR #13 merged into main; post-merge documentation closure pending commit
 
 Last completed:
-- Gates A–D approved; Gate E implementation present in the renewal working branch.
-- Gate F: USER-VERIFIED full pytest `195 passed in 3.70s`, Ruff PASS, Git whitespace check PASS.
-- Gate C characterization remains frozen; separate redesigned renewal acceptance corrected and verified.
-- Implementation commit `c4bf655133369ad2430288614fe4b1be8c396889` pushed to the target-16 GitHub branch.
-- Gate G paired technical documentation and handoff updated.
+- Gate A–D contracts approved; Gate E target-local implementation and Gate F user-local regression verified.
+- User-local source-branch pytest `195 passed in 3.70s`, Ruff PASS, Git whitespace checks PASS.
+- Gate C characterization frozen; separate corrected Gate D seed-0 renewal reference retained.
+- GitHub VERIFIED: PR #13 merged on 2026-10-26 13:59:39 KST.
+- GitHub VERIFIED: main merge commit `75b2875c07bfea5dd7eec1f095d9d3aafd68b004`.
 
 Current work:
-- Finalize this follow-up documentation-only commit and create/review a pull request into `main`.
+- Prepare and validate post-merge canonical documentation, README, renewal fixture status and Work Log closure.
 
 Blockers:
-- None known; no GitHub-hosted CI is present for this branch.
+- None for documentation closure; no post-merge `main` execution or hosted CI result has been reported.
 
 Open questions:
-- Pull-request mergeability and final diff/check review have not yet been assessed.
+- The 195-test result was executed on the pre-merge source branch, not independently re-run on the merged main.
+- The next migration target has not yet been selected.
 
 Next action:
-- Commit and push the current handoff documentation, then open and review the target-16 PR against `main`.
+- Review and commit the post-merge documentation-only closure to `main`; then resume Gate A inventory.
 
 Relevant evidence:
-- Branch: `renewal/target16-portfolio-optimizer-gate-b`
-- Implementation commit: `c4bf655133369ad2430288614fe4b1be8c396889`
+- PR: https://github.com/dj3r-lab/stockexercise/pull/13
+- Merged head: `107730095f71cb96a3a98678958301d14b980761`
+- Merge commit: `75b2875c07bfea5dd7eec1f095d9d3aafd68b004`
 - Source: `src/stockexercise/constrained_portfolio_search.py`
-- Focused tests: `tests/test_constrained_portfolio_search.py`; `tests/test_constrained_portfolio_search_regression.py`
-- Renewal reference: `tests/fixtures/portfolio_optimizer/renewal_acceptance_seed0.json`
-- Canonical status: `docs/migration/migration-map.md` section 26.8 / Korean counterpart
-- Validation: `docs/validation.md` section 60.7 / Korean counterpart
+- Tests: `tests/test_constrained_portfolio_search.py`; `tests/test_constrained_portfolio_search_regression.py`
+- Renewal acceptance: `tests/fixtures/portfolio_optimizer/renewal_acceptance_seed0.json`
+- Canonical status: `docs/migration/migration-map.md` section 26.9 and Korean counterpart
+- Validation: `docs/validation.md` section 60.8 and Korean counterpart
 ---
 
 # Chronological Work Log
@@ -10298,3 +10300,67 @@ Commit and push this documentation handoff; create and review PR into `main`.
 - Tests: `tests/test_constrained_portfolio_search.py`; `tests/test_constrained_portfolio_search_regression.py`
 - Docs: migration-map section 26.8 / Korean counterpart; validation section 60.7
 - Git: `renewal/target16-portfolio-optimizer-gate-b`; implementation commit `c4bf655133369ad2430288614fe4b1be8c396889`
+
+## WL-20261026-04 — Target #16 PR #13 main integration closure
+
+**Time:** 2026-10-26 14:11 KST
+**Status:** validated — merged into main; documentation-only closure prepared locally
+**Gate:** Gate G — Documentation and handoff
+
+### Objective
+PR #13의 실제 `main` 통합을 검증하고 16번째 target의 최신 상태와 후속 작업을 정리한다.
+
+### Starting point
+16번째 target Gate F는 사용자 로컬에서 PASS였으며 Gate G 문서화와 PR 리뷰가 완료됐다.
+기존 최신 문서에는 PR 통합 이전 상태가 남아 있었다.
+
+### Scope inspected
+- GitHub PR #13 상태, merge commit 및 `main` HEAD
+- README 영문·국문, migration-map 영문·국문, validation 영문·국문
+- Work Log의 Current Handoff Snapshot과 직전 `WL-20261026-03` 기록
+- `renewal_acceptance_seed0.json`의 status와 변동 없는 금융 수치
+
+### Work performed
+- VERIFIED: GitHub PR #13이 2026-10-26 13:59:39 KST에 `main`으로 병합되었다.
+- Main merge commit `75b2875c07bfea5dd7eec1f095d9d3aafd68b004` 및 PR head `107730095f71cb96a3a98678958301d14b980761` 확인.
+- README에서 `main` 통합 대상 수를 16개로 갱신하고 별도 사후 테스트 미실행을 명시.
+- 영문·국문 migration-map 및 validation에 integration closure를 append.
+- Renewal acceptance fixture의 상태 문구만 갱신하도록 준비 (금융 데이터 불변).
+- 과거 chronological entry는 수정하지 않고 최신 snapshot과 이번 entry를 갱신.
+
+### Result
+Target #16 Gate G integration: **VERIFIED COMPLETE**. Post-merge documentation-only patch는
+로컬에 준비되었으며 `main`에 대한 별도 커밋/Push는 아직 수행하지 않았다.
+
+### Decisions
+None. Gate D approved redesign and financial contract remain unchanged.
+
+### Validation
+VERIFIED (GitHub): PR #13 merged=true, merge commit `75b2875c07bfea5dd7eec1f095d9d3aafd68b004`,
+reviewed head `107730095f71cb96a3a98678958301d14b980761`. USER-REPORTED pre-merge source-branch: full pytest
+`195 passed in 3.70s`, Ruff PASS, whitespace checks PASS. No independent post-merge
+`main` pytest/Ruff or hosted CI PASS asserted. Documentation patch requires user-local
+pytest, Ruff and `git diff --check` after application.
+
+### Documentation impact
+`README.md`, `README.ko.md`, `docs/migration/migration-map.md`,
+`docs/migration/migration-map.ko.md`, `docs/validation.md`, `docs/validation.ko.md`;
+Current Handoff Snapshot, this Work Log entry; renewal acceptance JSON status only.
+
+### Compatibility
+Gate C fixture remains immutable. Gate D redesigned seed-0 acceptance metrics and equity
+path remain unchanged. Historical selected portfolio equivalence is not claimed.
+
+### Risks / unknowns
+No separate post-merge `main` suite or GitHub-hosted CI verification is available yet.
+
+### Next action
+Locally review `git diff`, run pytest/Ruff/whitespace checks, and commit the documentation-only
+closure to `main`. Afterward select the next candidate under Gate A.
+
+### References
+- PR: `https://github.com/dj3r-lab/stockexercise/pull/13`
+- Git: `main@75b2875c07bfea5dd7eec1f095d9d3aafd68b004`, reviewed PR head `107730095f71cb96a3a98678958301d14b980761`
+- Code: `src/stockexercise/constrained_portfolio_search.py`
+- Tests: `tests/test_constrained_portfolio_search.py`, `tests/test_constrained_portfolio_search_regression.py`
+- Docs: migration-map section 26.9 / Korean counterpart; validation section 60.8 / Korean counterpart

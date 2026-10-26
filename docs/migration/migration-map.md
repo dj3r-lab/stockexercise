@@ -3840,3 +3840,28 @@ Gate G paired documentation and branch handoff: **COMPLETE**. PR creation,
 review, merge authorization, and `main` integration: **PENDING**.
 Next action: open a target-16 pull request with `base=main` and this branch as head;
 review its diff, mergeability, and available checks before separately authorizing merge.
+
+### 26.9 PR #13 main integration closure
+
+PR #13 `feat: add validated constrained portfolio search` was merged into `main`
+on 2026-10-26 13:59:39 KST. GitHub readback confirms:
+
+```text
+PR: #13
+state: closed
+merged: true
+reviewed head: 107730095f71cb96a3a98678958301d14b980761
+merge commit: 75b2875c07bfea5dd7eec1f095d9d3aafd68b004
+previous main: 4a2cd2770c8dc683cd358f309024467f3ddc1327
+changed files: 27
+```
+
+The Gate D-approved target-local Dirichlet search, separate Gate C characterization,
+and corrected seed-0 renewal acceptance are now integrated. Gate F remains **PASS
+(user-local)**: complete suite `195 passed in 3.70s`, Ruff PASS, Git whitespace checks
+PASS, obtained before the merge on the source branch. No independent post-merge `main`
+pytest/Ruff run or GitHub-hosted CI pass is claimed. Gate G code and branch handoff:
+**COMPLETE**; `main` integration: **COMPLETE**. This documentation-only closure
+does not modify the approved financial behavior or frozen Gate C artifacts.
+Next: verify and commit the post-merge documentation closure on `main`; then return
+to Gate A selection of the next evidence-backed target.

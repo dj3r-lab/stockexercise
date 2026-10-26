@@ -3254,3 +3254,15 @@ selected daily population std 약 `0.009315598744769317`, MDD `-8.65%`.
 semantics 자체를 변경한 것은 아니다.
 
 **Gate F: PASS (사용자 검증).** 로컬 미커밋 변경분은 별도 review와 통합이 필요하다.
+
+### 60.8 PR #13 통합 readback (병합 후 재검증 주장 없음)
+
+GitHub에서 PR #13이 2026-10-26 13:59:39 KST에 `main`으로 병합되었음을 확인했다.
+병합 커밋은 `75b2875c07bfea5dd7eec1f095d9d3aafd68b004`이며 PR의 최종 head는 `107730095f71cb96a3a98678958301d14b980761`이다.
+병합 전 PR은 27개 변경 파일에 대해 mergeable/clean 상태였다.
+통합에 사용한 검증 근거는 **사용자가 보고한 소스 브랜치 실행**이다: 전체
+`195 passed in 3.70s`, Ruff `All checks passed!`, Git 공백 검사 통과.
+PR 검토 당시 GitHub-hosted workflow/check-run은 0건이었다. 병합 후 `main`에서
+별도 실행했다고 주장할 근거는 없다. Acceptance fixture의 status 문자열만
+병합 완료에 맞춰 수정하며 seed·trial·평가 지표·338-row equity path는 변경하지 않는다.
+불변 Gate C characterization artifact도 수정하지 않는다.

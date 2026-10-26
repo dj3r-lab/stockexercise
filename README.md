@@ -11,7 +11,7 @@ archive. Legacy code, data, and research notes are treated as historical
 evidence and are migrated only after their behavior, assumptions, and reference
 outputs are understood.
 
-Fifteen migration slices are complete through Gate G and integrated into `main`:
+Sixteen migration slices are complete through Gate G and integrated into `main`:
 
 1. **KFAC BTC backtest**
    - full 2,087-row equity regression;
@@ -78,14 +78,17 @@ Fifteen migration slices are complete through Gate G and integrated into `main`:
 15. **SmallMT dollar-market timing (corrected)**
    - target-local correction for same-row entry/exit and negative-USD holdings;
      validated against separate source and corrected references; integrated through PR #12.
+16. **Constrained portfolio random search (Gate D redesign)**
+   - target-local seeded Dirichlet(1,...,1) sampler with strict aligned-curve validation;
+   - source-evaluator regression and separate redesigned acceptance; integrated through PR #13.
 
-**Current integration and validation snapshot (2026-10-26):** `main` contains 15 integrated
-migration targets. The last recorded user-verified complete `main` suite was `165 passed in
-2.59s` with Ruff passing. On this target-16 work branch, the **committed and pushed** constrained
-portfolio search is locally **Gate F validated** (`195 passed in 3.70s`, Ruff passing,
-`git diff --check` clean). Target #16 is **not yet merged into main**. These runs refer
-to different repository states and must not be conflated. See
-`docs/validation.md` section 60.7 and `docs/migration/migration-map.md` section 26.7.
+**Current integration and validation snapshot (2026-10-26):** `main` contains 16 integrated
+migration targets. Target #16 merged through PR #13 on 2026-10-26 (merge commit
+`75b2875c07bfea5dd7eec1f095d9d3aafd68b004`). The last user-reported complete `main` suite **before** this merge
+was `165 passed in 2.59s`; the user-local target-16 source-branch suite passed
+`195 passed in 3.70s` and Ruff before integration. No separate post-merge
+`main` pytest/Ruff run or GitHub-hosted CI pass is asserted. See
+`docs/validation.md` section 60.8 and `docs/migration/migration-map.md` section 26.9.
 
 Historical validation at PR #8 shared-accounting integration was:
 
@@ -224,7 +227,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-The fifteen main-integrated migration slices intentionally retain different execution, sizing,
+The sixteen main-integrated migration slices intentionally retain different execution, sizing,
 accounting, alignment, and precision semantics. Shared abstractions are limited
 to behavior that repeated migration evidence has actually justified.
 
@@ -238,14 +241,15 @@ python -m pytest -q
 python -m ruff check .
 ```
 
-Most recent **user-local target-16 branch** acceptance (not yet on `main`):
+Target #16 **user-local source-branch** acceptance (before PR #13 merge; not a post-merge rerun):
 
 ```text
 195 passed in 3.70s
 All checks passed!
 ```
 
-Last recorded validated `main` acceptance: `165 passed in 2.59s`, Ruff clean.
+Last recorded `main` acceptance **before PR #13**: `165 passed in 2.59s`, Ruff clean.
+A fresh post-merge `main` validation has not yet been reported.
 
 ## Documentation
 

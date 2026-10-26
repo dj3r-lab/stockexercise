@@ -10,7 +10,7 @@
 Legacy code, data, research note는 역사적 근거로 취급하며 behavior, assumption,
 reference output을 이해한 뒤에만 migration한다.
 
-현재 migration slice 열다섯 개가 Gate G까지 완료되었고 `main`에 통합되었다.
+현재 migration slice 열여섯 개가 Gate G까지 완료되었고 `main`에 통합되었다.
 
 1. **KFAC BTC backtest**
    - 2,087-row equity full regression;
@@ -76,14 +76,17 @@ reference output을 이해한 뒤에만 migration한다.
 15. **SmallMT 달러 마켓타이밍 (오류 수정)**
    - 동일 row entry/exit 및 negative-USD 보유 문제를 target-local로 수정;
      source characterization과 corrected reference를 분리하여 검증, PR #12를 통해 통합.
+16. **제약조건부 포트폴리오 random search (Gate D redesign)**
+   - seed 기반 Dirichlet(1,...,1) sampler 및 엄격한 equity-curve 정합성 검사;
+   - source evaluator 회귀와 분리된 renewal acceptance를 검증하고 PR #13으로 통합.
 
-**현재 통합·검증 현황 (2026-10-26):** `main`에는 15개 target이 통합되어 있다.
-마지막으로 기록된 `main` 기준 사용자 검증은 전체 `165 passed in 2.59s`, Ruff 통과다.
-16번째 target 작업 브랜치의 **커밋 및 Push가 완료된** 포트폴리오 탐색 코드는 로컬
-**Gate F 검증 통과** (`195 passed in 3.70s`, Ruff 통과, `git diff --check` 통과) 상태다.
-Target #16은 아직 `main`에 통합되지 않았다. 서로 다른 repository 상태의 실행 결과를
-혼동해서는 안 된다. 상세는 `docs/validation.ko.md` 60.7절 및
-`docs/migration/migration-map.ko.md` 26.7절을 참조한다.
+**현재 통합·검증 현황 (2026-10-26):** `main`에는 16개 target이 통합되어 있다.
+16번째 target은 2026-10-26 PR #13으로 병합되었다 (merge commit
+`75b2875c07bfea5dd7eec1f095d9d3aafd68b004`). 해당 병합 **이전** `main`의 마지막 사용자 검증 기록은
+`165 passed in 2.59s`이며, 16번째 target의 사용자 로컬 소스 브랜치 검증은
+`195 passed in 3.70s`, Ruff 통과다. 병합된 `main`에서 별도로 실행한
+pytest/Ruff나 GitHub CI 통과 기록은 아직 주장하지 않는다. 상세는
+`docs/validation.ko.md` 60.8절 및 `docs/migration/migration-map.ko.md` 26.9절 참조.
 
 PR #8 shared-accounting 통합 당시의 과거 repository validation 결과:
 
@@ -219,7 +222,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-main에 통합된 열다섯 migration slice는 서로 다른 execution, sizing, accounting, alignment,
+main에 통합된 열여섯 migration slice는 서로 다른 execution, sizing, accounting, alignment,
 precision semantics를 의도적으로 보존한다. Shared abstraction은 반복 migration
 evidence가 실제로 정당화한 behavior에만 제한한다.
 
@@ -233,14 +236,15 @@ python -m pytest -q
 python -m ruff check .
 ```
 
-가장 최근 **16번째 작업 브랜치 사용자 로컬** 검증 (`main` 미통합):
+16번째 target의 **사용자 로컬 소스 브랜치** 검증 (PR #13 병합 전 실행, 병합 후 재실행 아님):
 
 ```text
 195 passed in 3.70s
 All checks passed!
 ```
 
-`main`에 기록된 마지막 완료 검증: `165 passed in 2.59s`, Ruff 통과.
+PR #13 병합 **이전** `main` 마지막 검증 기록: `165 passed in 2.59s`, Ruff 통과.
+병합 후 `main`에서 다시 실행한 검증 결과는 아직 보고되지 않았다.
 
 ## 문서
 
