@@ -3820,3 +3820,23 @@ The redesigned Dirichlet sampler remains an explicit intentional incompatibility
 source, not a reconstructed historical selected portfolio.
 
 Next: review the local working-tree diff and staged file list, then prepare a reviewable branch commit.
+
+### 26.8 Gate G branch handoff — pushed implementation, PR pending
+
+Target #16 implementation and paired handoff documentation were committed and pushed to
+`renewal/target16-portfolio-optimizer-gate-b` as implementation commit
+`c4bf655133369ad2430288614fe4b1be8c396889` on 2026-10-26.
+At remote readback before the follow-up documentation commit, the branch was
+22 commits ahead of `main` and 0 behind, with 27 files changed across Gates A–G.
+There was no open pull request for the target at that readback.
+
+Gate F evidence remains **user-local**, not GitHub CI: `195 passed in 3.70s`, Ruff
+`All checks passed!`, and Git whitespace checks clean. GitHub Actions reported no
+workflow runs, and commit status contained no reported checks. Frozen Gate C
+characterization fixtures remain unchanged. The separate seed-0 renewal acceptance
+reference is a redesigned result, **not** a recovered historical portfolio.
+
+Gate G paired documentation and branch handoff: **COMPLETE**. PR creation,
+review, merge authorization, and `main` integration: **PENDING**.
+Next action: open a target-16 pull request with `base=main` and this branch as head;
+review its diff, mergeability, and available checks before separately authorizing merge.

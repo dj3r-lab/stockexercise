@@ -81,7 +81,7 @@ Fifteen migration slices are complete through Gate G and integrated into `main`:
 
 **Current integration and validation snapshot (2026-10-26):** `main` contains 15 integrated
 migration targets. The last recorded user-verified complete `main` suite was `165 passed in
-2.59s` with Ruff passing. On this target-16 work branch, the **uncommitted** constrained
+2.59s` with Ruff passing. On this target-16 work branch, the **committed and pushed** constrained
 portfolio search is locally **Gate F validated** (`195 passed in 3.70s`, Ruff passing,
 `git diff --check` clean). Target #16 is **not yet merged into main**. These runs refer
 to different repository states and must not be conflated. See

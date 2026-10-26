@@ -3825,3 +3825,21 @@ Gate G: **IN PROGRESS**. 영문·국문 canonical documentation과 work log hand
 Dirichlet sampler 변경은 의도적 비호환성으로, 과거의 실제 selected portfolio 복원은 아니다.
 
 다음 단계: 로컬 working tree diff 및 stage 대상 검토 후 reviewable branch commit 준비.
+
+### 26.8 Gate G branch handoff — 구현 Push 완료, PR 대기
+
+16번째 target 구현 및 영문·국문 handoff 문서는 2026-10-26
+`renewal/target16-portfolio-optimizer-gate-b` 브랜치에 커밋·Push되었다.
+구현 커밋은 `c4bf655133369ad2430288614fe4b1be8c396889`이다.
+후속 문서 커밋 전 원격 readback 기준 `main`보다 22 commit 앞서고 0 commit 뒤처져 있으며,
+Gate A–G 전체 변경 파일은 27개다. 당시 이 target의 open PR은 없었다.
+
+Gate F 근거는 GitHub CI가 아닌 **사용자 로컬 실행**이다: `195 passed in 3.70s`,
+Ruff `All checks passed!`, Git 공백 검사 통과. GitHub Actions 실행 및 보고된
+commit check는 없었다. Gate C characterization fixture는 수정하지 않았고,
+별도의 seed-0 renewal acceptance는 역사적 실행 복원이 아닌 승인된 redesign 결과다.
+
+Gate G 영문·국문 문서 및 브랜치 handoff: **COMPLETE**.
+PR 생성·검토, merge 승인, `main` 통합: **PENDING**.
+다음 작업: `base=main`, `head=renewal/target16-portfolio-optimizer-gate-b`로
+PR을 생성한 뒤 변경 범위·mergeability·available check를 검토하고 merge는 별도 승인한다.

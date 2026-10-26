@@ -79,7 +79,7 @@ reference output을 이해한 뒤에만 migration한다.
 
 **현재 통합·검증 현황 (2026-10-26):** `main`에는 15개 target이 통합되어 있다.
 마지막으로 기록된 `main` 기준 사용자 검증은 전체 `165 passed in 2.59s`, Ruff 통과다.
-16번째 target 작업 브랜치의 **아직 커밋되지 않은** 포트폴리오 탐색 코드는 로컬
+16번째 target 작업 브랜치의 **커밋 및 Push가 완료된** 포트폴리오 탐색 코드는 로컬
 **Gate F 검증 통과** (`195 passed in 3.70s`, Ruff 통과, `git diff --check` 통과) 상태다.
 Target #16은 아직 `main`에 통합되지 않았다. 서로 다른 repository 상태의 실행 결과를
 혼동해서는 안 된다. 상세는 `docs/validation.ko.md` 60.7절 및

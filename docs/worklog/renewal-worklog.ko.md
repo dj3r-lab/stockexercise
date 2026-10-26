@@ -1,36 +1,37 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-26 13:17 KST
+Last updated: 2026-10-26 13:49 KST
 Active gate: Gate G — Documentation and handoff
 Active target: sixteenth migration target — constrained portfolio random search
-Overall status: validated — Gate F user-verified; Gate G review/integration pending
+Overall status: validated — user-local Gate F PASS; Gate G branch handoff complete; PR/integration pending
 
 Last completed:
-- Gate A–D contracts frozen; Gate E target-local implementation exists locally.
-- Gate F: USER-VERIFIED complete pytest 195 passed in 3.70s, Ruff All checks passed!, git diff --check clean.
-- Gate F regression reference mismatch independently corrected; Gate C characterization untouched.
+- Gates A–D approved; Gate E implementation present in the renewal working branch.
+- Gate F: USER-VERIFIED full pytest `195 passed in 3.70s`, Ruff PASS, Git whitespace check PASS.
+- Gate C characterization remains frozen; separate redesigned renewal acceptance corrected and verified.
+- Implementation commit `c4bf655133369ad2430288614fe4b1be8c396889` pushed to the target-16 GitHub branch.
+- Gate G paired technical documentation and handoff updated.
 
 Current work:
-- Review bilingual canonical-document changes, Work Log, README, and local staging scope.
-- Target #16 changes are local/uncommitted at handoff; no main integration claim.
+- Finalize this follow-up documentation-only commit and create/review a pull request into `main`.
 
 Blockers:
-- None known for review; no GitHub-hosted CI result claimed.
+- None known; no GitHub-hosted CI is present for this branch.
 
 Open questions:
-- Ensure local diff contains only the approved target-16 changes and no temporary scripts.
-- User review/authorization is needed before any remote push or merge.
+- Pull-request mergeability and final diff/check review have not yet been assessed.
 
 Next action:
-- Run git status and review git diff --stat / git diff; explicitly stage the approved files and inspect git diff --cached --check.
+- Commit and push the current handoff documentation, then open and review the target-16 PR against `main`.
 
 Relevant evidence:
-- Code: src/stockexercise/constrained_portfolio_search.py
-- Tests: tests/test_constrained_portfolio_search.py; tests/test_constrained_portfolio_search_regression.py
-- Fixture: tests/fixtures/portfolio_optimizer/renewal_acceptance_seed0.json
-- Canonical docs: docs/validation.md 60.6–60.7; docs/migration/migration-map.md 26.7; paired Korean files
-- Git: branch renewal/target16-portfolio-optimizer-gate-b; branch base b6f90c4e40e27689436cc5084857db7cf7e831ab; result commit not committed
-
+- Branch: `renewal/target16-portfolio-optimizer-gate-b`
+- Implementation commit: `c4bf655133369ad2430288614fe4b1be8c396889`
+- Source: `src/stockexercise/constrained_portfolio_search.py`
+- Focused tests: `tests/test_constrained_portfolio_search.py`; `tests/test_constrained_portfolio_search_regression.py`
+- Renewal reference: `tests/fixtures/portfolio_optimizer/renewal_acceptance_seed0.json`
+- Canonical status: `docs/migration/migration-map.md` section 26.8 / Korean counterpart
+- Validation: `docs/validation.md` section 60.7 / Korean counterpart
 ---
 
 # Chronological Work Log
@@ -10239,3 +10240,61 @@ then run `git diff --cached --check` before preparing the branch commit.
 - Tests: `tests/test_constrained_portfolio_search.py`, `tests/test_constrained_portfolio_search_regression.py`
 - Docs: `docs/validation.md` 60.7 and `.ko.md`; `docs/migration/migration-map.md` 26.7 and `.ko.md`
 - Git: branch `renewal/target16-portfolio-optimizer-gate-b`; base `b6f90c4e40e27689436cc5084857db7cf7e831ab`; result commit not committed
+
+## WL-20261026-03 — Target #16 pushed-branch handoff
+
+**Time:** 2026-10-26 13:49 KST
+**Status:** validated — branch pushed; PR/integration pending
+**Gate:** Gate G — Documentation and handoff
+
+### Objective
+16번째 target의 구현 커밋 및 GitHub Push 이후 상태를 실제 Git evidence와 일치시킨다.
+
+### Starting point
+Gate F 사용자 로컬 검증은 PASS였고 Gate G 문서가 준비되었으나,
+README와 최신 snapshot에는 구현 커밋 전 상태가 남아 있었다.
+
+### Scope inspected
+- GitHub `main`과 `renewal/target16-portfolio-optimizer-gate-b` 비교
+- 구현 커밋 `c4bf655133369ad2430288614fe4b1be8c396889` 및 변경 파일 16개
+- README 영문·국문, migration-map 영문·국문, Current Handoff Snapshot
+
+### Work performed
+- README의 현재 상태를 커밋·Push 완료로 변경하고 `main` 미통합 상태를 유지함.
+- 영문·국문 migration-map에 Gate G branch-handoff section 26.8 추가.
+- Current Handoff Snapshot을 PR 생성·검토 단계로 갱신.
+- 기존 chronological log의 과거 기록은 보존하고 이 entry를 추가함.
+
+### Result
+VERIFIED (GitHub readback): target branch head `c4bf655133369ad2430288614fe4b1be8c396889`;
+`main` 대비 22 ahead / 0 behind; Gates A–G 전체 변경 파일 27개;
+해당 시점 open PR 없음. 이번 후속 문서 커밋은 아직 생성하지 않았다.
+
+### Decisions
+None. Approved Gate D financial/search semantics unchanged.
+
+### Validation
+VERIFIED (user-local, preceding implementation commit): complete pytest
+`195 passed in 3.70s`; Ruff `All checks passed!`; Git diff whitespace checks PASS.
+이번 문서-only patch는 로컬 검사 후 별도 커밋으로 게시할 예정이다.
+GitHub-hosted CI runs/checks: NONE observed; no CI PASS claim.
+
+### Documentation impact
+`README.md`, `README.ko.md`, `docs/migration/migration-map.md`,
+`docs/migration/migration-map.ko.md`, Current Handoff Snapshot.
+
+### Compatibility
+Gate C source characterization unchanged. Approved Dirichlet redesign remains
+an intentional deviation; historical selected-portfolio equivalence is not claimed.
+
+### Risks / unknowns
+PR mergeability/merged state has not been reviewed; hosted CI is not configured.
+
+### Next action
+Commit and push this documentation handoff; create and review PR into `main`.
+
+### References
+- Code: `src/stockexercise/constrained_portfolio_search.py`
+- Tests: `tests/test_constrained_portfolio_search.py`; `tests/test_constrained_portfolio_search_regression.py`
+- Docs: migration-map section 26.8 / Korean counterpart; validation section 60.7
+- Git: `renewal/target16-portfolio-optimizer-gate-b`; implementation commit `c4bf655133369ad2430288614fe4b1be8c396889`
