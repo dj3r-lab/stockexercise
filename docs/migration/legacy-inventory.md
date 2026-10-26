@@ -381,3 +381,33 @@ between observed role and defects that may require Gate D redesign.
 
 The Pine-script and local-only families remain the only two unresolved INSPECT families after this
 reclassification.
+
+### 11.12 Local domestic snapshot representative inspection — 2026-10-26
+
+Gate A resumed on the local-only `코스피 코스닥 정보/` family after the user elected to retain the separate Pine Script family as `INSPECT / DEFER`. The user supplied `archive-sample-20230228.zip`; its three extracted members were inspected read-only. Original raw data are not added to Git.
+
+**Original-byte evidence:**
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `kospi20230228.xlsx` | 404,981 | `a5fa3448b1690dc9b6e26bc196a984c93af8386d58569c8e2075cf8a6d81db16` |
+| `kosdaq20230228.xlsx` | 705,951 | `39e2152534f7eb5d0ffcf985641a07a5d9aca5e3784e5304b2cc4e7d97cee18f` |
+| `20230228추천종목.txt` | 460 | `1afa40f52082bda7179b51dcada569a98258b3f969caf6934f7b8cd2adbfd9cb` |
+
+**Verified representative structure:**
+
+- Both dated XLSX files contain sheets `저장`, `재무정보_없음`, `보류`. Their `저장` sheets have matching 56 named data columns plus an unnamed exported index column, and no stored Excel formula records.
+- `kospi20230228.xlsx`: `저장` 773 company rows; `보류` 33 company rows; `재무정보_없음` has no company rows.
+- `kosdaq20230228.xlsx`: `저장` 1,526 company rows; `보류` 10 company rows; `재무정보_없음` has no company rows.
+- Combined `저장` universe: 2,299 company rows. Its company names and six-character stock codes are unique within and across the two supplied markets; no duplicate cross-market code was observed.
+- `20230228추천종목.txt` has 32 distinct nonblank company names. Exact company-name matching identifies **32/32** in the same-date `저장` universe: 10 KOSPI and 22 KOSDAQ; identifiers are recovered from the matching snapshot rows. This establishes an observed historical input/output pairing, **not** the generating selection algorithm.
+- Of the 32 historically recommended names, 8 have negative PER, 5 have negative PCR and 11 distinct names have at least one of the two negatives. The current redesigned positive-factor eligibility contract would exclude those 11; historical recommendation-set identity is not a valid redesign acceptance claim.
+- Compared to archived `20221004추천종목.txt` (35 names), the 2023-02-28 list (32 names) has 20 names in common after the historical `한솔pns` -> `한솔피엔에스` name normalization. This is a descriptive cross-date comparison only.
+- Material cleaning hazards include mixed numeric/string financial statement columns (e.g., comma-grouped amounts), `NA` and `NA2` sentinels, and nonbreaking-space cells.
+- XLSX core properties report 2023-02-28 09:08:49 UTC (KOSPI) and 11:07:40 UTC (KOSDAQ). These are workbook metadata timestamps, **not** verified provider receipt timestamps or filing-level availability timestamps.
+- Surviving `실험용/stock program_ver_naver007KOSPI.ipynb` and `stock program_ver_naver007KOSDAQ.ipynb` have matching `kospi/kosdaq + YYYYMMDD + .xlsx` output filename patterns, named fields, and three-sheet export structure. They are **candidate generator source families**, not proven exact generator versions for the supplied 2023-02-28 bytes. The writer's `시가총액(천)` field label and `Values.py` output in won appear unit-inconsistent; verify the financial unit contract before normalization.
+- The archived source uses current-page scraping; no per-company original filing, revision, provider capture time, or statement availability timestamp is present in the supplied XLSX columns. The sample cannot be certified as point-in-time survivorship-safe.
+
+**Gate A consequence:** preserve this local family as **INSPECT / DEFER — historical evidence and provenance investigation**. It is no longer correct to say that no representative raw local snapshot can be inspected, but reconstructing the exact capture environment, statement-availability semantics and period-to-provider linkage remains open. No new MIGRATE/REDESIGN decision is authorized by this sample; the separate domestic-equity selection REDESIGN and existing historical compatibility exclusions remain unchanged.
+
+**Next:** trace the candidate `stock program_ver_naver007*` notebooks and `Values.py` through acquisition, field construction, filename/timestamp, and statement availability; inspect any surviving original acquisition metadata or newer representative samples before making a disposition decision.
