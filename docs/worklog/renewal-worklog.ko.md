@@ -1,40 +1,37 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-26 18:47 KST
+Last updated: 2026-10-26 19:26 KST
 Active gate: Gate A — Inventory
-Active target: local-only KOSPI/KOSDAQ dated snapshot archive — provenance and source-generator trace
-Overall status: in progress — 16 migration slices completed through Gate G; Pine Script INSPECT / DEFER; dated domestic snapshot sample verified but point-in-time lineage incomplete
+Active target: bounded closure of remaining deferred legacy families; next renewal objective selection
+Overall status: in progress — 16 selected migration targets completed through Gate G; Pine Script and local domestic archive remain INSPECT / DEFER; no further migration target approved
 
 Last completed:
-- USER DECISION: defer the separate Pine Script family without attempting a Pine-to-Python migration; continue with the local domestic archive.
-- VERIFIED local byte inspection: user-uploaded 2023-02-28 KOSPI/KOSDAQ/selected-name triple; 773 + 1,526 = 2,299 same-date saved universe rows; 32/32 selected names matched (10 KOSPI, 22 KOSDAQ).
-- VERIFIED: 56 common named snapshot fields plus exported index, three-sheet structure, no persisted formulas; 33/10 excluded/held company rows; Excel missing-value/text normalization hazards.
-- VERIFIED: 11/32 historical selected names fail current redesigned positive-PER/PCR eligibility; 20/32 overlap with archived 2022-10-04 names after one historical name normalization. No legacy selector or PIT-safe baseline is claimed.
-- INFERRED with source evidence: archived `stock program_ver_naver007KOSPI/KOSDAQ.ipynb` are strong writer candidates, but not exact-proven output-generator versions.
-- GitHub VERIFIED before this doc change: `main@dd09322eed6b39141306d4495a45ca1e275ed7ab`, including WL-20261026-05.
+- VERIFIED (earlier source/OOXML/numeric trace): archived ver_naver007 KOSPI/KOSDAQ notebooks have naive 18:31 start guard and current-page WiseReport/Naver acquisition; per-company publication/availability and capture timestamps are not preserved.
+- VERIFIED (earlier uploaded 2023-02-28 sample): KOSPI 773 + KOSDAQ 1,526 saved rows; 32/32 recommendation names matched; 2,192/2,192 evaluable PER values reproduce with KRW market cap, despite the misleading `시가총액(천)` label.
+- INFERRED conditional version/run-path mismatch: KOSPI XLSX OOXML 18:08:49 KST creation metadata predates the archived source's 18:31 guard, assuming common KST clock and reliable metadata; no exact historical generator identity was established.
+- USER-REPORTED: the exact February 2023 acquisition script revision cannot be identified; 2023-02-28 console log cannot be recovered; the latest locally retained `stock program_ver_naver` version is `007`. Do not equate `007` with the actual historical producing version or claim independently verified file absence.
+- Canonical bilingual inventory section 11.13 records source-lineage evidence, evidence limits and decision boundary. Existing historical source files and raw workbooks were not modified.
 
 Current work:
-- Trace original domestic acquisition writer notebooks and `Values.py`, especially company-level filing availability, filename/collection timestamp and `시가총액(천)` unit semantics.
+- Complete documentation handoff, then evaluate the next independently justified renewal objective without repeatedly requesting unavailable historical acquisition logs.
 
 Blockers:
-- No source-to-upload exact-run/commit identity or provider capture log; Excel core metadata does not certify data availability.
-- Financial statement filing/publication dates and revisions are absent from the uploaded raw workbook fields; cannot assert point-in-time or survivorship-safe inputs.
-- Pine Script still lacks matching TradingView lower-timeframe baseline and is separately deferred.
+- Exact February 2023 acquisition generator/run-path and log are not recoverable from available evidence.
+- Company statement publication/first-availability timestamps, provider revisions and as-of historical universe contracts are absent; no point-in-time-safe legacy baseline is demonstrated.
+- Deferred Pine Script still lacks executable TradingView context and a matched lower-timeframe historical baseline.
 
 Open questions:
-- Was the supplied 2023-02-28 sample produced by the archived `stock program_ver_naver007*` source version or a later fork?
-- What are precise company statement availability, source revision, market-cap unit, and trading-calendar semantics?
-- Should the raw dated archive remain research-only historical evidence, or can parts supply a well-specified diagnostic fixture for a future ingestion redesign?
+- Which new renewal objective should be selected for Gate A/B after 16 completed slices?
+- Whether future point-in-time domestic acquisition/normalization redesign is valuable enough to propose as a separate explicitly approved target.
 
 Next action:
-- Perform a targeted source trace of `stockexercise-legacy/실험용/stock program_ver_naver007KOSPI.ipynb`, `stock program_ver_naver007KOSDAQ.ipynb`, and `Values.py` for date/availability and numeric-units contracts; do not begin a new migration slice until disposition is approved.
+- Present a scoped next-target shortlist for user selection, keeping Pine and historical domestic archive deferred; begin no new data acquisition or migration until separately authorized.
 
 Relevant evidence:
-- User-provided `archive-sample-20230228.zip` (untracked private source; no raw file added to repository)
-- Canonical: `docs/migration/legacy-inventory.md` and `docs/migration/legacy-inventory.ko.md` section 11.12
-- Previous domestic REDESIGN: `docs/migration/migration-map.md` and `docs/migration/migration-map.ko.md` section 23.9
-- Legacy source: `stockexercise-legacy/실험용/stock program_ver_naver007KOSPI.ipynb`, `stock program_ver_naver007KOSDAQ.ipynb`, `Values.py`
-- Previous Git: `main@dd09322eed6b39141306d4495a45ca1e275ed7ab`
+- Code: `stockexercise-legacy/실험용/stock program_ver_naver007KOSPI.ipynb`, `stock program_ver_naver007KOSDAQ.ipynb`, `Values.py`, revision `7574aea6b09207b9704261338c3da10071d9cc95`
+- Canonical: `docs/migration/legacy-inventory.md` and `docs/migration/legacy-inventory.ko.md` sections 11.12–11.13
+- Previous domestic selection redesign: `docs/migration/migration-map.md` / `docs/migration/migration-map.ko.md` section 23.9
+- Baseline before this doc-only commit: `main@7a710734a94ecdf4407a55997a38f9e6ea1bf6ff`
 ---
 
 # Chronological Work Log
@@ -10519,3 +10516,75 @@ Review `stock program_ver_naver007KOSPI/KOSDAQ.ipynb` and `Values.py` acquisitio
 - Docs: `docs/migration/legacy-inventory.md` and `docs/migration/legacy-inventory.ko.md` section 11.12; `docs/migration/migration-map.ko.md` section 23.9
 - Upload: `archive-sample-20230228.zip` (private, not committed)
 - Git baseline: `main@dd09322eed6b39141306d4495a45ca1e275ed7ab`
+
+## WL-20261026-07 — Domestic source-lineage trace closure and latest retained 007 evidence
+
+**Time:** 2026-10-26 19:26 KST  
+**Status:** documentation update; bounded Gate A provenance inquiry concluded, residual blockers deferred  
+**Gate:** Gate A — Inventory / Gate G — Documentation and handoff
+
+### Objective
+
+사용자에게서 더 이상 복구할 수 없는 2023년 2월 실행 버전/로그에 대한 정보를 받고, 이미 수행된 코드·원본 검증 결과와 분리하여 기록한다. 잘못된 exact legacy provenance 또는 point-in-time 주장 없이 local-only archive 조사 범위를 닫는다.
+
+### Starting point
+
+- GitHub `main@7a710734a94ecdf4407a55997a38f9e6ea1bf6ff`의 §11.12와 `WL-20261026-06`은 2023-02-28 대표 input/output pair를 기록했다.
+- 이후 read-only trace는 `stock program_ver_naver007KOSPI/KOSDAQ.ipynb`와 `Values.py`에서 18:31 wall-clock guard, source scraping, 기록되지 않은 availability timestamp 및 KRW 시가총액 계산식을 확인했다.
+- 정확한 실행 버전과 로그가 없다는 점은 이전까지 미해결 질문이었다.
+
+### Scope inspected
+
+- Archived `stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95`의 `stock program_ver_naver007KOSPI/KOSDAQ.ipynb`, `Values.py`.
+- 기검증된 사용자 업로드 `archive-sample-20230228.zip` 표본 및 해당 OOXML/PER 검증 기록.
+- 이번 사용자 확인: 최신 로컬 `stock program_ver_naver`은 `007`; 2023년 2월 당시 exact version과 2023-02-28 console log를 찾을 수 없음.
+- 변경 대상: 영문/국문 canonical inventory 및 현재 Work Log만.
+
+### Work performed
+
+- Canonical `docs/migration/legacy-inventory.md`와 `docs/migration/legacy-inventory.ko.md`에 동기화된 §11.13을 추가했다.
+- 18:31 guard와 OOXML 생성 시각의 **조건부** 불일치, 시가총액 KRW 단위의 표본 수준 검증, missing publication/availability timestamps, `007`의 불확실한 historical identity를 명시했다.
+- 사용자 보고를 VERIFY된 파일 부재/역사적 실행 사실로 승격하지 않았다.
+- 과거 chronological log entry는 수정하지 않고 이 entry를 추가했으며 Current Handoff Snapshot을 갱신했다.
+
+### Result
+
+- VERIFIED earlier source/numeric examination: saved `시가총액(천)` sample numeric values are KRW; evaluable PER 2,192/2,192 match KRW formula; current-page scraping and unsaved company-level timing apply to archived candidate notebooks.
+- INFERRED CONDITIONALLY: KOSPI 18:08:49 KST OOXML create time precedes archived `007` 18:31 guard under a common KST/unmodified-metadata assumption. Actual producing source is unknown.
+- USER-REPORTED: newest locally retained acquisition notebook version is `007`, without exact February 2023 source identification or recoverable console execution log.
+- DECISION BOUNDARY: both local archive and Pine Script remain `INSPECT / DEFER`; no new Gate D migration/REDESIGN decision, compatibility claim, or implementation.
+
+### Decisions
+
+- User confirmed absence of actionable historical version/log evidence and approved **documentation only**.
+- Stop repeated requests for the unavailable February 2023 run artifacts. Preserve the archive as historical/diagnostic evidence; PIT-aware data acquisition redesign, if needed, requires separate authorization.
+
+### Validation
+
+- Document-only change. Prior uploaded-sample arithmetic and source inspection are cited, **not rerun in this turn**.
+- Check paired §11.13 substantive consistency, append-only chronology, and exact changed-file list at GitHub readback.
+- No legacy code, XLSX/TXT, executable implementation, fixture, test, or source financial rule modified. pytest/Ruff/hosted CI: NOT RUN because this commit changes documentation only.
+
+### Documentation impact
+
+- Canonical: `docs/migration/legacy-inventory.md` and `docs/migration/legacy-inventory.ko.md`, §11.13.
+- Operational: `docs/worklog/renewal-worklog.ko.md` Snapshot and WL-20261026-07.
+
+### Compatibility
+
+No legacy stock-selection equivalence or point-in-time safety asserted. Existing domestic-equity selection REDESIGN and all previous source/fixture behaviors are unchanged.
+
+### Risks / unknowns
+
+Historical workbook exact code version, statement availability/vintages, capture log, and point-in-time universe remain unresolved. The user's `007` latest-retained-version observation is not independent file-system proof.
+
+### Next action
+
+Offer a bounded next renewal target for user approval, without continuing open-ended searches for unavailable February 2023 artifacts.
+
+### References
+
+- Git baseline: `main@7a710734a94ecdf4407a55997a38f9e6ea1bf6ff`.
+- Source: `stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95`; `실험용/stock program_ver_naver007KOSPI.ipynb`, `stock program_ver_naver007KOSDAQ.ipynb`, `Values.py`.
+- Docs: `docs/migration/legacy-inventory.md` and `docs/migration/legacy-inventory.ko.md` §11.13; historical selection decision `docs/migration/migration-map.ko.md` §23.9.
+- Source evidence outside repo: uploaded `archive-sample-20230228.zip`, prior read-only audit report; originals intentionally not committed.

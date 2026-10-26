@@ -412,3 +412,27 @@ observed role/defect boundary를 추적해야 한다.
 **Gate A 결론:** 이 local family를 **INSPECT / DEFER — historical evidence 및 provenance 조사**로 유지한다. 이제 대표 원본 스냅샷을 전혀 확인하지 못한 상태는 아니지만, exact 수집 환경과 보고서 availability semantics 및 파일-수집버전 연결은 계속 미해결이다. 이 표본만으로 새 MIGRATE/REDESIGN 결정을 내리지 않으며, 기존 국내주식 선정 REDESIGN 및 historical compatibility 제외 정책은 유지한다.
 
 **다음 작업:** `stock program_ver_naver007*` 노트북과 `Values.py`의 수집·필드 생성·파일명/타임스탬프·공시 시각 처리를 추적한다. 존재한다면 원래 수집 metadata 또는 다른 날짜의 대표 원본을 검토한 뒤 disposition을 결정한다.
+
+### 11.13 국내주식 수집 소스 추적 및 사용자 확인에 따른 과거 근거 한계 — 2026-10-26
+
+11.12절의 후속 조사다. archived revision `7574aea6b09207b9704261338c3da10071d9cc95`에서 수집 코드 경로를 읽기 전용으로 추적하고, 사용자가 추가로 확인한 로컬 보관 상태를 기록한다. 원본 엑셀은 Git에 추가하지 않는다.
+
+**VERIFIED — archived source에서 확인한 동작**
+
+- `실험용/stock program_ver_naver007KOSPI.ipynb`와 `stock program_ver_naver007KOSDAQ.ipynb`는 각각 626개 source line의 code cell을 가진다. 양쪽 코드 차이는 KRX 시장 선택과 출력 파일의 `kospi`/`kosdaq` 접두어다. 지표 helper는 노트북 내부에 구현돼 있으며, 이 노트북이 `Values.py`를 import하거나 호출했다는 증거는 없다.
+- 바깥 `while True`는 timezone 없는 `datetime.datetime.now()`에서 18:31 조건을 검사하고, 별도 wall-clock 호출로 `YYYYMMDD` 파일명을 생성한다. `start_time`은 KRX 상장법인 목록 다운로드 **이후**, `done_time`은 종목별 수집 반복 **이후** 콘솔에 출력된다. 세 시트 XLSX에는 종목별 수집 시각이나 보존된 실행 로그가 없다.
+- KRX의 당시 상장법인 다운로드 목록에서 후보 universe를 가져오며, Selenium으로 WiseReport 연간/분기 재무 테이블을, 별도 요청으로 Naver Finance 화면의 가격·주식 수를 읽는다. 개별 재무제표 공시/최초 이용 가능 시각, 공시 식별자, vendor revision 또는 당시 데이터 vintage에 대한 point-in-time/survivorship 보장 정보가 남아 있지 않다.
+- 제공된 2023-02-28 엑셀의 OOXML 생성 metadata는 KOSPI `2023-02-28T09:08:49Z`(KST 18:08:49), KOSDAQ `2023-02-28T11:07:40Z`(KST 20:07:40)이다. **조건부 INFERRED 불일치:** 수집 PC의 시계가 KST이고 metadata가 수정되지 않은 실제 생성 시각이라면, 18:08 KOSPI 파일은 18:31 guard를 가진 archived 코드 그대로의 실행 결과일 수 없다. 그러나 당시의 실제 프로그램 버전과 실행 경로는 확인되지 않았으며 파일 metadata가 provider 수신시각인 것도 아니다.
+- `stock_tvalue = stock_price * float(NofStock)`를 원 단위로 출력하면서도 엑셀에서는 `시가총액(천)`으로 저장한다. ratio 계산의 분모는 `100000000 * trailing_financial_amount_in_억원`이다. 제공된 2023-02-28 표본에서 유효한 PER **2,192/2,192행**이 `PER = stored_cap / (100000000 * trailing_net_income_억원)`을 검사한 수치 허용오차 내에서 재현했고(KOSPI 765, KOSDAQ 1,427), 가격/시가총액 수치가 있는 2,299행의 역산 주식 수는 정수였다. 따라서 **이 표본**의 `시가총액(천)` 수치는 천 원이 아니라 **원(KRW)** 기준이다. 레이블만 보고 1,000배 변환하지 않으며 검사하지 않은 과거 날짜에 무조건 일반화하지 않는다.
+- HTML 셀 위치 의존, 실행 시점의 현재 페이지 참조, 광범위한 예외 무시는 소스에서 확인되는 위험이다. 모든 역사적 행에 실제 오류가 발생했다는 주장은 아니다.
+
+**USER-REPORTED — 보관된 자료와 탐색 중단 기준**
+
+- 사용자는 2023년 2월에 실제 실행한 `stock program_ver_naver`의 정확한 버전을 특정할 수 없다.
+- 2023-02-28 실행·콘솔 로그를 복구할 수 없다.
+- 사용자 로컬 환경에 **최신으로 보관된 버전 번호는 `007`**이다. 이 보고가 `007`이 2023-02-28 파일의 실제 생성 버전임을 입증하거나 당시 다른 버전이 존재하지 않았음을 증명하지는 않는다. 파일 부재의 독립적인 filesystem 감사 결과가 아닌 사용자 보고임을 유지한다.
+- 따라서 해당 버전/로그를 계속 찾도록 요청하지 않는다. `007`은 **확인 가능한 최신 로컬 보관 소스의 대표**로 취급하고, 역사적 생성기 identity 또는 Gate C deterministic baseline으로 취급하지 않는다.
+
+**Gate A disposition:** `코스피 코스닥 정보/`의 분류는 **INSPECT / DEFER — 역사적/진단용 근거 보존**이다. 2022-10-04 및 2023-02-28의 같은 날짜 input/output 세트는 설명적 조사 근거지만 미복원 legacy 종목 선정 transform이나 point-in-time/no-lookahead compatibility를 증명하지 않는다. 기존 승인된 국내주식 선정 REDESIGN도 변경하지 않는다. 새 수집 구현, Gate D 결정, 자료 삭제는 승인된 바 없다. 향후 실제로 point-in-time 국내주식 연구 데이터가 필요하다면 `published_at`, `available_at`, `captured_at`, revision, 상장 universe의 기준시각, 출처, timezone, 단위, missing policy를 명시한 **별도 승인 REDESIGN**을 제안해야 한다.
+
+**다음 작업:** 이 범위의 Gate A provenance 조사를 종료하고 Pine Script와 local-only archive 두 family를 별도 `INSPECT / DEFER`로 유지한다. 확보 불가능한 2023년 실행 자료를 반복 탐색하는 대신 새로운 근거 중심 리뉴얼 목표를 선정한다.
