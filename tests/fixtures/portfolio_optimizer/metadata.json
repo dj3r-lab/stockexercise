@@ -1,0 +1,108 @@
+{
+  "characterization_only": true,
+  "historical_run_recovered": false,
+  "source": {
+    "legacy_revision": "7574aea6b09207b9704261338c3da10071d9cc95",
+    "notebook_blob": "63e686139055ccc3ea72d785dd07a5648029800a",
+    "cell_index": 0,
+    "cell_id": "ed439de7"
+  },
+  "parameters": {
+    "seed": 0,
+    "trials": 1751,
+    "cagr_floor": 0.543,
+    "initial_asset_krw": 250000
+  },
+  "inputs": [
+    {
+      "position": 1,
+      "label": "KBSTAR 200에너지화학",
+      "path": "실험용/변동성돌파/포폴/KBSTAR 200에너지화학_Asset_20220103-20230516_k=0.2.xlsx",
+      "git_blob": "be48ef5176e0ec712aa73c70a7508fee8ae49e37",
+      "raw_sha256": "1d0df7c74096a59f19686619f8064c3365bae013c18ee5049a02875d549cf827",
+      "rows": 338,
+      "first_date": "20220103",
+      "last_date": "20230516"
+    },
+    {
+      "position": 2,
+      "label": "KBSTAR 비메모리반도체액티브",
+      "path": "실험용/변동성돌파/포폴/KBSTAR 비메모리반도체액티브_Asset_20220103-20230516_k=0.2.xlsx",
+      "git_blob": "2fb87774472611d67e30c5c1b313067434559800",
+      "raw_sha256": "b6cb0019fd7cf02404cc5b1e016ad84a84a3d4a88db6288204746c33e8ede8e3",
+      "rows": 338,
+      "first_date": "20220103",
+      "last_date": "20230516"
+    },
+    {
+      "position": 3,
+      "label": "TIGER 200 중공업",
+      "path": "실험용/변동성돌파/포폴/TIGER 200 중공업_Asset_20220103-20230516_k=0.2.xlsx",
+      "git_blob": "8ac2cc3df3e65d883c910631127e6b069fa16dc5",
+      "raw_sha256": "cd144e1a653fd29faf476ba71021e079eea88f758dd4fb0c094b8df8ab93cd3c",
+      "rows": 338,
+      "first_date": "20220103",
+      "last_date": "20230516"
+    },
+    {
+      "position": 4,
+      "label": "TIGER 2차전지테마",
+      "path": "실험용/변동성돌파/포폴/TIGER 2차전지테마_Asset_20220103-20230516_k=0.2.xlsx",
+      "git_blob": "08a1de07a52056df8bebd6e946a321f22b2b1bbe",
+      "raw_sha256": "f5707fd46fac67875286ab28ccdec3fe49e6b3f496a2ca3a93dea0bd341a48c5",
+      "rows": 338,
+      "first_date": "20220103",
+      "last_date": "20230516"
+    }
+  ],
+  "calendar": {
+    "rows": 338,
+    "first_date": "20220103",
+    "last_date": "20230516",
+    "all_input_dates_exactly_equal": true
+  },
+  "selection": {
+    "eligible_count": 1661,
+    "selected_trial": 339,
+    "full_precision_weights": [
+      0.4505739651762505,
+      0.21484883886081071,
+      0.2718084908936947,
+      0.06276870506924413
+    ],
+    "full_precision_metrics": {
+      "final_asset": 468575,
+      "cagr": 0.5847926068661335,
+      "daily_std": 0.009319908230117203,
+      "mdd_percent": -8.31
+    },
+    "rounded_weights": [
+      0.45,
+      0.214,
+      0.271,
+      0.06499999999999995
+    ],
+    "rounded_metrics": {
+      "final_asset": 468790,
+      "cagr": 0.5853255350631232,
+      "daily_std": 0.009321705134135804,
+      "mdd_percent": -8.29,
+      "passes_cagr_floor": true
+    },
+    "max_sampled_cagr": 0.7788515474724491
+  },
+  "fixtures": {
+    "input.csv": {
+      "sha256": "13dcb783048aaa8d9e118879302f77bf65bcdbfaeb89341dd8613b754773cfff",
+      "bytes": 15322
+    },
+    "expected_trials.csv": {
+      "sha256": "b5020409afcf7e9a6a371b8fd4ebd69ded039f708c280940475646a09f63486d",
+      "bytes": 270500
+    },
+    "expected_selected_equity.csv": {
+      "sha256": "fca50ef917a959e7f231d672c2438582b774ed1f1945672eef3771bb838b68fb",
+      "bytes": 21915
+    }
+  }
+}

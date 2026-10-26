@@ -3456,3 +3456,387 @@ Fifteenth-target final status:
 This closure record introduces no production-code change. The suite was not re-run after the merge because the merged head is the exact USER-VERIFIED head; this post-merge commit changes documentation only.
 
 After this integration, no candidate from the 2026-09-28 backlog remains under the explicit `MIGRATE` label. Next action: re-open Gate A for the six remaining `INSPECT` families and decide whether any should be promoted to a sixteenth migration target.
+
+
+## 26. Sixteenth migration target — portfolio allocation / constrained random-search optimizer
+
+### 26.1 Gate A selection
+
+Selected target:
+
+```text
+legacy family:
+실험용/변동성돌파/포트폴리오 이론.ipynb
+
+legacy revision:
+7574aea6b09207b9704261338c3da10071d9cc95
+
+notebook blob:
+63e686139055ccc3ea72d785dd07a5648029800a
+
+primary cell:
+0 / id ed439de7
+```
+
+Selection rationale:
+
+- the family has independent portfolio-construction semantics not represented by an existing renewal module;
+- representative strategy-equity input workbooks exist in the archived subtree;
+- the source defines an explicit risk/return constrained search role rather than only acquisition or reporting;
+- other remaining INSPECT families are either archival/helper artifacts or still lack the execution/baseline evidence needed for safe target promotion.
+
+Observed primary-cell role:
+
+```text
+strategy-equity workbooks
+  -> random non-negative weight generation on a hyperspherical parameterization
+  -> portfolio equity synthesis
+  -> daily population std / CAGR / MDD
+  -> hard-coded CAGR floor filter
+  -> minimum-risk retained portfolio
+```
+
+Known Gate B risks already visible at selection time:
+
+- no random seed and no stored output;
+- exact historical input combination is not fixed;
+- source assumes positional row alignment across input workbooks;
+- hard-coded initial capital and CAGR floor;
+- multiple notebook variants/cells contain different trial counts and thresholds;
+- the primary cell is therefore not yet a reproducible compatibility oracle.
+
+Gate A: **COMPLETE**.
+
+Next action: Gate B deep trace of the portfolio-optimizer source variants and representative input
+workbooks before deciding whether Gate C can capture a faithful baseline or Gate D must treat the
+target primarily as REDESIGN.
+
+
+### 26.2 Gate B deep trace
+
+Gate B is complete for target #16.
+
+Primary source remains cell 0 / `ed439de7`. The inspected notebook variants are not interchangeable:
+
+- cell 0: primary generic constrained random-search optimizer;
+- cell 1: manual fixed-weight evaluator;
+- cell 2: inconsistent test variant;
+- cell 16: hard-coded experiment with duplicated/unused inputs and positional date mismatch.
+
+The as-is role is now defined as:
+
+```text
+ordered strategy-equity curves
+  -> 1,751 source-form random non-negative allocations
+  -> static portfolio-equity combination
+  -> CAGR / unannualized daily std / MDD
+  -> CAGR >= 0.543 filter
+  -> minimum daily-std candidate
+  -> asymmetric 3-decimal weight truncation for replay/plot
+```
+
+Material source defects/ambiguities observed but not yet classified:
+
+- no seed or stored selected output;
+- no date alignment across inputs;
+- positional `Asset` access;
+- order-biased random sampler;
+- exact historical ordered input set absent;
+- final rounded portfolio is not the same weight vector whose risk/MDD are printed;
+- rounded portfolio does not re-check the CAGR constraint;
+- no qualifying candidate causes an uncaught failure.
+
+Representative archived four-ETF result workbooks provide a viable future characterization set because their generated filenames share 2022-01-03~2023-05-16 endpoints. They do not prove the historical run's exact inputs.
+
+**Gate B: COMPLETE. Gate C: NEXT.**
+
+Gate C must freeze source invariants and, if a representative replay is created, explicitly record the chosen input order and seed as characterization parameters rather than historical provenance.
+
+
+### 26.3 Gate C characterization baseline design
+
+Gate C will not invent a historical selected portfolio because no historical selected output is
+recoverable.
+
+Committed replay procedure:
+
+```text
+tests/fixtures/portfolio_optimizer/build_fixture.py
+```
+
+Representative characterization uses the archived four-ETF family, explicit input order, seed `0`,
+source trial count `1751`, source CAGR floor `0.543`, and initial Asset `250000`.
+
+The builder validates exact calendars before replay and generates normalized input, all trial metrics,
+rounded selected-equity state, and SHA-256 metadata.
+
+**Gate C at baseline-design commit: IN PROGRESS.** Generated fixture creation and readback closure are
+recorded in section 26.4.
+
+
+### 26.4 Gate C characterization baseline closure
+
+The deterministic characterization replay has been generated and read back.
+
+Frozen characterization evidence:
+
+```text
+calendar rows: 338
+trial rows: 1751
+eligible candidates: 1661
+selected trial: 339
+
+full-precision selected weights:
+[0.4505739651762505,
+ 0.21484883886081071,
+ 0.2718084908936947,
+ 0.06276870506924413]
+
+full-precision selected result:
+Asset 468575
+CAGR 0.5847926068661335
+daily std 0.009319908230117203
+MDD -8.31%
+
+rounded replay result:
+Asset 468790
+CAGR 0.5853255350631232
+daily std 0.009321705134135804
+MDD -8.29%
+```
+
+The exact four archived workbook blobs and raw SHA-256 digests were revalidated against the fixed
+legacy revision. Generated CSV byte counts and SHA-256 digests match `metadata.json`, and the
+normalized calendar is strictly increasing and unique.
+
+This remains a characterization-only baseline. It does not establish historical selected-weight
+equivalence and does not decide whether the observed sampling distribution, positional alignment,
+rounding, hard-coded thresholds, or failure behavior should be preserved.
+
+**Gate C: COMPLETE. Gate D: NEXT.**
+
+Gate D must classify the observed defects/ambiguities and define the smallest evidence-backed
+implementation contract before any renewal production module is added.
+
+
+### 26.5 Gate D migration decision — explicit redesigned constrained search
+
+Gate D classifies the source evaluator separately from the parts that make the optimizer
+non-reproducible, order-biased, or internally inconsistent.
+
+#### KEEP SEMANTICS / REIMPLEMENT
+
+The following source semantics remain the target-local portfolio-evaluation contract:
+
+- inputs are precomputed strategy-equity curves;
+- candidate weights are non-negative and sum to one;
+- a candidate represents one static allocation over the complete date range;
+- portfolio equity starts at explicit `initial_asset`;
+- for every later row, composite equity is
+  `int(sum(weight[i] * curve[i].asset[row]))`, preserving source integer truncation;
+- daily returns are simple adjacent-period returns;
+- risk objective is the unannualized population standard deviation of those daily returns;
+- eligibility is `CAGR >= cagr_floor`;
+- the selected candidate is the eligible candidate with minimum daily population standard deviation;
+- CAGR uses calendar-day span divided by 365;
+- MDD remains a diagnostic metric and uses the existing shared running-peak / two-decimal convention;
+- no new fee, slippage, financing, turnover, leverage, or rebalance model is added at this portfolio layer.
+
+The existing shared `calendar_cagr` and `running_peak_mdd` metric functions are approved for reuse because
+their formulas match the observed target semantics.
+
+#### REDESIGN — random sampler
+
+The legacy hyperspherical-angle sampler is **not** preserved.
+
+Verified source evidence shows that for four inputs its expected candidate weights are
+`0.5 / 0.25 / 0.125 / 0.125` by input position. File order is supplied interactively and no evidence
+shows that those positions were intended to encode different priors.
+
+The renewal target therefore uses an explicit exchangeable simplex distribution:
+
+```text
+u_i = random.Random(seed).random()
+e_i = -log1p(-u_i)
+weight_i = e_i / sum(e)
+```
+
+for every coordinate of every candidate. This is the standard Dirichlet(1, ..., 1) construction using
+only the Python standard library. Every coordinate has the same marginal distribution; the sampler
+therefore has no systematic position preference.
+
+This is a deliberate **REDESIGN**, not a claim that a uniform-simplex sampler was the unrecoverable
+historical intent. Finite seeded runs still depend on the exact input order as part of run identity, but
+the sampling distribution itself is exchangeable.
+
+#### REDESIGN — input/alignment contract
+
+Legacy row-position alignment is replaced by explicit curve contracts.
+
+Gate E must require:
+
+- at least two curves;
+- each curve has a unique non-empty name;
+- each curve has at least two observations;
+- every curve has the exact same date vector;
+- dates are strictly increasing and unique;
+- every asset value is positive and finite;
+- every curve starts at `config.initial_asset`;
+- calendar mismatch, length mismatch, duplicate/non-monotonic dates, non-finite values, non-positive
+  values, or initial-capital mismatch fail explicitly.
+
+The first Gate E slice does **not** rescale curves with different starting capital. Automatic rescaling
+is deferred because no inspected legacy behavior establishes that policy.
+
+#### DROP from financial state — asymmetric post-selection rounding
+
+The source truncates the first `n-1` selected weights downward to three decimals, gives the residual to
+the final input, and then replays a second portfolio. The printed risk/MDD still refer to the original
+full-precision candidate, so the source exposes two different portfolios as if they were one result.
+
+Gate E drops this post-selection mutation from financial calculation:
+
+- selected weights remain full precision;
+- selected equity and all reported metrics are computed from that same weight vector;
+- no residual is assigned to the final curve merely because of display rounding;
+- optional human-facing decimal formatting is outside the Gate E core and is not allowed to mutate the
+  result.
+
+The Gate C rounded replay remains frozen as historical characterization evidence only.
+
+#### REDESIGN — hard-coded parameters and randomness
+
+Source literals become an explicit immutable target-local configuration:
+
+```text
+PortfolioSearchConfig
+  seed: int                         # required; no historical default exists
+  trials: int = 1751
+  cagr_floor: float = 0.543
+  initial_asset: int = 250000
+```
+
+Validation:
+
+- `trials >= 1`;
+- `cagr_floor` finite;
+- `initial_asset > 0`;
+- `seed` is explicitly supplied for every run.
+
+Seed `0` remains only the Gate C characterization seed. It is not described as a recovered legacy
+parameter or an investment recommendation.
+
+#### KEEP WITH FIX — zero eligible candidates
+
+The financial meaning is still “no feasible portfolio was found”, but the legacy uncaught empty-list
+failure is replaced with a deterministic domain error:
+
+```text
+NoEligiblePortfolioError
+  trials
+  cagr_floor
+  max_sampled_cagr
+```
+
+Gate E must raise this error when no sampled candidate satisfies the floor. It must not silently select
+the unconstrained best candidate or lower the floor.
+
+#### REDESIGN / DROP — notebook mechanics
+
+Do not migrate pandas/NumPy/Plotly requirements, `input(...)` prompts, Excel-path coupling, plotting,
+console prints, or exploratory scatter/list state into the calculation core. The production module must
+remain standard-library only apart from reuse of existing `stockexercise.metrics`.
+
+#### DEFER / NOT APPROVED
+
+Outside the sixteenth Gate E slice:
+
+- deterministic/global optimization replacing random search;
+- covariance-matrix, Sharpe-ratio, turnover-aware, or mean-variance objectives;
+- short weights, leverage, or weights outside the long-only simplex;
+- automatic normalization of curves with different initial capital;
+- a generic project-wide portfolio/optimizer framework;
+- persistence/reporting UI and display-rounding helpers;
+- claims that the redesigned sampler reproduces any historical selected portfolio.
+
+#### Approved Gate E target
+
+Target-local module:
+
+```text
+src/stockexercise/constrained_portfolio_search.py
+
+PortfolioSearchConfig
+PortfolioEquityCurve
+PortfolioSearchCandidate
+PortfolioSearchPoint
+PortfolioSearchResult
+NoEligiblePortfolioError
+run_constrained_portfolio_search(...)
+```
+
+Optional normalized CSV boundary for the frozen matrix-shaped input:
+
+```text
+src/stockexercise/constrained_portfolio_search_csv.py
+load_constrained_portfolio_search_csv(...)
+```
+
+The names deliberately describe a constrained random-search slice rather than a canonical or
+project-wide “portfolio optimizer”.
+
+**Gate D: COMPLETE. Gate E: NEXT.**
+
+
+### 26.6 Gate E implementation — not yet Gate F validated
+
+The target-local `src/stockexercise/constrained_portfolio_search.py` implementation, focused tests,
+regression tests, and independent renewal seed-0 acceptance reference have been prepared.
+
+The implementation applies the Gate D-approved Dirichlet(1,...,1) distribution; exact input
+calendar/initial-asset validation; source integer-composite-equity/daily-return population-std/CAGR/MDD
+conventions; full-precision selected weights; and explicit `NoEligiblePortfolioError` diagnostics.
+
+The target remains **IMPLEMENTED — GATE F PENDING**, not `validated`. The original Gate C
+`input.csv`, `expected_trials.csv`, `expected_selected_equity.csv`, and `metadata.json` are unchanged.
+The redesigned reference is a separate
+`tests/fixtures/portfolio_optimizer/renewal_acceptance_seed0.json`, not a recovered legacy run.
+
+Next: user-local focused/complete pytest and Ruff checks, then acceptance readback/reconciliation and Gate G.
+
+### 26.7 Gate F acceptance and Gate G handoff preparation
+
+Target #16 Gate E is implemented in `stockexercise.constrained_portfolio_search`; the separate
+redesigned acceptance reference was corrected following the first equity-path divergence.
+No approved Gate D contract changed, and no immutable Gate C characterization fixture was revised.
+
+Gate F: **PASS, user-verified** on 2026-10-26: complete pytest `195 passed in 3.70s`,
+Ruff `All checks passed!`, and `git diff --check` with no output.
+The exact correction and validation evidence is in `docs/validation.md`, sections 60.6–60.7.
+
+Gate G: **IN PROGRESS**. The paired canonical documentation and work-log handoff are being
+reconciled. Target #16 is **not yet committed/pushed or integrated into main** at this handoff.
+The redesigned Dirichlet sampler remains an explicit intentional incompatibility with the historical
+source, not a reconstructed historical selected portfolio.
+
+Next: review the local working-tree diff and staged file list, then prepare a reviewable branch commit.
+
+### 26.8 Gate G branch handoff — pushed implementation, PR pending
+
+Target #16 implementation and paired handoff documentation were committed and pushed to
+`renewal/target16-portfolio-optimizer-gate-b` as implementation commit
+`c4bf655133369ad2430288614fe4b1be8c396889` on 2026-10-26.
+At remote readback before the follow-up documentation commit, the branch was
+22 commits ahead of `main` and 0 behind, with 27 files changed across Gates A–G.
+There was no open pull request for the target at that readback.
+
+Gate F evidence remains **user-local**, not GitHub CI: `195 passed in 3.70s`, Ruff
+`All checks passed!`, and Git whitespace checks clean. GitHub Actions reported no
+workflow runs, and commit status contained no reported checks. Frozen Gate C
+characterization fixtures remain unchanged. The separate seed-0 renewal acceptance
+reference is a redesigned result, **not** a recovered historical portfolio.
+
+Gate G paired documentation and branch handoff: **COMPLETE**. PR creation,
+review, merge authorization, and `main` integration: **PENDING**.
+Next action: open a target-16 pull request with `base=main` and this branch as head;
+review its diff, mergeability, and available checks before separately authorizing merge.

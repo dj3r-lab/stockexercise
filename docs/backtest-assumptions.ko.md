@@ -1241,3 +1241,85 @@ MDD                              -6.33%
 legacy-style CAGR       0.17682254409774245
 daily population std    0.0037903947161058104
 ```
+
+
+## 26. 16번째 target observed assumptions — portfolio random-search optimizer
+
+이 절은 Gate B observed behavior만 기록한다. Gate D compatibility/redesign decision은 아직 없다.
+
+### 26.1 Portfolio 의미
+
+- input은 raw security return이 아니라 precomputed strategy-equity curve다.
+- 각 candidate는 해당 curve들 사이의 static capital allocation이다.
+- portfolio layer는 추가 fee, slippage, financing, leverage, rebalance schedule을 적용하지 않는다.
+- source strategy의 execution cost는 input equity curve 안에 이미 포함되어 있다.
+- initial portfolio equity는 250,000 KRW로 hard-coded다.
+
+### 26.2 Input/alignment assumption
+
+- `Date`는 첫 workbook에서만 가져온다.
+- portfolio value는 각 dataframe의 세 번째 positional column을 사용하며 `Asset`일 것을 가정한다.
+- date key가 아니라 row index로 input을 정렬한다.
+- duplicate date, missing date, equal length, equal calendar validation이 없다.
+- 후속 workbook이 더 짧으면 positional access에서 실패한다.
+- 더 길면 first workbook 길이 이후가 silently ignored된다.
+- 길이가 같아도 날짜가 다르면 다른 날짜끼리 조용히 합산된다.
+- input order 자체가 semantics다.
+
+### 26.3 Random search assumption
+
+- 1,751 samples;
+- Python `random.uniform`;
+- explicit seed 없음;
+- saved RNG state 없음;
+- squared hyperspherical coordinate로 non-negative, 합 약 1인 weight 생성;
+- sampling distribution은 permutation-invariant하지 않다.
+
+4-input 기준 source formula에서 analytically derived expected candidate weight는 input position별 0.5 / 0.25 / 0.125 / 0.125다. 이는 historical selected portfolio가 아니라 code formula의 수학적 결과다.
+
+### 26.4 Objective 및 constraint
+
+- eligibility: `CAGR >= 0.543`;
+- risk objective: daily simple return의 unannualized population standard deviation;
+- MDD는 diagnostic only;
+- turnover, covariance matrix, Sharpe ratio, explicit mean-variance solver 없음;
+- qualifying candidate가 없으면 uncaught empty-list/minimum failure.
+
+### 26.5 Numerical/output assumption
+
+- composite equity를 매 row `int` truncate;
+- elapsed year = calendar days / 365;
+- MDD는 new worst drawdown을 2 decimal round하여 기록;
+- selected full-precision weight를 다시 3-decimal displayed/replayed vector로 변환;
+- 첫 `n-1` weight는 downward truncate, final input에 residual 배정;
+- rounding 이후 CAGR floor를 다시 강제하지 않음;
+- optimizer result를 파일로 persist하지 않음.
+
+### 26.6 Environment evidence
+
+Archived notebook metadata는 Python 3.9.13 / `python3` ipykernel을 기록한다. Exact pandas, NumPy, Plotly version과 Python-random process state는 기록되어 있지 않다.
+
+
+### 26.7 Gate D 승인 renewal assumptions
+
+16번째 target은 legacy-compatible selected-portfolio reproduction이 아니다. Gate C는 source
+characterization으로 유지하고 Gate D에서는 다음 renewal semantics를 승인한다.
+
+- long-only static simplex weight;
+- explicit seed를 갖는 stochastic search;
+- standard-library exponential transform으로 구현하는 exchangeable Dirichlet(1, ..., 1) candidate
+  sampling;
+- 모든 input equity curve의 exact common-calendar validation;
+- 모든 curve는 configured common initial asset에서 시작;
+- initial row 이후 composite equity에 source integer truncation 유지;
+- source daily-simple-return population std를 constrained risk objective로 유지;
+- calendar-day / 365 CAGR와 shared running-peak MDD;
+- full-precision selected weight만 financial weight vector로 사용;
+- post-selection three-decimal truncation/replay 제거;
+- CAGR floor를 통과하는 sampled candidate가 없으면 explicit failure.
+
+Gate C source-form sampler와 rounded replay는 historical characterization evidence로만 유지하며 renewal
+production semantics가 아니다.
+
+Redesigned search도 sampled candidate set을 넘어서는 optimality를 주장하지 않는다. Convex/global
+optimizer가 아니라 reproducible constrained random search다.

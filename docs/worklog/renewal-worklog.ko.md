@@ -1,39 +1,37 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-06 18:39 KST
-Active gate: Gate A — Inventory / remaining INSPECT disposition
-Active target: sixteenth migration target — not selected
-Overall status: validated — fifteenth SmallMT target integrated on main; Gates A–G complete
+Last updated: 2026-10-26 13:49 KST
+Active gate: Gate G — Documentation and handoff
+Active target: sixteenth migration target — constrained portfolio random search
+Overall status: validated — user-local Gate F PASS; Gate G branch handoff complete; PR/integration pending
 
 Last completed:
-- COMPLETE: fifteenth-target Gate A selection.
-- COMPLETE: SmallMT Gate B source/data-flow trace.
-- VERIFIED: exact notebook/input identities and complete 3,897-row quant-date coverage.
-- VERIFIED: final Asset `600856828`, MDD `-13.85%`, CAGR `0.17088782893922638`.
-- VERIFIED: all 83 historical intra-month SmallMT buys are same-row liquidations.
+- Gates A–D approved; Gate E implementation present in the renewal working branch.
+- Gate F: USER-VERIFIED full pytest `195 passed in 3.70s`, Ruff PASS, Git whitespace check PASS.
+- Gate C characterization remains frozen; separate redesigned renewal acceptance corrected and verified.
+- Implementation commit `c4bf655133369ad2430288614fe4b1be8c396889` pushed to the target-16 GitHub branch.
+- Gate G paired technical documentation and handoff updated.
 
 Current work:
-- Gate C full-state oracle is frozen and verified.
-- Gate D classification and corrected acceptance reference are complete.
-- Gate E target-local implementation and focused/full-regression tests are committed.
-- Initial Gate F run exposed one test-only config-passing defect; correction committed.
-- USER-VERIFIED Gate F rerun PASS: focused 4 passed, full 165 passed, Ruff clean.
+- Finalize this follow-up documentation-only commit and create/review a pull request into `main`.
 
 Blockers:
-- None.
+- None known; no GitHub-hosted CI is present for this branch.
 
 Open questions:
-- Which, if any, of the six remaining INSPECT families should be promoted to MIGRATE.
+- Pull-request mergeability and final diff/check review have not yet been assessed.
 
 Next action:
-- Re-open Gate A and disposition the six remaining INSPECT families before selecting target #16.
+- Commit and push the current handoff documentation, then open and review the target-16 PR against `main`.
 
 Relevant evidence:
-- Notebook blob: `f827e2fdca8529faef499d22dad306a84e586b92`
-- SmallMT blob: `342d0875998312f1e6412ae1516612486d20d177`
-- Quant blob: `8688993278a5ad071c5ee1ab203653202b7ee11a`
-- FX blob: `6c036dc264b5cb1f65f0885c9fffc861a2afed73`
-- Branch: `renewal/target15-dollar-market-timing-gate-b`
+- Branch: `renewal/target16-portfolio-optimizer-gate-b`
+- Implementation commit: `c4bf655133369ad2430288614fe4b1be8c396889`
+- Source: `src/stockexercise/constrained_portfolio_search.py`
+- Focused tests: `tests/test_constrained_portfolio_search.py`; `tests/test_constrained_portfolio_search_regression.py`
+- Renewal reference: `tests/fixtures/portfolio_optimizer/renewal_acceptance_seed0.json`
+- Canonical status: `docs/migration/migration-map.md` section 26.8 / Korean counterpart
+- Validation: `docs/validation.md` section 60.7 / Korean counterpart
 ---
 
 # Chronological Work Log
@@ -9736,3 +9734,567 @@ Merged head는 exact USER-VERIFIED branch head다. Merge 이후 production code 
 
 ### Next action
 2026-09-28 backlog의 remaining INSPECT 6개 family를 Gate A에서 다시 평가하고, 실제 MIGRATE 승격 대상이 있을 때만 16번째 target을 선정한다.
+
+
+## WL-20261006-10 — Remaining INSPECT disposition and target #16 selection
+
+**Time:** 2026-10-06 18:48 KST  
+**Status:** validated  
+**Gate:** Gate A — Inventory
+
+### Objective
+15번째 target 통합 이후 remaining INSPECT 6개 family를 다시 평가하고 실제 16번째 migration target으로 승격할 대상을 결정한다.
+
+### Result
+- `포트폴리오 이론.ipynb`: **MIGRATE**, target #16으로 선정.
+- Pine-script strategy: **INSPECT / DEFER**.
+- Remaining TradingView/crypto `.cell`: **ARCHIVE**.
+- Latest domestic acquisition legacy implementation: **ARCHIVE / future redesign if needed**.
+- Unmigrated volatility-breakout helper branch: **ARCHIVE**.
+- Local-only `코스피 코스닥 정보/`: **INSPECT / DEFER**.
+
+Portfolio target primary source는 notebook blob `63e686139055ccc3ea72d785dd07a5648029800a`, cell 0 / id
+`ed439de7`이다. Source는 seed 없는 1,751 random hyperspherical sample, squared non-negative weights,
+portfolio equity synthesis, CAGR/MDD/daily std, hard-coded CAGR 0.543 floor, minimum-risk retained sample
+선택을 수행한다. Stored output은 없다.
+
+### Decision
+16번째 target = **portfolio allocation / constrained random-search optimizer**.
+
+이는 compatibility decision이 아니다. Exact historical input combination, randomness, positional
+alignment, hard-coded thresholds 때문에 Gate B/C evidence가 필요하다.
+
+### Next action
+Gate B에서 notebook variant와 representative input workbook의 as-is flow를 deep trace한다.
+
+
+## WL-20261006-11 — Target #16 Gate B portfolio-optimizer deep trace
+
+**Time:** 2026-10-06 19:11 KST  
+**Status:** validated  
+**Gate:** Gate B — As-is behavior and data flow
+
+### Objective
+Target #16의 source variant, input workbook contract, randomness, alignment, metric/output flow를 deep trace한다.
+
+### Result
+Primary source를 `포트폴리오 이론.ipynb` cell 0 / `ed439de7`로 확정했다. Cell 1은 manual evaluator이며 cell 2와 cell 16은 primary optimizer와 동등하지 않은 experimental/inconsistent variant다.
+
+Primary flow는 ordered strategy-equity curve -> 1,751 random allocation -> static composite equity -> CAGR/daily population std/MDD -> CAGR 0.543 floor -> minimum daily-std selection -> asymmetric three-decimal rounding이다.
+
+Upstream workbook writer가 `Date, Asset, CAGR, MDD`를 pandas default index와 함께 저장하고 optimizer가 `iloc[b][2]`로 Asset을 positional access하는 구조를 확인했다. Date는 first workbook만 사용하며 다른 input에 date join/validation이 없다.
+
+Source formula에서 four-input sampler expected weight가 position별 0.5 / 0.25 / 0.125 / 0.125임을 수학적으로 확인했다. 따라서 input order는 financially material하다.
+
+### Reproducibility
+Historical exact input order, RNG seed/state, stored selected output이 없으므로 historical final-weight oracle은 복구할 수 없다. 이는 Gate C에서 명시적으로 제한해야 한다.
+
+### Gate status
+Gate B: **COMPLETE**.
+
+### Next action
+Gate C에서 immutable source characterization과 explicit input order/seed를 가진 deterministic representative replay를 분리해 baseline을 설계한다.
+
+
+## WL-20261006-12 — Target #16 Gate C characterization builder
+
+**Time:** 2026-10-06 21:39 KST  
+**Status:** in progress  
+**Gate:** Gate C — Baseline capture
+
+### Objective
+Historical selected optimizer output이 없는 상태에서 reproducible characterization baseline 생성 절차를 고정한다.
+
+### Result
+Stdlib-only builder와 README를 commit했다. Builder는 archived XLSX schema/date alignment를 검증하고
+cell-0 random-search formula를 explicit seed/order로 replay한다.
+
+Representative parameter:
+- input order: archived 4-ETF family explicit order
+- seed: 0
+- trials: 1,751
+- CAGR floor: 0.543
+- initial Asset: 250,000 KRW
+
+Seed/order는 historical fact가 아니라 characterization parameter다.
+
+### Validation
+Builder source committed. Real XLSX replay: NOT RUN in agent runtime.
+
+### Next action
+Local checkout에서 builder를 실행하고 console output을 확인한 뒤 generated fixture를 commit/readback한다.
+
+
+## WL-20261006-13 — Target #16 Gate C characterization readback closure
+
+**Time:** 2026-10-06 22:10 KST  
+**Status:** validated  
+**Gate:** Gate C — Baseline capture
+
+### Objective
+
+이미 생성·commit된 portfolio-optimizer characterization fixture를 repository에서 다시 읽어
+source provenance, file identity, trial selection, summary metric을 검증하고 Gate C를 공식적으로
+종료한다.
+
+### Starting point
+
+- Gate B는 complete였다.
+- Stdlib-only builder는 commit되어 있었다.
+- Branch head `6174bbfb58138ce1162c7e931c08b08581012527`에 generated fixture가 존재했지만
+  worklog/canonical docs는 아직 local fixture generation pending 상태였다.
+- Historical selected output, RNG seed/state, exact historical ordered input list는 archival evidence에
+  존재하지 않으므로 historical final-weight equivalence는 복구할 수 없다.
+
+### Scope inspected
+
+- `tests/fixtures/portfolio_optimizer/input.csv`
+- `tests/fixtures/portfolio_optimizer/expected_trials.csv`
+- `tests/fixtures/portfolio_optimizer/expected_selected_equity.csv`
+- `tests/fixtures/portfolio_optimizer/metadata.json`
+- `tests/fixtures/portfolio_optimizer/build_fixture.py`
+- exact four archived XLSX inputs at legacy revision
+  `7574aea6b09207b9704261338c3da10071d9cc95`
+- primary notebook `실험용/변동성돌파/포트폴리오 이론.ipynb`
+- paired validation/migration canonical docs
+
+### Work performed
+
+- Generated CSV 3개의 UTF-8 byte count와 SHA-256을 독립적으로 계산해 metadata와 대조했다.
+- Exact legacy revision에서 four XLSX의 Git blob과 raw SHA-256을 다시 검증했다.
+- Input calendar row count/order/duplicate 여부를 확인했다.
+- 1,751 trial을 readback하여 eligible count와 minimum-daily-std selection을 다시 계산했다.
+- Selected trial 339의 full-precision weights/metrics를 metadata와 대조했다.
+- Rounded selected-equity path에서 final Asset, CAGR, daily std, MDD를 독립 재계산했다.
+- Canonical validation EN/KO와 migration-map EN/KO를 Gate C complete 상태로 동기화했다.
+
+### Result
+
+VERIFIED:
+
+```text
+input rows: 338
+trial rows: 1751
+eligible candidates: 1661
+selected trial: 339
+
+full-precision:
+weights = [0.4505739651762505,
+           0.21484883886081071,
+           0.2718084908936947,
+           0.06276870506924413]
+Asset = 468575
+CAGR = 0.5847926068661335
+daily std = 0.009319908230117203
+MDD = -8.31%
+
+rounded replay:
+weights = [0.45, 0.214, 0.271, 0.06499999999999995]
+Asset = 468790
+CAGR = 0.5853255350631232
+daily std = 0.009321705134135804
+MDD = -8.29%
+CAGR floor = PASS
+```
+
+Generated CSV byte counts/SHA-256은 metadata와 exact match했다. Four archived XLSX의 Git blob과
+raw SHA-256도 metadata와 exact match했다.
+
+### Decisions
+
+Gate C validation decision only:
+
+- deterministic representative characterization baseline을 target #16 Gate C baseline으로 freeze한다.
+- seed 0과 explicit four-ETF input order는 historical provenance가 아니라 characterization
+  parameter다.
+- historical selected-weight equivalence는 주장하지 않는다.
+- preserve/fix/redesign semantics는 Gate D로 넘긴다.
+
+### Validation
+
+- `input.csv`: 338 data rows, strict increasing / unique dates, SHA-256
+  `13dcb783048aaa8d9e118879302f77bf65bcdbfaeb89341dd8613b754773cfff`.
+- `expected_trials.csv`: 1,751 rows, eligible 1,661, selected trial 339, SHA-256
+  `b5020409afcf7e9a6a371b8fd4ebd69ded039f708c280940475646a09f63486d`.
+- `expected_selected_equity.csv`: 338 rows, SHA-256
+  `fca50ef917a959e7f231d672c2438582b774ed1f1945672eef3771bb838b68fb`.
+- Independent rounded-path recomputation matched final Asset/CAGR/MDD exactly; daily std cross-runtime
+  difference was `1.734723475976807e-18`.
+- Production code change가 없으므로 repository-wide pytest/Ruff는 이번 closure에서 재실행하지 않았다.
+
+### Documentation impact
+
+Updated and synchronized:
+
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+- Renewal production behavior change 없음.
+- Historical compatibility claim 추가 없음.
+- Frozen artifact는 characterization-only baseline이다.
+- Gate D 이전에 financially/architecturally meaningful semantics를 승인하지 않았다.
+
+### Risks / unknowns
+
+- Historical exact optimizer output/weights는 복구 불가.
+- Source sampler는 input-order-biased다.
+- Legacy source는 positional alignment, asymmetric rounding, hard-coded threshold/capital,
+  zero-eligible uncaught failure를 포함한다.
+- 위 항목의 migration classification은 아직 결정되지 않았다.
+
+### Next action
+
+Gate D에서 target #16의 observed behavior를 KEEP SEMANTICS / KEEP WITH FIX / REDESIGN / DROP /
+DEFER로 분류하고, Gate E에 허용할 최소 implementation contract를 확정한다.
+
+### References
+
+- Generated-fixture head before closure: `6174bbfb58138ce1162c7e931c08b08581012527`
+- Builder commit: `9d5bf99ed5af12772a8da84f78670a4b444605db`
+- Canonical documentation commits:
+  - `36a9a3ff4c7a53aaaceedb94395909034347626b`
+  - `4eae0de92d595d5fde802b64526c7a1d3da9bd32`
+  - `456c521c1cd0169b58e9e32e9187ab92239dace2`
+  - `b49e3efe76593341e7729e4858fba4c502c17398`
+- Legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
+
+
+## WL-20261006-14 — Target #16 Gate D redesign classification
+
+**Time:** 2026-10-06 22:33 KST  
+**Status:** validated  
+**Gate:** Gate D — Migration decision
+
+### Objective
+
+Portfolio optimizer target의 Gate B/C evidence를 바탕으로 financially meaningful source semantics와
+verified defect/ambiguity를 분리하고, Gate E에 허용할 최소 implementation contract를 확정한다.
+
+### Starting point
+
+- Gate C deterministic characterization baseline은 validated 상태였다.
+- Historical selected output, RNG seed/state, exact historical ordered input list는 복구 불가능했다.
+- Source-form sampler는 four-input case에서 position별 expected candidate weight가
+  `0.5 / 0.25 / 0.125 / 0.125`로 분석되어 input-order bias가 확인됐다.
+- Legacy source는 positional calendar alignment, asymmetric post-selection rounding, hard-coded
+  parameters, zero-eligible uncaught failure를 포함했다.
+
+### Scope inspected
+
+- `stockexercise-legacy/실험용/변동성돌파/포트폴리오 이론.ipynb`
+  - primary cell 0 / `ed439de7`
+  - comparison cells 1, 2, 16
+- `tests/fixtures/portfolio_optimizer/*`
+- `src/stockexercise/metrics.py`
+- `pyproject.toml`
+- target #16 sections in canonical data-flow, backtest-assumptions, migration-map, validation,
+  architecture, and legacy-deviations documentation
+
+### Work performed
+
+Gate D classification을 다음과 같이 확정했다.
+
+- **KEEP SEMANTICS / REIMPLEMENT**
+  - static long-only allocation role;
+  - non-negative weights summing to one;
+  - source integer-truncated composite equity;
+  - adjacent simple returns;
+  - unannualized daily population std objective;
+  - `CAGR >= cagr_floor` eligibility;
+  - minimum daily-std candidate selection;
+  - calendar-day / 365 CAGR;
+  - shared running-peak MDD;
+  - no additional portfolio-layer fees/slippage/rebalancing.
+- **REDESIGN**
+  - order-biased hyperspherical sampler -> explicit seeded exchangeable Dirichlet(1,...,1) sampler;
+  - row-position alignment -> exact common-calendar curve validation;
+  - hard-coded trials/floor/capital/randomness -> explicit immutable config.
+- **DROP from financial state**
+  - asymmetric three-decimal post-selection truncation/replay.
+- **KEEP WITH FIX**
+  - zero eligible candidate -> explicit `NoEligiblePortfolioError`.
+- **DEFER**
+  - deterministic/global optimization, mean-variance/Sharpe/turnover objectives, short/leverage,
+    automatic starting-capital normalization, generic portfolio/optimizer framework, persistence/reporting.
+
+### Result
+
+Gate D는 **COMPLETE**다.
+
+Approved Gate E target:
+
+```text
+src/stockexercise/constrained_portfolio_search.py
+
+PortfolioSearchConfig
+PortfolioEquityCurve
+PortfolioSearchCandidate
+PortfolioSearchPoint
+PortfolioSearchResult
+NoEligiblePortfolioError
+run_constrained_portfolio_search(...)
+```
+
+Optional normalized CSV adapter:
+
+```text
+src/stockexercise/constrained_portfolio_search_csv.py
+load_constrained_portfolio_search_csv(...)
+```
+
+Sampler는 Python standard library만 사용해 각 coordinate에 동일한 exponential-transform rule을
+적용하는 exchangeable Dirichlet(1,...,1) construction으로 고정했다.
+
+### Decisions
+
+- Sampler bias는 verified defect라고 단정하지 않고 **deliberate REDESIGN**으로 기록한다.
+- Gate C source sampler/rounded replay는 immutable characterization evidence로 유지한다.
+- Gate E production result는 full-precision selected weight 하나만 사용한다.
+- Seed는 모든 run에서 explicit하게 제공한다. Gate C의 seed 0은 historical default가 아니다.
+- Existing `calendar_cagr` / `running_peak_mdd`는 재사용한다.
+- New generic optimizer hierarchy 또는 mode flag는 도입하지 않는다.
+
+### Validation
+
+Documentation-level Gate D consistency review:
+
+- primary legacy cell 0을 다시 읽어 source trial count, sampler, integer equity, objective,
+  threshold, rounding, zero-eligible behavior를 재확인했다.
+- `src/stockexercise/metrics.py`가 approved CAGR/MDD formulas와 일치함을 확인했다.
+- Runtime dependency가 비어 있는 현재 package policy를 확인해 standard-library-only target을 유지했다.
+- Gate E validation contract에 source evaluator anchor와 redesigned seeded-search acceptance를 분리했다.
+- No production code was changed in Gate D, so pytest/Ruff were not rerun.
+
+### Documentation impact
+
+Updated and synchronized:
+
+- `docs/migration/migration-map.md`
+- `docs/migration/migration-map.ko.md`
+- `docs/backtest-assumptions.md`
+- `docs/backtest-assumptions.ko.md`
+- `docs/validation.md`
+- `docs/validation.ko.md`
+- `docs/architecture.md`
+- `docs/architecture.ko.md`
+- `docs/migration/legacy-deviations.md`
+- `docs/migration/legacy-deviations.ko.md`
+- `docs/worklog/renewal-worklog.ko.md`
+
+### Compatibility
+
+이번 target은 selected-portfolio historical compatibility target이 아니다.
+
+Preserved claim:
+- target-local source portfolio evaluator semantics.
+
+Intentional incompatibilities:
+- sampler distribution;
+- input calendar/alignment validation;
+- post-selection weight mutation;
+- zero-eligible failure surface.
+
+Historical selected weights/result를 재현한다는 claim은 하지 않는다.
+
+### Risks / unknowns
+
+- Redesigned sampler의 finite seed-0 result는 Gate E에서 새 renewal acceptance fixture로 freeze해야 한다.
+- Random search는 sampled candidate set 밖의 global optimum을 보장하지 않는다.
+- 다른 initial capital의 strategy-equity curve normalization policy는 아직 승인되지 않았다.
+
+### Next action
+
+Approved Gate D contract에 따라 target-local production module과 focused tests를 구현하고,
+seed 0 / 1,751 trials / CAGR floor 0.543 / initial Asset 250,000의 redesigned renewal acceptance
+fixture를 별도로 freeze한다.
+
+### References
+
+- Primary source: `stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95/실험용/변동성돌파/포트폴리오 이론.ipynb`
+- Gate C characterization: `tests/fixtures/portfolio_optimizer/`
+- Migration decision: `docs/migration/migration-map.md` section 26.5
+- Validation contract: `docs/validation.md` section 60
+- Planned architecture: `docs/architecture.md` section 50
+- Intentional deviations: `docs/migration/legacy-deviations.md` section 2
+
+## WL-20261026-01 — Gate F renewal reference correction
+
+**Time:** 2026-10-26 12:53 KST
+**Status:** in progress — executable rerun pending
+**Gate:** Gate F — Validation and regression
+
+### Objective
+Gate F regression mismatch를 원인에 따라 분리하고 잘못된 renewal acceptance reference만 정정한다.
+
+### Starting point
+사용자 로컬 focused tests `29 passed, 1 failed`. Selected daily std:
+expected 0.009315597261120669, actual 0.009315598744769317. 한편 선택된 trial 1270,
+eligible count 1634, final Asset 465933, CAGR은 기존 assertion들을 통과했다.
+
+### Scope inspected
+- `tests/fixtures/portfolio_optimizer/input.csv` / 기존 `renewal_acceptance_seed0.json`
+- `src/stockexercise/constrained_portfolio_search.py`
+- `tests/test_constrained_portfolio_search_regression.py`
+- `docs/validation.md`와 `.ko.md` counterpart
+
+### Work performed
+승인된 Python sampler / evaluator로 frozen input을 독립 재계산했다.
+기존 reference의 첫 equity 불일치 20220104, 총 1 row를 확인했다.
+New acceptance fixture의 selected equity path와 std를 정정했다.
+정정된 selected daily std: 0.009315598744769317.
+
+### Result
+Reference correction prepared/applied. Production code와 frozen Gate C fixture는 unchanged.
+Gate E implemented; Gate F validation rerun pending.
+
+### Decisions
+None. Gate D 계약은 변경하지 않았다. 기존 acceptance 계산값의 불일치를 정정한 것이다.
+
+### Validation
+Initial user-local Gate F: 29 passed, 1 failed (daily_std assertion).
+Independent Python reference cross-check: recalculated selected path, std, and summary invariants.
+Post-correction pytest/Ruff: NOT RUN; requires user-local execution.
+
+### Documentation impact
+`docs/validation.md` 및 `docs/validation.ko.md`의 수치를 정정하고 60.6 correction 근거를 기록했다.
+
+### Compatibility
+Gate C legacy characterization unchanged. Gate D redesigned sampler semantics unchanged.
+
+### Risks / unknowns
+새 fixture와 production implementation의 전 경로 비교는 재실행이 필요하다.
+
+### Next action
+Run target-focused pytest, entire repository pytest, and Ruff in the user checkout.
+
+### References
+- Code: `src/stockexercise/constrained_portfolio_search.py`
+- Tests: `tests/test_constrained_portfolio_search_regression.py`
+- Docs: `docs/validation.md` section 60.6 and `.ko.md` counterpart
+- Git: `renewal/target16-portfolio-optimizer-gate-b`, result commit: not committed
+
+## WL-20261026-02 — Gate F user-local rerun accepted; Gate G documentation prepared
+
+**Time:** 2026-10-26 13:17 KST
+**Status:** validated — Gate F PASS; Gate G review pending
+**Gate:** Gate G — Documentation and handoff
+
+### Objective
+User-local target #16 regression acceptance를 검증 상태로 기록하고 영문·국문 canonical
+문서와 README의 현재 상태를 동기화한다.
+
+### Starting point
+Gate E 구현 후 잘못된 renewal acceptance reference 때문에 최초 focused test는
+`29 passed, 1 failed`였으며, 해당 오류를 별도 정정했다. 정정 후 전체 acceptance 대기 상태였다.
+
+### Scope inspected
+- `src/stockexercise/constrained_portfolio_search.py`, target #16 tests and new acceptance fixture
+- `docs/validation.*`, `docs/migration/migration-map.*`, `docs/architecture.*`, `docs/data-flow.*`
+- `README.md`, `README.ko.md`, 기존 Work Log correction record
+- Original frozen Gate C files are explicitly excluded from edits.
+
+### Work performed
+- 사용자가 보고한 executable Gate F 결과를 공식 validation section 60.7에 기록.
+- Migration/architecture/data-flow 영문·국문 쌍의 후속 상태를 추가.
+- README의 12-target/135-pass stale current summary를 15-target main/195-pass local branch로 분리.
+- 기존 reference correction history는 덮어쓰지 않고 보존.
+
+### Result
+Target #16 Gate F: **validated (user-reported)**. Gate G documents: updated locally;
+full diff/staging review pending. GitHub commit, push, PR, merge: not performed.
+
+### Decisions
+None. Approved Gate D sampler, financial conventions, and intentional deviations unchanged.
+
+### Validation
+VERIFIED (user-reported from local notebook): `python -m pytest -q` => `195 passed in 3.70s`;
+`python -m ruff check .` => `All checks passed!`; `git diff --check` => no output.
+New documentation changes still require local diff review after applying this handoff update.
+
+### Documentation impact
+`docs/validation.*` section 60.7, `docs/migration/migration-map.*` section 26.7,
+`docs/architecture.*` section 50.2, `docs/data-flow.*` section 34,
+`README.md` and `README.ko.md`; Work Log snapshot and this entry.
+
+### Compatibility
+Source-form Gate C characterization left frozen. Source evaluator arithmetic is preserved;
+Dirichlet sampler, alignment enforcement, selected-weight precision, and no-eligible error
+are Gate D-approved redesigns. Historical selected portfolio equivalence is not claimed.
+
+### Risks / unknowns
+No direct agent execution of the complete private local checkout; executable evidence is user-reported.
+No hosted CI check or merged-branch acceptance yet. README remains an overview rather than a
+runnable end-to-end demonstration.
+
+### Next action
+Inspect local `git diff`, explicitly stage the target #16 files and paired documentation,
+then run `git diff --cached --check` before preparing the branch commit.
+
+### References
+- Code: `src/stockexercise/constrained_portfolio_search.py`
+- Tests: `tests/test_constrained_portfolio_search.py`, `tests/test_constrained_portfolio_search_regression.py`
+- Docs: `docs/validation.md` 60.7 and `.ko.md`; `docs/migration/migration-map.md` 26.7 and `.ko.md`
+- Git: branch `renewal/target16-portfolio-optimizer-gate-b`; base `b6f90c4e40e27689436cc5084857db7cf7e831ab`; result commit not committed
+
+## WL-20261026-03 — Target #16 pushed-branch handoff
+
+**Time:** 2026-10-26 13:49 KST
+**Status:** validated — branch pushed; PR/integration pending
+**Gate:** Gate G — Documentation and handoff
+
+### Objective
+16번째 target의 구현 커밋 및 GitHub Push 이후 상태를 실제 Git evidence와 일치시킨다.
+
+### Starting point
+Gate F 사용자 로컬 검증은 PASS였고 Gate G 문서가 준비되었으나,
+README와 최신 snapshot에는 구현 커밋 전 상태가 남아 있었다.
+
+### Scope inspected
+- GitHub `main`과 `renewal/target16-portfolio-optimizer-gate-b` 비교
+- 구현 커밋 `c4bf655133369ad2430288614fe4b1be8c396889` 및 변경 파일 16개
+- README 영문·국문, migration-map 영문·국문, Current Handoff Snapshot
+
+### Work performed
+- README의 현재 상태를 커밋·Push 완료로 변경하고 `main` 미통합 상태를 유지함.
+- 영문·국문 migration-map에 Gate G branch-handoff section 26.8 추가.
+- Current Handoff Snapshot을 PR 생성·검토 단계로 갱신.
+- 기존 chronological log의 과거 기록은 보존하고 이 entry를 추가함.
+
+### Result
+VERIFIED (GitHub readback): target branch head `c4bf655133369ad2430288614fe4b1be8c396889`;
+`main` 대비 22 ahead / 0 behind; Gates A–G 전체 변경 파일 27개;
+해당 시점 open PR 없음. 이번 후속 문서 커밋은 아직 생성하지 않았다.
+
+### Decisions
+None. Approved Gate D financial/search semantics unchanged.
+
+### Validation
+VERIFIED (user-local, preceding implementation commit): complete pytest
+`195 passed in 3.70s`; Ruff `All checks passed!`; Git diff whitespace checks PASS.
+이번 문서-only patch는 로컬 검사 후 별도 커밋으로 게시할 예정이다.
+GitHub-hosted CI runs/checks: NONE observed; no CI PASS claim.
+
+### Documentation impact
+`README.md`, `README.ko.md`, `docs/migration/migration-map.md`,
+`docs/migration/migration-map.ko.md`, Current Handoff Snapshot.
+
+### Compatibility
+Gate C source characterization unchanged. Approved Dirichlet redesign remains
+an intentional deviation; historical selected-portfolio equivalence is not claimed.
+
+### Risks / unknowns
+PR mergeability/merged state has not been reviewed; hosted CI is not configured.
+
+### Next action
+Commit and push this documentation handoff; create and review PR into `main`.
+
+### References
+- Code: `src/stockexercise/constrained_portfolio_search.py`
+- Tests: `tests/test_constrained_portfolio_search.py`; `tests/test_constrained_portfolio_search_regression.py`
+- Docs: migration-map section 26.8 / Korean counterpart; validation section 60.7
+- Git: `renewal/target16-portfolio-optimizer-gate-b`; implementation commit `c4bf655133369ad2430288614fe4b1be8c396889`

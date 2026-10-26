@@ -3463,3 +3463,383 @@ Ruff: All checks passed!
 이 closure record는 production code를 변경하지 않는다. Merge된 head가 exact USER-VERIFIED head이므로 merge 이후 suite를 재실행하지 않았고, 이번 post-merge commit은 documentation만 변경한다.
 
 이번 integration 이후 2026-09-28 backlog에서 explicit `MIGRATE` label을 유지하는 candidate는 없다. 다음 작업은 remaining `INSPECT` 6개 family에 대해 Gate A를 다시 열고, 16번째 migration target으로 승격할 항목이 있는지 판단하는 것이다.
+
+
+## 26. 16번째 migration target — portfolio allocation / constrained random-search optimizer
+
+### 26.1 Gate A 선정
+
+Selected target:
+
+```text
+legacy family:
+실험용/변동성돌파/포트폴리오 이론.ipynb
+
+legacy revision:
+7574aea6b09207b9704261338c3da10071d9cc95
+
+notebook blob:
+63e686139055ccc3ea72d785dd07a5648029800a
+
+primary cell:
+0 / id ed439de7
+```
+
+선정 근거:
+
+- 기존 renewal module에 없는 독립 portfolio-construction semantics가 있다.
+- archived subtree에 representative strategy-equity input workbook이 존재한다.
+- acquisition/reporting helper가 아니라 explicit risk/return constrained search role을 가진다.
+- 다른 remaining INSPECT family는 archival/helper 성격이 강하거나 safe target promotion에 필요한 execution/baseline evidence가 아직 부족하다.
+
+Primary cell의 observed role:
+
+```text
+strategy-equity workbooks
+  -> hyperspherical parameterization 기반 random non-negative weight 생성
+  -> portfolio equity synthesis
+  -> daily population std / CAGR / MDD
+  -> hard-coded CAGR floor filter
+  -> retained portfolio 중 minimum-risk 선택
+```
+
+Selection 시점에 이미 보이는 Gate B risk:
+
+- random seed와 stored output이 없다.
+- exact historical input combination이 고정되어 있지 않다.
+- input workbook 간 positional row alignment를 가정한다.
+- initial capital과 CAGR floor가 hard-coded다.
+- notebook의 여러 variant/cell에서 trial count와 threshold가 다르다.
+- 따라서 primary cell은 아직 reproducible compatibility oracle이 아니다.
+
+Gate A: **COMPLETE**.
+
+다음 작업은 portfolio-optimizer source variant와 representative input workbook을 Gate B에서 deep
+trace하여, Gate C faithful baseline을 만들 수 있는지 또는 Gate D에서 target을 주로 REDESIGN으로
+분류해야 하는지를 판단하는 것이다.
+
+
+### 26.2 Gate B deep trace
+
+Target #16 Gate B를 완료했다.
+
+Primary source는 cell 0 / `ed439de7`로 유지한다. Inspected notebook variant는 서로 interchangeable하지 않다.
+
+- cell 0: primary generic constrained random-search optimizer;
+- cell 1: manual fixed-weight evaluator;
+- cell 2: inconsistent test variant;
+- cell 16: duplicated/unused input과 positional date mismatch가 있는 hard-coded experiment.
+
+As-is role:
+
+```text
+ordered strategy-equity curves
+  -> source-form random non-negative allocation 1,751개
+  -> static portfolio-equity combination
+  -> CAGR / unannualized daily std / MDD
+  -> CAGR >= 0.543 filter
+  -> minimum daily-std candidate
+  -> replay/plot용 asymmetric 3-decimal weight truncation
+```
+
+아직 Gate D classification을 하지 않은 material source defect/ambiguity:
+
+- seed 및 stored selected output 없음;
+- input 간 date alignment 없음;
+- positional `Asset` access;
+- order-biased random sampler;
+- exact historical ordered input set 부재;
+- final rounded portfolio와 printed risk/MDD가 계산된 weight vector가 서로 다름;
+- rounded portfolio에서 CAGR constraint 재검사 없음;
+- qualifying candidate 0개일 때 uncaught failure.
+
+Archived 4-ETF result workbook은 generated filename endpoint가 모두 2022-01-03~2023-05-16이므로 future characterization set 후보로 사용할 수 있다. 그러나 historical run의 exact input이었다는 증거는 아니다.
+
+**Gate B: COMPLETE. Gate C: NEXT.**
+
+Gate C에서 source invariant를 freeze하고 representative replay를 만든다면 chosen input order와 seed를 historical provenance가 아닌 characterization parameter로 명시해야 한다.
+
+
+### 26.3 Gate C characterization baseline design
+
+Historical selected portfolio를 복구할 수 없으므로 Gate C에서 임의의 결과를 과거 결과라고 만들지 않는다.
+
+Committed replay procedure:
+
+```text
+tests/fixtures/portfolio_optimizer/build_fixture.py
+```
+
+Representative characterization은 archived 4-ETF family, explicit input order, seed `0`, source
+trial count `1751`, source CAGR floor `0.543`, initial Asset `250000`을 사용한다.
+
+Builder는 replay 전에 exact calendar를 검증하고 normalized input, 모든 trial metric, rounded
+selected-equity state, SHA-256 metadata를 생성한다.
+
+**Baseline-design commit 시점 Gate C: IN PROGRESS.** Generated fixture 생성과 readback closure는
+section 26.4에 기록한다.
+
+
+### 26.4 Gate C characterization baseline closure
+
+Deterministic characterization replay를 생성하고 readback 검증까지 완료했다.
+
+Frozen characterization evidence:
+
+```text
+calendar rows: 338
+trial rows: 1751
+eligible candidates: 1661
+selected trial: 339
+
+full-precision selected weights:
+[0.4505739651762505,
+ 0.21484883886081071,
+ 0.2718084908936947,
+ 0.06276870506924413]
+
+full-precision selected result:
+Asset 468575
+CAGR 0.5847926068661335
+daily std 0.009319908230117203
+MDD -8.31%
+
+rounded replay result:
+Asset 468790
+CAGR 0.5853255350631232
+daily std 0.009321705134135804
+MDD -8.29%
+```
+
+Exact archived workbook 4개의 blob과 raw SHA-256을 fixed legacy revision에서 다시 검증했다.
+Generated CSV byte count와 SHA-256은 `metadata.json`과 일치하며 normalized calendar는 strict
+increasing, unique하다.
+
+이 baseline은 characterization-only다. Historical selected-weight equivalence를 확립하지 않으며,
+observed sampling distribution, positional alignment, rounding, hard-coded threshold, failure
+behavior를 preserve할지도 아직 결정하지 않는다.
+
+**Gate C: COMPLETE. Gate D: NEXT.**
+
+Gate D에서 observed defect/ambiguity를 분류하고 renewal production module을 추가하기 전에 가장
+작은 evidence-backed implementation contract를 정의한다.
+
+
+### 26.5 Gate D migration decision — explicit redesigned constrained search
+
+Gate D에서는 source evaluator semantics와 optimizer를 non-reproducible, order-biased 또는 내부적으로
+불일치하게 만드는 부분을 분리해 분류한다.
+
+#### KEEP SEMANTICS / REIMPLEMENT
+
+다음 source semantics는 target-local portfolio-evaluation contract로 유지한다.
+
+- input은 precomputed strategy-equity curve다.
+- candidate weight는 non-negative이고 합이 1이다.
+- candidate 하나는 전체 date range에 대한 static allocation 하나를 뜻한다.
+- portfolio equity는 explicit `initial_asset`에서 시작한다.
+- 이후 각 row의 composite equity는
+  `int(sum(weight[i] * curve[i].asset[row]))`이며 source integer truncation을 유지한다.
+- daily return은 adjacent simple return이다.
+- risk objective는 daily return의 unannualized population standard deviation이다.
+- eligibility는 `CAGR >= cagr_floor`이다.
+- eligible candidate 중 daily population std가 최소인 candidate를 선택한다.
+- CAGR는 calendar-day span / 365를 사용한다.
+- MDD는 diagnostic metric이며 기존 shared running-peak / two-decimal convention을 사용한다.
+- portfolio layer에서 새로운 fee, slippage, financing, turnover, leverage, rebalance model을 추가하지 않는다.
+
+기존 shared `calendar_cagr`와 `running_peak_mdd`는 observed target formula와 일치하므로 재사용을
+승인한다.
+
+#### REDESIGN — random sampler
+
+Legacy hyperspherical-angle sampler는 보존하지 않는다.
+
+검증된 source evidence에서 four-input case의 expected candidate weight는 input position별
+`0.5 / 0.25 / 0.125 / 0.125`다. File order는 interactive input으로 들어오며 position별로 서로
+다른 prior를 의도했다는 evidence가 없다.
+
+따라서 renewal target은 다음 explicit exchangeable simplex distribution을 사용한다.
+
+```text
+u_i = random.Random(seed).random()
+e_i = -log1p(-u_i)
+weight_i = e_i / sum(e)
+```
+
+각 candidate의 모든 coordinate에 같은 규칙을 적용한다. Python standard library만으로 구현하는
+standard Dirichlet(1, ..., 1) construction이며 모든 coordinate가 같은 marginal distribution을
+가지므로 systematic position preference가 없다.
+
+이는 deliberate **REDESIGN**이다. Uniform-simplex sampler가 historical intent였다고 주장하지 않는다.
+Finite seeded run은 exact input order를 run identity의 일부로 여전히 포함하지만 sampling
+distribution 자체는 exchangeable하다.
+
+#### REDESIGN — input/alignment contract
+
+Legacy row-position alignment를 explicit curve contract로 대체한다.
+
+Gate E는 다음을 요구한다.
+
+- curve 최소 2개;
+- 각 curve name은 non-empty이며 unique;
+- curve마다 observation 최소 2개;
+- 모든 curve의 date vector exact equality;
+- date strict increasing / unique;
+- 모든 asset value positive / finite;
+- 모든 curve의 첫 asset은 `config.initial_asset`와 일치;
+- calendar mismatch, length mismatch, duplicate/non-monotonic date, non-finite/non-positive value,
+  initial-capital mismatch는 explicit failure.
+
+첫 Gate E slice에서는 서로 다른 starting capital을 자동 rescale하지 않는다. 해당 policy를
+정당화하는 inspected legacy behavior가 없으므로 automatic rescaling은 defer한다.
+
+#### DROP from financial state — asymmetric post-selection rounding
+
+Source는 selected weight 중 첫 `n-1`개를 3 decimal로 downward truncation하고 마지막 input에
+residual을 몰아준 뒤 second portfolio를 replay한다. 그러나 printed risk/MDD는 original
+full-precision candidate를 계속 가리켜 서로 다른 두 portfolio를 하나의 result처럼 노출한다.
+
+Gate E에서는 이 post-selection mutation을 financial calculation에서 제거한다.
+
+- selected weight는 full precision 유지;
+- selected equity와 모든 reported metric은 동일한 weight vector에서 계산;
+- display rounding 때문에 마지막 curve에 residual을 강제로 배정하지 않음;
+- optional human-facing decimal formatting은 Gate E core 밖이며 result를 mutate할 수 없음.
+
+Gate C rounded replay는 historical characterization evidence로만 유지한다.
+
+#### REDESIGN — hard-coded parameters and randomness
+
+Source literal은 explicit immutable target-local configuration으로 바꾼다.
+
+```text
+PortfolioSearchConfig
+  seed: int                         # required; historical default 없음
+  trials: int = 1751
+  cagr_floor: float = 0.543
+  initial_asset: int = 250000
+```
+
+Validation:
+
+- `trials >= 1`;
+- `cagr_floor` finite;
+- `initial_asset > 0`;
+- 모든 run에서 `seed` explicit 제공.
+
+Seed `0`은 Gate C characterization seed일 뿐 recovered legacy parameter나 투자 recommendation이
+아니다.
+
+#### KEEP WITH FIX — zero eligible candidates
+
+Financial meaning은 계속 “feasible portfolio를 찾지 못함”이지만 legacy의 uncaught empty-list
+failure를 deterministic domain error로 바꾼다.
+
+```text
+NoEligiblePortfolioError
+  trials
+  cagr_floor
+  max_sampled_cagr
+```
+
+Gate E는 sampled candidate가 floor를 하나도 통과하지 못하면 이 error를 raise해야 한다.
+Unconstrained best candidate를 대신 선택하거나 floor를 낮춰서는 안 된다.
+
+#### REDESIGN / DROP — notebook mechanics
+
+Pandas/NumPy/Plotly dependency, `input(...)` prompt, Excel path coupling, plotting, console print,
+exploratory scatter/list state를 calculation core로 옮기지 않는다. Production module은 기존
+`stockexercise.metrics` 재사용을 제외하면 standard-library only로 유지한다.
+
+#### DEFER / NOT APPROVED
+
+16번째 Gate E slice 범위 밖:
+
+- random search를 대체하는 deterministic/global optimization;
+- covariance matrix, Sharpe ratio, turnover-aware, mean-variance objective;
+- short weight, leverage, long-only simplex 밖의 weight;
+- 서로 다른 initial capital curve의 automatic normalization;
+- generic project-wide portfolio/optimizer framework;
+- persistence/reporting UI와 display-rounding helper;
+- redesigned sampler가 historical selected portfolio를 재현한다는 claim.
+
+#### Approved Gate E target
+
+Target-local module:
+
+```text
+src/stockexercise/constrained_portfolio_search.py
+
+PortfolioSearchConfig
+PortfolioEquityCurve
+PortfolioSearchCandidate
+PortfolioSearchPoint
+PortfolioSearchResult
+NoEligiblePortfolioError
+run_constrained_portfolio_search(...)
+```
+
+Frozen matrix-shaped normalized input을 위한 optional CSV boundary:
+
+```text
+src/stockexercise/constrained_portfolio_search_csv.py
+load_constrained_portfolio_search_csv(...)
+```
+
+이 naming은 canonical/project-wide “portfolio optimizer”라고 과장하지 않고 constrained
+random-search slice임을 명시한다.
+
+**Gate D: COMPLETE. Gate E: NEXT.**
+
+
+### 26.6 Gate E 구현 — Gate F 검증 전
+
+Target-local `src/stockexercise/constrained_portfolio_search.py` 구현과 focused/regression test,
+독립된 renewal seed-0 acceptance reference를 준비했다.
+
+구현은 Gate D에서 승인한 Dirichlet(1,...,1) 분포, calendar/초기 자본의 exact 검증,
+source integer composite equity·daily-return population std·CAGR·MDD convention,
+full-precision selected weight, 명시적인 `NoEligiblePortfolioError` 진단을 따른다.
+
+현재 상태는 **IMPLEMENTED — GATE F PENDING**이며 `validated`가 아니다. 기존 Gate C의
+`input.csv`, `expected_trials.csv`, `expected_selected_equity.csv`, `metadata.json`은 변경하지 않았다.
+새 reference는 과거 실행의 복원이 아니라 별도의
+`tests/fixtures/portfolio_optimizer/renewal_acceptance_seed0.json`이다.
+
+다음 단계는 사용자 노트북에서 focused/full pytest와 Ruff, acceptance readback/reconciliation을
+수행한 뒤 Gate G를 진행하는 것이다.
+
+### 26.7 Gate F 검증 및 Gate G handoff 준비
+
+Target #16 Gate E는 `stockexercise.constrained_portfolio_search`에 구현했다. 최초 equity path
+불일치를 확인한 후 별도 redesigned acceptance reference를 정정했다. 승인된 Gate D 계약은
+변경하지 않았으며 불변인 Gate C characterization fixture도 수정하지 않았다.
+
+Gate F: **PASS, 사용자 검증** (2026-10-26): 전체 pytest `195 passed in 3.70s`,
+Ruff `All checks passed!`, `git diff --check` 출력 없음.
+정정 과정과 검증 근거는 `docs/validation.ko.md` 60.6–60.7절에 기록했다.
+
+Gate G: **IN PROGRESS**. 영문·국문 canonical documentation과 work log handoff를
+정리하고 있다. 현 단계에서는 target #16을 아직 commit/push하거나 `main`에 통합하지 않았다.
+Dirichlet sampler 변경은 의도적 비호환성으로, 과거의 실제 selected portfolio 복원은 아니다.
+
+다음 단계: 로컬 working tree diff 및 stage 대상 검토 후 reviewable branch commit 준비.
+
+### 26.8 Gate G branch handoff — 구현 Push 완료, PR 대기
+
+16번째 target 구현 및 영문·국문 handoff 문서는 2026-10-26
+`renewal/target16-portfolio-optimizer-gate-b` 브랜치에 커밋·Push되었다.
+구현 커밋은 `c4bf655133369ad2430288614fe4b1be8c396889`이다.
+후속 문서 커밋 전 원격 readback 기준 `main`보다 22 commit 앞서고 0 commit 뒤처져 있으며,
+Gate A–G 전체 변경 파일은 27개다. 당시 이 target의 open PR은 없었다.
+
+Gate F 근거는 GitHub CI가 아닌 **사용자 로컬 실행**이다: `195 passed in 3.70s`,
+Ruff `All checks passed!`, Git 공백 검사 통과. GitHub Actions 실행 및 보고된
+commit check는 없었다. Gate C characterization fixture는 수정하지 않았고,
+별도의 seed-0 renewal acceptance는 역사적 실행 복원이 아닌 승인된 redesign 결과다.
+
+Gate G 영문·국문 문서 및 브랜치 handoff: **COMPLETE**.
+PR 생성·검토, merge 승인, `main` 통합: **PENDING**.
+다음 작업: `base=main`, `head=renewal/target16-portfolio-optimizer-gate-b`로
+PR을 생성한 뒤 변경 범위·mergeability·available check를 검토하고 merge는 별도 승인한다.

@@ -4388,3 +4388,218 @@ Nonzero-position 첫 실제 stop liquidation은 2008-02-29이다. 첫 SmallMT-tr
 Gate B에서는 production interface 변경을 승인하지 않는다. Selected cell에는 stored output이 없고 확인한 `원본달러+퀀트 백테스트.ipynb` counterpart에도 selected SmallMT path가 없다.
 
 **Gate B 완료. 다음 gate: Gate C — baseline capture.**
+
+
+## 32. 16번째 target Gate B — portfolio allocation / constrained random-search optimizer
+
+### 32.1 Source 및 variant boundary
+
+Primary legacy source:
+
+```text
+revision: 7574aea6b09207b9704261338c3da10071d9cc95
+notebook: 실험용/변동성돌파/포트폴리오 이론.ipynb
+blob: 63e686139055ccc3ea72d785dd07a5648029800a
+primary optimizer: cell 0 / id ed439de7
+kernel metadata: Python 3.9.13
+```
+
+Notebook에는 서로 동등하지 않은 여러 experiment가 함께 존재한다.
+
+| Cell | Observed role | Gate B 처리 |
+| --- | --- | --- |
+| 0 | generic `n`-asset constrained random-search optimizer | **primary as-is source** |
+| 1 | 사용자가 직접 지정한 fixed-weight portfolio evaluator/plotter | supporting evaluator, optimizer 아님 |
+| 2 | 751-sample test variant | experimental; equity sum에서 한 input을 제외하고 실제 계산에 쓴 squared weight가 아니라 raw signed coordinate를 저장/출력 |
+| 16 | hard-coded four-term experiment | experimental; 한 source를 중복 사용하고 다른 loaded source를 사용하지 않으며 start date가 다른 source를 positional하게 결합 |
+
+Cell 0, 1, 2, 16은 모두 `execution_count = null`이고 archived notebook에 stored output이 없다. 따라서 notebook output에서 historical selected weight vector를 복구할 수 없다.
+
+### 32.2 Upstream workbook contract
+
+Optimizer는 volatility-breakout notebook family가 생성한 strategy-equity workbook을 입력으로 사용한다.
+
+Writer source:
+
+```python
+AssetDF = pd.DataFrame({
+    "Date": ...,
+    "Asset": Asset,
+    "CAGR": ...,
+    "MDD": ...
+})
+AssetDF.to_excel(...)
+```
+
+`to_excel`에 `index=False`가 없으므로 저장 workbook에는 pandas index가 포함된다. Optimizer는 readback 후:
+
+```python
+files[c].iloc[b][2]
+```
+
+를 사용하므로 세 번째 positional column이 실질적으로 `Asset`이어야 한다. Named-column contract가 아니라 positional schema dependency다.
+
+Date는 첫 workbook에서만 `DD = files[0]["Date"]`로 가져온다. 다른 workbook에 대해 date join, sort, 동일 날짜/길이 검증을 하지 않는다.
+
+`실험용/변동성돌파/포폴/`에는 같은 family의 archived 4-ETF 결과가 존재한다.
+
+```text
+KBSTAR 200에너지화학_Asset_20220103-20230516_k=0.2.xlsx
+  blob be48ef5176e0ec712aa73c70a7508fee8ae49e37
+KBSTAR 비메모리반도체액티브_Asset_20220103-20230516_k=0.2.xlsx
+  blob 2fb87774472611d67e30c5c1b313067434559800
+TIGER 200 중공업_Asset_20220103-20230516_k=0.2.xlsx
+  blob 8ac2cc3df3e65d883c910631127e6b069fa16dc5
+TIGER 2차전지테마_Asset_20220103-20230516_k=0.2.xlsx
+  blob 08a1de07a52056df8bebd6e946a321f22b2b1bbe
+```
+
+Output naming code는 `DD.iloc[0]`과 `DD.iloc[-1]`을 파일명에 사용한다. 따라서 이 네 파일명은 각 output의 시작/종료가 2022-01-03 / 2023-05-16이었다는 evidence다. 그러나 optimizer에는 row-by-row alignment check가 없으므로 같은 endpoint만으로 내부 calendar가 완전히 같다고 증명할 수는 없다.
+
+별도 `포트폴리오 구성.txt`에는 5-stock "테스트 포트폴리오"가 적혀 있지만, 해당 이름의 result workbook은 archived Git snapshot에 없다. 따라서 이 note만으로 cell 0의 historical input set을 확정하지 않는다.
+
+### 32.3 Primary cell-0 data flow
+
+Observed flow:
+
+```text
+ordered workbook list를 interactive input
+  -> 각 workbook을 pandas read_excel
+  -> 첫 workbook에서만 date/elapsed period 결정
+  -> hyperspherical-coordinate random sample 1,751개 생성
+  -> coordinate 제곱으로 non-negative weight 구성
+  -> strategy Asset level을 static weighted sum
+  -> 매 row portfolio equity를 int truncate
+  -> daily return series
+  -> population daily standard deviation
+  -> calendar-day CAGR
+  -> running MDD
+  -> CAGR >= 0.543 candidate만 retain
+  -> retained candidate 중 minimum daily std 선택
+  -> 첫 n-1 weight를 소수 셋째 자리 아래로 truncate
+  -> 마지막 asset에 rounding residual 전부 배정
+  -> rounded portfolio를 다시 계산해 plot marker 생성
+```
+
+Portfolio layer 자체에서는 transaction fee, slippage, leverage, execution을 추가하지 않는다. 그런 효과가 있다면 input strategy equity curve에 이미 반영되어 있다.
+
+Weight는 strategy-equity curve에 대한 static coefficient이며 portfolio-level periodic rebalance는 없다.
+
+### 32.4 Random sampler semantics
+
+Cell 0:
+
+- `Aa = np.arange(0, 1751)`로 정확히 1,751 trial;
+- NumPy RNG가 아니라 Python `random.uniform` 사용;
+- `random.seed` 없음;
+- 저장된 notebook에 prior RNG state나 selected output 없음.
+
+Source는 n-sphere라고 부르지만 angle을 uniform하게 뽑으므로 uniform spherical surface measure가 아니다. Coordinate를 제곱한 뒤에도 **input order가 경제적으로 중요**하다.
+
+4-input run에서 source sampler의 analytically derived expected weight는:
+
+```text
+input 1: 0.500
+input 2: 0.250
+input 3: 0.125
+input 4: 0.125
+```
+
+이는 stored historical result가 아니라 source formula에서 수학적으로 도출한 결과다. 같은 equity curve 집합도 순서를 바꾸면 candidate-weight distribution이 바뀐다. 최종 three-decimal truncation도 마지막 input에 residual을 전부 배정하므로 추가적인 order asymmetry가 있다.
+
+### 32.5 Metric flow
+
+Cell 0의 metric semantics:
+
+- initial portfolio equity: `250000`;
+- row 0은 강제로 initial value만 사용하고 weighted source equity 계산은 index 1부터;
+- portfolio equity: `int(sum(weight_i * source_asset_i))`;
+- daily return: integer-truncated portfolio equity의 simple percentage change;
+- risk objective: divisor `N`을 쓰는 population standard deviation, annualization 없음;
+- CAGR period: `(last_date - first_date).days / 365`;
+- CAGR: `(final_equity / 250000) ** (1 / Period) - 1`;
+- MDD: running-peak percentage drawdown, new worst만 2 decimal round;
+- eligibility: literal `CAGR >= 0.543`;
+- eligible candidate 중 objective: minimum unannualized daily std.
+
+MDD는 report되지만 optimization constraint/objective에는 사용되지 않는다.
+
+CAGR floor를 만족하는 sampled candidate가 하나도 없으면 fallback 없이 `min(Dstdlist2)`에서 실패한다.
+
+### 32.6 Selected-weight representation mismatch
+
+Source 한 경로에서 서로 다른 두 weight vector가 사용된다.
+
+1. `abcdList[minriskIndex]`: minimum-risk eligible sample 선정에 사용한 full-precision squared-coordinate weight;
+2. `ABCDList`: 첫 `n-1` weight를 3 decimal에서 downward truncate하고 마지막 weight에 residual을 배정한 vector.
+
+Source는 rounded `ABCDList`를 다시 계산해 plot에는 표시하지만, 최종 diagnostic print는 original full-precision weight, original MDD, original daily std를 출력한다. Rounding 이후 `0.543` CAGR constraint도 다시 검사하지 않는다.
+
+Gate B에서는 이를 observed inconsistency로만 기록하며 Gate D compatibility/fix 판단은 아직 하지 않는다.
+
+### 32.7 Non-primary variant
+
+Cell 2는 reliable compatibility source로 보지 않는다.
+
+- generic `n`과 fixed 3-coordinate generation이 혼재;
+- portfolio equity는 `range(n-1)`만 합산;
+- 실제 equity 계산에는 squared coordinate를 쓰지만 저장/출력 vector는 raw signed coordinate;
+- threshold `CAGR >= 0.29`, trial count 751.
+
+Cell 16 역시 reliable compatibility source가 아니다.
+
+- 601 trials;
+- hard-coded file;
+- KODEX 2차전지 source를 두 variable에 중복 load;
+- `HD`는 load하지만 사용하지 않음;
+- KODEX 반도체를 weighted sum에서 두 번 사용;
+- source filename상 2022-01-03 start와 2018-09-12 start가 섞이지만 positional row로 결합;
+- 참조하는 2023-05-10 workbook들은 archived Git revision에 존재하지 않음.
+
+따라서 두 cell은 experiment evidence이며 target primary semantics가 아니다.
+
+### 32.8 Gate B 결론
+
+Target #16의 역할은 명확해졌다. **Precomputed strategy-equity curve 사이의 static allocation을 minimum CAGR constraint 아래 random search하고, unannualized daily-return volatility가 가장 낮은 candidate를 고르는 것**이다.
+
+Faithful historical final-weight oracle은 현재 만들 수 없다.
+
+- historical ordered input list가 저장되어 있지 않음;
+- RNG seed/state가 저장되어 있지 않음;
+- primary cell stored output 없음;
+- source 자체가 first workbook 외 날짜 정합성을 검증하지 않음.
+
+**Gate B: COMPLETE.**
+
+Gate C에서 historical selected weight를 만들어내어 과거 결과라고 주장해서는 안 된다. 다음 baseline은 다음 둘을 분리해야 한다.
+
+- immutable source characterization/invariant;
+- 명시적으로 기록한 representative input set/order와 seed를 사용하는 deterministic replay. 이는 recovered historical run이 아니라 source-derived characterization임을 표시해야 한다.
+
+
+## 33. Target #16 renewal Gate E 데이터 흐름 — Gate F 검증 전
+
+32절의 as-is source flow와 구분되는 새 target-local renewal 경로는 다음과 같다.
+
+```text
+frozen normalized strategy equity 입력 행렬
+ -> ordered strategy별 typed PortfolioEquityCurve
+ -> date vector 일치 / positive finite asset / 공통 initial capital 검증
+ -> seeded exchangeable Dirichlet(1,...,1) long-only candidate
+ -> 초기화 이후 매 row composite equity integer truncation
+ -> 인접 daily simple returns / population std / shared calendar CAGR 및 MDD
+ -> CAGR >= configured floor -> 최저 daily std 선택 (동률이면 최초 candidate)
+ -> 하나의 full-precision selected candidate와 seed-0 fixture의 338 row state
+```
+
+Core에는 새 I/O/runtime side effect가 없고 CSV fixture load는 test에서 수행한다.
+Source-form sampler와 rounded replay는 Gate C에 별도 보존하며 runtime mode로 제공하지 않는다.
+현재 상태는 **implemented, executable Gate F regression pending**이다.
+
+## 34. Target #16 Gate F 데이터 흐름 검증 상태
+
+33절의 target-local 계산 흐름은 2026-10-26 사용자 환경에서 전체 pytest
+(`195 passed in 3.70s`)와 Ruff 통과로 **검증**되었다.
+33절의 pending 표시는 검증 이전 Gate E 상태를 기록하며, 본 절이 후속 상태를 기록한다.
+32절 source characterization flow는 계속 분리되어 있으며 변경하지 않았다.
+검증 상세는 `docs/validation.ko.md` 60.7절을 참조한다.

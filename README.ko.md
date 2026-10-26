@@ -10,7 +10,7 @@
 Legacy code, data, research note는 역사적 근거로 취급하며 behavior, assumption,
 reference output을 이해한 뒤에만 migration한다.
 
-현재 migration slice 열두 개가 Gate G까지 완료되었고 `main`에 통합되었다.
+현재 migration slice 열다섯 개가 Gate G까지 완료되었고 `main`에 통합되었다.
 
 1. **KFAC BTC backtest**
    - 2,087-row equity full regression;
@@ -67,14 +67,32 @@ reference output을 이해한 뒤에만 migration한다.
    - final Asset 3,495,957,225 KRW; legacy MDD -10.62%; legacy CAGR 0.3093112519046879;
    - current-first 1..12개월 cumulative-horizon score와 source binary64 accounting order를 보존; corrected cash accounting과 canonical calendar CAGR는 deferred.
 
-PR #8 shared-accounting 통합 이후 현재 repository validation 결과:
+13. **국내 주식 factor-ranking/selection redesign**
+   - 승인된 synthetic selection 계약에 대한 검증 완료. 과거 실제 선정 종목과의 동등성은
+     주장하지 않으며 PR #10을 통해 통합.
+14. **WMA 가중 모멘텀 quant/USD allocation**
+   - 기존 shared accounting kernel을 재사용하는 target-specific source-derived 회귀 검증;
+     PR #11을 통해 통합.
+15. **SmallMT 달러 마켓타이밍 (오류 수정)**
+   - 동일 row entry/exit 및 negative-USD 보유 문제를 target-local로 수정;
+     source characterization과 corrected reference를 분리하여 검증, PR #12를 통해 통합.
+
+**현재 통합·검증 현황 (2026-10-26):** `main`에는 15개 target이 통합되어 있다.
+마지막으로 기록된 `main` 기준 사용자 검증은 전체 `165 passed in 2.59s`, Ruff 통과다.
+16번째 target 작업 브랜치의 **커밋 및 Push가 완료된** 포트폴리오 탐색 코드는 로컬
+**Gate F 검증 통과** (`195 passed in 3.70s`, Ruff 통과, `git diff --check` 통과) 상태다.
+Target #16은 아직 `main`에 통합되지 않았다. 서로 다른 repository 상태의 실행 결과를
+혼동해서는 안 된다. 상세는 `docs/validation.ko.md` 60.7절 및
+`docs/migration/migration-map.ko.md` 26.7절을 참조한다.
+
+PR #8 shared-accounting 통합 당시의 과거 repository validation 결과:
 
 ```text
 135 passed in 1.96s
 All checks passed!
 ```
 
-열두 completed slice에서 실제 구현된 shared calculation boundary는 이제 metric
+첫 열두 completed slice에서 실제 구현된 shared calculation boundary는 이제 metric
 layer와 fifth/eleventh/twelfth quant/USD family의 좁은 monetary transition인
 `stockexercise.usd_quant_accounting`을 포함한다. 세 allocation policy는
 strategy-local로 유지하며 shared kernel은 세 frozen oracle 모두에 대해
@@ -178,12 +196,17 @@ normalized strategy input
     ├─ normalized fundamental input ────→ stockexercise.domestic_fundamental_factors
     ├─ aligned small-cap closes ────────→ stockexercise.small_cap_market_timing
     ├─ locked FX/quant rows ────────────→ stockexercise.usd_quant_inverse_volatility
-    └─ locked FX/quant rows ────────────→ stockexercise.usd_quant_momentum_score
+    ├─ locked FX/quant rows ────────────→ stockexercise.usd_quant_momentum_score
+    ├─ domestic selection candidates ──→ stockexercise.domestic_equity_selection
+    ├─ WMA FX/quant rows ──────────────→ stockexercise.usd_quant_wma
+    ├─ aligned SmallMT/FX/quant rows ─→ stockexercise.usd_quant_smallmt
+    └─ aligned strategy equity curves → stockexercise.constrained_portfolio_search (branch)
 
 quant/USD family runners
     ├─ usd_quant_50_50 ────────────────┐
     ├─ usd_quant_inverse_volatility ───┼─→ stockexercise.usd_quant_accounting
-    └─ usd_quant_momentum_score ───────┘
+    ├─ usd_quant_momentum_score ───────┤
+    └─ usd_quant_wma ─────────────────┘
 
 strategy-produced equity series
     ├─ KFAC ───────────────────────────┐
@@ -196,7 +219,7 @@ strategy-produced equity series
                                 └─ running_peak_mdd
 ```
 
-구현된 열두 migration slice는 서로 다른 execution, sizing, accounting, alignment,
+main에 통합된 열다섯 migration slice는 서로 다른 execution, sizing, accounting, alignment,
 precision semantics를 의도적으로 보존한다. Shared abstraction은 반복 migration
 evidence가 실제로 정당화한 behavior에만 제한한다.
 
@@ -210,12 +233,14 @@ python -m pytest -q
 python -m ruff check .
 ```
 
-가장 최근 완료된 validation:
+가장 최근 **16번째 작업 브랜치 사용자 로컬** 검증 (`main` 미통합):
 
 ```text
-135 passed in 1.96s
+195 passed in 3.70s
 All checks passed!
 ```
+
+`main`에 기록된 마지막 완료 검증: `165 passed in 2.59s`, Ruff 통과.
 
 ## 문서
 

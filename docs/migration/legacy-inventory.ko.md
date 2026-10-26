@@ -329,3 +329,56 @@ Gate G: READY
 Renewal은 검증된 legacy defect 두 개, 즉 same-row SmallMT entry/liquidation과 would-short monthly rebalance의 negative USD holdings를 의도적으로 수정한다. Legacy characterization과 corrected acceptance path는 별도로 freeze해 유지한다.
 
 이번 target 이후 2026-09-28 backlog table에서 명시적으로 `MIGRATE` label을 유지하는 후보는 더 이상 없다. 16번째 target을 선정하기 전에 `INSPECT` 6개 family를 다시 평가해야 한다. `ARCHIVE`와 `DROP-CANDIDATE` family는 자동 migration target이 아니라 disposition/cleanup 작업으로 남는다.
+
+
+### 11.11 Remaining INSPECT 6개 family 재평가 — 2026-10-06
+
+Remaining INSPECT 6개 family를 archived legacy revision
+`7574aea6b09207b9704261338c3da10071d9cc95` 기준으로 다시 검사했다.
+
+현재 Gate A disposition:
+
+| Family | 재분류 | Evidence |
+| --- | --- | --- |
+| `실험용/변동성돌파/포트폴리오 이론.ipynb` | **MIGRATE — 16번째 target으로 선정** | 독립 portfolio-allocation semantics가 source에 명시되어 있고 representative strategy-equity workbook도 존재하며, 현재 renewal에 이 역할이 없다 |
+| `코인전략/파인스크립트 코드.txt` | **INSPECT / DEFER** | Pine v5 strategy logic은 명시적이지만 exact TradingView execution context와 대응 lower-timeframe historical baseline이 없다 |
+| remaining TradingView / crypto `.cell` family | **ARCHIVE** | 12개 workbook artifact가 10개 unique blob으로 축소되고 exact duplicate group 2개가 존재한다. strategy 4는 이미 analytics slice가 migration되었고, strategy 5–8은 note는 있으나 별도 executable source/baseline이 확립되지 않았다 |
+| latest domestic acquisition representative (`stock program_ver_naver007*`, `Values.py`, `DownloadingKOSPIList.py`) | **ARCHIVE legacy implementation / 필요 시 future REDESIGN** | current-snapshot Selenium/Naver/WiseReport/KRX scraping, local absolute path, broad exception swallowing, point-in-time acquisition contract 부재가 확인된다. 직접 migration하면 reliable data layer보다 brittle provenance semantics를 보존하게 된다 |
+| `실험용/변동성돌파/변동성 돌파.ipynb`의 unmigrated helper branch | **ARCHIVE** | financially material BTC/ETF breakout semantics와 price/quantity-step helper는 이미 migrated breakout module에 반영되어 있다. 남은 cell은 acquisition, resampling, pyupbit download, scratch helper이며 독립 strategy target이 아니다 |
+| local-only `코스피 코스닥 정보/` | **INSPECT / DEFER** | repository source가 없고 current Project/Library search에서도 matching raw file을 복구하지 못했다. Historical snapshot은 provenance evidence로 남지만 exact generator/schema/timestamp path는 아직 미해결이다 |
+
+#### 16번째 target 선정
+
+가장 강한 promotion candidate는
+`실험용/변동성돌파/포트폴리오 이론.ipynb`의 portfolio-allocation family다.
+
+Primary source evidence:
+
+```text
+notebook blob: 63e686139055ccc3ea72d785dd07a5648029800a
+primary cell: 0 / id ed439de7
+execution_count: null
+stored outputs: none
+```
+
+Primary cell에서 직접 확인한 semantics:
+
+- `n`개의 strategy/equity workbook을 interactive하게 입력받는다.
+- random seed 없이 hyperspherical random sample 1,751개를 생성한다.
+- 좌표를 제곱해 non-negative portfolio weight로 변환한다.
+- 각 input workbook의 세 번째 column을 합성해 portfolio equity를 만든다.
+- daily population std, CAGR, running MDD를 계산한다.
+- hard-coded `CAGR >= 0.543` sample만 남긴다.
+- 그중 daily standard deviation이 최소인 sample을 선택한다.
+- 표시 weight는 세 자리에서 truncate하고 마지막 weight에 residual을 배정한다.
+
+같은 legacy subtree에는 `포폴/`의 ETF asset-result family 등 representative portfolio/backtest
+workbook이 존재한다. 다만 primary cell이 실제 역사적으로 사용한 exact input combination은 source에
+고정되어 있지 않고 notebook에는 stored output과 random seed가 없다.
+
+Gate A consequence: **이 family를 MIGRATE로 승격하고 16번째 migration target으로 선정한다**.
+이는 legacy compatibility claim이 아니다. Gate B에서는 source variant, input contract/alignment
+assumption, random-search behavior, hard-coded return floor, 그리고 Gate D redesign이 필요할 수 있는
+observed role/defect boundary를 추적해야 한다.
+
+이번 재분류 후 unresolved INSPECT는 Pine-script family와 local-only family 두 개만 남는다.

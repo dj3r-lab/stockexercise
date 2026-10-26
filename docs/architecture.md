@@ -966,3 +966,73 @@ tests/test_usd_quant_smallmt_regression.py
 ```
 
 Gate E is **implemented**. Repository-backed pytest/Ruff execution remains Gate F pending.
+
+
+## 50. Planned sixteenth-slice Gate D architecture — constrained portfolio search
+
+The sixteenth target introduces a **target-local constrained random-search component**, not a
+project-wide portfolio optimization framework.
+
+Approved planned flow:
+
+```text
+normalized aligned strategy-equity curves
+        ↓
+strict curve/calendar/initial-capital validation
+        ↓
+exchangeable seeded simplex candidate sampler
+        ↓
+target-local static portfolio evaluator
+        ├─ integer composite equity
+        ├─ daily population std
+        ├─ calendar CAGR
+        └─ running-peak MDD
+        ↓
+CAGR-floor filter
+        ↓
+minimum-daily-std eligible candidate
+        ↓
+full-precision selected result
+```
+
+Planned module boundary:
+
+```text
+stockexercise.constrained_portfolio_search
+    PortfolioSearchConfig
+    PortfolioEquityCurve
+    PortfolioSearchCandidate
+    PortfolioSearchPoint
+    PortfolioSearchResult
+    NoEligiblePortfolioError
+    run_constrained_portfolio_search
+```
+
+A normalized matrix CSV adapter may be added as
+`stockexercise.constrained_portfolio_search_csv`, but Excel/pandas/Plotly/notebook behavior remains
+outside the reusable core.
+
+The module may reuse `stockexercise.metrics.calendar_cagr` and
+`stockexercise.metrics.running_peak_mdd`. It must not introduce a new generic portfolio engine,
+execution model, optimizer hierarchy, or sampler mode flag. The sampler is one explicit target-local
+renewal rule justified by Gate D.
+
+The Gate C source sampler and rounded replay are retained only as characterization evidence. They are not
+alternate runtime modes.
+
+
+### 50.1 Gate E implemented boundary — Gate F pending
+
+`stockexercise.constrained_portfolio_search` now has the six approved types/exception and
+`run_constrained_portfolio_search(curves, config)`. It consumes explicit normalized calendar-date
+curves (not XLSX/pandas), keeps sampled/evaluation accounting within the target, and reuses the
+existing `stockexercise.metrics` functions for CAGR and MDD. Its internal evaluator is testable
+separately from the seeded sampler. No generic optimizer hierarchy, execution engine, or persistence
+adapter is added. This is an **implemented but not Gate F validated** slice.
+
+### 50.2 Gate F validation state
+
+The target-local module boundary described in section 50.1 was **user-validated** on
+2026-10-26 with complete repository pytest (195 passed) and Ruff (all checks passed).
+This is a validation-state update, not a new shared portfolio framework or architecture decision.
+See `docs/validation.md` section 60.7 for the executable acceptance record.

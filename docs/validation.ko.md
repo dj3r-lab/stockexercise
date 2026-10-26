@@ -2899,3 +2899,358 @@ Acceptance 해석:
 **Gate F: PASS.**
 
 15번째 target은 Gate G documentation/handoff 및 final integration review 준비 상태다.
+
+
+## 57. 16번째 target Gate B source characterization
+
+Portfolio-allocation / constrained random-search optimizer의 Gate B deep trace를 완료했다.
+
+Verified source identity:
+
+```text
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+notebook blob: 63e686139055ccc3ea72d785dd07a5648029800a
+primary cell: 0 / ed439de7
+notebook Python metadata: 3.9.13
+primary cell execution_count: null
+primary cell stored outputs: 0
+```
+
+Verified upstream writer identity:
+
+```text
+실험용/변동성돌파/변동성 돌파.ipynb
+blob: d900c1016b9b62ab6590aacf6b336b20d77db36c
+```
+
+Writer는 `Date, Asset, CAGR, MDD`를 만들고 pandas default index와 함께 저장한다. 따라서 optimizer의 positional `iloc[b][2]`가 Asset을 가리키는 구조가 설명된다.
+
+Representative archived output identity:
+
+```text
+be48ef5176e0ec712aa73c70a7508fee8ae49e37  KBSTAR 200에너지화학
+2fb87774472611d67e30c5c1b313067434559800  KBSTAR 비메모리반도체액티브
+8ac2cc3df3e65d883c910631127e6b069fa16dc5  TIGER 200 중공업
+08a1de07a52056df8bebd6e946a321f22b2b1bbe  TIGER 2차전지테마
+```
+
+네 filename 모두 writer의 first-date/last-date naming convention으로 2022-01-03~2023-05-16을 encode한다. 그러나 legacy optimizer가 date alignment를 하지 않으므로 row-by-row calendar equality까지 증명하는 evidence는 아니다.
+
+Characterization conclusion:
+
+- primary cell 0만 consistent optimizer source;
+- cell 1은 manual fixed-weight evaluator;
+- cell 2 / 16은 experimental/inconsistent variant로 primary compatibility source에서 제외;
+- repository에 historical final-weight oracle 없음;
+- historical RNG seed/state 없음;
+- exact historical ordered input list 없음;
+- source sampler가 input-order biased;
+- final 3-decimal weight transformation과 full-precision selected candidate의 printed metric이 서로 불일치.
+
+**Gate B status: COMPLETE.**
+
+Gate C에서 historical-output equivalence를 주장할 수는 없다. Deterministic representative baseline은 가능하지만, 선택한 input set/order와 RNG seed를 새 characterization parameter로 명시해야 하며 recovered historical fact로 설명해서는 안 된다.
+
+
+## 58. 16번째 target Gate C baseline design — deterministic characterization replay
+
+Gate B에서 archived primary optimizer cell에 saved output, RNG seed/state, exact historical ordered
+input list가 없음을 확인했으므로 historical final-weight equivalence는 freeze할 수 없다.
+
+따라서 Gate C baseline을 두 층으로 분리한다.
+
+1. Gate B에서 기록한 immutable source characterization;
+2. historical run 복구가 아닌 deterministic **representative characterization replay**.
+
+Committed builder:
+
+```text
+tests/fixtures/portfolio_optimizer/build_fixture.py
+```
+
+Builder는 stdlib-only이며 characterization 대상으로 선정한 archived ETF strategy-equity workbook
+4개를 정확히 읽는다. Replay 전에 upstream writer에서 예상되는 workbook schema, 네 input의 exact
+Date equality, 동일 row count, valid YYYYMMDD date, numeric Asset value를 검증한 뒤 inspected
+cell-0 formula를 replay한다.
+
+고정 characterization parameter:
+
+```text
+input order:
+1. KBSTAR 200에너지화학
+2. KBSTAR 비메모리반도체액티브
+3. TIGER 200 중공업
+4. TIGER 2차전지테마
+
+seed: 0
+trials: 1751
+CAGR floor: 0.543
+initial Asset: 250000 KRW
+```
+
+Seed와 input order는 새 characterization parameter이며 historical provenance라고 설명해서는 안 된다.
+
+생성 예정 artifact:
+
+```text
+tests/fixtures/portfolio_optimizer/input.csv
+tests/fixtures/portfolio_optimizer/expected_trials.csv
+tests/fixtures/portfolio_optimizer/expected_selected_equity.csv
+tests/fixtures/portfolio_optimizer/metadata.json
+```
+
+**Baseline-design commit 시점 Gate C 상태: IN PROGRESS.** 이후 generated artifact가 생성·commit되었고
+readback 검증까지 완료되었다. Gate C closure는 section 59에 기록한다.
+
+
+## 59. 16번째 target Gate C readback validation — characterization baseline freeze 완료
+
+`renewal/target16-portfolio-optimizer-gate-b`에 commit된 characterization artifact를 다시 읽어
+`metadata.json` 및 exact archived legacy input과 독립적으로 대조했다.
+
+### 59.1 Source provenance 재검증
+
+Reference source:
+
+```text
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+primary notebook blob: 63e686139055ccc3ea72d785dd07a5648029800a
+primary cell: 0 / ed439de7
+```
+
+해당 exact legacy revision에서 archived XLSX input 4개를 다시 읽었다. Git blob identity와 raw
+SHA-256은 모두 committed Gate C metadata와 일치한다.
+
+| Input | Git blob | Raw SHA-256 |
+|---|---|---|
+| KBSTAR 200에너지화학 | `be48ef5176e0ec712aa73c70a7508fee8ae49e37` | `1d0df7c74096a59f19686619f8064c3365bae013c18ee5049a02875d549cf827` |
+| KBSTAR 비메모리반도체액티브 | `2fb87774472611d67e30c5c1b313067434559800` | `b6cb0019fd7cf02404cc5b1e016ad84a84a3d4a88db6288204746c33e8ede8e3` |
+| TIGER 200 중공업 | `8ac2cc3df3e65d883c910631127e6b069fa16dc5` | `cd144e1a653fd29faf476ba71021e079eea88f758dd4fb0c094b8df8ab93cd3c` |
+| TIGER 2차전지테마 | `08a1de07a52056df8bebd6e946a321f22b2b1bbe` | `f5707fd46fac67875286ab28ccdec3fe49e6b3f496a2ca3a93dea0bd341a48c5` |
+
+### 59.2 Generated artifact readback
+
+| Artifact | Data rows | Git blob | Bytes | SHA-256 |
+|---|---:|---|---:|---|
+| `input.csv` | 338 | `5a54f45398d3a9c54acedc15a605d2ecc2e31f82` | 15,322 | `13dcb783048aaa8d9e118879302f77bf65bcdbfaeb89341dd8613b754773cfff` |
+| `expected_trials.csv` | 1,751 | `4d568419170e805f10c56b12268d797ca23065ed` | 270,500 | `b5020409afcf7e9a6a371b8fd4ebd69ded039f708c280940475646a09f63486d` |
+| `expected_selected_equity.csv` | 338 | `ce30d91e113428f8ecd3a2b4eb4926f76daaebf7` | 21,915 | `fca50ef917a959e7f231d672c2438582b774ed1f1945672eef3771bb838b68fb` |
+| `metadata.json` | — | `e9540e11c1b53ef2351c676e5b865b82ba434e54` | 3,398 | readback 성공 |
+
+생성된 CSV 3개의 byte count와 SHA-256은 `metadata.json` 기록과 exact match한다.
+
+Normalized input calendar는 `20220103`부터 `20230516`까지 338 row이며 strict increasing,
+unique date다.
+
+### 59.3 Selection 및 metric 대조
+
+1,751 trial 중 source CAGR floor를 만족하는 candidate는 1,661개다. Eligible candidate에서 daily
+population std가 최소인 항목을 다시 선택하면 정확히 trial `339`가 나온다.
+
+```text
+full-precision weights:
+0.4505739651762505
+0.21484883886081071
+0.2718084908936947
+0.06276870506924413
+
+full-precision result:
+final Asset = 468575
+CAGR        = 0.5847926068661335
+daily std   = 0.009319908230117203
+MDD         = -8.31%
+```
+
+Maximum sampled CAGR `0.7788515474724491`도 metadata와 일치한다. Trial weight는 모두
+non-negative이며 binary64 오차 범위에서 합이 1이다. 관측된 최대 absolute weight-sum error는
+`2.220446049250313e-16`이다.
+
+Source의 asymmetric three-decimal truncation을 적용하면 다음과 같다.
+
+```text
+rounded weights:
+0.45
+0.214
+0.271
+0.06499999999999995
+
+rounded portfolio:
+final Asset = 468790
+CAGR        = 0.5853255350631232
+daily std   = 0.009321705134135804
+MDD         = -8.29%
+CAGR floor  = PASS
+```
+
+`expected_selected_equity.csv`에서 독립적으로 다시 계산한 final Asset, CAGR, MDD는 exact
+match한다. Daily population std는 독립적인 cross-runtime 계산에서
+`1.734723475976807e-18` 차이만 발생했으며, 이는 ordinary binary64 evaluation-order noise로
+recorded value나 selected candidate를 바꾸지 않는다.
+
+### 59.4 해석
+
+이 baseline은 deterministic **characterization baseline**이며 recovered historical optimizer run이
+아니다. Archived source에 seed, RNG state, stored selected output, exact historical ordered input
+list가 없으므로 historical selected weight는 여전히 복구할 수 없다.
+
+Characterization parameter는 다음과 같이 explicit freeze한다.
+
+```text
+input order: metadata에 기록된 archived four-ETF order
+seed: 0
+trials: 1751
+CAGR floor: 0.543
+initial Asset: 250000 KRW
+```
+
+이번 Gate C closure에서는 production implementation을 변경하지 않았다. 이 step은 committed
+fixture/data/documentation을 검증하는 작업이므로 repository-wide pytest/Ruff는 재실행하지 않았다.
+
+**Gate C 결과: COMPLETE.**
+
+**다음 gate: Gate D — implementation semantics를 승인하기 전에 sampler/order bias,
+positional-alignment contract, asymmetric final-weight rounding, hard-coded parameter,
+zero-eligible-candidate failure를 분류한다.**
+
+
+## 60. 16번째 target Gate D acceptance contract
+
+Gate D는 **source evaluator compatibility**와 **redesigned search behavior**를 의도적으로 분리한다.
+
+### 60.1 Evaluator regression anchor
+
+Gate E는 frozen Gate C trial-339 full-precision weight를
+`tests/fixtures/portfolio_optimizer/input.csv`에 적용해 다음 Gate C candidate summary를 재현해야
+한다.
+
+```text
+weights:
+0.4505739651762505
+0.21484883886081071
+0.2718084908936947
+0.06276870506924413
+
+final Asset = 468575
+CAGR        = 0.5847926068661335
+daily std   = 0.009319908230117203
+MDD         = -8.31%
+```
+
+이 test는 redesigned sampler와 독립적으로 preserved portfolio-evaluation formula를 검증한다.
+Floating comparison은 사전에 고정한 tight tolerance를 사용하고 source integer equity path와 MDD는
+exact를 기대한다.
+
+### 60.2 Redesigned seeded-search acceptance
+
+같은 frozen input matrix에 다음 configuration으로 redesigned sampler를 실행한다.
+
+```text
+seed = 0
+trials = 1751
+cagr_floor = 0.543
+initial_asset = 250000
+```
+
+결과 renewal-selected candidate, full-precision weight, selected-equity path, eligible count, maximum
+sampled CAGR, summary metric을 Gate C source-characterization file과 분리된 **새 renewal acceptance
+reference**로 freeze해야 한다.
+
+Acceptance record에는 이 값이 recovered historical output이 아니라 Gate-D-approved renewal
+behavior임을 명시한다.
+
+### 60.3 Required focused tests
+
+Gate E test는 다음을 포함한다.
+
+- same seed + same ordered input -> identical candidate sequence/result;
+- generated weight finite / non-negative / sum-to-one within justified binary64 tolerance;
+- 모든 coordinate에 동일 exponential-transform sampler rule 적용;
+- curve 최소 2개;
+- curve name non-empty / unique;
+- curve 간 exact date-vector equality;
+- strict increasing / unique date;
+- positive finite asset;
+- 모든 curve의 first asset == `config.initial_asset`;
+- `trials >= 1`, finite CAGR floor, positive initial asset;
+- eligible candidate 0개 -> trials/floor/max-CAGR diagnostics를 가진 `NoEligiblePortfolioError`;
+- selected result는 full-precision weight를 사용하며 post-selection rounding/replay 없음.
+
+### 60.4 Gate F boundary
+
+16번째 target Gate F 통과 전 다음을 모두 만족해야 한다.
+
+```text
+focused constrained-portfolio-search tests: PASS
+renewal seeded-search regression: PASS
+complete repository pytest: PASS
+Ruff: PASS
+```
+
+Redesigned production code를 통과시키기 위해 Gate C characterization fixture를 수정해서는 안 된다.
+
+
+### 60.5 준비된 Gate E acceptance reference — 실행 검증 대기
+
+새로운 독립 계산 renewal acceptance fixture:
+`tests/fixtures/portfolio_optimizer/renewal_acceptance_seed0.json`.
+
+Frozen `input.csv`, `seed=0`, `trials=1751`, `cagr_floor=0.543`, `initial_asset=250000` 기준
+잠정 기대 결과는 selected trial 1270, eligible count 1634, final Asset 465933,
+CAGR 0.5782384428983094, daily population std 0.009315598744769317, MDD -8.65%다.
+새 reference에는 selected 338-point integer equity path 전체가 포함된다. 이는 frozen CSV와
+CPython 호환 MT19937 난수열로 독립 계산했다. 첫 난수들과 trial-1270 weight는 Python
+`random.Random(0)`을 사용해 별도 대조했다.
+
+이 값은 **Gate D에서 승인한 renewal behavior reference이지 과거 실행 결과가 아니다**.
+Agent-local synthetic unit test: `28 passed` (Python 3.13). Source fixture를 통한 end-to-end
+regression, repository 전체 pytest, Ruff는 **agent runtime에서 NOT RUN**이며 사용자
+노트북의 Gate F PASS가 필요하다. Source characterization fixture는 변경하지 않았다.
+불일치가 발생하면 최초 divergence를 확인하고, 단순 테스트 통과를 위해 expected 값을
+덮어써서는 안 된다.
+
+
+### 60.6 Gate F reference 정정 — executable acceptance 재검증 대기
+
+사용자 노트북의 target #16 focused Gate F 결과는 `29 passed, 1 failed`였으며,
+기존 `renewal_acceptance_seed0.json`의 숫자와 Python 계산이 불일치했다.
+기존 reference는 두 번째 row equity를 249999로 기록했지만, 해당 row의 4개 input asset은
+모두 250000이어서 Python의 승인된 source-order 가중합 정수 절삭 결과는 250000이다.
+최초 divergence는 20220104이며 총 1개 equity row에 차이가 확인되었다.
+
+별도로 분리된 Gate D renewal acceptance reference를 Python `random.Random(seed)`,
+승인된 exponential-transform sampler, source-order integer truncation, population std,
+calendar CAGR, running-peak MDD로 독립 재계산했다. 정정한 selected daily std는
+`0.009315598744769317`이다. Selected trial 1270, eligible count 1634, final Asset 465933,
+MDD -8.65%는 유지되었다. Production code, test, frozen Gate C fixture는 변경하지 않았다.
+기존 비-Python 생성 acceptance 값의 오류를 정정한 것으로 전략 semantics 변경은 아니다.
+
+정정 이후 focused/full pytest 및 Ruff는 **아직 재실행하지 않았다**.
+따라서 Gate F 상태는 verification pending이다.
+
+### 60.7 Gate F executable acceptance — 2026-10-26 사용자 검증 통과
+
+새로운 **renewal acceptance reference** 정정 이후 사용자 노트북에서 얻은 결과:
+
+```text
+python -m pytest -q
+195 passed in 3.70s
+
+python -m ruff check .
+All checks passed!
+
+git diff --check
+(출력 없음; PASS)
+```
+
+전체 pytest에는 target #16 focused/regression test가 포함된다. 사용자는 focused 명령도
+Gate F 단계에서 실행했다고 보고했지만, 정정 이후 focused test의 별도 통과 개수는 제공하지 않았다.
+위 결과는 개인 로컬 working tree에서 agent가 직접 재실행한 것이 아니라 **사용자가 보고한 검증**이다.
+
+`renewal_acceptance_seed0.json`의 새 seeded-search acceptance는 불변인 Gate C source
+characterization과 별개다: `seed=0`, `trials=1751`, `cagr_floor=0.543`,
+`initial_asset=250000`, selected trial `1270`, eligible count `1634`, final Asset `465933`,
+selected daily population std 약 `0.009315598744769317`, MDD `-8.65%`.
+기존 잘못된 acceptance path의 독립 정정 근거는 60.6절에 보존하며, 승인된 Gate D 금융
+semantics 자체를 변경한 것은 아니다.
+
+**Gate F: PASS (사용자 검증).** 로컬 미커밋 변경분은 별도 review와 통합이 필요하다.

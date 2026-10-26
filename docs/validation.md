@@ -2913,3 +2913,364 @@ Acceptance interpretation:
 **Gate F: PASS.**
 
 The fifteenth target is ready for Gate G documentation/handoff and final integration review.
+
+
+## 57. Sixteenth target Gate B source characterization
+
+Gate B deep trace completed for the portfolio-allocation / constrained random-search optimizer.
+
+Verified source identity:
+
+```text
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+notebook blob: 63e686139055ccc3ea72d785dd07a5648029800a
+primary cell: 0 / ed439de7
+notebook Python metadata: 3.9.13
+primary cell execution_count: null
+primary cell stored outputs: 0
+```
+
+Verified upstream writer identity:
+
+```text
+실험용/변동성돌파/변동성 돌파.ipynb
+blob: d900c1016b9b62ab6590aacf6b336b20d77db36c
+```
+
+The writer creates `Date, Asset, CAGR, MDD` and saves with the default pandas index. That explains the optimizer's positional `iloc[b][2]` access to Asset.
+
+Representative archived output identities:
+
+```text
+be48ef5176e0ec712aa73c70a7508fee8ae49e37  KBSTAR 200에너지화학
+2fb87774472611d67e30c5c1b313067434559800  KBSTAR 비메모리반도체액티브
+8ac2cc3df3e65d883c910631127e6b069fa16dc5  TIGER 200 중공업
+08a1de07a52056df8bebd6e946a321f22b2b1bbe  TIGER 2차전지테마
+```
+
+All four filenames encode 2022-01-03 through 2023-05-16 using the writer's first-date/last-date filename convention. Exact row-by-row calendar equality is not proven by the legacy optimizer because it never performs date alignment.
+
+Characterization conclusions:
+
+- primary cell 0 is the only consistent optimizer source;
+- cell 1 is a manual fixed-weight evaluator;
+- cell 2 and cell 16 are experimental/inconsistent variants and are excluded from the primary compatibility source;
+- no historical final-weight oracle exists in the repository;
+- no historical RNG seed/state exists;
+- exact historical ordered input list is not recorded;
+- source sampling is input-order biased;
+- final three-decimal weight transformation is inconsistent with the metrics printed for the full-precision selected candidate.
+
+**Gate B status: COMPLETE.**
+
+Gate C historical-output equivalence is currently blocked. A deterministic representative baseline is technically possible only if its chosen input set/order and RNG seed are recorded as new characterization parameters, not presented as recovered historical facts.
+
+
+## 58. Sixteenth target Gate C baseline design — deterministic characterization replay
+
+Historical final-weight equivalence cannot be frozen because Gate B established that the archived
+primary optimizer cell has no saved output, no RNG seed/state, and no exact historical ordered input
+list.
+
+Gate C therefore uses a two-layer baseline:
+
+1. immutable source characterization from Gate B;
+2. a deterministic **representative characterization replay**, explicitly not a recovered historical run.
+
+Committed builder:
+
+```text
+tests/fixtures/portfolio_optimizer/build_fixture.py
+```
+
+The builder is standard-library only. It reads the exact four archived ETF strategy-equity workbooks
+selected for characterization, verifies the expected upstream workbook schema, exact Date equality,
+equal row counts, valid YYYYMMDD dates and numeric Asset values, then replays the inspected cell-0
+formulas.
+
+Fixed characterization parameters:
+
+```text
+input order:
+1. KBSTAR 200에너지화학
+2. KBSTAR 비메모리반도체액티브
+3. TIGER 200 중공업
+4. TIGER 2차전지테마
+
+seed: 0
+trials: 1751
+CAGR floor: 0.543
+initial Asset: 250000 KRW
+```
+
+The seed and input order are new characterization parameters and MUST NOT be described as historical
+provenance.
+
+Expected generated artifacts:
+
+```text
+tests/fixtures/portfolio_optimizer/input.csv
+tests/fixtures/portfolio_optimizer/expected_trials.csv
+tests/fixtures/portfolio_optimizer/expected_selected_equity.csv
+tests/fixtures/portfolio_optimizer/metadata.json
+```
+
+**Gate C status at the baseline-design commit: IN PROGRESS.** The generated artifacts were subsequently
+produced and read back. Section 59 records the completed Gate C validation.
+
+
+## 59. Sixteenth target Gate C readback validation — characterization baseline frozen
+
+The committed characterization artifacts were read back from
+`renewal/target16-portfolio-optimizer-gate-b` and independently checked against both
+`metadata.json` and the exact archived legacy inputs.
+
+### 59.1 Source provenance revalidation
+
+Reference source:
+
+```text
+legacy revision: 7574aea6b09207b9704261338c3da10071d9cc95
+primary notebook blob: 63e686139055ccc3ea72d785dd07a5648029800a
+primary cell: 0 / ed439de7
+```
+
+The four archived XLSX inputs were fetched from that exact legacy revision. Their Git blob identities
+and raw SHA-256 digests all match the committed Gate C metadata:
+
+| Input | Git blob | Raw SHA-256 |
+|---|---|---|
+| KBSTAR 200에너지화학 | `be48ef5176e0ec712aa73c70a7508fee8ae49e37` | `1d0df7c74096a59f19686619f8064c3365bae013c18ee5049a02875d549cf827` |
+| KBSTAR 비메모리반도체액티브 | `2fb87774472611d67e30c5c1b313067434559800` | `b6cb0019fd7cf02404cc5b1e016ad84a84a3d4a88db6288204746c33e8ede8e3` |
+| TIGER 200 중공업 | `8ac2cc3df3e65d883c910631127e6b069fa16dc5` | `cd144e1a653fd29faf476ba71021e079eea88f758dd4fb0c094b8df8ab93cd3c` |
+| TIGER 2차전지테마 | `08a1de07a52056df8bebd6e946a321f22b2b1bbe` | `f5707fd46fac67875286ab28ccdec3fe49e6b3f496a2ca3a93dea0bd341a48c5` |
+
+### 59.2 Generated-artifact readback
+
+| Artifact | Data rows | Git blob | Bytes | SHA-256 |
+|---|---:|---|---:|---|
+| `input.csv` | 338 | `5a54f45398d3a9c54acedc15a605d2ecc2e31f82` | 15,322 | `13dcb783048aaa8d9e118879302f77bf65bcdbfaeb89341dd8613b754773cfff` |
+| `expected_trials.csv` | 1,751 | `4d568419170e805f10c56b12268d797ca23065ed` | 270,500 | `b5020409afcf7e9a6a371b8fd4ebd69ded039f708c280940475646a09f63486d` |
+| `expected_selected_equity.csv` | 338 | `ce30d91e113428f8ecd3a2b4eb4926f76daaebf7` | 21,915 | `fca50ef917a959e7f231d672c2438582b774ed1f1945672eef3771bb838b68fb` |
+| `metadata.json` | — | `e9540e11c1b53ef2351c676e5b865b82ba434e54` | 3,398 | read back successfully |
+
+All three generated CSV byte counts and SHA-256 values exactly match `metadata.json`.
+
+The normalized input calendar contains 338 strictly increasing, unique dates from `20220103` through
+`20230516`.
+
+### 59.3 Selection and metric cross-check
+
+The 1,751 trial rows contain 1,661 candidates satisfying the source CAGR floor. Re-selecting the
+eligible candidate with minimum daily population standard deviation gives trial `339` exactly:
+
+```text
+full-precision weights:
+0.4505739651762505
+0.21484883886081071
+0.2718084908936947
+0.06276870506924413
+
+full-precision result:
+final Asset = 468575
+CAGR        = 0.5847926068661335
+daily std   = 0.009319908230117203
+MDD         = -8.31%
+```
+
+The maximum sampled CAGR is `0.7788515474724491`, also matching metadata. Trial weights are
+non-negative and sum to one within binary64 error; the maximum observed absolute weight-sum error is
+`2.220446049250313e-16`.
+
+Applying the source asymmetric three-decimal truncation gives:
+
+```text
+rounded weights:
+0.45
+0.214
+0.271
+0.06499999999999995
+
+rounded portfolio:
+final Asset = 468790
+CAGR        = 0.5853255350631232
+daily std   = 0.009321705134135804
+MDD         = -8.29%
+CAGR floor  = PASS
+```
+
+Independent readback recomputation from `expected_selected_equity.csv` reproduces final Asset,
+CAGR, and MDD exactly. Daily population standard deviation differs by only
+`1.734723475976807e-18` under the independent cross-runtime calculation, which is ordinary binary64
+evaluation-order noise and does not change the recorded value or selected candidate.
+
+### 59.4 Interpretation
+
+This baseline is a deterministic **characterization baseline**, not a recovered historical optimizer
+run. Historical selected weights remain unrecoverable because the archived source provides no seed,
+RNG state, stored selected output, or exact historical ordered input list.
+
+The characterization parameters remain explicitly frozen as:
+
+```text
+input order: archived four-ETF order recorded in metadata
+seed: 0
+trials: 1751
+CAGR floor: 0.543
+initial Asset: 250000 KRW
+```
+
+No production implementation changed in this Gate C closure. Repository-wide pytest/Ruff were not
+rerun because this step validates committed fixture/data/documentation rather than executable renewal
+production behavior.
+
+**Gate C result: COMPLETE.**
+
+**Next gate: Gate D — classify the observed sampler/order bias, positional-alignment contract,
+asymmetric final-weight rounding, hard-coded parameters, and zero-eligible-candidate failure before
+authorizing any implementation semantics.**
+
+
+## 60. Sixteenth target Gate D acceptance contract
+
+Gate D intentionally separates **source-evaluator compatibility** from **redesigned search behavior**.
+
+### 60.1 Evaluator regression anchor
+
+Gate E must evaluate the frozen Gate C trial-339 full-precision weights against
+`tests/fixtures/portfolio_optimizer/input.csv` and reproduce the Gate C candidate summary:
+
+```text
+weights:
+0.4505739651762505
+0.21484883886081071
+0.2718084908936947
+0.06276870506924413
+
+final Asset = 468575
+CAGR        = 0.5847926068661335
+daily std   = 0.009319908230117203
+MDD         = -8.31%
+```
+
+This test validates the preserved portfolio-evaluation formula independently of the redesigned sampler.
+Floating comparisons must use predeclared tight tolerances; the source integer equity path and MDD are
+expected exactly.
+
+### 60.2 Redesigned seeded-search acceptance
+
+For the same frozen input matrix, Gate E must run the redesigned sampler with:
+
+```text
+seed = 0
+trials = 1751
+cagr_floor = 0.543
+initial_asset = 250000
+```
+
+The resulting renewal-selected candidate, full-precision weights, selected-equity path, eligible count,
+maximum sampled CAGR, and summary metrics must be frozen as a **new renewal acceptance reference**,
+separate from the Gate C source-characterization files.
+
+The acceptance record must state that the values are Gate-D-approved renewal behavior, not recovered
+historical output.
+
+### 60.3 Required focused tests
+
+Gate E tests must cover:
+
+- same seed + same ordered input -> identical candidate sequence/result;
+- generated weights are finite, non-negative, and sum to one within a justified binary64 tolerance;
+- the sampler uses the same exponential-transform rule for every coordinate;
+- at least two curves are required;
+- curve names are non-empty and unique;
+- exact date-vector equality across curves;
+- strict increasing / unique dates;
+- positive finite asset values;
+- first asset equals `config.initial_asset` for every curve;
+- `trials >= 1`, finite CAGR floor, positive initial asset;
+- no eligible candidate -> `NoEligiblePortfolioError` with trials/floor/max-CAGR diagnostics;
+- selected result uses full-precision weights with no post-selection rounding/replay.
+
+### 60.4 Gate F boundary
+
+Before the sixteenth target can pass Gate F:
+
+```text
+focused constrained-portfolio-search tests: PASS
+renewal seeded-search regression: PASS
+complete repository pytest: PASS
+Ruff: PASS
+```
+
+No Gate C characterization fixture may be rewritten to make the redesigned production code pass.
+
+
+### 60.5 Prepared Gate E acceptance reference — pending executable Gate F
+
+New independently calculated renewal acceptance fixture:
+`tests/fixtures/portfolio_optimizer/renewal_acceptance_seed0.json`.
+
+With frozen `input.csv`, `seed=0`, `trials=1751`, `cagr_floor=0.543`, `initial_asset=250000`,
+provisional expected selected trial is 1270, eligible count 1634, final Asset 465933,
+CAGR 0.5782384428983094, daily population std 0.009315598744769317, and MDD -8.65%.
+The reference contains the complete 338-point selected integer equity path. It was independently
+computed from the frozen CSV and a CPython-compatible MT19937 draw sequence; the first draws and
+trial-1270 weights were separately cross-checked against Python `random.Random(0)`.
+
+These are **Gate-D-approved renewal behavior reference values, not historical output**.
+Agent-local synthetic unit tests: `28 passed` (Python 3.13); source-fixture end-to-end regression,
+repository-wide pytest, and Ruff: **NOT RUN in agent runtime**. All require user-local Gate F PASS.
+The source-characterization fixtures have not been modified. If acceptance differs, investigate the
+first divergence; do not replace expected values solely to make a test pass.
+
+
+### 60.6 Gate F reference correction — executable acceptance still pending
+
+During user-local target-16 focused Gate F, `29 passed, 1 failed` because the
+previous `renewal_acceptance_seed0.json` disagreed with Python portfolio arithmetic.
+The old expectation gave second-row equity 249999 even though all four input
+curves begin with the same 250000 asset and Python's ordered weighted sum
+truncates to 250000. The first divergence occurs at 20220104 and
+1 equity rows differ from the old reference.
+
+The separate new Gate D acceptance reference was independently recalculated
+using Python `random.Random(seed)`, the approved exponential-transform sampler,
+source-ordered integer portfolio truncation, population std, calendar CAGR,
+and running-peak MDD. Corrected selected daily std: `0.009315598744769317`.
+Selection trial 1270, eligible count 1634, final Asset 465933, and MDD -8.65%
+were preserved. No production code, tests, or frozen Gate C artifact changed.
+The previous non-Python-generated acceptance values were incorrect; this is a
+**reference correction**, not an intentional change in strategy semantics.
+
+Post-correction focused/full pytest and Ruff: **NOT RUN yet**;
+Gate F remains pending until verified in the user's actual checkout.
+
+### 60.7 Gate F executable acceptance — user-verified on 2026-10-26
+
+In the target-16 local checkout after correcting the **new renewal** reference:
+
+```text
+python -m pytest -q
+195 passed in 3.70s
+
+python -m ruff check .
+All checks passed!
+
+git diff --check
+(no output; PASS)
+```
+
+The full pytest suite includes the target-16 focused and regression tests. The focused command
+was also run during the user's Gate F sequence, although a separate post-correction focused count
+was not supplied. This validation result is **USER-REPORTED**, not independently executed by the
+agent against the private local working tree.
+
+The renewed seeded-search acceptance in `renewal_acceptance_seed0.json` is distinct from the
+immutable Gate C source characterization: `seed=0`, `trials=1751`, `cagr_floor=0.543`,
+`initial_asset=250000`, selected trial `1270`, eligible count `1634`, selected final Asset `465933`,
+selected daily population std approximately `0.009315598744769317`, MDD `-8.65%`.
+The previously incorrect numerical acceptance path was independently corrected in section 60.6;
+the correction was **not** a change to approved Gate D financial semantics.
+
+**Gate F: PASS (user-verified).** Local uncommitted files remain to be reviewed and integrated.

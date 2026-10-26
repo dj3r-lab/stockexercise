@@ -1276,3 +1276,85 @@ MDD                              -6.33%
 legacy-style CAGR       0.17682254409774245
 daily population std    0.0037903947161058104
 ```
+
+
+## 26. Sixteenth-target observed assumptions — portfolio random-search optimizer
+
+This section records Gate B observed behavior only. No Gate D compatibility or redesign decision is implied.
+
+### 26.1 Portfolio meaning
+
+- the input objects are precomputed strategy-equity curves, not raw security returns;
+- every candidate is a static capital allocation across those curves;
+- the portfolio layer applies no additional fees, slippage, financing, leverage, or rebalance schedule;
+- source-level execution costs remain embedded in the input equity curves;
+- initial portfolio equity is hard-coded to 250,000 KRW.
+
+### 26.2 Input/alignment assumptions
+
+- `Date` comes only from the first workbook;
+- portfolio values use the third positional column of each dataframe, expected to be `Asset`;
+- row index, not date key, aligns inputs;
+- no duplicate-date, missing-date, equal-length, or equal-calendar validation exists;
+- a shorter later workbook fails by positional access;
+- a longer later workbook is silently truncated to the first workbook's length;
+- equal length with different dates silently combines different dates;
+- input order is semantically material.
+
+### 26.3 Random search assumptions
+
+- 1,751 samples;
+- Python `random.uniform`;
+- no explicit seed;
+- no saved RNG state;
+- squared hyperspherical coordinates make weights non-negative and sum to approximately one;
+- the sampling distribution is not permutation-invariant.
+
+For four inputs, source-form expected candidate weights are 0.5 / 0.25 / 0.125 / 0.125 by input position. This is analytically derived from the code and must not be mistaken for a historical selected portfolio.
+
+### 26.4 Objective and constraints
+
+- eligibility requires `CAGR >= 0.543`;
+- risk objective is unannualized population standard deviation of daily simple returns;
+- MDD is diagnostic only;
+- no turnover, covariance matrix, Sharpe ratio, or explicit mean-variance solver is used;
+- no candidate means an uncaught empty-list/minimum failure.
+
+### 26.5 Numerical/output assumptions
+
+- composite equity is integer-truncated every row;
+- elapsed years use calendar days / 365;
+- MDD records new worst drawdowns rounded to two decimals;
+- selected full-precision weights are later transformed to a three-decimal displayed/replayed vector;
+- first `n-1` weights are downward-truncated and the final input receives the residual;
+- source does not re-enforce the CAGR floor after that rounding;
+- source does not persist optimizer results to a file.
+
+### 26.6 Environment evidence
+
+Archived notebook metadata identifies Python 3.9.13 / `python3` ipykernel. Exact pandas, NumPy, Plotly, and Python-random process state are not recorded.
+
+
+### 26.7 Gate D approved renewal assumptions
+
+The sixteenth target is **not** a legacy-compatible selected-portfolio reproduction. Gate C is retained as
+source characterization, while Gate D approves the following renewal semantics:
+
+- long-only static weights on the simplex;
+- explicit seeded stochastic search;
+- exchangeable Dirichlet(1, ..., 1) candidate sampling implemented with standard-library exponential
+  transforms;
+- exact common-calendar validation across all input equity curves;
+- all curves must start from the configured common initial asset;
+- source integer truncation of composite equity after the initial row;
+- source daily-simple-return population standard deviation as the constrained risk objective;
+- calendar-day / 365 CAGR and shared running-peak MDD;
+- full-precision selected weights are the only financial weight vector;
+- no post-selection three-decimal truncation/replay;
+- explicit failure when no sampled candidate satisfies the CAGR floor.
+
+The Gate C source-form sampler and rounded replay remain historical characterization evidence, not renewal
+production semantics.
+
+The redesigned search still does not claim optimality beyond the sampled candidate set. It is a reproducible
+constrained random search, not a convex/global optimizer.
