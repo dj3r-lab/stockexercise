@@ -3374,3 +3374,27 @@ git status --short
 ```
 
 실제 출력을 받은 후에만 이번 통합 테스트의 전체 Gate F를 validated로 변경한다. 테스트는 실제 자본으로 운용 가능한 포트폴리오, 원본의 PIT 안전성, out-of-sample 성과를 증명하지 않는다. `docs/data-flow.ko.md` §35와 `docs/backtest-assumptions.ko.md` §27 참조.
+
+### 62.1 Gate F 사용자 로컬 전체 검증 통과 — 2026-10-27
+
+사용자는 `origin/main`을 신규 테스트 구현 커밋으로 fast-forward한 후 PowerShell 실행 결과를 제공했다. 다음은 **USER-REPORTED EXECUTION EVIDENCE**다.
+
+```text
+git rev-parse HEAD
+a9d5900d420518ca7574654c78ae8680f1703c11
+
+python -m pytest -q tests/test_kfac_volatility_portfolio_integration.py
+4 passed in 4.11s
+
+python -m pytest -q
+203 passed in 7.42s
+
+python -m ruff check .
+All checks passed!
+```
+
+사용자 출력에서 최초·마지막 `git status --short`, `git diff --check`는 모두 출력이 없었고, 로컬 작업 트리는 깨끗했으며 diff/whitespace 오류도 보고되지 않았다. `git pull --ff-only origin main`은 tested SHA까지 fast-forward를 완료했다. 전체 suite 203개에는 신규 통합 테스트 4개가 포함된다. 직전 국내주식 factor 통합 커밋의 199 PASS에서 정확히 4개 증가한 결과로, 새로운 테스트가 그 외에 추가됐다고 주장하지 않는다.
+
+**Gate F: PASS — 사용자 로컬 검증, exact tested commit `a9d5900d420518ca7574654c78ae8680f1703c11`.** Agent가 사용자 로컬 전체 pytest/Ruff를 직접 실행하거나 GitHub-hosted CI를 관찰한 결과가 아니다. 실제 자본을 나눈 통합 계좌 성과 및 out-of-sample 검증도 아니다. 기존 금융 수식, 프로덕션 API, frozen fixture, portfolio-search 기본값은 변경하지 않았다. 이번 **문서 전용 Gate F 종료 커밋**에서 pytest/Ruff를 별도로 재실행했다고 주장하지 않으며, 테스트가 통과한 구현 트리는 보존한다.
+
+**다음:** 해당 기록과 append-only Work Log의 Gate G 원격 확인을 완료한다. 후속 구현이나 실거래 자본 배분 모델의 REDESIGN에는 별도 범위 승인 요청이 필요하다.

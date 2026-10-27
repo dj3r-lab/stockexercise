@@ -1,38 +1,35 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-27 21:36 KST
-Active gate: Gate E — Small implementation slice (Gate F pending)
-Active target: KFAC + BTC volatility breakout → target-local portfolio-search analytical equity-curve integration
-Overall status: implemented — Gate B inspected, Gate C arithmetic anchors frozen, Gate D test-only analytical scope approved, Gate E test written; focused/full pytest and Ruff not yet verified
+Last updated: 2026-10-27 21:54 KST
+Active gate: Gate G — Documentation and handoff
+Active target: KFAC + BTC volatility breakout → analytical portfolio-search integration; Gate F accepted
+Overall status: validated — USER-REPORTED focused pytest 4 passed, full repository pytest 203 passed, Ruff PASS on exact source/test commit
 
 Last completed:
-- VERIFIED SOURCE + DATA: `main@6035ed0b742cbb247e42ea4c4d77cefc0db8a7cb` had two distinct legacy-compatible BTC strategy runners and one target-local optimizer; all 2,087 rows of each of four input/frozen CSVs audited. Dates and BTC closes match, initial assets both 250000 KRW, individual terminal assets 800356.55 / 971838.5.
-- VERIFIED INDEPENDENT ARITHMETIC: fixed 50:50 historical equity curve (integer truncation) final asset 886097, CAGR ~0.2478332333234472, MDD -50.21; optimizer default floor 0.543 impossible given long-only upper CAGR bound ~0.2681637426495731.
-- USER-APPROVED Gate D: analyze previously computed equity curves only; no new trade-account simulator or change to established finance semantics/defaults.
-- VERIFIED IMPLEMENTATION: new test-only `tests/test_kfac_volatility_portfolio_integration.py` written; exact test Git blob `e0a876636c2951aa2f0b626d53fb16f120f45970` matches locally Python-compiled file; 4 test functions.
-- VALIDATION LIMIT: Python syntax compilation PASS; whole-source fixture arithmetic earlier PASS; **pytest test execution/full suite/Ruff not run** against complete repo for this new target.
-- Earlier unrelated domestic factor→selector Gate F: USER-REPORTED 199 passed and Ruff PASS on source commit `74901dbbb4dc60c93498648cffecda2df10e95b0`; does not apply to this new test.
+- VERIFIED SOURCE: test-only `tests/test_kfac_volatility_portfolio_integration.py` integrated on `main@a9d5900d420518ca7574654c78ae8680f1703c11`; strategy runners, optimizer production code, and frozen fixtures unchanged.
+- USER-REPORTED EXECUTION: PowerShell `git rev-parse HEAD` printed the exact commit `a9d5900d420518ca7574654c78ae8680f1703c11`; `python -m pytest -q tests/test_kfac_volatility_portfolio_integration.py`: `4 passed in 4.11s`; `python -m pytest -q`: `203 passed in 7.42s`; `python -m ruff check .`: `All checks passed!`.
+- USER-REPORTED GIT: initial/final `git status --short` and `git diff --check` produced no output; `git pull --ff-only origin main` fast-forwarded from `74901db` to tested `a9d5900`.
+- Canonical bilingual `docs/validation.md` / `docs/validation.ko.md` §62.1 and append-only `WL-20261027-05` record Gate F PASS. No full-suite agent-run or hosted CI claim.
 
 Current work:
-- Hand off new Gate E test and paired canonical documents; obtain user-local focused/full pytest and Ruff results for Gate F.
+- Complete documentation-only Gate G commit readback; no new implementation target approved.
 
 Blockers:
-- Local isolated environment lacks complete private GitHub repository checkout and Ruff; cannot claim new Gate F PASS.
-- Economic execution equivalence of strategy equity weighting to funded multi-strategy portfolio remains outside scope.
-- Pine and historical domestic archive remain INSPECT / DEFER.
+- None for the scoped test-only analytical-equity composition.
+- Real funded subaccount allocation/rebalancing/costs, out-of-sample performance, and legacy timing biases remain unverified and outside the completed scope.
+- Deferred Pine Script and local-only historical KOSPI/KOSDAQ archive remain INSPECT / DEFER.
 
 Open questions:
-- Does the user's updated main pass the new focused test, whole repository suite, and Ruff?
-- Is any later funded-account portfolio integration desired as a separately approved redesign?
+- Which independent next objective should receive user approval (research workflow usability, PIT-aware upstream data design, or a separately scoped portfolio-accounting proposal)?
 
 Next action:
-- User syncs exact new main commit and runs `python -m pytest -q tests/test_kfac_volatility_portfolio_integration.py`, `python -m pytest -q`, `python -m ruff check .`; provide full outputs and commit SHA.
+- Offer the user a narrow next-target choice; obtain explicit authorization before changing new production behavior or starting a portfolio accounting redesign.
 
 Relevant evidence:
-- Code: `src/stockexercise/kfac.py`, `src/stockexercise/volatility_breakout.py`, `src/stockexercise/constrained_portfolio_search.py` (unchanged)
-- Tests: `tests/test_kfac_volatility_portfolio_integration.py` (new); `tests/fixtures/{kfac,volatility_breakout}/` frozen original pairs
-- Documentation: `docs/data-flow.md`/`.ko.md` §35; `docs/backtest-assumptions.md`/`.ko.md` §27; `docs/validation.md`/`.ko.md` §62
-- Git: start `main@6035ed0b742cbb247e42ea4c4d77cefc0db8a7cb`; final readback of new commit required
+- Code: `src/stockexercise/kfac.py`, `src/stockexercise/volatility_breakout.py`, `src/stockexercise/constrained_portfolio_search.py` (unchanged).
+- Tests: `tests/test_kfac_volatility_portfolio_integration.py` with user-local focused 4 PASS; user-local full suite 203 PASS.
+- Documentation: `docs/validation.md`, `docs/validation.ko.md` §62.1; `docs/data-flow.md`/ `.ko.md` §35; `docs/backtest-assumptions.md`/ `.ko.md` §27.
+- Git: source/test validation commit `main@a9d5900d420518ca7574654c78ae8680f1703c11`; new docs-only closure commit subject to readback.
 
 ---
 
@@ -10872,3 +10869,74 @@ User runs focused/full pytest and Ruff on the new main; capture command output a
 - Test: `tests/test_kfac_volatility_portfolio_integration.py`.
 - Docs: `docs/data-flow.md`/`.ko.md` §35; `docs/backtest-assumptions.md`/`.ko.md` §27; `docs/validation.md`/`.ko.md` §62.
 - Git: baseline `main@6035ed0b742cbb247e42ea4c4d77cefc0db8a7cb`; new commit readback required.
+
+## WL-20261027-05 — KFAC/breakout analytical portfolio integration Gate F user-local acceptance
+
+**Time:** 2026-10-27 21:54 KST  
+**Status:** validated — user-reported focused/full pytest and Ruff  
+**Gate:** Gate F — Validation and regression; Gate G — Documentation and handoff
+
+### Objective
+
+`WL-20261027-04`에서 Gate E까지 구현한 KFAC/BTC 돌파 자산곡선→portfolio-search 테스트의 사용자 로컬 실행 결과를 확인하고 전체 Gate F를 종료한다.
+
+### Starting point
+
+- 구현 커밋 `main@a9d5900d420518ca7574654c78ae8680f1703c11`.
+- 단독 구문 검사, Git blob 일치 및 Gate B/C의 산술 근거까지 확보했으나 실제 focused/full pytest와 Ruff는 미검증.
+- 최초 두 strategy runner, optimizer, frozen 자료는 금융 semantics를 보존한 상태였다.
+
+### Scope inspected
+
+- 사용자가 제공한 전체 PowerShell 세션: Git fetch/fast-forward, `git rev-parse HEAD`, focused pytest, full pytest, Ruff, `git diff --check`, 두 번의 `git status --short`.
+- GitHub `main`의 paired `docs/validation.md`·`docs/validation.ko.md` §62와 Work Log.
+
+### Work performed
+
+- 출력의 exact SHA가 구현 커밋과 동일함을 검증했다.
+- 신규 통합 테스트 4개·전체 203개·Ruff PASS·깨끗한 작업 트리의 증거를 서로 구분해 판정했다.
+- 두 validation canonical 문서에 동기화된 §62.1을 추가하고 Work Log Snapshot을 교체하며 이 chronological entry를 **추가**했다. 이전 기록은 수정하지 않았다.
+
+### Result
+
+- **VERIFIED USER-REPORTED RESULTS:** `a9d5900d420518ca7574654c78ae8680f1703c11`; focused `4 passed in 4.11s`; full `203 passed in 7.42s`; Ruff `All checks passed!`.
+- 사용자 출력에서 시작/종료 `git status --short`, `git diff --check`는 모두 출력 없음.
+- Gate F: **PASS (사용자 로컬 실행)**. 테스트 전용 analytical composition 경로에 한정해 validated.
+- 프로덕션 코드, 거래비용/시간 모델, frozen fixture, 기본 포트폴리오 탐색 조건은 변경하지 않았다.
+
+### Decisions
+
+None. 이전 승인된 test-only analytical equity composition의 검증 완료이며 새로운 trading portfolio semantics 또는 target 승인은 아니다.
+
+### Validation
+
+- 사용자 PowerShell 로그에서 exact HEAD 및 focused/full test 개수를 확인.
+- Ruff 성공 문구를 사용자 출력에서 확인.
+- Git 도구 실행에 오류 출력 없음; 사용자 로컬 작업 트리가 변경되지 않았다는 근거 확인.
+- Agent-run complete repository pytest/Ruff: NOT RUN. GitHub CI: NOT OBSERVED.
+- 문서 전용 후속 커밋은 사용자 로컬 테스트 실행 커밋과 구분하여 기록.
+
+### Documentation impact
+
+- Canonical `docs/validation.md`, `docs/validation.ko.md` §62.1 추가.
+- Non-canonical operational `docs/worklog/renewal-worklog.ko.md` Snapshot 갱신 및 WL-20261027-05 추가.
+- `docs/data-flow.*` §35, `docs/backtest-assumptions.*` §27은 내용 변경 없음: 금융 contract/semantics를 수정하지 않음.
+
+### Compatibility
+
+계산식과 interface를 변경하지 않은 test-only 검증. 실제 분할 자본 운용 성과, 새로운 PIT 가정, out-of-sample 성과는 검증하지 않았다.
+
+### Risks / unknowns
+
+두 전략은 동일 BTC 기초자산에 기반하며 기존 legacy execution-timing 가정과 개별 sizing 규칙을 보존한다. Portfolio-level 주문/리밸런싱/거래비용은 미구현. 실계좌 결합 성과로 해석하면 안 된다.
+
+### Next action
+
+다음 연구·검증 목표(예: 연구 워크플로우 사용성)의 한정 범위를 사용자에게 제안하고, 구현 전 승인받는다.
+
+### References
+
+- Code: `src/stockexercise/kfac.py`, `src/stockexercise/volatility_breakout.py`, `src/stockexercise/constrained_portfolio_search.py`.
+- Tests: `tests/test_kfac_volatility_portfolio_integration.py`.
+- Docs: `docs/validation.md`, `docs/validation.ko.md` §62.1; `docs/data-flow.ko.md` §35; `docs/backtest-assumptions.ko.md` §27.
+- Git: tested source/test commit `main@a9d5900d420518ca7574654c78ae8680f1703c11`; Gate G documentation commit separately recorded by Git history.

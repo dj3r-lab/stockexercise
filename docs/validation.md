@@ -3395,3 +3395,27 @@ git status --short
 ```
 
 The user's actual outputs must be captured before this new integration test can be marked fully validated. Its result does not certify tradable funded-account portfolio performance, source PIT behavior, or out-of-sample optimization. See `docs/data-flow.md` §35 and `docs/backtest-assumptions.md` §27.
+
+### 62.1 Gate F full-local-suite acceptance — 2026-10-27 (user-verified)
+
+The user synced `origin/main` to the exact test-implementation commit and supplied the full PowerShell session. **USER-REPORTED EXECUTION EVIDENCE**:
+
+```text
+git rev-parse HEAD
+a9d5900d420518ca7574654c78ae8680f1703c11
+
+python -m pytest -q tests/test_kfac_volatility_portfolio_integration.py
+4 passed in 4.11s
+
+python -m pytest -q
+203 passed in 7.42s
+
+python -m ruff check .
+All checks passed!
+```
+
+The initial and final `git status --short`, and `git diff --check`, generated no output in the supplied terminal transcript; the source working tree was clean and no local diff/whitespace issue was reported. `git pull --ff-only origin main` completed with a fast-forward to the tested SHA. The full suite's 203 tests include the four new integration tests. Compared with the earlier separately recorded 199-pass domestic-factor commit, this is the expected four-test increase, not an inference of extra new tests.
+
+**Gate F: PASS — user-local validation, exact tested commit `a9d5900d420518ca7574654c78ae8680f1703c11`.** This is not an agent-run full suite, not GitHub-hosted CI, and not proof of a funded-account or out-of-sample portfolio. Financial formulas, production APIs, historical frozen fixtures, and portfolio-search defaults are unchanged. The current documentation-only closure commit is **not** a separate rerun of pytest/Ruff; it preserves the tested implementation tree.
+
+**Next:** complete Gate G readback of this entry and the append-only Work Log, then request explicit scope approval before any new implementation or funded-account redesign.
