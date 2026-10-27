@@ -3344,3 +3344,33 @@ All checks passed!
 증거 한계: 이전 agent-run 격리 환경 focused `4 passed in 0.04s`와 별개다. **agent가 사용자 로컬 전체 pytest 또는 Ruff를 직접 실행하지 않았으며**, GitHub-hosted CI PASS도 확인하지 않았다. 이번 응답에는 사용자 로컬의 `git diff --check` / `git status --short` 상세 출력이 없다. 프로덕션 금융 semantics·공개 API·기존 frozen fixture·upstream PIT provenance는 변경되지 않았다.
 
 **다음 검토 대상 — 구현 미승인:** 실제 전략별 백테스트 자산곡선과 `constrained_portfolio_search.PortfolioEquityCurve`의 동일 날짜·초기자본·valuation/accounting convention을 비교하고, 지원되는 동작에 근거한 최소 통합 테스트 범위를 제안한다.
+
+## 62. Gate B–E KFAC/돌파 → 포트폴리오 탐색 테스트 전용 통합 (2026-10-27)
+
+**기준:** `main@6035ed0b742cbb247e42ea4c4d77cefc0db8a7cb`. 이전 사용자의 `199 passed in 3.32s` 및 Ruff PASS는 **앞선 국내주식 factor→selector 커밋의 검증 결과**이며 이번 테스트의 새 acceptance로 재사용하지 않는다.
+
+**Gate B / Gate C — 실제 데이터 대조:** KFAC와 BTC 돌파의 입력·frozen 자산 CSV 총 4개에서 날짜 2,087/2,087개가 중복 없이 일치하고 BTC 종가도 2,087/2,087개 일치한다. 각 첫 자산은 250,000원이며 모든 자산은 유한 양수다. 최종 frozen 자산은 800,356.55원, 971,838.5원이다. 최적화 실행과 별도로 기존 정수 절삭 방식에 따라 계산한 고정 50:50 합성 곡선은 앞 5행 `[250000,250000,258887,254779,255203]`, 최종 886,097원, CAGR 약 0.2478332333234472, MDD -50.21이다. long-only 결합의 최대 가능한 CAGR은 약 0.2681637426495731이므로 기본 하한 0.543은 수학적으로 불가능하다.
+
+**Gate D 승인 범위:** 이미 계산된 전략 자산곡선의 분석적 결합만 테스트한다. 프로덕션 runner/API/기본 금융 규칙을 변경하지 않는다. 성공 경로 테스트에만 하한 `0.20`을 지정하며 투자 성과 목표로 해석하지 않는다. 새 실행 엔진·자본 배분 방식·공통 프로덕션 adapter를 도입하지 않는다.
+
+**Gate E 구현:** `tests/test_kfac_volatility_portfolio_integration.py`에 다음 4개 테스트 추가:
+1. 각 normalized CSV를 기존 loader로 읽고 기존 runner를 실행해 결과 자산 **전체 행**을 별도 frozen reference 및 공통 날짜 벡터와 대조;
+2. 독립적인 frozen 50:50 전 기간 산술 기준의 최종 자산·CAGR·MDD 검증;
+3. 기본 `PortfolioSearchConfig(seed=0)`에서 `NoEligiblePortfolioError`, 임계값·시도 횟수·sampled CAGR 수학적 상한 확인;
+4. 테스트용 `PortfolioSearchConfig(seed=0,trials=32,cagr_floor=0.20)`을 반복 실행해 완전 결정성, 음이 아닌 합 1의 비중, 별도의 frozen 원본 행 재계산을 통한 selected 자산·지표 정합성 확인. 기대값 계산에 탐색기의 내부 private evaluator를 호출하지 않는다.
+
+**현재 검증 증거:** 테스트 파일은 `Git blob e0a876636c2951aa2f0b626d53fb16f120f45970`이고 Python 3.13.5에서 syntax compile PASS, 100자 초과 line 0개다. 업로드한 Git blob은 구문 검사한 로컬 파일과 바이트 단위로 일치한다. Gate B의 전체 CSV 동등성 및 50:50 산술값은 GitHub 원본 전체 조사와 별도 산술로 검증했다.
+
+**아직 검증하지 않음:** 새 focused pytest의 실제 전체 저장소 실행, 전체 pytest, Ruff(격리 환경에 미설치), GitHub CI. **Gate F는 PENDING**이며 현재 신규 테스트 4개가 실제로 통과했다고 주장하지 않는다.
+
+**사용자 로컬에서 필요한 실행 명령:**
+
+```powershell
+python -m pytest -q tests/test_kfac_volatility_portfolio_integration.py
+python -m pytest -q
+python -m ruff check .
+git rev-parse HEAD
+git status --short
+```
+
+실제 출력을 받은 후에만 이번 통합 테스트의 전체 Gate F를 validated로 변경한다. 테스트는 실제 자본으로 운용 가능한 포트폴리오, 원본의 PIT 안전성, out-of-sample 성과를 증명하지 않는다. `docs/data-flow.ko.md` §35와 `docs/backtest-assumptions.ko.md` §27 참조.

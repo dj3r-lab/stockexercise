@@ -4603,3 +4603,26 @@ Source-form sampler와 rounded replay는 Gate C에 별도 보존하며 runtime m
 33절의 pending 표시는 검증 이전 Gate E 상태를 기록하며, 본 절이 후속 상태를 기록한다.
 32절 source characterization flow는 계속 분리되어 있으며 변경하지 않았다.
 검증 상세는 `docs/validation.ko.md` 60.7절을 참조한다.
+
+## 35. Gate B–E 모듈 간 테스트 전용 흐름 — KFAC·BTC 돌파 → 포트폴리오 탐색 (2026-10-27)
+
+**근거·범위.** `main@6035ed0b742cbb247e42ea4c4d77cefc0db8a7cb`에서 읽기 전용 Gate B 조사를 수행했다. `tests/fixtures/kfac/`와 `tests/fixtures/volatility_breakout/`의 입력/기대 자산 CSV 전체에서 2017-09-25~2023-06-12 날짜 2,087행 전수 일치, BTC 종가 2,087행 전수 일치, 초기자본 250,000원, 중복 날짜 및 비정상(비양수·비유한) frozen 자산값 부재를 확인했다. 최종 frozen 자산은 KFAC 800,356.55원, 돌파 971,838.5원이다.
+
+**Gate C 기준.** 기준은 실제 과거 다중 전략 거래 기록이 아니라 두 전략의 독립 frozen 자산곡선이다. 기존 정수 절삭 규칙을 적용해 별도로 계산한 고정 50:50 분석 합성 자산의 처음 다섯 값은 `[250000, 250000, 258887, 254779, 255203]`, 마지막 자산은 `886097`, CAGR 약 `0.2478332333234472`, MDD `-50.21`이다. 이는 결합 산술 기준이며 **seeded 탐색에서 선정될 비중의 별도 oracle은 아니다.**
+
+**Gate D 범위.** 이미 검증한 전략별 legacy compatibility runner와 승인된 target-local seeded portfolio-search evaluator를 **변경 없이 재사용**한다. 프로덕션 orchestrator, 실제 투자금을 절반씩 배분한 거래 시뮬레이션, 범용 다중 전략 엔진, 탐색기 기본값 변경은 승인 범위 밖이다. **과거 자산곡선의 분석적 결합**만 검사한다.
+
+**Gate E 테스트 내부에만 구현된 흐름** (프로덕션 모듈 사이 신규 호출은 없음):
+
+```text
+tests/fixtures/kfac/input.csv -> load_kfac_csv -> run_kfac_backtest
+  -> KFACResult.rows[date,equity] --------------------------\
+                                                            |-> PortfolioEquityCurve×2
+tests/fixtures/volatility_breakout/input.csv                |   -> run_constrained_portfolio_search
+  -> load_volatility_breakout_csv -> run_volatility_breakout/
+  -> VolatilityBreakoutResult.rows[date,equity]
+```
+
+신규 `tests/test_kfac_volatility_portfolio_integration.py`는 두 runner의 전체 결과를 pytest fixture에서 연결하고, 두 frozen 자산곡선 전수·날짜 벡터·초기자본, 별도 50:50 산술 기준을 검증한다. 이어 기본 `cagr_floor=0.543`와 기본 1,751회 후보 탐색에서는 `NoEligiblePortfolioError`를 예상하며, 성공 경로는 오직 테스트용 `seed=0`, `trials=32`, `cagr_floor=0.20`을 명시한다. 선정된 자산곡선은 frozen 행과 선정 비중을 직접 이용하여 최종 자산·calendar CAGR·일일 population std·MDD를 별도로 재계산해 비교한다. 20% 조건은 투자 추천이 아니라 테스트 조건이다.
+
+**현재 상태:** Gate C 기준 확정, Gate D 재사용/범위 결정 기록, Gate E 테스트 파일 구현 및 Python 구문 검사·Git blob 내용 일치 확인. 전체 저장소와 연결된 focused pytest, 전체 pytest, Ruff 및 사용자 로컬 Gate F 판정은 **아직 검증 전**이다. 세부 근거는 `docs/validation.ko.md` 62절과 `docs/backtest-assumptions.ko.md` 27절에 둔다. 실제 통합 계좌의 거래 가능 손익, out-of-sample 성과, KFAC same-close 및 돌파 OHLC-path 편향 제거를 주장하지 않는다.

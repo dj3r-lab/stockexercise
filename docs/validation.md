@@ -3365,3 +3365,33 @@ The user's pasted terminal output directly shows the commit SHA and complete pyt
 Evidence boundaries: agent-run isolated focused test (`4 passed in 0.04s`) remains an independent, earlier fact; **the agent did not execute the full local repository or Ruff**, and a GitHub-hosted CI PASS has not been observed. Separate user-local post-sync outputs for `git diff --check` and `git status --short` were not captured here. No production financial semantics, public interfaces, upstream PIT provenance or existing frozen fixtures changed.
 
 **Next boundary, not yet approved for implementation:** assess strategy backtest equity-curve outputs versus `constrained_portfolio_search.PortfolioEquityCurve` contract (same date vector, same initial asset, and explicit valuation/accounting convention), then propose the smallest test based on actual supported semantics.
+
+## 62. Gate B–E KFAC/breakout → portfolio search test-only integration (2026-10-27)
+
+**Baseline:** `main@6035ed0b742cbb247e42ea4c4d77cefc0db8a7cb`. Prior user-local `199 passed in 3.32s` and Ruff PASS apply **only** to the preceding domestic factor→selector commit and are not new acceptance evidence.
+
+**Gate B / Gate C — directly compared:** all four KFAC and BTC breakout input/frozen-equity CSV files: 2,087/2,087 aligned and unique dates, 2,087/2,087 identical BTC closes, first asset 250,000 KRW each, all saved assets positive and finite. The frozen final assets are 800,356.55 and 971,838.5 KRW. The independent 50:50 static composite (existing integer truncation, no optimizer run) has rows 0–4 `[250000,250000,258887,254779,255203]`, final asset 886,097, CAGR approximately 0.2478332333234472 and MDD -50.21. The maximum long-only composition CAGR is approximately 0.2681637426495731; hence default floor 0.543 is mathematically infeasible.
+
+**Gate D approved scope:** only an analytical combination of previously computed strategy equity curves, with existing production runners, search APIs, and default financial rules unchanged. Test-only explicit lower floor `0.20` checks an eligible search path; it is not a financial-performance requirement. No new execution engine, allocation method, or reusable adapter is introduced.
+
+**Gate E implemented:** added `tests/test_kfac_volatility_portfolio_integration.py` (four tests):
+1. load both original normalized CSV inputs, execute both existing strategy runners, and compare **every** row of resulting equity against separate frozen references and the common time grid;
+2. verify an independent 50:50 full frozen-equity arithmetic anchor including final asset, CAGR and MDD;
+3. check the exact default `PortfolioSearchConfig(seed=0)` raises `NoEligiblePortfolioError` with the expected threshold/trial count and the mathematically bounded maximum sampled CAGR;
+4. check successful `PortfolioSearchConfig(seed=0,trials=32,cagr_floor=0.20)` produces identical results on repetition, nonnegative weights summing to one, and a selected asset/metrics path recomputed directly from frozen source rows, rather than calling a private evaluator for expected values.
+
+**Validation evidence now:** exact test file `Git blob e0a876636c2951aa2f0b626d53fb16f120f45970` was syntax-compiled with Python 3.13.5, and all lines were checked for >100 character style violations (none). The test file's uploaded Git blob matches the locally checked file byte-for-byte. The prior Gate B whole-CSV equivalence and 50:50 arithmetic were checked through read-only GitHub fixture inspection and independent arithmetic.
+
+**NOT VERIFIED:** executing the new focused pytest against the complete private repository, full repository pytest, Ruff (not installed in the isolated environment), or GitHub CI. **Gate F is PENDING**; no assertion of four passing tests is made at this stage.
+
+**Next reproducible commands in the user's local checkout of the test commit:**
+
+```powershell
+python -m pytest -q tests/test_kfac_volatility_portfolio_integration.py
+python -m pytest -q
+python -m ruff check .
+git rev-parse HEAD
+git status --short
+```
+
+The user's actual outputs must be captured before this new integration test can be marked fully validated. Its result does not certify tradable funded-account portfolio performance, source PIT behavior, or out-of-sample optimization. See `docs/data-flow.md` §35 and `docs/backtest-assumptions.md` §27.

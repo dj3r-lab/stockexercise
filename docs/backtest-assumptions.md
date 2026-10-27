@@ -1358,3 +1358,11 @@ production semantics.
 
 The redesigned search still does not claim optimality beyond the sampled candidate set. It is a reproducible
 constrained random search, not a convex/global optimizer.
+
+## 27. KFAC/breakout analytical equity composition — approved test-only boundary (2026-10-27)
+
+The added cross-module **test** passes existing KFAC and BTC volatility-breakout end-of-row equity values to the *existing* target-local `PortfolioEquityCurve` search; it does not modify either strategy's financial behavior or introduce live/account-level rebalancing. KFAC forms a signal using the current close and executes at that same close (legacy compatibility). Breakout uses the previous range, the current open and intraday `high > target` condition, with next-row open liquidation. Each strategy has its own sizing and fee/rounding rules.
+
+For fixed `w_i ≥ 0` and `Σw_i=1`, the existing evaluator computes `A_0=250000` and `A_t=int(Σw_i·E_(i,t))` for `t≥1`, on the **same exact 2,087-date vector**. The integer conversion and first-row initialization are **preserved existing search semantics**, not newly approved portfolio accounting. The date span is 2017-09-25 to 2023-06-12. The frozen final strategy assets are 800,356.55 and 971,838.5 KRW. Accordingly all long-only blended terminal assets are ≤971,838.5, hence calendar CAGR ≤0.2681637426495731, strictly below the production default floor `0.543`. `NoEligiblePortfolioError` at the default threshold is correct, not a defect. A test-only `cagr_floor=0.20` with seed 0 and 32 trials checks the eligible deterministic path without altering production defaults.
+
+**Financial limitations:** weighted already-backtested full-capital equities do not prove the same payoff as re-running KFAC's fixed 100,000 KRW notional and breakout's stepwise position sizing on actual funded subaccounts. Portfolio-level cash allocation, rebalancing trades and additional fees/slippage/impact are absent. Both curves use the *same* underlying BTC price series. The selected sampled weights and reported metrics use the same historical interval, so optimization is in-sample and may overfit. Unknown source provider/timestamp provenance and legacy timing assumptions remain unresolved. This is retrospective analytical composition, **not** a tradable multi-strategy portfolio backtest.

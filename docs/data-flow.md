@@ -4611,3 +4611,26 @@ repository pytest run (`195 passed in 3.70s`) and clean Ruff on 2026-10-26.
 The earlier Gate E pending statement describes the pre-validation state; this section records the
 subsequent status. The source characterization path in section 32 remains separate and unchanged.
 See `docs/validation.md` section 60.7 for validation detail.
+
+## 35. Gate B–E cross-module test-only flow — KFAC and BTC breakout → portfolio search (2026-10-27)
+
+**Evidence / boundary.** Read-only Gate B inspection of `main@6035ed0b742cbb247e42ea4c4d77cefc0db8a7cb` verified the complete `tests/fixtures/kfac/` and `tests/fixtures/volatility_breakout/` input/expected-equity CSV families: 2,087 aligned date rows from 2017-09-25 to 2023-06-12, 2,087 identical BTC closes, first capital 250,000 KRW, no duplicate dates or nonpositive/nonfinite frozen assets. Their individual final reference assets are 800,356.55 KRW (KFAC) and 971,838.5 KRW (breakout).
+
+**Gate C reference.** Frozen strategy equities, not an archived historical multi-strategy execution, are the sources. A separately computed fixed 50:50 analytical composite under the existing integer truncation convention has first five assets `[250000, 250000, 258887, 254779, 255203]`, last asset `886097`, CAGR about `0.2478332333234472`, MDD `-50.21`. This reference is a check for the combining convention; it does **not** supply the seeded search's selected weight oracle.
+
+**Gate D scope.** Reuse existing independently tested compatibility runners and the approved target-local seeded portfolio-search evaluator **unchanged**. A production orchestration adapter, actual half-funded trading simulation, generic multi-strategy engine, and altered portfolio-search defaults are outside approval. Use historical equity-curve analysis only.
+
+**Gate E test-only implemented flow** (no production module calls another outside the test):
+
+```text
+tests/fixtures/kfac/input.csv -> load_kfac_csv -> run_kfac_backtest
+  -> KFACResult.rows[date,equity] --------------------------\
+                                                            |-> PortfolioEquityCurve×2
+tests/fixtures/volatility_breakout/input.csv                |   -> run_constrained_portfolio_search
+  -> load_volatility_breakout_csv -> run_volatility_breakout/
+  -> VolatilityBreakoutResult.rows[date,equity]
+```
+
+The new `tests/test_kfac_volatility_portfolio_integration.py` packages both complete result curves in a pytest fixture and independently checks their full frozen-equity rows, exact date vectors and source initial capital. It then checks a frozen 50:50 arithmetic anchor, an expected `NoEligiblePortfolioError` at the **unchanged** default `cagr_floor=0.543` (default 1,751 sampled trials), and a successful deterministic test-only `seed=0`, `trials=32`, `cagr_floor=0.20` run. The successful selected path is replayed independently from frozen rows and the selected weights, including final asset, calendar CAGR, daily population std and MDD. The lower threshold is a testing device and not a recommended strategy criterion.
+
+**Status:** Gate C reference defined; Gate D reuse/scope decision documented; Gate E test file implemented, Python compile check passed, exact Git blob identity established. Focused pytest against the complete repo, full pytest, Ruff, and Gate F user-local acceptance are **NOT YET VERIFIED**. See `docs/validation.md` section 62 and `docs/backtest-assumptions.md` section 27. This is not evidence of tradable combined-account returns, out-of-sample performance, or removal of KFAC same-close and breakout OHLC-path biases.

@@ -1,36 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-27 20:51 KST
-Active gate: Gate G — Documentation and handoff
-Active target: domestic fundamental-factor → selection integration; full Gate F closure completed
-Overall status: validated — user-local complete pytest 199 passed and Ruff PASS at exact test commit; next cross-module integration scope not yet approved
+Last updated: 2026-10-27 21:36 KST
+Active gate: Gate E — Small implementation slice (Gate F pending)
+Active target: KFAC + BTC volatility breakout → target-local portfolio-search analytical equity-curve integration
+Overall status: implemented — Gate B inspected, Gate C arithmetic anchors frozen, Gate D test-only analytical scope approved, Gate E test written; focused/full pytest and Ruff not yet verified
 
 Last completed:
-- VERIFIED SOURCE: `tests/test_domestic_factor_selection_integration.py` is integrated on `main@74901dbbb4dc60c93498648cffecda2df10e95b0`; it connects the two unchanged domestic production modules with four synthetic integration tests.
-- AGENT-RUN isolated focused validation (earlier): `4 passed in 0.04s`; Python compileall PASS with exact production/test blobs.
-- USER-REPORTED full local validation (2026-10-27): `git rev-parse HEAD` returned `74901dbbb4dc60c93498648cffecda2df10e95b0`; `python -m pytest -q` returned `199 passed in 3.32s`; `python -m ruff check .` returned `All checks passed!`.
-- Canonical `docs/validation.md` / `docs/validation.ko.md` §61.4 records full Gate F PASS with attribution and limits. WL-20261027-02 records closure without altering prior history.
+- VERIFIED SOURCE + DATA: `main@6035ed0b742cbb247e42ea4c4d77cefc0db8a7cb` had two distinct legacy-compatible BTC strategy runners and one target-local optimizer; all 2,087 rows of each of four input/frozen CSVs audited. Dates and BTC closes match, initial assets both 250000 KRW, individual terminal assets 800356.55 / 971838.5.
+- VERIFIED INDEPENDENT ARITHMETIC: fixed 50:50 historical equity curve (integer truncation) final asset 886097, CAGR ~0.2478332333234472, MDD -50.21; optimizer default floor 0.543 impossible given long-only upper CAGR bound ~0.2681637426495731.
+- USER-APPROVED Gate D: analyze previously computed equity curves only; no new trade-account simulator or change to established finance semantics/defaults.
+- VERIFIED IMPLEMENTATION: new test-only `tests/test_kfac_volatility_portfolio_integration.py` written; exact test Git blob `e0a876636c2951aa2f0b626d53fb16f120f45970` matches locally Python-compiled file; 4 test functions.
+- VALIDATION LIMIT: Python syntax compilation PASS; whole-source fixture arithmetic earlier PASS; **pytest test execution/full suite/Ruff not run** against complete repo for this new target.
+- Earlier unrelated domestic factor→selector Gate F: USER-REPORTED 199 passed and Ruff PASS on source commit `74901dbbb4dc60c93498648cffecda2df10e95b0`; does not apply to this new test.
 
 Current work:
-- Complete Gate G documentation readback; the next strategy-equity → portfolio-search integration remains a candidate only.
+- Hand off new Gate E test and paired canonical documents; obtain user-local focused/full pytest and Ruff results for Gate F.
 
 Blockers:
-- No blocker for completed synthetic domestic factor→selector scope.
-- Historical domestic point-in-time provenance remains unverified; deferred Pine Script lacks matched runtime baseline.
-- No user-supplied detailed `git diff --check` or `git status --short` output in this closure; no GitHub CI execution was observed.
+- Local isolated environment lacks complete private GitHub repository checkout and Ruff; cannot claim new Gate F PASS.
+- Economic execution equivalence of strategy equity weighting to funded multi-strategy portfolio remains outside scope.
+- Pine and historical domestic archive remain INSPECT / DEFER.
 
 Open questions:
-- Which portfolio-curve source families have compatible dates, initial asset, and valuation/accounting semantics for a genuinely supported next integration test?
-- Whether the user authorizes a targeted read-only boundary audit and then a separate minimal integration implementation.
+- Does the user's updated main pass the new focused test, whole repository suite, and Ruff?
+- Is any later funded-account portfolio integration desired as a separately approved redesign?
 
 Next action:
-- Before any new implementation, inspect the source result dataclasses for KFAC, BTC volatility breakout, and `constrained_portfolio_search.PortfolioEquityCurve`; write a brief evidence-based integration-boundary proposal for user review.
+- User syncs exact new main commit and runs `python -m pytest -q tests/test_kfac_volatility_portfolio_integration.py`, `python -m pytest -q`, `python -m ruff check .`; provide full outputs and commit SHA.
 
 Relevant evidence:
-- Code: `src/stockexercise/domestic_fundamental_factors.py`, `src/stockexercise/domestic_equity_selection.py` unchanged.
-- Tests: `tests/test_domestic_factor_selection_integration.py` — included in user-reported `199 passed`; agent-run isolated focused `4 passed`.
-- Documentation: `docs/validation.md` and `docs/validation.ko.md` §61.4.
-- Git: exact tested source/test commit `main@74901dbbb4dc60c93498648cffecda2df10e95b0` before documentation-only closure update.
+- Code: `src/stockexercise/kfac.py`, `src/stockexercise/volatility_breakout.py`, `src/stockexercise/constrained_portfolio_search.py` (unchanged)
+- Tests: `tests/test_kfac_volatility_portfolio_integration.py` (new); `tests/fixtures/{kfac,volatility_breakout}/` frozen original pairs
+- Documentation: `docs/data-flow.md`/`.ko.md` §35; `docs/backtest-assumptions.md`/`.ko.md` §27; `docs/validation.md`/`.ko.md` §62
+- Git: start `main@6035ed0b742cbb247e42ea4c4d77cefc0db8a7cb`; final readback of new commit required
 
 ---
 
@@ -10734,3 +10736,139 @@ Read-only compare KFAC/volatility-breakout equity results with portfolio-search 
 - Test: `tests/test_domestic_factor_selection_integration.py`.
 - Docs: `docs/validation.md`, `docs/validation.ko.md` §61.4.
 - Git test evidence: `main@74901dbbb4dc60c93498648cffecda2df10e95b0`.
+
+## WL-20261027-03 — KFAC/volatility to portfolio-search Gate B read-only audit
+
+**Time:** 2026-10-27 21:06 KST  
+**Status:** validated — read-only audit completed  
+**Gate:** Gate B — As-is behavior and data flow
+
+### Objective
+
+KFAC와 BTC 변동성 돌파의 저장된 equity를 portfolio-search의 계약에 연결할 수 있는지 전체 소스·fixture로 확인한다.
+
+### Starting point
+
+- `main@6035ed0b742cbb247e42ea4c4d77cefc0db8a7cb`.
+- 두 전략의 개별 회귀 검증 및 portfolio-search의 독립 검증 존재. 세 모듈 연결 테스트 미구현.
+
+### Scope inspected
+
+- `src/stockexercise/{kfac,kfac_csv,volatility_breakout,volatility_breakout_csv,constrained_portfolio_search}.py`.
+- 각 전략 원시 normalized input 및 frozen equity CSV 4개 전체 2,087행, regression tests, metadata.
+- `docs/architecture.ko.md` §50, `docs/data-flow.ko.md` §32–34.
+
+### Work performed
+
+- 두 runner의 output field/timing/size/fees 확인, optimizer dates/positive asset/initial-capital 계약 확인.
+- 원본 CSV 날짜·종가 및 frozen 자산 2,087행 비교, 기본 CAGR floor의 비실현 가능성 수학적으로 판정.
+
+### Result
+
+- VERIFIED DATA: 2,087일 exact aligned dates/closes, no invalid frozen equity, two 250,000 KRW initial assets.
+- DERIVED: long-only 최대 CAGR ≈0.2681637426495731 < default floor 0.543.
+- NOT ESTABLISHED: 실제 분할 자본으로 전략을 다시 운용했을 때의 복합 손익, 추가 매매비용, OOS 최적화.
+
+### Decisions
+
+None during Gate B; implementation boundary was not yet approved in the earlier read-only audit.
+
+### Validation
+
+GitHub source/file full readback and independent JS arithmetic. No code or Git modifications, Python pytest, Ruff or CI during Gate B.
+
+### Documentation impact
+
+Originally a local-only bounded audit report; now canonical `docs/data-flow.*` §35 and `docs/backtest-assumptions.*` §27 reference the inspected result.
+
+### Compatibility
+
+Existing individual strategy and target-local optimizer semantics unchanged.
+
+### Risks / unknowns
+
+KFAC same-close execution and volatility intraday OHLC assumption differ; fixed notional and stepped BTC lot imply non-linear funded-account scaling. Same underlying BTC, additional fees/rebalance unmodeled, portfolio search in-sample only.
+
+### Next action
+
+Apply the separately authorized Gate C–E analytical-curve test boundary.
+
+### References
+
+- Code: `src/stockexercise/kfac.py`, `src/stockexercise/volatility_breakout.py`, `src/stockexercise/constrained_portfolio_search.py`.
+- Tests: `tests/fixtures/{kfac,volatility_breakout}/`, prior regression tests.
+- Docs: `docs/data-flow.ko.md` §35; `docs/backtest-assumptions.ko.md` §27.
+- Git: read-only baseline `6035ed0b742cbb247e42ea4c4d77cefc0db8a7cb`.
+
+## WL-20261027-04 — Gate C–E minimal KFAC/breakout analytical equity integration
+
+**Time:** 2026-10-27 21:36 KST  
+**Status:** implemented — Gate F executable regression pending  
+**Gate:** Gate E — Small implementation slice (Gate C/D and Gate G documentation)
+
+### Objective
+
+기존 KFAC와 BTC 돌파 전략의 전체 결과를 기존 portfolio-search에 **분석적으로만** 연결해, source frozen anchor·기본 조건의 예상 실패·테스트용 성공 경로를 검증할 수 있게 한다.
+
+### Starting point
+
+- Gate B 검증: 두 frozen curve 각각 2,087행, 초기 250,000원, 동일 BTC close 및 날짜.
+- 기본 portfolio-search CAGR floor 0.543은 두 전략의 최종 자산 한계 때문에 항상 실패.
+- 사용자는 Gate C~E 최소 통합 테스트 구현 및 문서화를 승인했다.
+
+### Scope inspected
+
+- Existing KFAC/volatility runners/CSV loaders, `constrained_portfolio_search` typed contract, four 2,087-row frozen/source files, optimizer regression and financial assumption docs.
+- Current Work Log v1.0 and Operating Standard v1.4.
+
+### Work performed
+
+- Gate C: frozen 50:50 산술 anchor(최초 5행·최종 자산·CAGR·MDD) 고정; source-series lineage 및 default threshold 상한 확인.
+- Gate D: runner/optimizer 규칙 그대로 재사용, test-only historical equity composition으로 범위 명시, test-only `cagr_floor=0.20` 채택(기본값 불변).
+- Gate E: `tests/test_kfac_volatility_portfolio_integration.py` 파일에 4개 실행 경계·baseline·negative·seeded-positive 테스트 구현.
+- Canonical paired data-flow §35, backtest-assumptions §27, validation §62 갱신; append-only Work Log 및 Snapshot 갱신.
+
+### Result
+
+- VERIFIED IMPLEMENTATION: test Git blob `e0a876636c2951aa2f0b626d53fb16f120f45970`; locally checked source bytes and Git blob match.
+- VERIFIED STATIC: Python 3.13.5 syntax compile PASS; test file over-100-char lines 0.
+- VERIFIED DATA/ARITHMETIC (prior Gate B): 2,087 rows aligned; 50:50 last 886097, CAGR ~0.2478332333234472, MDD -50.21.
+- NOT VERIFIED: focused integration pytest, complete repo pytest, Ruff at current new code; Gate F not closed.
+
+### Decisions
+
+- User approved narrow Gate C–E analytical combination test, not financial portfolio execution model.
+- Preserve strategy-local execution semantics, no public production API change, no frozen reference overwrite, no new generic abstractions.
+
+### Validation
+
+- Exact Git blob SHA of new test matched locally compiled file.
+- Compile check PASS; style line-length check PASS.
+- Focused/full pytest: NOT RUN (private full repo not available locally to agent).
+- Ruff: NOT RUN (not installed in isolated environment).
+- GitHub CI: NOT OBSERVED.
+- User-local Gate F still required; previous 199 passed unrelated.
+
+### Documentation impact
+
+- Canonical `docs/data-flow.md`/`.ko.md` §35; `docs/backtest-assumptions.md`/`.ko.md` §27; `docs/validation.md`/`.ko.md` §62.
+- Operational `docs/worklog/renewal-worklog.ko.md` Snapshot and WL-20261027-03/04.
+
+### Compatibility
+
+Unchanged live strategy calculations, frozen fixtures, optimizer defaults and ranking/candidate rules. Test-only lower floor is not a finance policy. Portfolio weighting is not a funded-sleeve multi-strategy backtest.
+
+### Risks / unknowns
+
+In-sample performance, same BTC underlying, same-close signal causality and intraday OHLC execution assumptions, absent portfolio-level transaction costs, non-linear sleeve scaling. Test runtime/performance and assertions pending full checkout run.
+
+### Next action
+
+User runs focused/full pytest and Ruff on the new main; capture command output and exact SHA before Gate F PASS.
+
+### References
+
+- Code: `src/stockexercise/kfac.py`, `src/stockexercise/volatility_breakout.py`, `src/stockexercise/constrained_portfolio_search.py`.
+- Test: `tests/test_kfac_volatility_portfolio_integration.py`.
+- Docs: `docs/data-flow.md`/`.ko.md` §35; `docs/backtest-assumptions.md`/`.ko.md` §27; `docs/validation.md`/`.ko.md` §62.
+- Git: baseline `main@6035ed0b742cbb247e42ea4c4d77cefc0db8a7cb`; new commit readback required.
