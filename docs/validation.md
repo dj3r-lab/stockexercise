@@ -3287,3 +3287,60 @@ No separate post-merge `main` execution has been observed or claimed.
 The fixture's status label is updated to reflect this completed integration;
 its seeded-search parameters, metrics, and 338-row equity values are unchanged.
 The frozen Gate C characterization artifacts remain untouched.
+
+## 61. Post-16-slice integration audit and first synthetic factor-to-selector test — 2026-10-27
+
+### 61.1 Audit scope and evidence level
+
+Static audit of `main@a03363856a2b96ae4227040b41e13fca65a9e277`: 28 `src/stockexercise/*.py` files (including `__init__`), 44 `tests/test_*.py` modules, and 16 deterministic fixture families. Counts and source calls are **VERIFIED SOURCE**, not evidence that every test passed at this revision. The tree has no implemented `scripts/` experiment runner, checked-in `.ipynb`, or `.github/workflows/` workflow. Their absence does not imply the approved 16 bounded slices failed.
+
+Existing source-connected verification includes:
+- CSV loaders followed by the relevant strategy runners in individual full fixture-regression tests;
+- shared `usd_quant_accounting` exercised across four 3,897-row USD/Quant policy oracles through `tests/test_usd_quant_accounting_refactor_regression.py`;
+- `metrics.calendar_cagr` and `metrics.running_peak_mdd` reused by bounded strategies;
+- independent factor calculation, synthetic domestic-equity selector, and seeded constrained portfolio search tests.
+
+Pre-audit gaps:
+- domestic fundamental-factor result was not passed into domestic stock selection in any identified integrated test;
+- source strategy-runner equity output was not adapted and tested end to end against constrained portfolio search (which requires identical dates and initial asset);
+- the legacy 2023 domestic snapshot is **not** a proven point-in-time or survivorship-safe input source;
+- a general user-level research experiment runner has not been implemented.
+
+### 61.2 Focused implementation and verification
+
+One **test-only** integration slice was added:
+
+```text
+tests/test_domestic_factor_selection_integration.py
+```
+
+This uses the existing production APIs without changing either module:
+`calculate_domestic_fundamental_factors` -> explicit synthetic security/time metadata -> `DomesticEquitySelectionCandidate` -> `select_domestic_equities`.
+
+Four tests cover:
+1. five explicitly synthetic KOSPI/KOSDAQ candidates; joint ranking, selected order `100001, 100002`, nonpositive-PER exclusion, future-availability exclusion, and input-order invariance;
+2. KRW market cap vs financial amounts in 100 million KRW; independent expected PER/PCR/PSR/GP-A numeric values; a deliberately 1,000x unit error **is not automatically detected** by numeric type checks;
+3. strict numeric factor input vs nullable selector-field responsibility, `MISSING_PSR` and selection shortfall;
+4. rejection of timezone-naive synthetic `data_available_at`.
+
+**VERIFIED EXECUTION (isolated local subset):** Python 3.13.5, pytest 9.0.2, the new test file and the two exact `main` production source blobs (`7b633d6e8c5e7640a673ec2fdd94239aaffc0fef` and `f52db77026e5089ef853e2d3c662987fedd797f3`). Ran `PYTHONPATH=src python -m pytest -q tests/test_domestic_factor_selection_integration.py`: **4 passed in 0.04s**. `compileall` succeeded. The deployed test file blob matches the tested local file bytes, Git SHA `e897da8f8269776c60cc0f087c492850c8f09fa5`.
+
+**NOT RUN:** complete repository suite, Ruff (unavailable in isolated environment), and GitHub-hosted CI. Hence Gate F full-repository acceptance is **pending**. Do not reuse the pre-merge target-16 `195 passed` result as this new commit's test count.
+
+### 61.3 Semantics, limitations, and next action
+
+No financial formula, selector eligibility/rank rule, existing frozen fixture, acquisition logic, or public API changed. The synthetic timestamps are not real `published_at` or `available_at` provenance. The integration constructs candidates in the **test only**; it does not create a new production adapter or point-in-time dataset. The historical 32/35-stock selection remains outside renewal compatibility.
+
+The two unresolved legacy families (Pine Script, local KOSPI/KOSDAQ archive) remain `INSPECT / DEFER`. The next unverified cross-module boundary is strategy output -> portfolio optimizer, requiring an approved normalization/alignment policy if differences arise.
+
+**Next executable validation in user's synced `main`:**
+
+```powershell
+py -3.12 -m pytest -q tests/test_domestic_factor_selection_integration.py
+py -3.12 -m pytest -q
+py -3.12 -m ruff check .
+git diff --check
+git status --short
+```
+
+Capture the actual output and `git rev-parse HEAD` before marking this repo-wide Gate F PASS.

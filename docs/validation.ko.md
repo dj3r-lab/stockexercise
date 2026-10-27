@@ -3266,3 +3266,60 @@ PR 검토 당시 GitHub-hosted workflow/check-run은 0건이었다. 병합 후 `
 별도 실행했다고 주장할 근거는 없다. Acceptance fixture의 status 문자열만
 병합 완료에 맞춰 수정하며 seed·trial·평가 지표·338-row equity path는 변경하지 않는다.
 불변 Gate C characterization artifact도 수정하지 않는다.
+
+## 61. 16개 slice 이후 통합 감사 및 첫 번째 합성 factor→selector 테스트 — 2026-10-27
+
+### 61.1 현황 감사 범위와 증거 수준
+
+`main@a03363856a2b96ae4227040b41e13fca65a9e277`을 정적 감사했다: `src/stockexercise/*.py` 28개(`__init__` 포함), `tests/test_*.py` 44개, 결정적 fixture family 16개. 개수와 실제 호출 관계는 **VERIFIED SOURCE**이며 현재 revision에서 모든 테스트가 통과했다는 증거는 아니다. 트리에 `scripts/` 실험 runner, 실제 `.ipynb`, `.github/workflows/` CI가 없다. 이것이 완료된 16개 bounded migration의 실패를 의미하지는 않는다.
+
+확인된 기존 연결 검증:
+- CSV loader에서 개별 전략 runner까지 실제 호출하는 full fixture-regression tests;
+- `tests/test_usd_quant_accounting_refactor_regression.py`을 통한 공통 `usd_quant_accounting`과 USD/Quant 네 정책 각각 3,897행 oracle 비교;
+- 여러 bounded 전략이 공유 `metrics.calendar_cagr` 및 `metrics.running_peak_mdd` 사용;
+- 별개의 domestic fundamental-factor, synthetic domestic selector 및 seeded portfolio search 검증.
+
+감사 시작 시 미검증 연결:
+- 국내주식 factor 계산 결과를 selector에 실제 전달하는 통합 테스트를 확인하지 못함;
+- 개별 strategy runner 자산곡선을 constrained portfolio search에 전달하는 경로(동일한 날짜 및 초기자본 필요)를 검증하지 못함;
+- 2023년 국내주식 archive는 point-in-time 및 survivorship 안전성이 증명된 역사적 데이터가 아님;
+- 범용 사용자 연구 실험 runner는 아직 구현되지 않음.
+
+### 61.2 최소 테스트 구현 및 실행 검증
+
+**테스트 파일 하나**를 추가했다.
+
+```text
+tests/test_domestic_factor_selection_integration.py
+```
+
+기존 프로덕션 함수와 계약을 변경하지 않고
+`calculate_domestic_fundamental_factors` -> 합성된 종목·시각 metadata 명시 -> `DomesticEquitySelectionCandidate` -> `select_domestic_equities` 경로를 구성했다.
+
+테스트 4개 범위:
+1. 명시적인 합성 KOSPI/KOSDAQ 종목 5개: joint ranking, `100001, 100002` 선택, 음수 PER·미공개 데이터 제외, 입력 순서 불변;
+2. 시가총액 원(KRW)과 재무 금액 억 원 단위, PER/PCR/PSR/GP-A 독립 기댓값; 실수로 1,000배 확대된 금액은 **숫자형 검증만으로는 탐지되지 않음**을 명시;
+3. 엄격한 재무 factor 입력과 selector의 nullable factor를 구분하고 `MISSING_PSR`, 선택 개수 부족을 확인;
+4. timezone-naive 합성 `data_available_at` 거부.
+
+**VERIFIED EXECUTION — isolated local subset:** Python 3.13.5, pytest 9.0.2 및 `main`의 두 원본 production blob (`7b633d6e8c5e7640a673ec2fdd94239aaffc0fef`, `f52db77026e5089ef853e2d3c662987fedd797f3`)을 사용했다. `PYTHONPATH=src python -m pytest -q tests/test_domestic_factor_selection_integration.py` 실행 결과 **4 passed in 0.04s**; `compileall` 성공. 커밋된 테스트의 Git blob SHA `e897da8f8269776c60cc0f087c492850c8f09fa5`는 검사한 로컬 테스트와 동일하다.
+
+**NOT RUN:** 전체 repository suite, Ruff(격리 환경에 미설치), GitHub CI. 따라서 전체 Gate F acceptance는 **pending**이다. 과거 target-16 병합 전의 `195 passed`를 이번 변경의 통과 개수로 재사용하지 않는다.
+
+### 61.3 Compatibility / 미해결 사항 / 다음 단계
+
+금융 수식, 종목 선정 eligibility/rank 규칙, frozen fixture, 수집 코드, public API를 변경하지 않았다. 합성된 시각은 실제 `published_at` / `available_at` provenance를 증명하지 않는다. candidate 조립은 **테스트 내부에서만** 수행하며 새 프로덕션 adapter 또는 PIT 데이터셋을 구현하지 않았다. 과거의 실제 32/35종목 선정 결과와도 동등성을 주장하지 않는다.
+
+Pine Script 및 local KOSPI/KOSDAQ archive는 각각 `INSPECT / DEFER`를 유지한다. 다음 미검증 연결은 strategy output -> portfolio optimizer이고, 날짜/초기자본 차이가 발생하면 정규화·정렬 정책에 별도 승인이 필요하다.
+
+**사용자 최신 `main`에서 필요한 실행 검증:**
+
+```powershell
+py -3.12 -m pytest -q tests/test_domestic_factor_selection_integration.py
+py -3.12 -m pytest -q
+py -3.12 -m ruff check .
+git diff --check
+git status --short
+```
+
+실제 출력과 `git rev-parse HEAD`를 확인하기 전에는 full-repository Gate F PASS로 기록하지 않는다.

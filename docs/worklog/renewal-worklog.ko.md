@@ -1,37 +1,38 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-26 19:26 KST
-Active gate: Gate A — Inventory
-Active target: bounded closure of remaining deferred legacy families; next renewal objective selection
-Overall status: in progress — 16 selected migration targets completed through Gate G; Pine Script and local domestic archive remain INSPECT / DEFER; no further migration target approved
+Last updated: 2026-10-27 10:35 KST
+Active gate: Gate F — Validation and regression
+Active target: minimal domestic fundamental-factor → selection integration; full repository acceptance pending
+Overall status: implemented — focused isolated subset validated (4 passed); full pytest/Ruff on synced main not yet verified
 
 Last completed:
-- VERIFIED (earlier source/OOXML/numeric trace): archived ver_naver007 KOSPI/KOSDAQ notebooks have naive 18:31 start guard and current-page WiseReport/Naver acquisition; per-company publication/availability and capture timestamps are not preserved.
-- VERIFIED (earlier uploaded 2023-02-28 sample): KOSPI 773 + KOSDAQ 1,526 saved rows; 32/32 recommendation names matched; 2,192/2,192 evaluable PER values reproduce with KRW market cap, despite the misleading `시가총액(천)` label.
-- INFERRED conditional version/run-path mismatch: KOSPI XLSX OOXML 18:08:49 KST creation metadata predates the archived source's 18:31 guard, assuming common KST clock and reliable metadata; no exact historical generator identity was established.
-- USER-REPORTED: the exact February 2023 acquisition script revision cannot be identified; 2023-02-28 console log cannot be recovered; the latest locally retained `stock program_ver_naver` version is `007`. Do not equate `007` with the actual historical producing version or claim independently verified file absence.
-- Canonical bilingual inventory section 11.13 records source-lineage evidence, evidence limits and decision boundary. Existing historical source files and raw workbooks were not modified.
+- VERIFIED SOURCE: integration audit of `main@a03363856a2b96ae4227040b41e13fca65a9e277`: 28 package Python files, 44 test files, 16 fixture families; existing CSV→runner and four-policy USD/Quant accounting regression boundaries.
+- VERIFIED IMPLEMENTATION: new test-only `tests/test_domestic_factor_selection_integration.py` connecting existing production factor calculation and domestic selector without changing their code or contracts.
+- VERIFIED EXECUTION: exact two production blobs in local isolated subset, Python 3.13.5 / pytest 9.0.2, focused `4 passed in 0.04s`; Python compileall succeeded.
+- NOT VERIFIED: full suite on current main, Ruff in isolated environment, GitHub CI. The prior post-merge user report concerns older main and must not be treated as this change's validation.
+- Canonical paired `docs/validation.md` / `docs/validation.ko.md` §61 records audit and focused result; chronological WL-20261027-01 appended.
 
 Current work:
-- Complete documentation handoff, then evaluate the next independently justified renewal objective without repeatedly requesting unavailable historical acquisition logs.
+- Await whole-repository pytest and Ruff readback on updated user-local Python 3.12 main.
 
 Blockers:
-- Exact February 2023 acquisition generator/run-path and log are not recoverable from available evidence.
-- Company statement publication/first-availability timestamps, provider revisions and as-of historical universe contracts are absent; no point-in-time-safe legacy baseline is demonstrated.
-- Deferred Pine Script still lacks executable TradingView context and a matched lower-timeframe historical baseline.
+- No complete checked-out repository in isolated test environment; full suite not executed by agent.
+- Ruff not installed in isolated test environment.
+- No historical point-in-time availability provenance for domestic 2023 data, and Pine Script runtime/baseline remains deferred.
 
 Open questions:
-- Which new renewal objective should be selected for Gate A/B after 16 completed slices?
-- Whether future point-in-time domestic acquisition/normalization redesign is valuable enough to propose as a separate explicitly approved target.
+- Does the user's updated main pass the full pytest suite and Ruff?
+- For later work, which strategy-output → portfolio-search normalization and date-alignment rules should be explicitly approved?
 
 Next action:
-- Present a scoped next-target shortlist for user selection, keeping Pine and historical domestic archive deferred; begin no new data acquisition or migration until separately authorized.
+- After syncing latest `main`, run `py -3.12 -m pytest -q tests/test_domestic_factor_selection_integration.py`, `py -3.12 -m pytest -q`, `py -3.12 -m ruff check .`, `git diff --check`, `git status --short`, and provide full output and HEAD to close full Gate F.
 
 Relevant evidence:
-- Code: `stockexercise-legacy/실험용/stock program_ver_naver007KOSPI.ipynb`, `stock program_ver_naver007KOSDAQ.ipynb`, `Values.py`, revision `7574aea6b09207b9704261338c3da10071d9cc95`
-- Canonical: `docs/migration/legacy-inventory.md` and `docs/migration/legacy-inventory.ko.md` sections 11.12–11.13
-- Previous domestic selection redesign: `docs/migration/migration-map.md` / `docs/migration/migration-map.ko.md` section 23.9
-- Baseline before this doc-only commit: `main@7a710734a94ecdf4407a55997a38f9e6ea1bf6ff`
+- Code: `src/stockexercise/domestic_fundamental_factors.py`, `src/stockexercise/domestic_equity_selection.py` (unchanged)
+- Tests: `tests/test_domestic_factor_selection_integration.py` (new, local focused 4 passed); existing `tests/test_domestic_*{regression}.py`
+- Documentation: `docs/validation.md` and `docs/validation.ko.md` §61; `docs/architecture.ko.md` §47 (unchanged)
+- Git: baseline `main@a03363856a2b96ae4227040b41e13fca65a9e277` before this commit; commit readback required
+
 ---
 
 # Chronological Work Log
@@ -10588,3 +10589,79 @@ Offer a bounded next renewal target for user approval, without continuing open-e
 - Source: `stockexercise-legacy@7574aea6b09207b9704261338c3da10071d9cc95`; `실험용/stock program_ver_naver007KOSPI.ipynb`, `stock program_ver_naver007KOSDAQ.ipynb`, `Values.py`.
 - Docs: `docs/migration/legacy-inventory.md` and `docs/migration/legacy-inventory.ko.md` §11.13; historical selection decision `docs/migration/migration-map.ko.md` §23.9.
 - Source evidence outside repo: uploaded `archive-sample-20230228.zip`, prior read-only audit report; originals intentionally not committed.
+
+## WL-20261027-01 — Integration audit and synthetic domestic factor-to-selection test
+
+**Time:** 2026-10-27 10:35 KST  
+**Status:** implemented — focused validation passed, full repository validation pending  
+**Gate:** Gate F — Validation and regression; Gate G — Documentation and handoff
+
+### Objective
+
+16개 target 완료 후 구현 간 통합 검증 현황을 감사하고, 가장 작고 금융적 의미가 명확한 domestic factor calculation → domestic stock selection 경로를 합성 입력으로 검증한다.
+
+### Starting point
+
+- `main@a03363856a2b96ae4227040b41e13fca65a9e277`에서 16개 bounded target 완료.
+- 기존 국내주식 factor 및 selector에는 각각 테스트가 있지만 계산 결과를 이어서 전달하는 통합 테스트는 확인되지 않았다.
+- 두 deferred legacy family는 범위 밖에 유지한다.
+
+### Scope inspected
+
+- Package 28개 Python 파일, 44개 `tests/test_*.py`, 16개 fixture family, 관련 README/architecture/validation; previous read-only audit report.
+- Production `domestic_fundamental_factors.py`, `domestic_equity_selection.py`의 byte-identical 로컬 사본.
+- Existing USD/Quant shared-accounting four-policy regression, CSV→runner regressions, portfolio-search contract.
+
+### Work performed
+
+- Static integration audit: existing verified source call graphs, residual cross-module paths, PIT/data provenance blockers identified.
+- `tests/test_domestic_factor_selection_integration.py` 추가: 두 기존 함수 연결, synthetic 5종목 선정·제외·순서, KRW/억원 단위, missing factors, naive time validation.
+- Paired canonical `docs/validation.md`, `docs/validation.ko.md` §61 기록 및 Current Handoff Snapshot 갱신.
+- No finance policy, live-data adapter, portfolio normalization, public API or frozen fixture modified.
+
+### Result
+
+- VERIFIED SOURCE: CSV→strategy and four-USD/Quant-shared-accounting connections exist with regression definitions. Strategy output→portfolio optimizer and production domestic source→PIT selector remain outside this test.
+- VERIFIED EXECUTION: Python 3.13.5, pytest 9.0.2, exact production code blobs, `PYTHONPATH=src python -m pytest -q tests/test_domestic_factor_selection_integration.py` yielded **4 passed in 0.04s**; compileall succeeded.
+- NOT VERIFIED: complete repo suite, Ruff, CI at new main; no full Gate F PASS claim.
+
+### Decisions
+
+- USER AUTHORIZED: audit documentation and a minimal integration test only.
+- No new migration slice #17, generic integration architecture, or production adapter approved.
+
+### Validation
+
+- Tested local file Git blob SHA `e897da8f8269776c60cc0f087c492850c8f09fa5`; exact production blobs `7b633d6e8c5e7640a673ec2fdd94239aaffc0fef`, `f52db77026e5089ef853e2d3c662987fedd797f3`.
+- Focused isolated test: **4 PASS**, no failures.
+- Source compileall: PASS.
+- Ruff: NOT RUN — not installed.
+- Full pytest: NOT RUN — incomplete local checkout; user-local run requested.
+- GitHub CI: no run observed.
+
+### Documentation impact
+
+- Canonical `docs/validation.md` and `docs/validation.ko.md` §61.
+- Non-canonical operational `docs/worklog/renewal-worklog.ko.md` Snapshot / WL-20261027-01.
+- Audit report available as separate session artifact; not added as redundant Git canonical doc.
+
+### Compatibility
+
+Synthetic timestamp and five security codes are not historical data. The test preserves all existing financial formulas/selected-ranking rules and adds no implied PIT claim. Existing regression fixtures unchanged.
+
+### Risks / unknowns
+
+- Without trusted upstream availability data, `data_available_at` can be syntactically valid but economically misleading.
+- Numeric market cap can be 1,000x wrong while passing type checks; data-unit checking is upstream.
+- Date matching and initial-capital semantics across strategy curves remain unresolved for portfolio-search integration.
+
+### Next action
+
+User syncs latest `main` and runs focused/full pytest and Ruff to confirm the new test within their complete local working tree; record the exact logs and HEAD.
+
+### References
+
+- Code: `src/stockexercise/domestic_fundamental_factors.py`, `src/stockexercise/domestic_equity_selection.py`.
+- Tests: `tests/test_domestic_factor_selection_integration.py`, `tests/test_domestic_fundamental_factors_regression.py`, `tests/test_domestic_equity_selection_regression.py`.
+- Docs: `docs/validation.md` and `docs/validation.ko.md` §61; `docs/architecture.ko.md` §47.
+- Git: `main@a03363856a2b96ae4227040b41e13fca65a9e277` before this update, subsequent GitHub commit readback to follow.
