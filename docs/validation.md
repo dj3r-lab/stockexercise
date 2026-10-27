@@ -3344,3 +3344,24 @@ git status --short
 ```
 
 Capture the actual output and `git rev-parse HEAD` before marking this repo-wide Gate F PASS.
+
+### 61.4 Full-repository Gate F closure — user-local validation on 2026-10-27
+
+**User-reported validation at the exact integration-test commit:**
+
+```text
+git rev-parse HEAD
+74901dbbb4dc60c93498648cffecda2df10e95b0
+
+python -m pytest -q
+199 passed in 3.32s
+
+python -m ruff check .
+All checks passed!
+```
+
+The user's pasted terminal output directly shows the commit SHA and complete pytest result; the user separately confirmed the exact Ruff success message. The reported full-suite run includes the four newly introduced synthetic domestic factor→selector integration tests under standard pytest discovery. Thus **Gate F: PASS (USER-REPORTED, full local repository)** for this limited test-only change.
+
+Evidence boundaries: agent-run isolated focused test (`4 passed in 0.04s`) remains an independent, earlier fact; **the agent did not execute the full local repository or Ruff**, and a GitHub-hosted CI PASS has not been observed. Separate user-local post-sync outputs for `git diff --check` and `git status --short` were not captured here. No production financial semantics, public interfaces, upstream PIT provenance or existing frozen fixtures changed.
+
+**Next boundary, not yet approved for implementation:** assess strategy backtest equity-curve outputs versus `constrained_portfolio_search.PortfolioEquityCurve` contract (same date vector, same initial asset, and explicit valuation/accounting convention), then propose the smallest test based on actual supported semantics.

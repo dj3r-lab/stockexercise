@@ -3323,3 +3323,24 @@ git status --short
 ```
 
 실제 출력과 `git rev-parse HEAD`를 확인하기 전에는 full-repository Gate F PASS로 기록하지 않는다.
+
+### 61.4 전체 저장소 Gate F 종료 — 2026-10-27 사용자 로컬 검증
+
+**신규 통합 테스트가 포함된 정확한 커밋에서 사용자 실행·보고:**
+
+```text
+git rev-parse HEAD
+74901dbbb4dc60c93498648cffecda2df10e95b0
+
+python -m pytest -q
+199 passed in 3.32s
+
+python -m ruff check .
+All checks passed!
+```
+
+사용자가 전달한 터미널 출력에서 커밋 SHA와 전체 pytest 결과를 직접 확인했다. Ruff의 `All checks passed!`는 사용자가 별도로 확인했다고 보고했다. 일반적인 pytest discovery 하에서 전체 suite에는 신규 합성 domestic factor→selector 통합 테스트 4개가 포함된다. 따라서 이 제한된 test-only 변경의 **Gate F: PASS (USER-REPORTED — 전체 로컬 저장소)** 로 기록한다.
+
+증거 한계: 이전 agent-run 격리 환경 focused `4 passed in 0.04s`와 별개다. **agent가 사용자 로컬 전체 pytest 또는 Ruff를 직접 실행하지 않았으며**, GitHub-hosted CI PASS도 확인하지 않았다. 이번 응답에는 사용자 로컬의 `git diff --check` / `git status --short` 상세 출력이 없다. 프로덕션 금융 semantics·공개 API·기존 frozen fixture·upstream PIT provenance는 변경되지 않았다.
+
+**다음 검토 대상 — 구현 미승인:** 실제 전략별 백테스트 자산곡선과 `constrained_portfolio_search.PortfolioEquityCurve`의 동일 날짜·초기자본·valuation/accounting convention을 비교하고, 지원되는 동작에 근거한 최소 통합 테스트 범위를 제안한다.

@@ -1,37 +1,36 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-27 10:35 KST
-Active gate: Gate F — Validation and regression
-Active target: minimal domestic fundamental-factor → selection integration; full repository acceptance pending
-Overall status: implemented — focused isolated subset validated (4 passed); full pytest/Ruff on synced main not yet verified
+Last updated: 2026-10-27 20:51 KST
+Active gate: Gate G — Documentation and handoff
+Active target: domestic fundamental-factor → selection integration; full Gate F closure completed
+Overall status: validated — user-local complete pytest 199 passed and Ruff PASS at exact test commit; next cross-module integration scope not yet approved
 
 Last completed:
-- VERIFIED SOURCE: integration audit of `main@a03363856a2b96ae4227040b41e13fca65a9e277`: 28 package Python files, 44 test files, 16 fixture families; existing CSV→runner and four-policy USD/Quant accounting regression boundaries.
-- VERIFIED IMPLEMENTATION: new test-only `tests/test_domestic_factor_selection_integration.py` connecting existing production factor calculation and domestic selector without changing their code or contracts.
-- VERIFIED EXECUTION: exact two production blobs in local isolated subset, Python 3.13.5 / pytest 9.0.2, focused `4 passed in 0.04s`; Python compileall succeeded.
-- NOT VERIFIED: full suite on current main, Ruff in isolated environment, GitHub CI. The prior post-merge user report concerns older main and must not be treated as this change's validation.
-- Canonical paired `docs/validation.md` / `docs/validation.ko.md` §61 records audit and focused result; chronological WL-20261027-01 appended.
+- VERIFIED SOURCE: `tests/test_domestic_factor_selection_integration.py` is integrated on `main@74901dbbb4dc60c93498648cffecda2df10e95b0`; it connects the two unchanged domestic production modules with four synthetic integration tests.
+- AGENT-RUN isolated focused validation (earlier): `4 passed in 0.04s`; Python compileall PASS with exact production/test blobs.
+- USER-REPORTED full local validation (2026-10-27): `git rev-parse HEAD` returned `74901dbbb4dc60c93498648cffecda2df10e95b0`; `python -m pytest -q` returned `199 passed in 3.32s`; `python -m ruff check .` returned `All checks passed!`.
+- Canonical `docs/validation.md` / `docs/validation.ko.md` §61.4 records full Gate F PASS with attribution and limits. WL-20261027-02 records closure without altering prior history.
 
 Current work:
-- Await whole-repository pytest and Ruff readback on updated user-local Python 3.12 main.
+- Complete Gate G documentation readback; the next strategy-equity → portfolio-search integration remains a candidate only.
 
 Blockers:
-- No complete checked-out repository in isolated test environment; full suite not executed by agent.
-- Ruff not installed in isolated test environment.
-- No historical point-in-time availability provenance for domestic 2023 data, and Pine Script runtime/baseline remains deferred.
+- No blocker for completed synthetic domestic factor→selector scope.
+- Historical domestic point-in-time provenance remains unverified; deferred Pine Script lacks matched runtime baseline.
+- No user-supplied detailed `git diff --check` or `git status --short` output in this closure; no GitHub CI execution was observed.
 
 Open questions:
-- Does the user's updated main pass the full pytest suite and Ruff?
-- For later work, which strategy-output → portfolio-search normalization and date-alignment rules should be explicitly approved?
+- Which portfolio-curve source families have compatible dates, initial asset, and valuation/accounting semantics for a genuinely supported next integration test?
+- Whether the user authorizes a targeted read-only boundary audit and then a separate minimal integration implementation.
 
 Next action:
-- After syncing latest `main`, run `py -3.12 -m pytest -q tests/test_domestic_factor_selection_integration.py`, `py -3.12 -m pytest -q`, `py -3.12 -m ruff check .`, `git diff --check`, `git status --short`, and provide full output and HEAD to close full Gate F.
+- Before any new implementation, inspect the source result dataclasses for KFAC, BTC volatility breakout, and `constrained_portfolio_search.PortfolioEquityCurve`; write a brief evidence-based integration-boundary proposal for user review.
 
 Relevant evidence:
-- Code: `src/stockexercise/domestic_fundamental_factors.py`, `src/stockexercise/domestic_equity_selection.py` (unchanged)
-- Tests: `tests/test_domestic_factor_selection_integration.py` (new, local focused 4 passed); existing `tests/test_domestic_*{regression}.py`
-- Documentation: `docs/validation.md` and `docs/validation.ko.md` §61; `docs/architecture.ko.md` §47 (unchanged)
-- Git: baseline `main@a03363856a2b96ae4227040b41e13fca65a9e277` before this commit; commit readback required
+- Code: `src/stockexercise/domestic_fundamental_factors.py`, `src/stockexercise/domestic_equity_selection.py` unchanged.
+- Tests: `tests/test_domestic_factor_selection_integration.py` — included in user-reported `199 passed`; agent-run isolated focused `4 passed`.
+- Documentation: `docs/validation.md` and `docs/validation.ko.md` §61.4.
+- Git: exact tested source/test commit `main@74901dbbb4dc60c93498648cffecda2df10e95b0` before documentation-only closure update.
 
 ---
 
@@ -10665,3 +10664,73 @@ User syncs latest `main` and runs focused/full pytest and Ruff to confirm the ne
 - Tests: `tests/test_domestic_factor_selection_integration.py`, `tests/test_domestic_fundamental_factors_regression.py`, `tests/test_domestic_equity_selection_regression.py`.
 - Docs: `docs/validation.md` and `docs/validation.ko.md` §61; `docs/architecture.ko.md` §47.
 - Git: `main@a03363856a2b96ae4227040b41e13fca65a9e277` before this update, subsequent GitHub commit readback to follow.
+
+## WL-20261027-02 — User-local full pytest/Ruff PASS and Gate F closure
+
+**Time:** 2026-10-27 20:51 KST  
+**Status:** validated — USER-REPORTED whole-repository result  
+**Gate:** Gate F — Validation and regression; Gate G — Documentation and handoff
+
+### Objective
+
+`WL-20261027-01`의 최소 domestic factor calculation → selection 통합 테스트에 대해 사용자 로컬 전체 검증 결과를 확인하고 Gate F 상태를 정확한 증거 수준으로 종료한다.
+
+### Starting point
+
+- Test-only integration commit `main@74901dbbb4dc60c93498648cffecda2df10e95b0` 존재.
+- 앞서 격리 환경 신규 파일 focused 4 PASS는 확인했으나 전체 suite 및 Ruff는 아직 사용자 검증 대기 상태였다.
+
+### Scope inspected
+
+- USER-PROVIDED: PowerShell의 `git rev-parse HEAD`, `python -m pytest -q` 출력.
+- USER-REPORTED: `python -m ruff check .` 의 `All checks passed!`.
+- GitHub current `main` 및 paired canonical `docs/validation.*` §61, Work Log Snapshot.
+
+### Work performed
+
+- 정확한 테스트 커밋 SHA와 전체 pytest 실행 결과를 대조했다.
+- 감사 당시 상태 및 기존 기록을 덮어쓰지 않고, 영문·국문 canonical validation §61.4에 새로운 full-repository Gate F evidence를 추가했다.
+- Work Log append-only entry와 Current Handoff Snapshot을 업데이트한다.
+
+### Result
+
+- USER-REPORTED VALIDATED: `74901dbbb4dc60c93498648cffecda2df10e95b0`, `199 passed in 3.32s`, Ruff `All checks passed!`.
+- Gate F for this test-only domestic factor→selector integration: **PASS — user-local execution evidence**.
+- 기존 16개 migration 계약, frozen fixtures, production finance code, 원시 historical data는 변경되지 않았다.
+
+### Decisions
+
+None. No new integration target or portfolio alignment semantics authorized.
+
+### Validation
+
+- `git rev-parse HEAD`: 사용자 붙여넣기 출력을 통해 exact SHA 확인.
+- `python -m pytest -q`: 사용자 붙여넣기 출력 `199 passed in 3.32s`.
+- `python -m ruff check .`: 사용자 확인 `All checks passed!`.
+- Agent-run new full suite/Ruff: NOT RUN. GitHub-hosted CI: NOT OBSERVED.
+- `git diff --check`, `git status --short`의 상세 사용자 출력: NOT CAPTURED.
+- Documentation Git readback: commit 이후 확인 예정.
+
+### Documentation impact
+
+- Canonical `docs/validation.md`, `docs/validation.ko.md` §61.4 추가.
+- Non-canonical `docs/worklog/renewal-worklog.ko.md` Snapshot 및 append-only `WL-20261027-02`.
+
+### Compatibility
+
+Only documentation changes during Gate F closure. No financial calculation, public API, selection result, or historical fixture modified. User-local tests correspond to the original test-only integration commit.
+
+### Risks / unknowns
+
+Full suite/Ruff execution is user reported rather than agent-run; historical PIT source and future portfolio-curve integration remain independent unresolved objectives.
+
+### Next action
+
+Read-only compare KFAC/volatility-breakout equity results with portfolio-search input calendar and initial-capital requirements; propose the narrowest justified next test scope for explicit user approval.
+
+### References
+
+- Code: `src/stockexercise/domestic_fundamental_factors.py`, `src/stockexercise/domestic_equity_selection.py`.
+- Test: `tests/test_domestic_factor_selection_integration.py`.
+- Docs: `docs/validation.md`, `docs/validation.ko.md` §61.4.
+- Git test evidence: `main@74901dbbb4dc60c93498648cffecda2df10e95b0`.
