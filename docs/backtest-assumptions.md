@@ -4,9 +4,9 @@
 
 ## 1. Scope and status
 
-This document records financially material assumptions for the first KFAC renewal slice.
+The sections below record the assumptions for individual backtests. Sections 1–13 cover KFAC. For the [runnable example](../examples/review_backtests.py), see §25 for SmallMT and §26.7 for portfolio sampling.
 
-Status:
+KFAC status
 
 - migration target: `stockexercise-legacy/KFAC/백테스트.py`
 - legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
@@ -1278,9 +1278,11 @@ daily population std    0.0037903947161058104
 ```
 
 
+Capping the USD sale does not guarantee sufficient KRW. The [corrected reference](../tests/fixtures/usd_quant_smallmt/expected_corrected_states.csv) and the current run both show a negative KRW balance on 2017-10-10 and 2017-10-11 (−4,244.12 KRW each day) and 2022-07-01 (−13,574.67 KRW). These are two sales and one carry-over day. Amounts are rounded for display. A fully cash-funded implementation would need a separate rule for these shortfalls.
+
 ## 26. Sixteenth-target observed assumptions — portfolio random-search optimizer
 
-This section records Gate B observed behavior only. No Gate D compatibility or redesign decision is implied.
+Sections 26.1–26.6 record the historical behavior. Section 26.7 describes the accepted redesign.
 
 ### 26.1 Portfolio meaning
 

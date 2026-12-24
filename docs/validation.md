@@ -2,25 +2,33 @@
 
 [한국어 버전](validation.ko.md)
 
-## 1. Purpose and status
+## 1. Current validation
 
-This document records reproducibility and validation evidence for the `stockexercise` renewal project.
+On 2026-12-24 the renewal branch passed **204 tests** and Ruff in an isolated environment with Python 3.12.16, pytest 9.2.0 and Ruff 0.17.8. This includes the 203 tests that passed on the base revision `d914d20` and [one new example test](../tests/test_review_example.py). These are local runs. Historical counts below refer to the revisions at which they were recorded.
 
-Latest complete repository validation after PR #8 shared-accounting refactor acceptance:
+From the repository root in an active virtual environment, run the following commands.
 
-```text
+```bash
+python -m pip install -e ".[dev]"
+python examples/review_backtests.py
 python -m pytest -q
-135 passed in 1.96s
 python -m ruff check .
-All checks passed!
 ```
 
-The selected refactor plus fifth/eleventh/twelfth strategy regressions also passed
-with `13 passed in 1.24s`. PR #8 was merged into `main` as
-`6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`. No executable code changed after
-that merge; subsequent synchronization is documentation-only.
+### Reproducing the two comparisons
 
-Current Gate C status for the first migration target:
+[The example](../examples/review_backtests.py) reads bundled data and prints its report to standard output. It leaves the fixtures unchanged.
+
+- **SmallMT.** Compare the saved legacy states with the current runner over 3,897 matching dates. Same-day exits fell from 83 of 83 entries to 0 of 44. Negative USD holdings fell from three days to zero. The remaining three negative KRW balances are documented in [Backtest assumptions](backtest-assumptions.md) §25. [Row-level regression](../tests/test_usd_quant_smallmt_regression.py) checks the current run against a separate corrected reference.
+- **Portfolio sampling.** Compare the [saved legacy draws](../tests/fixtures/portfolio_optimizer/expected_trials.csv) with the current search on the same four strategy curves. Seed 0 fixes both comparisons. Average all 1,751 draws per sampler before filtering on CAGR. The [chart](figures/portfolio-weights.svg) rounds the means to two decimal places in percent. [Separate tests](../tests/test_constrained_portfolio_search_regression.py) check the evaluator and the redesigned search.
+
+These checks establish behavior on fixed inputs. They do not establish live execution quality or out-of-sample performance.
+
+### Earlier milestones
+
+Section 62.1 records the user’s October 27 run of 203 tests on `a9d5900`. At the earlier PR #8 milestone (`6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`), the selected accounting regressions passed 13 tests in 1.24s, the full suite passed 135 tests in 1.96s and Ruff passed.
+
+### First migration target
 
 - **Target:** `stockexercise-legacy/KFAC/백테스트.py`
 - **Legacy reference revision:** `7574aea6b09207b9704261338c3da10071d9cc95`
@@ -3418,4 +3426,4 @@ The initial and final `git status --short`, and `git diff --check`, generated no
 
 **Gate F: PASS — user-local validation, exact tested commit `a9d5900d420518ca7574654c78ae8680f1703c11`.** This is not an agent-run full suite, not GitHub-hosted CI, and not proof of a funded-account or out-of-sample portfolio. Financial formulas, production APIs, historical frozen fixtures, and portfolio-search defaults are unchanged. The current documentation-only closure commit is **not** a separate rerun of pytest/Ruff; it preserves the tested implementation tree.
 
-**Next:** complete Gate G readback of this entry and the append-only Work Log, then request explicit scope approval before any new implementation or funded-account redesign.
+The documentation and work log from this milestone were confirmed at `d914d20`. See §1 for subsequent checks. The example leaves the original portfolio accounting rules in place.

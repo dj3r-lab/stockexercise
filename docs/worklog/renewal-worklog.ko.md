@@ -1,35 +1,33 @@
 # Current Handoff Snapshot
 
-Last updated: 2026-10-27 21:54 KST
+Last updated: 2026-12-24 11:27 KST
 Active gate: Gate G — Documentation and handoff
-Active target: KFAC + BTC volatility breakout → analytical portfolio-search integration; Gate F accepted
-Overall status: validated — USER-REPORTED focused pytest 4 passed, full repository pytest 203 passed, Ruff PASS on exact source/test commit
+Active target: 채용용 프로젝트 소개, 실행 가능한 비교 사례, 데이터 출처와 공유 범위
+Overall status: validated — 작업 브랜치 검증 완료. 병합 상태는 GitHub의 PR과 main 이력에서 확인한다.
 
 Last completed:
-- VERIFIED SOURCE: test-only `tests/test_kfac_volatility_portfolio_integration.py` integrated on `main@a9d5900d420518ca7574654c78ae8680f1703c11`; strategy runners, optimizer production code, and frozen fixtures unchanged.
-- USER-REPORTED EXECUTION: PowerShell `git rev-parse HEAD` printed the exact commit `a9d5900d420518ca7574654c78ae8680f1703c11`; `python -m pytest -q tests/test_kfac_volatility_portfolio_integration.py`: `4 passed in 4.11s`; `python -m pytest -q`: `203 passed in 7.42s`; `python -m ruff check .`: `All checks passed!`.
-- USER-REPORTED GIT: initial/final `git status --short` and `git diff --check` produced no output; `git pull --ff-only origin main` fast-forwarded from `74901db` to tested `a9d5900`.
-- Canonical bilingual `docs/validation.md` / `docs/validation.ko.md` §62.1 and append-only `WL-20261027-05` record Gate F PASS. No full-suite agent-run or hosted CI claim.
+- USER DECISION: 원본 연구·전략 설계·구현·백테스트·분석 전부를 사용자가 단독 수행했고 리뉴얼은 ChatGPT와 공동 진행했음을 한영 README에 명시했다.
+- VERIFIED: 두 사례를 실행하는 예제와 테스트를 추가했다. 별도 환경에서 전체 204개 테스트와 Ruff 검사를 통과했다. 전략 코드와 기존 검증 자료는 변경하지 않았다.
+- VERIFIED: 데이터 출처와 외부 공유 시 확인할 사항을 양 언어로 정리했다.
 
 Current work:
-- Complete documentation-only Gate G commit readback; no new implementation target approved.
+- 변경본의 검증 근거는 WL-20261224-02에 있다. 사용자가 검증 통과 후 이번 PR의 main 병합을 승인했다.
 
 Blockers:
-- None for the scoped test-only analytical-equity composition.
-- Real funded subaccount allocation/rebalancing/costs, out-of-sample performance, and legacy timing biases remain unverified and outside the completed scope.
-- Deferred Pine Script and local-only historical KOSPI/KOSDAQ archive remain INSPECT / DEFER.
+- 외부 공유 전 시세·파생 자료의 재배포 조건과 과거 파일, 커밋 작성자 연락처를 확인해야 한다. 저장소는 비공개 상태다.
+- SmallMT의 원화 부족, 일부 기존 전략의 체결 시점, 실제 통합 계좌 비용 및 표본 외 검증은 미해결이다. Pine Script와 로컬 지수 자료 이관은 계속 보류한다.
 
 Open questions:
-- Which independent next objective should receive user approval (research workflow usability, PIT-aware upstream data design, or a separately scoped portfolio-accounting proposal)?
+- 외부에 보여줄 데이터의 범위와 무차입 원화 처리 규칙은 미결정이다.
 
 Next action:
-- Offer the user a narrow next-target choice; obtain explicit authorization before changing new production behavior or starting a portfolio accounting redesign.
+- 외부 공유를 준비할 때 `data/README.ko.md`의 자료별 출처를 기준으로 원본 제공처의 재배포 조건을 확인한다.
 
 Relevant evidence:
-- Code: `src/stockexercise/kfac.py`, `src/stockexercise/volatility_breakout.py`, `src/stockexercise/constrained_portfolio_search.py` (unchanged).
-- Tests: `tests/test_kfac_volatility_portfolio_integration.py` with user-local focused 4 PASS; user-local full suite 203 PASS.
-- Documentation: `docs/validation.md`, `docs/validation.ko.md` §62.1; `docs/data-flow.md`/ `.ko.md` §35; `docs/backtest-assumptions.md`/ `.ko.md` §27.
-- Git: source/test validation commit `main@a9d5900d420518ca7574654c78ae8680f1703c11`; new docs-only closure commit subject to readback.
+- Code: `examples/review_backtests.py`.
+- Tests: `tests/test_review_example.py`, `tests/test_usd_quant_smallmt_regression.py`, `tests/test_constrained_portfolio_search_regression.py`.
+- Documentation: `README.ko.md`, `docs/validation.ko.md` §1, `docs/backtest-assumptions.ko.md` §25, `docs/migration/legacy-deviations.ko.md`, `data/README.ko.md` 및 영문판.
+- Git: base `main@d914d20a3bcadfdb2d2b8e09488f709ff6884dca`, branch `renewal/portfolio-review-examples`.
 
 ---
 
@@ -10940,3 +10938,106 @@ None. 이전 승인된 test-only analytical equity composition의 검증 완료�
 - Tests: `tests/test_kfac_volatility_portfolio_integration.py`.
 - Docs: `docs/validation.md`, `docs/validation.ko.md` §62.1; `docs/data-flow.ko.md` §35; `docs/backtest-assumptions.ko.md` §27.
 - Git: tested source/test commit `main@a9d5900d420518ca7574654c78ae8680f1703c11`; Gate G documentation commit separately recorded by Git history.
+
+## WL-20261224-01 — 채용 자료 적합성 검토 및 main 재검증
+
+**Time:** 2026-12-24 11:14 KST
+**Status:** validated — 현재 테스트 범위에 한정
+**Gate:** Gate F — Validation and regression / Gate G — Documentation and handoff
+
+### Objective
+채용 지원 자료에서 재현 가능한 주장과 검증 범위를 확인한다.
+
+### Starting point
+`WL-20261027-05`의 사용자 로컬 결과는 `a9d5900` 기준이다. 그 뒤의 문서 커밋 `d914d20`에서 §62.1과 작업 기록을 확인했다.
+
+### Scope inspected
+GitHub 공개 범위, 기본 브랜치 전체 파일 목록, 양 언어 README, 검증·가정·이관 기록, 대표 전략과 포트폴리오 탐색 코드, 회귀 및 통합 테스트를 검토했다.
+
+### Work performed
+GitHub에서 받은 153개 파일 전부의 Git blob ID를 대조했다. 별도 가상 환경에 설치하고 전체 검사를 실행했다. 기존 SmallMT 기준 파일과 수정된 구현의 3,897개 행에서 진입·청산과 보유량을 비교했다.
+
+### Result
+- VERIFIED: SmallMT 진입 당일 청산은 기존 진입 83건 중 83건에서 수정 후 44건 중 0건으로 바뀌었다. 달러 보유량이 음수인 날은 3일에서 0일로 줄었다.
+- VERIFIED: 수정 후에도 원화 잔액은 2017-10-10, 2017-10-11, 2022-07-01에 음수였다. 두 번은 달러 매도, 한 번은 전일 잔액 유지였다. 최저 잔액은 약 -13,575원이다.
+- VERIFIED: README에 병합 후 미검증으로 표시된 정보는 §62.1보다 오래되었다. 비공개 저장소에서 GitHub Actions 워크플로 파일은 확인되지 않았다.
+- INFERRED: 채용 시 계산 오류를 찾아 수정하고 회귀 검증한 사례를 우선 제시하는 것이 적절하다.
+
+### Decisions
+None. 신규 설계, 성과 주장, 외부 공개에 관한 결정은 없다.
+
+### Validation
+- Python 3.12.16, pytest 9.2.0, Ruff 0.17.8. 별도 환경에서 `python -m pip install -e ".[dev]"` 성공.
+- `python -m pytest -q` → `203 passed in 6.26s`.
+- `python -m ruff check .` → `All checks passed!`.
+- KFAC와 BTC 돌파 입력의 날짜와 종가 2,087개가 모두 일치했다. GitHub 호스팅 CI는 미검증이다.
+
+### Documentation impact
+검토와 재실행만 수행하여 기존 명세, 동작, 검증 절차와 이관 상태의 변경은 없다. README와 검증 문서 상단의 과거 상태 표시는 정리 대상으로 남겼다.
+
+### Compatibility
+코드와 기준 파일은 변경하지 않았다. 레거시 원본은 재실행하지 않았다. 수정 전 수치는 저장된 기존 기준을 사용했다.
+
+### Risks / unknowns
+인버스 ETF의 당일 종가 참조, KFAC의 동일 종가 체결, SmallMT의 원화 부족, 통합 계좌 비용과 표본 외 성과는 별도 검토가 필요하다. 데이터 재배포 조건과 Git 전체 이력은 확인하지 않았다.
+
+### Next action
+채용용 정리 시 양 언어 README의 검증 요약을 §62.1 및 이번 재실행과 대조해 최신화한다.
+
+### References
+- Code: `src/stockexercise/usd_quant_smallmt.py`, `src/stockexercise/inverse_etf.py`, `src/stockexercise/kfac.py`.
+- Tests: `tests/test_usd_quant_smallmt_regression.py`, `tests/fixtures/usd_quant_smallmt/expected_states.csv`, `tests/fixtures/usd_quant_smallmt/expected_corrected_states.csv`, `tests/test_kfac_volatility_portfolio_integration.py`.
+- Docs: `README.md`, `README.ko.md`, `docs/validation.ko.md` §62.1, `docs/backtest-assumptions.ko.md` §§15, 25, 27, `docs/migration/legacy-deviations.ko.md` §1.
+- Git: Branch: main. Base commit: `d914d20a3bcadfdb2d2b8e09488f709ff6884dca`. Result commit: not committed.
+
+## WL-20261224-02 — 기여 범위 명시와 채용 검토용 재현 예제
+
+**Time:** 2026-12-24 11:27 KST
+**Status:** validated — 작업 브랜치, 별도 로컬 환경
+**Gate:** Gate G — Documentation and handoff / Gate F — Validation and regression
+
+### Objective
+외부 검토자가 원본과 리뉴얼의 기여 범위를 이해하고 두 가지 설계 판단의 결과를 직접 검산할 수 있도록 한다.
+
+### Starting point
+`WL-20261224-01`에서 원격 `main@d914d20`의 203개 테스트를 확인했다. README와 검증 문서의 첫 화면에는 이전 시점의 수치가 남아 있었다. 직전 평가 기록도 이번에 함께 반영한다.
+
+### Scope inspected
+기본 브랜치의 153개 파일, SmallMT와 포트폴리오 표본추출 구현 및 기준 데이터, 이관·검증 기록, 데이터 출처와 기본 브랜치에서 도달 가능한 761개 커밋의 메시지 및 작성자 메타데이터를 확인했다.
+
+### Work performed
+- 한영 README에 작업 주체와 검증 범위를 명시하고 상세 정보는 관련 문서와 코드에 연결했다.
+- 기존 기준값과 현재 실행을 비교하는 예제, 그래프 및 재현 테스트를 추가했다. README와 검증 기록의 최신 요약을 일치시켰다.
+- 실제 시계열, 계산 결과, 합성 입력의 차이와 외부 공유 시 확인 사항을 데이터 문서에 정리했다.
+
+### Result
+- VERIFIED: 3,897개 날짜에서 SmallMT의 당일 청산, 달러 보유량과 원화 잔액을 구분해 출력한다.
+- VERIFIED: 시드 0에서 두 방식별 후보 1,751개 전체의 입력 순서별 평균 비중을 비교했다. 표시한 8개 비중과 그래프 막대 길이를 확인했다.
+- VERIFIED: 기존 커밋 작성자 이메일 필드에 연락처가 있다. 여기에는 값을 기록하지 않는다.
+
+### Decisions
+USER DECISION: 레거시 프로젝트 전체는 사용자 단독 작업이며 리뉴얼은 사용자와 ChatGPT가 함께 진행했다. 검증 통과 후 이번 변경 PR을 main에 병합하도록 승인했다. 외부 공개와 금융 계산 변경은 범위에 포함되지 않는다.
+
+### Validation
+- Python 3.12.16, pytest 9.2.0, Ruff 0.17.8. `python examples/review_backtests.py` 실행 성공.
+- `python -m pytest -q tests/test_review_example.py tests/test_usd_quant_smallmt_regression.py tests/test_constrained_portfolio_search_regression.py` → 4 passed in 1.31s.
+- `python -m pytest -q` → 204 passed in 6.13s. `python -m ruff check .` → All checks passed!
+- `git diff --check` 통과. 양 언어 문서 5쌍의 링크 124개, 그래프 렌더링과 수치, 기존 연대순 기록 보존 확인. 변경 후 157개 파일에서 대표적인 인증정보·로컬 사용자 경로·이메일 패턴을 발견하지 못했다.
+
+### Documentation impact
+한영 README, 검증 문서 §1, 백테스트 가정 §25, 의도적 변경 기록과 데이터 안내를 갱신했다. 203개에서 204개로 늘어난 이유는 예제 테스트 1개다.
+
+### Compatibility
+전략 구현, 금융 계산 규칙, 기존 회귀 기준 파일 및 원본 보관 저장소는 변경하지 않았다. 예제는 원본 노트북 대신 저장된 기존 계산 결과를 읽는다.
+
+### Risks / unknowns
+과거 파일의 모든 버전과 데이터 재배포 조건은 미검증이다. 테스트는 실거래 가능성이나 표본 외 성과를 입증하지 않는다. 저장소의 비공개 설정은 유지한다.
+
+### Next action
+외부 공유 전에 `data/README.ko.md`의 자료별 출처를 기준으로 원본 제공처의 재배포 조건을 확인한다.
+
+### References
+- Code: `examples/review_backtests.py`, `src/stockexercise/usd_quant_smallmt.py`, `src/stockexercise/constrained_portfolio_search.py`.
+- Tests: `tests/test_review_example.py`, `tests/test_usd_quant_smallmt_regression.py`, `tests/test_constrained_portfolio_search_regression.py`.
+- Docs: `README.md`, `docs/validation.md`, `docs/backtest-assumptions.md`, `docs/migration/legacy-deviations.md`, `data/README.md` 및 한국어판, `docs/figures/portfolio-weights.svg`.
+- Git: Branch `renewal/portfolio-review-examples`. Base commit `d914d20a3bcadfdb2d2b8e09488f709ff6884dca`. Result commit: not committed at entry time.

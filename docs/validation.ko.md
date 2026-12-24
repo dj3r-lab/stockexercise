@@ -2,25 +2,33 @@
 
 [English version](validation.md)
 
-## 1. 목적과 상태
+## 1. 현재 검증 결과
 
-이 문서는 `stockexercise` 리뉴얼 프로젝트의 재현성과 검증 근거를 기록한다.
+2026-12-24 리뉴얼 작업 브랜치를 별도 환경에서 검증한 결과 **테스트 204개**와 Ruff 검사를 통과했습니다. Python 3.12.16, pytest 9.2.0, Ruff 0.17.8을 사용했습니다. 기준 커밋 `d914d20`에서 통과한 203개에 [실행 예제 테스트 1개](../tests/test_review_example.py)를 추가했습니다. 모두 로컬 실행 결과입니다. 아래의 과거 테스트 수는 각 시점에 검증한 코드에 해당합니다.
 
-PR #8 shared-accounting refactor acceptance 이후 가장 최근 complete repository validation:
+저장소 최상위 폴더에서 가상환경을 활성화한 뒤 다음 명령을 실행합니다.
 
-```text
+```bash
+python -m pip install -e ".[dev]"
+python examples/review_backtests.py
 python -m pytest -q
-135 passed in 1.96s
 python -m ruff check .
-All checks passed!
 ```
 
-Selected refactor + fifth/eleventh/twelfth strategy regression도
-`13 passed in 1.24s`로 통과했다. PR #8은 merge commit
-`6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`로 `main`에 통합되었다.
-Merge 이후 executable code change는 없으며 이후 동기화는 documentation-only다.
+### 두 사례를 재현하는 방법
 
-첫 migration target의 현재 Gate C 상태:
+[실행 예제](../examples/review_backtests.py)는 저장소에 포함된 데이터를 읽어 터미널에 결과를 표시합니다. 기준 파일은 변경하지 않습니다.
+
+- **SmallMT**의 기존 상태 기록과 현재 구현을 동일한 3,897거래일에 걸쳐 비교합니다. 진입 당일 청산은 83건 중 83건에서 44건 중 0건으로, 달러 보유량이 음수인 날은 3일에서 0일로 줄었습니다. 원화 잔액이 음수로 남은 3일은 [백테스트 가정](backtest-assumptions.ko.md) 25절에 기록했습니다. [거래일별 회귀 테스트](../tests/test_usd_quant_smallmt_regression.py)는 별도 보관한 수정 후 기준과 현재 결과를 대조합니다.
+- **포트폴리오 표본추출**에서는 동일한 네 전략의 자산곡선을 사용해 [저장된 기존 후보](../tests/fixtures/portfolio_optimizer/expected_trials.csv)와 현재 탐색 결과를 비교합니다. 두 방식 모두 시드를 0으로 고정하고 CAGR 조건을 적용하기 전의 전체 후보 1,751개씩을 평균합니다. [그래프](figures/portfolio-weights.svg)는 비중을 백분율로 표시해 소수점 둘째 자리까지 반올림합니다. [별도 테스트](../tests/test_constrained_portfolio_search_regression.py)에서 후보 평가식과 변경된 탐색 방식을 각각 검증합니다.
+
+검증 범위는 고정한 입력에서의 계산 동작입니다. 실거래 체결 품질이나 표본 외 성과는 검증하지 않았습니다.
+
+### 이전 검증 기록
+
+62.1절은 10월 27일 사용자가 `a9d5900`에서 테스트 203개를 실행한 기록입니다. 그보다 앞선 PR #8(`6ebaf4c983b4ca210b6b1fe88e2840cc8b0108a9`) 당시 회계 관련 테스트 13개는 1.24초, 전체 테스트 135개는 1.96초에 통과했고 Ruff 검사도 통과했습니다.
+
+### 첫 이관 대상
 
 - **Target:** `stockexercise-legacy/KFAC/백테스트.py`
 - **Legacy reference revision:** `7574aea6b09207b9704261338c3da10071d9cc95`
@@ -3397,4 +3405,4 @@ All checks passed!
 
 **Gate F: PASS — 사용자 로컬 검증, exact tested commit `a9d5900d420518ca7574654c78ae8680f1703c11`.** Agent가 사용자 로컬 전체 pytest/Ruff를 직접 실행하거나 GitHub-hosted CI를 관찰한 결과가 아니다. 실제 자본을 나눈 통합 계좌 성과 및 out-of-sample 검증도 아니다. 기존 금융 수식, 프로덕션 API, frozen fixture, portfolio-search 기본값은 변경하지 않았다. 이번 **문서 전용 Gate F 종료 커밋**에서 pytest/Ruff를 별도로 재실행했다고 주장하지 않으며, 테스트가 통과한 구현 트리는 보존한다.
 
-**다음:** 해당 기록과 append-only Work Log의 Gate G 원격 확인을 완료한다. 후속 구현이나 실거래 자본 배분 모델의 REDESIGN에는 별도 범위 승인 요청이 필요하다.
+이 단계의 문서와 작업 기록은 `d914d20`에서 확인했습니다. 이후 검증 결과는 1절에 정리했습니다. 실행 예제는 기존 포트폴리오 회계 규칙을 그대로 사용합니다.

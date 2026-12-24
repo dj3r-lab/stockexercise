@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="832" height="394" viewBox="0 0 832 394" role="img" aria-labelledby="title desc">
+  <title id="title">Mean weight by input position before portfolio selection</title>
+  <desc id="desc">Over 1,751 draws per method, the legacy sampler gives the first input 50.11% on average. All four Dirichlet averages are between 24.93% and 25.09%.</desc>
+  <rect width="832" height="394" fill="#f7f9fc" rx="12"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#162d44">
+    <text x="32" y="38" font-size="23" font-weight="700">Mean weight before selection</text>
+    <text x="32" y="64" font-size="16" fill="#445972">1,751 draws per method · seed 0</text>
+    <rect x="546" y="32" width="18" height="14" rx="3" fill="#475e83"/>
+    <text x="573" y="45">Legacy</text>
+    <rect x="668" y="32" width="18" height="14" rx="3" fill="#00796d"/>
+    <text x="695" y="45">Dirichlet</text>
+    <path d="M124 83V349 M274 83V349 M574 83V349 M724 83V349" stroke="#ced7e1"/>
+    <path d="M424 83V349" stroke="#658f8b" stroke-dasharray="4 4"/>
+    <g transform="translate(0 112)">
+      <text x="34" y="10" fill="#263b52" font-weight="600">Input 1</text>
+      <rect x="124" y="-15" width="601.32" height="16" rx="3" fill="#475e83"/>
+      <text x="735.32" y="-1" fill="#304765" font-weight="600">50.11%</text>
+      <rect x="124" y="9" width="299.16" height="16" rx="3" fill="#00796d"/>
+      <text x="433.16" y="23" fill="#00695e" font-weight="600">24.93%</text>
+    </g>
+    <g transform="translate(0 177)">
+      <text x="34" y="10" fill="#263b52" font-weight="600">Input 2</text>
+      <rect x="124" y="-15" width="302.52" height="16" rx="3" fill="#475e83"/>
+      <text x="436.52" y="-1" fill="#304765" font-weight="600">25.21%</text>
+      <rect x="124" y="9" width="300.60" height="16" rx="3" fill="#00796d"/>
+      <text x="434.60" y="23" fill="#00695e" font-weight="600">25.05%</text>
+    </g>
+    <g transform="translate(0 242)">
+      <text x="34" y="10" fill="#263b52" font-weight="600">Input 3</text>
+      <rect x="124" y="-15" width="151.44" height="16" rx="3" fill="#475e83"/>
+      <text x="285.44" y="-1" fill="#304765" font-weight="600">12.62%</text>
+      <rect x="124" y="9" width="301.08" height="16" rx="3" fill="#00796d"/>
+      <text x="435.08" y="23" fill="#00695e" font-weight="600">25.09%</text>
+    </g>
+    <g transform="translate(0 307)">
+      <text x="34" y="10" fill="#263b52" font-weight="600">Input 4</text>
+      <rect x="124" y="-15" width="144.72" height="16" rx="3" fill="#475e83"/>
+      <text x="278.72" y="-1" fill="#304765" font-weight="600">12.06%</text>
+      <rect x="124" y="9" width="299.28" height="16" rx="3" fill="#00796d"/>
+      <text x="433.28" y="23" fill="#00695e" font-weight="600">24.94%</text>
+    </g>
+    <g font-size="16" text-anchor="middle" fill="#445972">
+      <text x="124" y="373">0%</text>
+      <text x="274" y="373">12.5%</text>
+      <text x="424" y="373">25%</text>
+      <text x="574" y="373">37.5%</text>
+      <text x="724" y="373">50%</text>
+    </g>
+  </g>
+</svg>
