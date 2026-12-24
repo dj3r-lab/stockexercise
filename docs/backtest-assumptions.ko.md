@@ -4,9 +4,9 @@
 
 ## 1. 범위와 상태
 
-이 문서는 첫 KFAC renewal slice의 financially material assumption을 기록한다.
+전략별 백테스트 가정을 기록합니다. 1~13절은 KFAC에 관한 내용입니다. [실행 예제](../examples/review_backtests.py)의 SmallMT는 25절, 포트폴리오 표본추출은 26.7절에서 다룹니다.
 
-현재 상태:
+KFAC 현황
 
 - migration target: `stockexercise-legacy/KFAC/백테스트.py`
 - legacy revision: `7574aea6b09207b9704261338c3da10071d9cc95`
@@ -1243,9 +1243,11 @@ daily population std    0.0037903947161058104
 ```
 
 
+**수수료 반영 후 원화 잔액**은 달러 매도 수량을 제한해도 음수가 될 수 있습니다. [수정 후 기준 파일](../tests/fixtures/usd_quant_smallmt/expected_corrected_states.csv)과 현재 실행 결과 모두 2017-10-10과 2017-10-11에 각각 −4,244.12원, 2022-07-01에 −13,574.67원을 기록했습니다. 달러를 매도한 날이 이틀, 전일 잔액이 이어진 날이 하루입니다. 표시 금액은 소수점 둘째 자리까지 반올림했습니다. 차입 없이 운용하려면 현금 부족분을 처리할 별도의 규칙이 필요합니다.
+
 ## 26. 16번째 target observed assumptions — portfolio random-search optimizer
 
-이 절은 Gate B observed behavior만 기록한다. Gate D compatibility/redesign decision은 아직 없다.
+26.1~26.6절은 기존 구현에서 관찰한 동작을, 26.7절은 승인된 변경 사항을 설명합니다.
 
 ### 26.1 Portfolio 의미
 
